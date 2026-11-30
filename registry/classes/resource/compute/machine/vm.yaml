@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine.VM/2.6.0
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine.VM/2.7.0
 conforms_to: udlm/1.0
 uuid: 5ad96ff6-2582-4d82-8943-496c8dbe3295
 record_type: class
 class: type
 resource_type: Machine.VM
 parent: Machine
-version: 2.6.0
+version: 2.7.0
 family: Resource
 status: active
 ownership_model: whole_allocation
@@ -314,6 +314,12 @@ relationships:
     name: disk
     cardinality: 0..n
     description: Consumes existing/allocated Volume(s) — the consumable volumes realizing its `disks` entries.
+  - edge_type: contained_by
+    target: Machine.BareMetalHost
+    name: host
+    cardinality: 0..1
+    description: 'Declared on the VM: the host it runs on. The VM is inside the host, so removing the host removes
+      the VM, and a host never lists its guests. Absent where the provider does not show the host. TOSCA HostedOn.'
 adopts:
   - standard: Redfish
     version: '2024.4'
