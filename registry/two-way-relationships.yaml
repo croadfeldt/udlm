@@ -1,0 +1,137 @@
+# Two-way relationship registry: every two classes that each declare a relationship toward the other,
+# and what a person judged the pair to be (GRAPH-004; docs/guides/graph-integrity.md says what the
+# gate refuses).
+#
+# `verdict` is one of:
+#   different_facts  each end states its own fact. `reason` says what each one states.
+#   same_fact        one fact is stated from both ends (ERL-002). This is debt: one end is to be
+#                    removed, and entity-relationships.md §2.1 says which. An entry is never added
+#                    with this verdict to get a new relationship past the gate.
+#
+# A relationship a class inherits belongs to the class that declares it, and an edge to a class reaches
+# every class that inherits from it: Machine.VM and Volume are a pair because the volume's edge names
+# Machine.
+
+record_type: two_way_relationship_registry
+version: 1.0.0
+
+pairs:
+  - between: [CredentialRef, Identity.Person]
+    relationships:
+      - {declared_on: CredentialRef, edge_type: references, relation: authenticates, target: Identity.Person}
+      - {declared_on: Identity.Person, edge_type: references, target: CredentialRef}
+    verdict: same_fact
+    reason: >-
+      Which credentials a person holds. The credential names the person it authenticates, and the
+      person lists its credentials.
+
+  - between: [CredentialRef, Identity.ServiceAccount]
+    relationships:
+      - {declared_on: CredentialRef, edge_type: references, relation: authenticates, target: Identity.ServiceAccount}
+      - {declared_on: Identity.ServiceAccount, edge_type: references, target: CredentialRef}
+    verdict: same_fact
+    reason: >-
+      Which credentials a service account holds. The credential names the account it authenticates,
+      and the account lists its credentials.
+
+  - between: [FileShare, Machine]
+    relationships:
+      - {declared_on: FileShare, edge_type: contained_by, target: Machine.BareMetalHost}
+      - {declared_on: Machine, edge_type: references, relation: mounts, target: FileShare}
+    verdict: different_facts
+    reason: >-
+      The share states the host that serves it. A machine states a share it mounts. The serving host
+      and a mounting machine are different machines doing different things.
+
+  - between: [Identity.Person, IdentityGroup]
+    relationships:
+      - {declared_on: Identity.Person, edge_type: contained_by, target: IdentityGroup}
+      - {declared_on: IdentityGroup, edge_type: references, target: Identity.Person}
+    verdict: same_fact
+    reason: >-
+      Group membership. The person states the groups it is a member of, and the group lists its
+      members.
+
+  - between: [Identity.ServiceAccount, IdentityGroup]
+    relationships:
+      - {declared_on: Identity.ServiceAccount, edge_type: contained_by, target: IdentityGroup}
+      - {declared_on: IdentityGroup, edge_type: references, target: Identity.ServiceAccount}
+    verdict: same_fact
+    reason: >-
+      Group membership. The service account states the groups it is a member of, and the group lists
+      its members.
+
+  - between: [KubernetesCluster, VirtualNetwork]
+    relationships:
+      - {declared_on: KubernetesCluster, edge_type: depends_on, target: VirtualNetwork}
+      - {declared_on: VirtualNetwork, edge_type: contained_by, relation: cluster, target: KubernetesCluster}
+    verdict: different_facts
+    reason: >-
+      The cluster states the network its nodes are built on. A network states the cluster it exists
+      inside. One network is under the cluster and the other is within it.
+
+  - between: [KubernetesCluster, Workload]
+    relationships:
+      - {declared_on: KubernetesCluster, edge_type: contained_by, target: Workload}
+      - {declared_on: KubernetesCluster, edge_type: depends_on, target: Workload}
+      - {declared_on: Workload, edge_type: references, relation: runs_on, target: KubernetesCluster}
+    verdict: different_facts
+    reason: >-
+      The cluster states the fleet manager that provisions or imports it (ADR-043: the typed target
+      is the context, so the edge is unnamed). A workload states the cluster it runs on. A fleet
+      manager that runs on a cluster it manages holds both, and they are still two facts.
+
+  - between: [Machine, Volume]
+    relationships:
+      - {declared_on: Machine, edge_type: depends_on, relation: mounts_volume, target: Volume}
+      - {declared_on: Volume, edge_type: references, relation: realizes_disk, target: Machine}
+    verdict: different_facts
+    reason: >-
+      The machine states a volume its guest mounts as a filesystem. The volume states the machine
+      disk it realizes. A mount is made inside the guest and a disk is attached outside it.
+
+  - between: [Machine, Volume.ZFS]
+    relationships:
+      - {declared_on: Machine, edge_type: depends_on, relation: mounts_volume, target: Volume}
+      - {declared_on: Volume.ZFS, edge_type: contained_by, relation: host, target: Machine.BareMetalHost}
+    verdict: different_facts
+    reason: >-
+      The dataset states the host its pool is local to. A machine states a volume its guest mounts.
+      Where a dataset lives and who mounts it are separate facts, and often separate machines.
+
+  - between: [Machine.VM, Volume]
+    relationships:
+      - {declared_on: Machine.VM, edge_type: depends_on, relation: disk, target: Volume}
+      - {declared_on: Volume, edge_type: references, relation: realizes_disk, target: Machine}
+    verdict: same_fact
+    reason: >-
+      Which volume realizes a disk of the VM. Register row 124 (a volume binds to a machine one way)
+      gave this fact to the volume's `realizes_disk`. Row 185 keeps the ordering edge, the VM's
+      `disk`, so row 124 is reopened for this pair.
+
+  - between: [NetworkSwitch, VLAN]
+    relationships:
+      - {declared_on: NetworkSwitch, edge_type: references, relation: management_vlan, target: VLAN}
+      - {declared_on: VLAN, edge_type: references, relation: fabric, target: NetworkSwitch}
+    verdict: different_facts
+    reason: >-
+      The switch states the one VLAN its management interface is on. A VLAN states the switches that
+      carry it. A switch carries many VLANs and is managed on one.
+
+  - between: [TestEvidence.VulnerabilityCheck, VexStatement]
+    relationships:
+      - {declared_on: TestEvidence.VulnerabilityCheck, edge_type: references, target: VexStatement}
+      - {declared_on: VexStatement, edge_type: references, relation: rests_on, target: TestEvidence}
+    verdict: same_fact
+    reason: >-
+      Which tests back a VEX statement. The statement names the tests it rests on, and the check
+      describes its edge as `cited_by`, the reverse of the same reading.
+
+  - between: [Volume, VolumeSnapshot]
+    relationships:
+      - {declared_on: Volume, edge_type: references, relation: restored_from, target: VolumeSnapshot}
+      - {declared_on: VolumeSnapshot, edge_type: references, relation: snapshot_of, target: Volume}
+    verdict: different_facts
+    reason: >-
+      A snapshot states the volume it copied. A volume states the snapshot it was filled from. The
+      volume a snapshot was taken of and a volume restored from it are different volumes.

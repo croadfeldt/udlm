@@ -21,7 +21,9 @@ only the *exposed shape* of a violation.
 
 ## Declared once, navigable both ways (the derived inverse)
 
-A relationship edge is declared on **one** endpoint — its natural owner. A pool declares
+A relationship edge is declared on **one** endpoint: the dependent
+([entity-relationships](../spec/foundations/entity-relationships.md) §2.1 says how to tell which
+record that is). A pool declares
 `contained_by BareMetalHost`; the host does **not** carry a reciprocal `contains Pool`. This is
 deliberate: storing both directions would duplicate the same fact in two places and let them drift,
 which the single-source discipline forbids. The reverse direction is **derived, never stored** — the
@@ -44,6 +46,16 @@ one-sided *graph*:
 - **`GRAPH-003`** — every declared edge has a derivable inverse. The gate builds the two-sided adjacency
   (declared + derived) and can emit it with `--emit` as a dependency-graph JSON file, on demand and never
   committed, for a consumer or the estate-explorer that wants the materialized bidirectional graph.
+- **`GRAPH-004`** — two classes that each declare a relationship toward the other have been judged by
+  a person. Such a pair states either two facts or one fact from both ends, and a program cannot tell
+  which: the edge types and names can differ while the fact is one.
+  [`registry/two-way-relationships.yaml`](../../registry/two-way-relationships.yaml) lists every pair
+  with a verdict and a reason. The gate refuses a pair that is not listed, a listing the classes no
+  longer match, and a listing whose pair is gone. A pair judged `same_fact` is debt: one end is to be
+  removed. `--require-no-same-fact` refuses any that remain.
+
+The gate reads the edges from the classes in `registry/classes/`, where they are authored, and refuses
+a run that reads none.
 
 ## The exposed data: `DependencyCycle`
 
