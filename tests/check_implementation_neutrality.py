@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The normative tier names no implementation (IMP-001).
+"""The normative tier names no implementation (IMP-001): the gate Piotr Kliczewski's review asked for.
 
 **Where this came from.** Six times across three review PRs on dcm-project/udlm, one reviewer made the
 same structural objection and nothing in CI could see it:

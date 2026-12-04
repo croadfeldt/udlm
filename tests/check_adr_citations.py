@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Every cited ADR resolves, or says whose it is (ADR-CITE-001..004).
 
-**Why this gate exists.** A reviewer of the published spec asked:
+**Why this gate exists.** Piotr Kliczewski, reviewing the published spec, asked:
 
   *"I did not see tier registry being defined in UDLM, where can I find more information?"*
 
