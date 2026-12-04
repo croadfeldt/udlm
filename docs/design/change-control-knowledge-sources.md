@@ -30,7 +30,7 @@ Three sources, one discipline:
 
 | Source | Carried as | Refreshed by |
 |---|---|---|
-| Internal — the estate authors it | a policy clause (the pending ADR's temporal vocabulary) | policy change, normal review |
+| Internal — the estate authors it | a clause in the policy configuration (ADR-053's `schedule` vocabulary) | policy change, normal review |
 | External system of record (ITSM-archetype) | **Knowledge-family records** (change windows, freezes, approvals) | an **information provider** (`provider.kind: information` — the kind already exists) that declares the knowledge type as a capability and refreshes its records |
 | Derived — computed from other model data | derived values (never stored as if authored) | recomputation |
 
@@ -57,11 +57,11 @@ it read.
 | Surface | Status today |
 |---|---|
 | `provider.kind: information` | **EXISTS** (schema enum; the cost provider is the live precedent) |
-| Knowledge family | **EXISTS** (five types; the SBOM/CVE ingestion method is the reusable pattern) |
+| Knowledge family | **EXISTS** (five types at the snapshot, ten classes now; the SBOM/CVE ingestion method is the reusable pattern) |
 | A change-calendar knowledge type (windows, freezes, approvals) | **MISSING** — the new type this note proposes |
 | Provider declaration of *knowledge types supplied* | **PARTIAL** — the provider schema carries `capabilities`; declaring a knowledge type as the supplied capability needs the provider-contract extension |
 | **A freshness surface on Knowledge records** (as-of, valid-until, refresh cadence) | **MISSING on every Knowledge type** — validated: not even Vulnerability carries one, so a stale CVE feed is the same undetectable failure as a stale calendar |
-| Authority-per-scope declaration in consuming policies | **MISSING** — part of the pending change-control ADR's clause vocabulary |
+| Authority-per-scope declaration in consuming policies | **MISSING** at the snapshot; since ruled by ADR-053 §6 (a policy declares authority per scope, and an undeclared conflict refuses) |
 
 The freshness row is the finding with reach beyond change control: it is a **family-level
 element**, exactly the shape the class system's Base tier exists for. Once freshness elements

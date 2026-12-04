@@ -136,12 +136,10 @@ test clause; row 069 in PR 1 supersedes it.
 - `realize_resources/Container` and `/KubernetesCluster` were added to the capability taxonomy
   in PR 3 because the triad gate required it; the `compute-provisioning` grouping label under
   them was not renamed.
-- Gaps recorded, not built: an orderable hypervisor cluster; `Data.Stream`; a batch cluster;
-  segment aliases; the #474 rule-ID renumber.
 
 ## Gaps recorded, not built
 
-Each becomes an issue when the series is under way; none blocks it.
+None was built in the series, and none blocked it.
 
 - An orderable hypervisor cluster as a deliverable of its own (vSphere, Proxmox, a libvirt
   host). No use case asks.

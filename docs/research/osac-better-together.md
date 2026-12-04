@@ -49,7 +49,7 @@ Consumer intent ─► DCM: Intent (immutable)
                         └─► dispatch to OSAC Fulfillment (Cluster-F / BareMetal-F)
                    OSAC realizes ─► returns spec/status + conditions + metadata.version
                    DCM: Realized   (versioned snapshot from OSAC's status)
-                   DCM discovery ─► Discovered (drift vs Requested)
+                   DCM discovery ─► Discovered (drift vs Realized)
                    Merkle audit chain spans all four states
 ```
 

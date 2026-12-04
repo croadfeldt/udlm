@@ -72,7 +72,7 @@ by:
 - **name / meaning** — what the datum represents.
 
 The element coordinate is addressable as a native URL — `https://<authority>/<Class-path>?<filter>#<field-path>`
-(filters are OData `$filter`, e.g. `?scope=Machine&name=isolation`); the dotted form (`Machine.isolation`) is the
+(the query is one RSQL expression, identifier-scheme §9.2, e.g. `?scope==Machine;name==isolation`); the dotted form (`Machine.isolation`) is the
 compact alias. If a shape exists, **`$ref` it** (`#/$defs/<Name>`) — don't restate it (§4.3; core-tenets **T7**).
 Author a new element only when the search comes up empty.
 
