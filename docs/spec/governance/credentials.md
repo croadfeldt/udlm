@@ -3,8 +3,9 @@
 **What this settles.** The single home for anything credential-shaped. It holds the closed
 `credential_types` vocabulary (§2), the credential record and scope wire contract (§3),
 lifecycle (§4), rotation (§5), revocation (§6) and consumer delivery (§7). It also holds the
-provider API and registration contracts (§8–§9), the cryptographic floor (§10), and the `CPX-*`
-system policies (§14).
+provider API and registration contracts (§8–§9), the cryptographic floor (§10), idle-credential
+detection (§11), the profile-governed settings (§12), external CA integration (§13), and the
+`CPX-*` rules (§14).
 
 **In one breath.** The implementation is a trust **broker**, never a credential authority:
 credential *values* are produced and held by a provider and flow **directly** to the
@@ -87,14 +88,14 @@ The implementation **selects** among providers declaring the needed `credential_
 | `secret` | `CredentialRef` (`secret`) | Arbitrary secret value (password, connection string) | Per type defaults | Scheduled or on-demand |
 | `signing_key` | `CredentialRef` (`signing_key`) | Cryptographic key for signing operations | Per algorithm defaults | Pre-expiry |
 | `encryption_key` | `CredentialRef` (`encryption_key`) | Data-at-rest encryption — per-tenant DEK wrapped by a KEK (envelope encryption); the addressable key a Tenant's key bindings reference and the **crypto-shredding** primitive (destroy the KEK → tenant data unrecoverable; GRP-013) | Per algorithm defaults | Pre-expiry, on rotation, or on tenant offboarding |
-| `service_account_token` | — | Workload identity for automated processes | PT1H–PT24H | Automatic; pre-expiry |
-| `database_password` | — | Access credential for realized database resources | PT24H–P7D (configurable) | Scheduled or on-demand |
-| `kubeconfig` | — | Access to realized Kubernetes clusters | PT8H–P30D (configurable) | Scheduled or on-demand |
-| `hsm_backed_key` | — | Sovereign/FSI deployments requiring hardware attestation | P30D–P365D | P14D before expiry; HSM-managed |
+| `service_account_token` | `CredentialRef` (`service_account_token`) | Workload identity for automated processes | PT1H–PT24H | Automatic; pre-expiry |
+| `database_password` | `CredentialRef` (`database_password`) | Access credential for realized database resources | PT24H–P7D (configurable) | Scheduled or on-demand |
+| `kubeconfig` | `CredentialRef` (`kubeconfig`) | Access to realized Kubernetes clusters | PT8H–P30D (configurable) | Scheduled or on-demand |
+| `hsm_backed_key` | `CredentialRef` (`hsm_backed_key`) | Sovereign/FSI deployments requiring hardware attestation | P30D–P365D | P14D before expiry; HSM-managed |
 
 The credential-type identifiers above are closed substrate vocabulary used in credential records and provider declarations.
 
-> **On the `Resource Type` column — deferred for 0.1 (best-practice modeling).** The `Credential.*` names are the credential-kind **discriminator** (and the handle for a *requestable* credential resource, if one is ever needed). For 1.0 they are **not** filed as separate resource types: credential **values never enter UDLM** (held by the provider, §1.1), so a per-kind type would be a metadata shell, and the model is already complete via **`CredentialRef`** — the reference (the Kubernetes `secretKeyRef` pattern, discriminated by `credential_type`) — plus the `credential_record` (§5). This follows how distributed systems actually model this: **Kubernetes** uses one `Secret` + a `type` discriminator; **AWS/GCP** secret managers use one opaque Secret. **If** a *consumer-requests-a-credential* use case ever lands, split by **lifecycle, not by name** — `CredentialRef` (`secret`) (opaque, `credential_type`-discriminated), `CredentialRef` (`x509_certificate`) (issuer / subject / validity / renewal), `CredentialRef` (`hsm_backed_key`) (algorithm / usage / rotation) — the **Azure Key Vault / cert-manager** three-way split, never one type per `credential_type` (that is over-modeling the field rejects).
+> **On the `Resource Type` column (best-practice modeling).** The `credential_type` values are the credential-kind **discriminator** (and the handle for a *requestable* credential resource, if one is ever needed). For 1.0 they are **not** filed as separate resource types: credential **values never enter UDLM** (held by the provider, §1.1), so a per-kind type would be a metadata shell, and the model is already complete via **`CredentialRef`** — the reference (the Kubernetes `secretKeyRef` pattern, discriminated by `credential_type`) — plus the `credential_record` (§3). This follows how distributed systems actually model this: **Kubernetes** uses one `Secret` + a `type` discriminator; **AWS/GCP** secret managers use one opaque Secret. **If** a *consumer-requests-a-credential* use case ever lands, split by **lifecycle, not by name** — `CredentialRef` (`secret`) (opaque, `credential_type`-discriminated), `CredentialRef` (`x509_certificate`) (issuer / subject / validity / renewal), `CredentialRef` (`hsm_backed_key`) (algorithm / usage / rotation) — the **Azure Key Vault / cert-manager** three-way split, never one type per `credential_type` (that is over-modeling the field rejects).
 
 ---
 
@@ -188,8 +189,8 @@ submitter already knows. The reason to exclude it is not disclosure to *them*; i
 every store the refusal touches becomes a place the secret now lives.
 
 **What a rejecting path does with an intent body it has already received is decided in ADR-049
-(credential material at intent intake): the invariant is UDLM's; the mechanism and its rigor are
-delegated to policy and profile. ADR-049's catalogue of mechanisms — scan-before-persist, a
+(credential material at intent intake): the invariant is UDLM's; a policy and the profile decide the
+mechanism and its rigor. ADR-049's catalogue of mechanisms — scan-before-persist, a
 quarantine buffer, provider-side redaction, intake-time coercion to a reference — is informative,
 not a choice UDLM makes.**
 
@@ -278,7 +279,7 @@ The implementation prepares to dispatch to a provider
   │   scope.operations: [dispatch]
   │   scope.resource_types: [Machine.VM]
   │   entity_uuid: <entity_being_dispatched>
-  │   expires_at: <now + PT15M>  (max; profile-governed)
+  │   expires_at: <now + the profile's max_lifetime for this type (§12.1)>
   │
   ▼ Credential Provider issues scoped interaction credential
   │
@@ -422,12 +423,10 @@ Credential revoked:
   │   effective_at: <ISO 8601>
   │
   ▼ All subscribed components update local revocation cache
-  │   (cache TTL: PT1M standard; PT30S fsi/sovereign)
+  │   (cache TTL: the profile's revocation_check_frequency, §12.1)
   │
   ▼ Credential Provider notified to invalidate stored value
-  │   Provider must honor revocation within declared SLA:
-  │     standard/prod: PT5M
-  │     fsi/sovereign: PT1M
+  │   Provider must honor revocation within the profile's revocation_sla (§12.1)
   │
   ▼ Audit record written
       credential_uuid, revocation_trigger, revoked_by_actor, entity_uuid
@@ -475,7 +474,7 @@ Response 200:
       },
       "retrieval": {
         "endpoint": "/api/v1/credentials/<uuid>/value",
-        "auth_required": "step_up_mfa",    # none | bearer_token | step_up_mfa | mtls
+        "auth_required": "step_up_mfa",    # bearer_token | step_up_mfa | mtls
         "retrieval_count": 1,              # how many times value has been retrieved
         "last_retrieved_at": "<ISO 8601>"
       },
@@ -488,6 +487,9 @@ Response 200:
   ]
 }
 ```
+
+The value itself is served by the Credential Provider that holds it, at the record's
+`value_retrieval_endpoint`, never by the implementation (§3.1, `CPX-001`):
 
 ```
 GET /api/v1/credentials/{credential_uuid}/value
@@ -512,7 +514,7 @@ Response 403:  step_up_mfa required but not completed
 Response 410:  credential revoked or expired
 ```
 
-Every value retrieval is audited: `credential_uuid`, `actor_uuid`, `retrieved_at`, `retrieval_uuid`.
+The first value retrieval is always audited (`CPX-005`); a profile says whether later ones are. The audit record carries `credential_uuid`, `actor_uuid`, `retrieved_at`, `retrieval_uuid`.
 
 ---
 
@@ -667,7 +669,9 @@ credential_capability:        # declared on any provider that issues credentials
   max_assurance: aal3         # NIST 800-63B AAL (§12.2)
   attestation:
     level: hardware_attested  # self_asserted | vendor_attested | independently_verified | accredited | hardware_attested
-    fips_140_level: 3
+    fips_140_level: 3         # 0=none, 1, 2, or 3 — FIPS 140-3 validation level
+                              # (140-2 module certificates accepted during transition);
+                              # ONE field name across the substrate: fips_140_level
 
   # Credential types this provider can issue
   credential_types:
@@ -690,9 +694,6 @@ credential_capability:        # declared on any provider that issues credentials
 
   # Security properties
   hsm_backed: false           # true if all keys are HSM-protected
-  fips_140_level: 0           # 0=none, 1, 2, or 3 — FIPS 140-3 validation level
-                              # (140-2 module certificates accepted during transition);
-                              # ONE field name across the substrate: fips_140_level
   dynamic_secrets: true       # can generate credentials on demand (not just store/retrieve)
 
   # Rotation capabilities
@@ -706,7 +707,7 @@ credential_capability:        # declared on any provider that issues credentials
     - actor_request
 
   # Revocation SLA (how quickly revocations take effect)
-  revocation_sla: PT5M        # standard; PT1M for fsi/sovereign
+  revocation_sla: PT5M        # must meet the active profile's revocation_sla (§12.1)
 
   # Endpoints (all relative to provider base URL)
   endpoints:
@@ -777,9 +778,9 @@ credential_capability:
 A credential issued but never retrieved within the declared threshold is a security signal — it
 may indicate a provisioning error, a failed delivery, or an abandoned resource. Idle detection
 opens an **idle-credential finding** (ADR-060 — open once, closed by citing the resolution:
-retrieval, revocation, or expiry). The retrieval count is **derived from the custody audit
-trail** (every retrieval is an audited event — §7), never a stored counter; the threshold comes
-from the profile (`credential_profile.idle_detection_threshold`).
+retrieval, revocation, or expiry). Whether a credential was ever retrieved is **derived from the
+custody audit trail** (the first retrieval is always audited, `CPX-005`), never a stored counter;
+the threshold comes from the profile (`credential_profile.idle_detection_threshold`).
 
 When an idle alert fires:
 - Platform admin notified: "Credential {uuid} for entity {entity_uuid} has not been retrieved in {N} hours"
@@ -791,7 +792,7 @@ Substrate invariant: idle detection is required in ALL profiles. The threshold a
 
 ---
 
-## 12. Registration + Profile-Governed Configuration Vocabulary
+## 12. Profile-Governed Configuration Vocabulary
 
 Every credential security dimension is controlled by the active profile. This is the substrate-defined configuration vocabulary. Specific values within each dimension MAY vary per implementation; the dimensions themselves are normative.
 
@@ -1028,10 +1029,10 @@ credential_provider_registration:
 
 ---
 
-## 14. UDLM System Policies
+## 14. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `CPX-001` | Credential values are never stored in the implementation's data model, artifact stores, Realized State Store, or Audit Store. Only credential metadata (UUID, type, scope, expiry, status) is stored. |
 | `CPX-002` | Every interaction with a provider must present a scoped, short-lived `control_plane_interaction` credential. A provider that receives an interaction without a valid scoped credential MUST reject it with `403 Forbidden`. |
 | `CPX-003` | Credential revocation must propagate within the declared `revocation_sla`, and a revoked credential must be detectable at each use. Components must refresh their revocation cache no less frequently than the profile-governed cache TTL (PT1M standard; PT30S fsi/sovereign). |
