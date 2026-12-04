@@ -20,7 +20,7 @@ record envelope below is illustrative.
 ```yaml
 record_type: catalog_item
 uuid: 3f6f6d2e-9c07-4c8b-b7a4-1f2d9f6f6a01
-conforms_to: udlm/0.1
+conforms_to: udlm/1.0
 tenant_uuid: 7c1e4b2a-5d3f-4e6a-9b8c-2f1a3d5e7b90
 handle: cexample/game-server-workload
 version: 0.1.0
@@ -31,7 +31,7 @@ description: >-
 constituents:
   - component_id: dmz_address
     resource_type: IPAddress
-    type_version: 0.6.1
+    type_version: 0.14.2
     provided_by: self
     failure_effect: required
     spec_defaults:
@@ -40,7 +40,7 @@ constituents:
 
   - component_id: game_vm
     resource_type: Machine.VM
-    type_version: 0.6.3
+    type_version: 2.8.0
     provided_by: self
     failure_effect: required
     depends_on: [dmz_address]
@@ -52,18 +52,21 @@ constituents:
                                             # current server image — deferred resolution, no
                                             # runtime directory-listing discovery
       disks:
-        - size: 128GB
-          storage_class: cexample/host-default   # tier intent, not a filesystem path; the
+        - name: root
+          size: 128GB
+          storage_tier: cexample/host-default    # tier intent, not a filesystem path; the
                                                  # migrate-to-SSD-later becomes a spec edit
       networks:
         - name: eth0
           network_ref: cexample/dmz-segment      # host holds no address on this segment —
                                                  # only the VM's dmz_address lives there
       run_state: { desired_state: running }
+      authorized_keys:                           # day-0 management access: one SSH public key
+        - public_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyForIllustrationOnly admin@example
 
   - component_id: workload_dns
     resource_type: DNSZone
-    type_version: 0.3.2
+    type_version: 0.7.2
     provided_by: external            # DNS is fulfilled by the directory/DNS provider,
                                      # not the VM provider registering this item
     failure_effect: partial
@@ -81,7 +84,7 @@ constituents:
 
   - component_id: grow_rootfs
     resource_type: Job
-    type_version: 0.4.2
+    type_version: 1.2.12
     provided_by: self
     failure_effect: optional
     depends_on: [game_vm]
@@ -95,19 +98,19 @@ constituents:
 
 | Playbook | Intent |
 |---|---|
-| DNS play hand-authors A+PTR with the address repeated as a literal — drift is one edit away | `workload-dns` **binds** to `game-vm`'s declared `primary_ip` output; the record cannot disagree with the realized address |
+| DNS play hand-authors A+PTR with the address repeated as a literal — drift is one edit away | `workload_dns` **binds** to `game_vm`'s declared `primary_ip` output; the record cannot disagree with the realized address |
 | Image discovered at runtime by fetching and grepping the release directory (respins rename the file) | the `os_image` reference resolves at realization — the vocabulary entry owns "current", the intent stays stable |
-| Disk placed by literal filesystem path, with a comment noting the intended future migration | `storage_class` carries the tier intent; the migration is a one-line spec edit with version history |
+| Disk placed by literal filesystem path, with a comment noting the intended future migration | `storage_tier` carries the tier intent; the migration is a one-line spec edit with version history |
 
 Provider mechanics in the playbook — hypervisor package install, bridge/VLAN plumbing on the
 host, image download, guest customization, the create command — are exactly the implementation a
 VM provider owns. The host-side segment plumbing is modeled once (the host's bridge and bond
-as `NetworkInterface` records with `parent_device`), not re-created per workload.
+as `NetworkInterface` records that name their members in `lower_layer`), not re-created per workload.
 
 ## What the source playbook exposed as model gaps
 
-Probing this playbook against the registry surfaced four intent elements the model cannot yet
+Probing this playbook against the registry surfaced three intent elements the model cannot yet
 carry, each filed for a ruling rather than silently dropped. They are a vCPU hot-resize ceiling
-(`vcpus 8, max 16`), CPU passthrough mode, day-0 management-access bootstrap (an injected SSH
-key), and thin-provisioning intent for the disk. The example above expresses everything else;
-those four ride their issues.
+(`vcpus 8, max 16`), CPU passthrough mode, and thin-provisioning intent for the disk. The example
+above expresses everything else, including the injected SSH key (`authorized_keys`); those three
+ride their issues.
