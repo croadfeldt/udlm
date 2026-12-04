@@ -106,8 +106,7 @@ Every allocation entity carries an `allocated_from` relationship to its source p
 
 ```yaml
 # illustrative: shape of the record, not schema-checked
-relationship:
-  relationship_uuid: <uuid>
+relationship:                      # an edge has no uuid of its own (entity-relationships §2)
   type: allocated_from
   source_entity_uuid: <uuid>       # the allocation (e.g., IPAddress 198.51.100.45/32)
   target_entity_uuid: <uuid>       # the pool (e.g., IPAddressPool 198.51.100.0/24)
@@ -117,9 +116,7 @@ relationship:
     allocation_size: "1/32"        # what was carved from the pool
     allocated_at: <ISO 8601>
     allocated_by_actor_uuid: <uuid>
-    allocation_metadata:
-      pool_capacity_before: 254
-      pool_capacity_after: 253
+    # the pool's capacity is derived from its active allocations, never stored
 ```
 
 **Decommission behavior:** When the consumer decommissions their allocation entity, the control plane dispatches a decommission payload to the provider. The provider releases the specific allocated resource back to the pool. The pool's available capacity increases. The AllocationRecord relationship is terminated. The allocation entity enters DECOMMISSIONED state. The pool entity is unaffected.
@@ -155,12 +152,9 @@ resource_type_spec:
   ownership_model: shareable
   # A single VLAN entity exists; consumers attach to it via relationships
   # Consumers do not receive their own VLAN entity
-  decommission_policy:
-    defer_while_active_stakes: true
-    minimum_stake_count: 0       # can decommission when all stakes released
-    # Some resources may require minimum_stake_count: 1
-    # e.g., a DNS Zone that should never be empty
 ```
+
+A lifecycle policy sets the minimum count of active edges at which decommission proceeds. With no policy, the minimum is zero (REL-015, entity-relationships §8).
 
 **Stake relationship:**
 ```yaml
@@ -189,7 +183,7 @@ relationship:
 
 ## 3. Hybrid Case — Allocation from a Shareable Pool
 
-Some resources combine both patterns. A Subnet Pool is an allocatable pool. Each allocation (a specific /28) is owned by the consumer. But the /28 has a stake relationship to the parent /16 (which is shareable — owned by the network team, referenced by all subnets).
+Some resources combine both patterns. A Subnet Pool is an allocatable pool. Each allocation (a specific /26) is owned by the consumer. But the /26 has a stake relationship to its parent /25 (which is shareable — owned by the network team, referenced by all subnets).
 
 ```
 NetworkOps Tenant owns: SupernetPool 203.0.113.0/24 (allocatable pool)
@@ -213,7 +207,7 @@ The consumer-facing 203.0.113.128/26 is an allocation — AppTeam owns it. The p
 | Pattern | Consumer Gets | Consumer Owns | New Entity Created | Lifecycle Governed By | Cost Attribution |
 |---------|--------------|--------------|-------------------|----------------------|-----------------|
 | **Whole Allocation** | The entire resource | Yes, outright | Yes (same type) | Consumer Tenant | Consumer Tenant |
-| **Allocation** | A carved sub-resource | Yes, the allocation | Yes (sub-type) | Consumer Tenant | Consumer Tenant |
+| **Allocation** | A carved sub-resource | Yes, the allocation | Yes (the pool's `allocation_produces_type`) | Consumer Tenant | Consumer Tenant |
 | **Shareable** | A stake/relationship | No — stake only | No new entity | Resource Owner Tenant | Resource Owner Tenant (shared cost attribution possible via policy) |
 
 ---
