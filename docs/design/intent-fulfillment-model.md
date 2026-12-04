@@ -125,7 +125,7 @@ Three readings fall straight out of it:
   control.
 - **Soft collapses the dependent's fate.** A soft edge never blocks, so the dependent converges
   degraded across all six soft cells; only the soft target's own fate moves, and it moves as an
-  ordinary operational member. Six more cells are derivations for that reason.
+  ordinary operational member. Two more cells are derivations for that reason.
 - **The two must-reject cases are surface-column constraints, not cells.** UC-008
   (`surface-names-root`) and UC-009 (`surfacing-mandatory`) do not occupy a single cell. They
   assert what the **consumer surface** column must contain in *every* cell: a warning (transient)
@@ -191,7 +191,9 @@ the decision stay in step:
   second edge family. `nature` is the only new field in the portable model.
 - **The convergence-status set** → the **seven values confirmed and complete**, computed as a
   **derived projection (never stored)** per ADR-048; `cancelled` and `dependency_cancelled` stay
-  **distinct** (different provenance; the root must be nameable).
+  **distinct** (different provenance; the root must be nameable). Since then rule DEP-017 records
+  four of them on the record: `blocked_transient`, `blocked_permanent`, `refused` and
+  `dependency_cancelled` are a closed family of `status.conditions[].type`.
 - **The surfacing contract** → a warning (transient) / refusal-with-resolution (permanent) MUST
   carry the **root** dependency, the **chain**, the blocking **nature**, the **verdict**, and — for
   a refusal — the **resolution**. Naming only the immediate member is insufficient; a silent field
@@ -208,4 +210,4 @@ the decision stay in step:
 | Reservation-not-activation | ADR-011 (validate-and-reserve) |
 | Edge model (`strength`, `edge_type`) | `docs/spec/foundations/service-dependencies.md`, ADR-027 |
 | Degraded / partial delivery | `docs/spec/contracts/provider-contract.md` (`DEGRADED`, `partial_delivery`) |
-| The nature field + statuses + windows | [ADR-052](../adr/ADR-052-intent-fulfillment-dependency-nature.md) (ruled; JSON-Schema shape follows as an implementing PR) |
+| The nature field + statuses + windows | [ADR-052](../adr/ADR-052-intent-fulfillment-dependency-nature.md) (ruled; the four blocked and refused statuses are condition types in `registry/state-record.schema.json`; `nature` is in no schema yet) |
