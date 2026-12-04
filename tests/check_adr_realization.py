@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A decision declares where it is realized (ADR-REAL-001/002).
+"""A decision declares where it is realized (ADR-REAL-001..005).
 
 **`Realized by` is a local extension, not part of the standard.** Nygard's ADR model — which MADR
 and most variants keep — puts only the DECISION's standing in `Status`: proposed, accepted,
@@ -45,8 +45,7 @@ implementation separate again and this rule is revisited — that is a decision,
                 enforced it: the identity gate covers records carrying a `record_type`, and a
                 markdown ADR carries none. A decision record exists to say what was decided AT THE
                 TIME, including where that turned out to be wrong; editing an accepted one destroys
-                the only thing it was keeping. Exposure is one record today and grows with every
-                ratification, so this lands before the #217 pass rather than after.
+                the only thing it was keeping.
                 A REFERENCE QUALIFIER IS NOT A REWRITE. Adding `DCM `/`DAV ` in front of an
                 `ADR-NNN` already in the text does not change what was decided — it makes an
                 existing pointer land on the record it always meant, in a repo where both projects
@@ -238,7 +237,7 @@ def main():
     print(f"adr realization: {len(RECORDS)} decision record(s) — "
           + ", ".join(f"{v} {k}" for k, v in sorted(quad.items())))
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  ✗ {m}")
     if fails or st:

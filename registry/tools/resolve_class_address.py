@@ -14,14 +14,14 @@ and what query, impact, and RBAC scope against. One resolver, both notations.
 
   resolve(address) -> {"address", "url", "authority", "via_class", "owning_class", "scope",
                        "element", "schema", "inherited": bool}   (raises KeyError on unknown Class/element)
-  CLI:  resolve_class_address.py Machine.VM#cpu https://udlm.dev/class/Process/OSPatch#idempotency
+  CLI:  resolve_class_address.py Machine.VM#cpu https://udlm.dev/class/Automation/OSPatch#idempotency
 
 Resolution rules:
 - The element is looked up from the addressed Class upward; the *nearest* declaring Class owns it
   (a descendant that refines an element owns the refined shape at its scope — Liskov guarantees it
   narrows, never contradicts).
 - `inherited` is true when the owning Class is an ancestor of the addressed Class (the common case:
-  `Machine.VM#cpu` is owned by the `Machine` Base Class).
+  `Machine.VM#disks` is owned by the `Machine` Base Class).
 - An element the addressed Class cannot see (declared on neither it nor an ancestor) is a KeyError —
   the same dangling-reference discipline data references use (invalid edges resolve deterministically).
 """

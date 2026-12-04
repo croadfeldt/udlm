@@ -131,7 +131,7 @@ def main():
     print(f"precedence ladders: {scanned} document(s), {seqs} ordering sequence(s) checked "
           f"against the two declared axes")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  ✗ {m}")
     if fails or st:

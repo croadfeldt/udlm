@@ -42,7 +42,7 @@ NAMES = {
     "python3 tests/check_class_groups.py": "a class is filed under usage groups like hard links (CLS-010/011)",
     "python3 tests/check_status_claims.py": "a completion claim cites an artifact that exists (STA-001)",
     "python3 tests/check_seal_facets.py": "seal facets are OpenLineage facets; the admission rule is structural (SEAL-001..004)",
-    "python3 tests/check_adr_realization.py": "a decision says where it is realized; Accepted requires it (ADR-REAL-001..003)",
+    "python3 tests/check_adr_realization.py": "a decision says where it is realized; Accepted requires it (ADR-REAL-001..005)",
     "python3 tests/check_portable_values.py": "no new free-string selectable value (PVD-001)",
     "python3 tests/check_retired_enum_values.py": "no schema offers a retired name (TERM-002)",
     "python3 tests/check_spec_change_narration.py": "the spec says what the model is, not what it was (NARR-001)",

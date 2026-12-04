@@ -13,7 +13,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --only) only="${2:-}"; shift 2 ;;
     --only=*) only="${1#--only=}"; shift ;;
-    -h|--help) sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     *) base="$1"; shift ;;
   esac
 done
@@ -24,12 +24,12 @@ run() { # run "name" hard|soft cmd...
   elif [ "$kind" = soft ]; then printf '  \033[33m!\033[0m %s (report-only)\n' "$name"; warn=$((warn+1))
   else printf '  \033[31m✗ %s\033[0m\n' "$name"; echo "$out" | tail -6 | sed 's/^/      /'; fail=$((fail+1)); fi
 }
-# UNTRACKED FILES ARE INVISIBLE TO EIGHT GATES. check_terminology, check_links,
+# Untracked files are invisible to nine gates. check_terminology, check_links,
 # check_duplicate_yaml_keys, check_model_vocabulary, check_precedence_ladders,
-# check_tier_state_conflation, check_estate_tokens and check_session_narration all enumerate work
-# with `git ls-files`, so a file that has never been committed is not scanned. Signoff runs BEFORE
-# the commit, so a new file passes here and fails in CI — which happened twice before this warning
-# existed, both times on a gate's own docstring.
+# check_tier_state_conflation, check_estate_tokens, check_session_narration and
+# check_spec_change_narration all enumerate work with `git ls-files`, so a file that has never been
+# committed is not scanned. Signoff runs BEFORE the commit, so a new file passes here and fails in
+# CI — which happened twice before this warning existed, both times on a gate's own docstring.
 #
 # `git add -N` registers intent to add: the path becomes visible to ls-files while its content stays
 # unstaged, so the gates below see new files without this script staging anything.

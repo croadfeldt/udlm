@@ -5,9 +5,9 @@ The index is checked in rather than fetched at gate time, so CI stays offline an
 cannot turn into a red build. That makes it a snapshot, and a snapshot goes stale — run this when
 the control plane adds an ADR.
 
-Needs `gh` authenticated against croadfeldt/dcm. Prints the diff rather than applying it silently:
-a number LEAVING the index means UDLM citations to it are now dangling, which is a finding, not a
-routine update.
+Needs `gh` authenticated against croadfeldt/dcm. Prints the diff before it rewrites
+tests/dcm-adr-index.yaml: a number LEAVING the index means UDLM citations to it are now dangling,
+which is a finding, not a routine update.
 """
 import json
 import os

@@ -22,10 +22,8 @@ organisation's opinion shipped to every consumer of a portable type.
 A **provider** class is exempt by design: a provider IS an opinionated implementation, and declaring
 what it does when unasked is its job.
 
-BASELINE: the 46 sites present at landing are listed in tests/no_shipped_defaults_baseline.txt and
-burn down separately — removing them touches 27 class files and is its own reviewable change. The
-baseline only SHRINKS: a removed default that reappears fails, and a baseline line whose default is
-gone must be deleted or the gate fails. New classes get no grace.
+BASELINE: tests/no_shipped_defaults_baseline.txt is empty and stays empty. A line there whose
+default is gone fails the gate. New classes get no grace.
 
 Exit 0 = no un-baselined default; 1 = at least one.
 """

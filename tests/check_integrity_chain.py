@@ -118,7 +118,7 @@ def main():
 
     print(f"integrity chains: {len(found)} record(s) declare a chain")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  ✗ {m}")
     if fails or st:

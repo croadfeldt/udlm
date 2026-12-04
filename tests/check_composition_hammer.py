@@ -21,7 +21,7 @@ that MUST pass clean. No fixtures on disk; deterministic only.
 Also emitted (informational, never fails): the types with ZERO declared outputs — nothing
 can ever bind to them, the thin-outputs surface of the registry.
 
-Exit non-zero on any adversarial graph accepted or any legal graph rejected. Wire into CI.
+Exit non-zero on any adversarial graph accepted or any legal graph rejected.
 """
 import importlib.util
 import pathlib

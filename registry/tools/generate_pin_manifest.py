@@ -9,7 +9,7 @@ bytes and a `thing@sha256:<hex>` pin verifies them. The manifest is **append-onl
 recomputed digest that disagrees with a recorded row, which makes this file the mechanical
 republication detector behind the publish law (identity-integrity gate rule R2). Rows are
 keyed by handle, not path, so they survive file renames; a handle that leaves the tree keeps
-its rows (stranded entries are a declared follow-up, never silently dropped).
+its rows (a stranded entry is kept and marked `stranded: true`, never dropped).
 
     python3 registry/tools/generate_pin_manifest.py            # regenerate (append-only)
     python3 registry/tools/generate_pin_manifest.py --check    # CI: current + append-only vs base
@@ -132,7 +132,7 @@ def jcs_bytes(value):
 
 
 # Fields excluded from the identity digest (ADR-051 §"what identity covers"): a spec's identity is
-# its NORMATIVE bytes. Two documentation surfaces are non-normative and excluded, so refreshing them
+# its NORMATIVE bytes. Three documentation surfaces are non-normative and excluded, so refreshing them
 # never revs a spec's identity or forces a version bump:
 #   - `coverage` (top level): the UCs / examples / flows that exercise the spec (ADR-054-adjacent);
 #     the corpus grows over the spec's life.

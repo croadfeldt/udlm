@@ -10,7 +10,7 @@ where every data reference failed to resolve.
 
 Three things made it survive:
 
-  - **ADR-054 is the one `Accepted` record**, so it is the highest-authority statement in the repo.
+  - **ADR-054 is an `Accepted` record**, so a false claim in it carries authority.
   - The record **contradicted itself**: its own header said the retirement was gated on ADR-058.
     Only the body claimed it done. Nothing compares a header to a body.
   - The rule-ID single-source gate reads a rule as defined in one file and passes; an ADR and a
@@ -216,7 +216,7 @@ def main():
     print(f"model-state claims: {claims_seen} present-tense claim(s) checked against the registry "
           f"schemas")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  {'✗ ' if m.startswith('RET') else '   '}{m}")
     if fails or st:

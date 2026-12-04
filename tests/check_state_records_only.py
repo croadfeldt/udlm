@@ -17,7 +17,7 @@ a folded record cannot be authored again without CI saying so.
            `record_type` — outside the allowed view. A per-state record says which state it is.
 
 Scans registry/examples/** (must-reject cases included — their nested `record` is what a gate is
-handed, and a folded case would teach the wrong shape), registry/instances/**, and the root
+handed, and a folded case would teach the wrong shape), and the root
 `examples` of every registry meta-schema except entity-view's. Exit 0 = clean; 1 = a folded record
 exists. Self-tests a synthetic folded record so a gate that cannot fail proves nothing.
 """

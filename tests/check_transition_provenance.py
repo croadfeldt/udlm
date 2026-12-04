@@ -16,7 +16,7 @@ and the per-field provenance on each, held to one rule (audit-provenance-observa
            in the shipped record sets.
 
 Leaf paths are dot paths; an array of objects is indexed (`networks[0].network_ref`); an array of
-scalars is one leaf. Scans registry/examples/** and registry/instances/** (must-reject fixtures
+scalars is one leaf. Scans registry/examples/** (must-reject fixtures
 skipped; their nested `record` is judged by its own gate). Known debt in shipped examples lives in
 tests/transition_provenance_baseline.txt, which only shrinks: a baselined line that stops failing
 is reported stale until removed, and a new failure is never added there.

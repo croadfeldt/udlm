@@ -100,7 +100,7 @@ def main():
 
     print(f"spec change narration: registry schemas + docs/spec scanned; {len(found)} finding(s)")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for rel, n, frag, line in found:
         print(f"  ✗ NARR-001 {rel}:{n} — {frag!r}")
         print(f"      {line}")

@@ -6,13 +6,16 @@ plus every ancestor's, merged under `spec.properties`; `required` is the set of 
 elements; a `compilation_provenance` block records the source Classes + versions + this generator's
 version (ADR-045 §7), so `--check` verifies the committed artifact by faithful recompilation.
 
-Output: registry/generated/<Type>.json — validated against resource-type-spec.schema.json
-in-process (so a compiled spec is provably a conformant flat spec). validate.py does NOT rescan the
-generated dir (it would double-count identities); this generator is the authority on it.
+Output: registry/generated/<class name>.json, lower-case (Machine.VM -> machine.vm.json) — validated
+against resource-type-spec.schema.json in-process (so a compiled spec is provably a conformant flat
+spec). validate.py validates the generated directory too; this generator is what proves each file
+matches its class.
 
-  generate_class_specs.py            regenerate + write, print a summary
-  generate_class_specs.py --check    regenerate in-memory, diff against committed; nonzero on drift
-                                     or on an orphaned spec no class produces (GEN-003)
+  generate_class_specs.py              regenerate + write, print a summary
+  generate_class_specs.py --check      regenerate in-memory, diff against committed; nonzero on drift
+                                       or on an orphaned spec no class produces (GEN-003)
+  generate_class_specs.py --self-test  plant an orphaned spec in a copy of generated/; prove --check
+                                       refuses it and a regenerate removes it (GEN-003)
 """
 import glob
 import json
@@ -154,8 +157,8 @@ def compile_spec(cls, by_name):
 
 
 def _canonicalize_refs(node):
-    """Rewrite relative registry-schema $refs to their canonical https://udlm.dev/registry/ URL so the
-    compiled artifact is location-independent (authored specs sit two levels deep; generated/ sits one)."""
+    """Rewrite registry-schema $refs to the relative form `../<name>`, because generated/ sits one
+    level below registry/ (authored classes sit deeper)."""
     if isinstance(node, dict):
         ref = node.get("$ref")
         if isinstance(ref, str):
@@ -171,8 +174,8 @@ def _canonicalize_refs(node):
 
 def _standard_filename(resource_type):
     """naming-conventions: files are `category.type.<ext>` — lowercase, dot-joined, PascalCase
-    segments rendered kebab-case with acronym runs kept whole (VirtualMachine -> virtual-machine,
-    IPAddress -> ip-address, OSPatch -> os-patch, VM -> vm)."""
+    segments rendered kebab-case, with an acronym run merged into the word it leads
+    (VirtualMachine -> virtual-machine, IPAddress -> ipaddress, OSPatch -> ospatch, VM -> vm)."""
     import re as _re
     def kebab(seg):
         # words (Upper+lower runs) separate with hyphens: VirtualMachine -> virtual-machine,

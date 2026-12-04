@@ -24,7 +24,7 @@ provider-capability taxonomy, which also had no gate and also forked.
 
 **What this deliberately does NOT check.** Whether an estate uses a given action, whether coverage is
 complete, or whether an actor may perform one (maintainer ruling 2026-08-11: UDLM carries the
-vocabulary and the format; policy and the implementation decide what is allowed). A gate asserting
+vocabulary and the format; a policy and the implementation decide what is allowed). A gate asserting
 any of those would be UDLM deciding governance, which is the defect the depth caps and the profile
 sets were removed for.
 

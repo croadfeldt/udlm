@@ -6,7 +6,7 @@ The entity view is the read model computed from an entity's per-state records
 each state into the shape registry/entity-view.schema.json describes. Nothing stores the view, so
 nothing validated it — and a record field the view carries but the view schema does not declare
 (a reference head, say) surfaced first in a consumer's parity test, not here. This gate folds
-every entity whose records ship under registry/examples/ and registry/instances/ and validates the
+every entity whose records ship under registry/examples/ and validates the
 result against the view schema.
 
   EVW-001  the view built from an entity's shipped records validates against entity-view.schema.json.

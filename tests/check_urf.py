@@ -11,7 +11,7 @@ registry content for URF-typed fields and validates each.
     URF-012 `=match=` takes a quoted I-Regexp (RFC 9485) pattern; anything looser is refused
     URF-013 a filter expression carries the query axis alone: no path, operational term or virtual field
   SCAN — every string under a schema field declared `format: udlm-ref-url` or
-    `udlm-filter-url` in registry classes/instances parses as a STORED form; one declared
+    `udlm-filter-url` in the registry classes parses as a STORED form; one declared
     `udlm-filter-expr` parses as an expression alone (URF-013).
 
 Exit non-zero on any self-test failure or scan violation.
