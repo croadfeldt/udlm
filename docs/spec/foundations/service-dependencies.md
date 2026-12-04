@@ -386,6 +386,20 @@ Three things are outside the walk on purpose, and an answer keeps each of them a
   `document_digest` still matches its store (row 170). The answer also states the currency of what
   it read: the oldest observation it relied on, and when the advisory data was last refreshed.
 
+**The cluster members walk** answers which machines make up a cluster. No record stores that list
+(DRV-001, row 188); a `member` is a record that belongs to the one the walk started from. This table
+restates the registry:
+
+| Step | From | To | How it is read | The record reached is |
+|---|---|---|---|---|
+| `control_plane` | `KubernetesCluster` | `Machine` | `control_plane` | member |
+| `pools` | `KubernetesCluster` | `KubernetesNodePool` | `cluster`, in reverse | evidence |
+| `workers` | `KubernetesNodePool` | `Machine` | `node_pool`, in reverse | member |
+
+Each edge sits on its dependent ([entity-relationships](entity-relationships.md) §2.1). The cluster
+needs its control-plane machines. A worker needs the cluster its pool is inside, and its edge also
+says which pool it joined. A machine declares one edge or the other: both are a cycle.
+
 ---
 
 ## 7. Dependency Payload Passing

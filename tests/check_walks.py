@@ -22,7 +22,8 @@ What it refuses:
   identifier    an identifier_join's criteria are not applicability criteria, or it compares a
                 basis the criteria do not offer, or an identifier field is not a string
   key scheme    target_key_scheme is not a correlation_ids scheme
-  answer        a walk yields no affected record, or a service step does not read from one
+  answer        a walk yields no affected or member record, or a service step does not read from an
+                affected one
 
 Usage: check_walks.py            judge registry/walks.yaml
        check_walks.py --self-test  break the walk in each of the ways above and require a refusal
@@ -182,6 +183,7 @@ def judge(registry, specs, schemes, validate_shape=True):
             fails.append(f"class: {tag} starts from {walk['start']!r}, which is not a registered class")
         reached = [walk["start"]]          # classes a step may read from
         affected = []                      # classes some step yields as affected
+        answered = False                   # some step yields an answer: an affected or a member record
         step_names = [s["step"] for s in walk["steps"]]
         for name in sorted({n for n in step_names if step_names.count(n) > 1}):
             fails.append(f"shape: {tag} declares step {name!r} twice")
@@ -210,6 +212,8 @@ def judge(registry, specs, schemes, validate_shape=True):
             reached += step["to"]
             if step["yields"] == "affected":
                 affected += step["to"]
+            if step["yields"] in ("affected", "member"):
+                answered = True
 
         for (holder, relation), reached_targets in sorted(forward.items()):
             declared = [r["target"] for r in specs[holder].get("relationships") or []
@@ -218,8 +222,8 @@ def judge(registry, specs, schemes, validate_shape=True):
                 if not any(overlap(target, c) for c in reached_targets):
                     fails.append(f"relationship: {tag} follows {holder}.{relation} but no step reaches its "
                                  f"declared target {target!r}; add it to a step or the walk misses that class")
-        if not affected:
-            fails.append(f"answer: {tag} yields no affected record, so it has no affected set")
+        if not answered:
+            fails.append(f"answer: {tag} yields no affected or member record, so it has no answer")
     return fails
 
 
@@ -418,6 +422,11 @@ def self_test(registry, specs, schemes):
             if s["yields"] == "affected":
                 s["yields"] = "evidence"
 
+    def no_member_step(reg, sp):
+        for s in next(w for w in reg["walks"] if w["walk"] == "cluster_members")["steps"]:
+            if s["yields"] == "member":
+                s["yields"] = "evidence"
+
     def service_not_from_affected(reg, sp):
         step(reg, "containers")["yields"] = "evidence"
 
@@ -434,6 +443,7 @@ def self_test(registry, specs, schemes):
              identifier_criteria_missing, identifier_criteria_not_criteria, identifier_field_missing,
              identifier_basis_not_offered,
              reference_field_missing, field_is_not_a_reference, unknown_key_scheme, no_affected_step,
+             no_member_step,
              service_not_from_affected, bad_shape, duplicate_step]
     bad = 0
     clean = judge(registry, specs, schemes)

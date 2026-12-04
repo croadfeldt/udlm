@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/2.0.9
+$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/2.1.0
 conforms_to: udlm/1.0
 uuid: 3909934c-4b06-48ae-9431-a19083e59a6c
 record_type: class
 class: base
 resource_type: KubernetesCluster
 short_name: K8sCluster
-version: 2.0.9
+version: 2.1.0
 family: Resource
 status: active
 filed_under:
@@ -84,6 +84,14 @@ relationships:
     description: 'Imported/adopted into a hub''s fleet (OCM ManagedCluster semantics): managed, not contained —
       strength soft because an imported cluster survives hub loss (degrade-don''t-break). Mutually exclusive with
       the contained_by hub edge per cluster-hub pair; unnamed per ADR-043 — the typed target is the context.'
+  - edge_type: depends_on
+    target: Machine
+    name: control_plane
+    cardinality: 0..n
+    description: 'Declared on the cluster: a machine that runs its control plane. The cluster stops working
+      without it, and the machine exists before the cluster, so the cluster is the dependent
+      (entity-relationships §2.1). A worker is not listed here: it declares its `node_pool`. Absent where the
+      provider hosts the control plane.'
 adopts:
   - standard: Kubernetes
     version: v1
