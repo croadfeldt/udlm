@@ -2,7 +2,7 @@
 
 **What this settles.** The normative contract for how a request payload is assembled from
 layers: the merge rules, the provenance obligation, record identity and status (§4b), and the
-`LAY-00x` system policies an implementer must satisfy. Worked examples, the assembly
+`LAY` rules an implementer must satisfy. Worked examples, the assembly
 diagram at scale, and the resolved-questions log live in the non-normative
 [Layering Annex](layering-and-versioning-annex.md), which adds no requirements.
 
@@ -24,6 +24,9 @@ merge may do.
 
 → **§1a** shows the whole mechanism on one field (the fastest way in); **§6** is the
 step-by-step assembly (its diagram is in the annex).
+
+Sections 7, 11 and 13 and the resolved-questions log (§14) are in the annex. The section numbers
+are kept so that existing citations hold.
 
 ---
 
@@ -147,9 +150,9 @@ Every layer:
 
 - Is **immutable once published** — changes produce a new version
 
-- Carries a **reference to its parent entity** (UUID and version)
+- Names the layers it extends (`extends`) and the record it replaces (`supersedes`)
 
-- Has an **origination timestamp**
+- Has an **origination timestamp**, held on the audit record of its submission (§4b.1), not on the layer
 
 - Can be **deprecated** following the universal deprecation model
 
@@ -168,7 +171,7 @@ Every layer type has a declared contributor type. The contributor determines wha
 | Core Layer | Platform Admin | platform | auto |
 | Intermediate / Customization Layer | Platform Admin, Consumer/Tenant | platform, tenant | per profile |
 | Service Layer | Platform Admin, Service Provider | provider | reviewed (standard+) |
-| Request Layer | Consumer/Tenant | tenant | auto (applied directly to request) |
+| Request Layer | Consumer/Tenant | tenant | none (a direct declaration; no PR review) |
 | Policy Layer | All contributor types | per contributor role | per profile + contributor type |
 
 The Request Layer is the only layer type that does not require a PR review — it is a consumer's direct field declarations on a specific request. All other layers flow through the GitOps PR model.
@@ -323,7 +326,7 @@ When both are present they must agree.
 - After assembly and policy processing, the enriched payload becomes the **Requested State**
 
 **Examples:**
-- Consumer requests a VM with `cpu_count: 8`, `ram_gb: 32`, `os: RHEL9`, `environment: production`
+- Consumer requests a VM with `cpu.count: 8`, `memory.size: 32Gi`, `guest_os.type: linux-server-9`
 - Consumer requests a firewall rule with source/target network and port
 
 ---
@@ -392,14 +395,14 @@ Layers are the source of truth for any enumerated choice a consumer makes when
 requesting a resource.
 
 **Scope:** Declared per layer type. A Reference Data Layer of type `os_image` is only
-valid as a constraint source for fields that declare `layer_type: os_image`. Reference
+valid as a constraint source for fields that reference `reference_data_type: os_image`. Reference
 Data Layers are not injected into the assembled request payload in the same way as other
 layers — they are resolved at catalog render time to produce the `allowed_values` list
 for a field constraint.
 
 **Ownership:** The team or authority responsible for governing that category of data.
 
-| Layer Type | Owning Authority | What it governs |
+| `reference_data_type` | Owning Authority | What it governs |
 |------------|-----------------|-----------------|
 | `location.*` | Data Center Operations | Where resources can be placed |
 | `os_image` | Platform Security / OS Team | Approved OS images and versions |
@@ -663,9 +666,9 @@ For Model B: chain reference + entity deltas → full provenance (lossless, immu
 For Model C: hot tier (full) OR warm tier (events) + cold tier (anchors prove integrity)
 For Model A: entity record alone is sufficient
 
-### 3a.5 System Policies
+### 3a.5 Rules — provenance and limits
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `LAY-007` | Field-level provenance model is configurable: full_inline, layer_chain_ref (deduplicated), tiered, or layer_chain_ref_tiered. Profile activates the appropriate Policy Group as default. Organizations override by replacing the active provenance group. Model B (layer_chain_ref) is the recommended default for standard+ profiles. |
 | `LAY-008` | Regardless of provenance model, full provenance must always be reconstructable from the combination of entity record, layer chain store, and Audit Store. The provenance model governs storage location and access pattern — not data availability. |
@@ -684,13 +687,13 @@ The **Layer Domain** is the precedence ladder layers share with policies
 (`common-elements.schema.json#/$defs/policy_domain`; `registry/layer.schema.json` `domain`). It
 declares ownership, storage location, and authorization scope.
 
-| Domain | Meaning | Authorization | Can Override |
+| Domain | Meaning | Authorization | Can lock a value for |
 |--------|---------|--------------|-------------|
-| `system` | Built-in layers that ship with the control plane | Maintainers only | Nothing above system |
+| `system` | Built-in layers that ship with the control plane | Maintainers only | platform, tenant, resource_type, entity |
 | `platform` | Platform team layers — apply across all Tenants | Platform team | tenant, resource_type, entity |
 | `tenant` | Tenant-specific layers — scoped to one Tenant | Tenant Admin | resource_type, entity within the Tenant |
 | `resource_type` | Layers scoped to one resource type (`resource_type` declared) | Type owner | entity |
-| `entity` | Layers scoped to one entity — the narrowest | Entity owner | Nothing above entity |
+| `entity` | Layers scoped to one entity — the narrowest | Entity owner | Nothing: no domain is below entity |
 
 Two rules order domains, and both hold at once. The specific domain wins for a value: an `entity`
 layer's value beats a `tenant` layer's. A higher domain locks a value by declaring it `immutable`
@@ -800,7 +803,7 @@ metadata:
 |---|---|
 | `priority` (value, label, category) | `precedence_class` and `precedence_order` |
 | `concern_tags`, `compatibility` (resource types, providers, profiles) | `covers`, one URF filter over the resources the layer may inject into |
-| `activation_condition` | `covers` and `applies_on`; conditions on request data belong to policy |
+| `activation_condition` | `covers` and `applies_on`; a condition on request data is for a policy to decide |
 | per-field `metadata.override` (`allow`, `constrained`, `immutable`), `locked_by_policy_uuid` | `limits` on the fields descendants may not leave, and `narrow_only` |
 | per-field `basis_for_value`, `provenance_note` | `limits[].reason`, and `metadata.notes` |
 | `usage` (description, applies or excludes when) | `description`, `covers`, `skip` |
@@ -877,8 +880,8 @@ version control, and the schemas enforce them.
 |---|---|---|
 | Identity | `uuid`, `handle` | The record's own top-level `uuid` and `handle` (ADR-051: the uuid is frozen identity). |
 | Version | `version` | The record's top-level `version`, under the publish law (`registry/VERSIONING.md`). |
-| In force or not | `status`, `status_detail` (deprecated, retired) | The record's top-level `status`. On a layer or policy it is an object: `state` (`active`, `deprecated`, `retired`) with `deprecation_date`, `sunset_date`, `replacement_uuid`, `deprecation_reason` and `migration_guidance`. On a class it is `status` plus a `deprecation` block. |
-| Drafting and review | `status: developing`, `status: proposed`, `shadow_execution` | Not a record state: `developing` and `proposed` are stages of the change before it merges (§4b.2), and shadow execution happens during review (§4b.3). |
+| In force or not | `status`, `status_detail` (deprecated, retired) | The record's top-level `status`. On a layer, a policy or a policy configuration it is an object: `state` (`active`, `deprecated`, `retired`) with `deprecation_date`, `sunset_date`, `replacement_uuid`, `deprecation_reason` and `migration_guidance`. On a policy or a policy configuration `state` may also be `proposed`. On a class it is `status` plus a `deprecation` block. |
+| Drafting and review | `status: developing`, `shadow_execution` | On a layer or a class, not a record state: `developing` and `proposed` are stages of the change before it merges (§4b.2). A policy or a policy configuration is stored as `proposed` and runs in shadow mode (§4b.3). |
 | Who did what | `created_by`, `created_at`, `created_via`, `modifications` | The audit record of each submission (`audit-record.schema.json`). |
 | What changed | `change_summary`, `pr_reference`, `version_before`/`version_after` | Version control history. A record carries no history of itself: a mutable record bumps its version, an immutable one is superseded by a new record. |
 | Who may author it | `contributed_by` | The `contributor` block (`contributor_type`, `review`) on records a contributor authors; the individual actor and reviewers are on the submission's audit record (federated-contribution-model §9). |
@@ -891,7 +894,7 @@ records (four-states §2.7).
 
 ### 4b.2 Record status and the authoring pipeline
 
-A record in the store is in exactly one of three states:
+A layer or a class in the store is in exactly one of three states:
 
 | State | Meaning | Applied? |
 |---|---|---|
@@ -902,20 +905,25 @@ A record in the store is in exactly one of three states:
 **Transitions:** `active` → `deprecated` (a replacement and sunset date are declared) → `retired`
 (the sunset date passes, or an administrator retires it). `retired` is terminal.
 
-Before a record is in the store, its change passes through two pipeline stages. They are stages of
-the change, never values of the record's `status`:
+A policy and a policy configuration have a fourth stored state, `proposed` (policy-contract §6). A
+`proposed` policy configuration runs in shadow mode on real traffic: its output is logged and never
+applied (POL-004). A `proposed` policy is provisional logic that only a `proposed` configuration
+may pin (POL-015).
+
+Before a layer or a class is in the store, its change passes through two pipeline stages. They are
+stages of the change, never values of the record's `status`:
 
 | Stage | Meaning |
 |---|---|
 | `developing` | Drafted on a branch. Used only by development pipelines. |
-| `proposed` | Under review: the CI pipeline validates it (§4c), reviewers approve it, and a policy change is shadow-run (§4b.3). |
+| `proposed` | Under review: the CI pipeline validates it (§4c) and reviewers approve it. |
 
-Merging makes the record `active`. A change that is abandoned never becomes a record. Where other
-documents say a contribution "enters proposed status", they mean this stage.
+Merging makes the layer or class `active`. A change that is abandoned never becomes a record. Where
+other documents say a layer or class contribution "enters proposed status", they mean this stage.
 
 ### 4b.3 Shadow execution for policies under review
 
-While a policy change is under review, the control plane runs it in **shadow mode** against real request traffic:
+A policy configuration whose `status.state` is `proposed` runs in **shadow mode** against real request traffic:
 
 - Executes alongside active policies on every relevant request
 
@@ -981,8 +989,8 @@ flowchart TD
     S5 -->|If conflict found| C2["Does the existing layer declare a higher precedence_order?<br/>→ Allowed, documented"]
     S5 -->|If conflict found| C3["Neither declares precedence_order?<br/>→ CONFLICT ERROR — PR blocked"]
     S5 -->|If conflict found| C4["Both declare equal precedence_order?<br/>→ CONFLICT ERROR — PR blocked"]
-    S5 -->|If conflict found| C5["Domain authority violation?<br/>→ CONFLICT ERROR — PR blocked"]
-    S5 -.->|Conflict notification| CN["Posted as PR comment with: conflicting layer UUID, handle, owner<br/>Both layer owners notified via notification_endpoint"]
+    S5 -->|If conflict found| C5["Sets a value a higher domain locked?<br/>→ CONFLICT ERROR — PR blocked"]
+    S5 -.->|Conflict notification| CN["Posted as PR comment with: conflicting layer UUID, handle, owner<br/>Both layer owners notified (§4b.4)"]
 
     S5 --> S6 --> S7
 ```
@@ -995,7 +1003,7 @@ flowchart TD
 | New layer has higher `precedence_order` than existing | Allowed — new layer wins | Documented in provenance. Warning posted if domain authority is unusual. |
 | Existing layer has higher `precedence_order` | Allowed — existing layer wins | New layer is a lower-precedence alternative. Documented. |
 | Both layers have equal `precedence_order` | CONFLICT ERROR | PR blocked. The order must be differentiated. |
-| New layer from lower domain overrides higher domain | CONFLICT ERROR | Domain authority violation. Platform cannot be overridden by a tenant layer. |
+| New layer from a lower domain sets a value a higher domain locked | CONFLICT ERROR | Domain authority violation. A tenant layer cannot change a value a platform layer locked. |
 | Precedence band suggests domain mismatch | WARNING | PR comment posted, not blocked. Merge allowed but reviewers are notified. |
 
 ### 4c.3 Pre-Validation of All Layers
@@ -1119,7 +1127,7 @@ Declares additional restrictions for a specific curated offering beyond the Reso
 **Level C — Policy Engine (runtime, within static bounds)**
 Applies override control at request processing time based on current organizational policies. Can only restrict within the bounds established by the Catalog Item (or Resource Type if no Catalog Item restriction exists). Higher-authority policy levels (Global) can grant expansion to trusted actors within their authority scope.
 
-**Inheritance Rule:** Override control can only be made more restrictive as it flows down the declaration hierarchy — Resource Type → Catalog Item → Runtime Policy. The sole exception is explicit trusted grants made by higher-authority actors (see Section 5a.6).
+**Inheritance Rule:** Override control can only be made more restrictive as it flows down the declaration hierarchy — Resource Type → Catalog Item → Runtime Policy. The sole exception is explicit trusted grants made by higher-authority actors (see §5a.5 and §5a.7).
 
 ---
 
@@ -1330,7 +1338,7 @@ During rehydration, the estate's declared **touch-trigger stance** decides which
 
 The original consumer intent is preserved unchanged in the Intent Store. The new realized state reflects current governance. Both are auditable and traceable.
 
-A `pinned` policy-version rehydration (Historical Exact or Historical Portable modes) deliberately replays historical policies — the provenance-until-explicit stance, a legal, recorded outcome of the estate's declared touch-trigger clause, not a platform exception. The RHY-001 substrate floor holds under every stance: tenancy, sovereignty, and cross-tenant authorizations always evaluate current (`docs/spec/foundations/four-states.md` §5.3).
+A `pinned` policy-version rehydration (the Historical mode, four-states §5.3) deliberately replays historical policies — the provenance-until-explicit stance, a legal, recorded outcome of the estate's declared touch-trigger clause, not a platform exception. The RHY-001 substrate floor holds under every stance: tenancy, sovereignty, and cross-tenant authorizations always evaluate current (`docs/spec/foundations/four-states.md` §5.3).
 
 ---
 
@@ -1569,8 +1577,8 @@ A layer in the store has one of the three record states of §4b.2. For layers sp
 | `deprecated` | Being phased out. Existing chains using it keep working; new chains should use the replacement. A deprecation warning is recorded in assembly provenance. The layer's `status` names the replacement, the reason, migration guidance and the sunset date. |
 | `retired` | Cannot be included in new layer chains. Realized entities that referenced it keep the reference for audit, but it cannot be used for new requests. |
 
-A layer change under review is not yet a layer: assembly never loads it. For a policy layer, the
-control plane shadow-runs the change while it is under review (§4b.3).
+A layer change under review is not yet a layer: assembly never loads it. For a policy layer, a
+`proposed` policy configuration is shadow-run (§4b.3).
 
 ---
 
@@ -1620,7 +1628,7 @@ fields:
       constraint_reason: "Platform capacity planning bounds"
 ```
 
-**Authority rule:** `immutable` prevents overrides only from *lower-authority domains*. A `platform` domain field marked `immutable` cannot be changed by `tenant`, `service`, `provider`, or `request` layers — but a `system` domain layer above it can still override it. Higher authority always wins.
+**Authority rule:** `immutable` locks a value against every domain below the one that declared it (§4.1). A `platform` lock cannot be changed by a `tenant`, `resource_type` or `entity` layer, or by a request. Without a lock, the more specific domain wins.
 
 **Compliance-class Validation Policy escalation:** A compliance-class Validation Policy at a higher authority level may additionally lock a field that a layer marked `allow` — this is the compliance escape hatch for mandates the layer author did not anticipate.
 
@@ -1659,7 +1667,7 @@ VM Size — CPU Count
 
 **API endpoint:** `GET /api/v1/catalog/items/{id}/schema` returns field schemas at the declared visibility level for the authenticated consumer's Tenant profile.
 
-Policy may override the profile default per field or resource type:
+A policy may override the profile default per field or resource type:
 ```yaml
 policy:
   type: transformation
@@ -1669,16 +1677,16 @@ policy:
     THEN set: constraint_visibility.level = full
 ```
 
-### 13a.3 System Policies — Override Control
+### 13a.3 Rules — override control
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `LAY-005` | Layer fields declare override intent as allow, constrained, or immutable. The Request Payload Processor enforces override declarations during assembly Step 3. immutable prevents overrides from lower-authority domains only — higher-domain layers may always override. Compliance-class Validation Policies may additionally lock allow or constrained fields at runtime. |
 | `LAY-006` | Constraint schemas on constrained fields are visible to consumers in the Service Catalog UI and Consumer API at a policy-governed disclosure level: full (constraint, bounds, reason, suggestions), summary (bounds only), or hidden (enforced but not displayed). Profile sets the default. Policy may override per field or resource type. |
 
-## 13b. Layer System Policies
+## 13b. Rules — layers
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `LAY-001` | Consumers may declare `layer_exclusions` in their request. Each exclusion must carry a human-readable reason recorded in provenance. Compliance-class Validation Policies may declare specific layers non-excludable. Excluded layers produce no fields in the assembled payload. |
 | `LAY-002` | Service Layers are independently versioned artifacts. Service Providers declare layer compatibility using semver constraints. Service Layer Cache entries carry the layer version and are invalidated when the registered version changes. |
@@ -1691,7 +1699,7 @@ policy:
 
 > The resolved open-questions log has moved to the non-normative
 > [Layering Annex](layering-and-versioning-annex.md) (“Open Questions”). All entries
-> are resolved; their outcomes are stated normatively in the `LAY-00x` policies.
+> are resolved; their outcomes are stated normatively in the `LAY` rules.
 
 ---
 
