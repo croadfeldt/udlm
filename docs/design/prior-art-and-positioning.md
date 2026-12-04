@@ -42,7 +42,7 @@ Prior art is already load-bearing in the model, just never collected in one plac
 | Class extension (Base/Type/Provider) | **TOSCA** `derived_from`, **OData** `BaseType`, **XSD** extension/restriction, **RDF/RDFS** `subClassOf`, DMTF **CIM** | ADR-038 |
 | Assembly / template tier | **TOSCA Service Template**, **OAM** Application (chosen over the vendor term "Blueprint") | ADR-033, ADR-034 |
 | Desired/observed seam | **K8s** spec/status, **Crossplane** XRD/Composition, **Terraform** `Computed`, **OAM** `output` — generalized to four states + strong typing | the retired registry design notes, ADR-016 |
-| Networking model | IETF **RFC 8343/8344**, **NMstate**, **NetBox**, **Redfish** (noted as converging → committed) | DCM ADR-023 |
+| Networking model | IETF **RFC 8343/8344**, **NMstate**, **NetBox**, **Redfish** (noted as converging → committed) | register row 023 (host networking as data: NMstate and RFC 8344) |
 | Versioning | **NIST OSCAL** two-axis, **CloudEvents** major.minor, **SCIM** additive-only, **Redfish** deprecation annotation | the retired registry design notes; `registry/VERSIONING.md` |
 | Adopt-by-reference mechanism | core-tenet **T5** ("adopt outward"), `adopts[]` / `adopted_standard_support`, the standards-adoption register (per-standard governing **Body**) | ADR-042, adopted-standards.md |
 | Cost | **FinOps FOCUS** (by reference) | cost-metering-linkage |
@@ -74,7 +74,7 @@ UDLM's peer set is the **Model** row (TOSCA is the match). Terraform is two laye
 | **Crossplane** | Engine (closest) | spec/status seam; Composition; immutable monotonic revisions | substrate-neutral (not K8s-bound); a *shared* catalog vs author-your-own Composition; four states; sovereignty/attestation | **map to; candidate control-plane backend** |
 | **Kubernetes CRD + operators** | Engine/Model | declarative desired-state + reconcile; enum/extensibility discipline; GC/finalizer semantics | cross-domain neutral semantics; not cluster-scoped; intent lifecycle | **borrow patterns; realize through** |
 | **OAM / KubeVela** | Model (app) | Application≈Template; `output` = typed realized | whole-estate scope (not just apps); sovereignty; four states | **map to (ADR-033)** |
-| **TOSCA v1.3 (OASIS)** | Model (closest) | node types, capability/requirement matching, `derived_from`, Service Template, relationship types | intent lifecycle + rehydration; sovereignty/attestation; data-first not orchestration-first; lighter ergonomics; live tooling | **map to; interop #54; candidate to extend** |
+| **TOSCA v2.0 (OASIS)** | Model (closest) | node types, capability/requirement matching, `derived_from`, Service Template, relationship types | intent lifecycle + rehydration; sovereignty/attestation; data-first not orchestration-first; lighter ergonomics; live tooling | **map to; interop #54; candidate to extend** |
 | **Config Connector / Cloud Control** | Realizer/Model | typed GVK + `target_field` refs; uniform CRUD-L | neutrality; intent portability | **borrow ref shape** |
 | **Open Service Broker + K8s Service Catalog** | Engine | async 202→poll | a cautionary tale (bolt-on catalog was retired) — informs "don't bolt a catalog on a runtime" | **avoid the anti-pattern** |
 | **Backstage catalog** | Model (inventory) | relations *derived from* declared validated fields (= our derive-don't-store) | intent + policy, not just inventory | **align (graph integrity)** |
@@ -88,7 +88,8 @@ Strip the adopted parts away and what remains — the thing no single neighbor, 
 union, gives you:
 
 1. **Intent as a portable, provider-independent contract with a four-state lifecycle**
-   (Intent → Requested → Realized, UUID-stable across destruction). TF/CFN/ARM couple desired
+   (Intent → Requested → Realized, with Discovered as what is observed; UUID-stable across
+   destruction). TF/CFN/ARM couple desired
    config to one provider; K8s/Crossplane have a two-state spec/status bound to a cluster. UDLM's
    intent is *not* a provider's config, so it can be re-realized elsewhere or **rehydrated from intent
    alone** after total loss (uc-10). This is the portability thesis, and it is the load-bearing claim.

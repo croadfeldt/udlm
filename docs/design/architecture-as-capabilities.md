@@ -93,7 +93,7 @@ A reference architecture is a composition whose parts are capabilities:
 ```yaml
 record_type: composition          # a Pattern: parts name capabilities, so the shape is still open
 handle: udlm/architecture/reference-control-plane
-state: PROPOSED
+state: proposed
 constituents:
   - component_id: assemble
     resource_type: Capability          # Knowledge — curated, never realized
