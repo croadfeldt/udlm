@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Every cited ADR resolves, or says whose it is (ADR-CITE-001).
+"""Every cited ADR resolves, or says whose it is (ADR-CITE-001..004).
 
-**Where this came from.** Piotr Kliczewski, reviewing the published spec:
+**Why this gate exists.** A reviewer of the published spec asked:
 
   *"I did not see tier registry being defined in UDLM, where can I find more information?"*
 
@@ -22,9 +22,14 @@ link, and it is why this checks QUALIFICATION rather than mere existence.
   ADR-CITE-001  every `ADR-NNN` cited outside docs/adr/ either resolves to a local ADR file, or is
                 qualified with the owning implementation (`DCM ADR-023`). An unqualified citation to
                 a number with no local file is refused.
+  ADR-CITE-002  a `DCM ADR-NNN` names a number the control plane has (tests/dcm-adr-index.yaml). A
+                missing or empty index is refused too: every qualified citation would pass unchecked.
+  ADR-CITE-003  every prose ADR file has a row in the register (docs/adr/register/, rendered into
+                docs/adr/README.md).
+  ADR-CITE-004  a citation names one owner. `UDLM DCM ADR-012` names two and is refused.
 
-**Ratchet.** Existing violations are the burn-down baseline and report as WARN; a new one fails. The
-debt cannot be cleared before anything else lands, and a gate that blocks everything gets disabled.
+**No baseline.** The gate reads `tests/adr-citation-baseline.yaml` only if it exists, and it does
+not. Every unresolvable citation fails.
 
 **Fix by qualifying, never by baselining.** Adding an entry to silence a new citation defeats the
 one thing this catches.
@@ -74,7 +79,7 @@ ROW = re.compile(r"^\|\s*(?:\[)?(\d{3})(?:\])?", re.M)
 def adr_files():
     """The ADR numbers that have a prose file. `ADR-038-scoped-...md`[4:7] -> '038'.
 
-    Numeric only. `ADR-<FAMILY>-NNN` (ADR-COS-001, ADR-PRO-002) is the instance-backed namespace the
+    Numeric only. `ADR-<FAMILY>-NNN` (ADR-COST-001, ADR-PROV-002) is the instance-backed namespace the
     register describes separately — it is indexed by family, not by this sequence."""
     return {n for n in (os.path.basename(p)[4:7]
                         for p in glob.glob(os.path.join(ADR_DIR, "ADR-*.md"))) if n.isdigit()}
@@ -95,12 +100,12 @@ def local_adrs():
     """Every ADR number this repo has decided — prose file OR register row.
 
     A ROW-ONLY RULING IS A RECORD, not a missing file. The register says so in its own opening: every
-    ruling gets a row, and a ruling earns prose "only when the why needs a page". 26 of the 65
-    rulings are row-only, with their normative content at a named home.
+    ruling gets a row, and a ruling earns prose "only when the why needs a page". Most rulings are
+    row-only, with their normative content at a named home.
 
-    Resolving against files alone made all 26 read as dangling, and that misreading has already cost
-    real damage: a sweep took "no local file" to mean "must be the control plane's" and qualified 69
-    citations into a repo that had never decided them. ADR-014 is the sharpest case — optionality
+    Resolving against files alone made every one of them read as dangling, and that misreading has
+    already cost real damage: a sweep took "no local file" to mean "must be the control plane's" and
+    qualified 69 citations into a repo that had never decided them. ADR-014 is the sharpest case — optionality
     with conformity is a row-only ruling HERE, and 28 citations were pointing at the control plane's
     tenancy ADR instead.
 
@@ -271,7 +276,7 @@ def main():
             print(f"  FAIL [ADR-CITE-002] {rel}:{ln} — cites `DCM ADR-{num}`, but the control "
                   f"plane's ADRs run 001-{hi} and have no {num}.")
             print(f"       The qualifier makes this read as resolved while it points at nothing. If "
-                  f"ADR-{num} is UDLM's own, drop `DCM ` — a missing local file belongs in #513.")
+                  f"ADR-{num} is UDLM's own, drop `DCM `, then add its register row if it has none.")
         new.extend(bad)
 
     # self-test: the qualification arm must actually discriminate, in both directions.

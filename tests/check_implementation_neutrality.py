@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The normative tier names no implementation (IMP-001) — the gate Piotr's review asked for.
+"""The normative tier names no implementation (IMP-001).
 
 **Where this came from.** Six times across three review PRs on dcm-project/udlm, one reviewer made the
 same structural objection and nothing in CI could see it:
@@ -10,8 +10,8 @@ same structural objection and nothing in CI could see it:
   *"we should not talk about how dcm implements udlm here"*
 
 The glossary already states the rule — *"UDLM is defined, validated, and used independently of any
-implementation. Where DCM or DAV are named, they are examples, never requirements"* — and 509 lines
-across 44 normative files name one anyway. A rule nothing checks is indistinguishable from a rule nobody
+implementation. Where DCM or DAV are named, they are examples, never requirements"* — and some
+normative lines name one anyway. A rule nothing checks is indistinguishable from a rule nobody
 wrote (DR-UDLM-002).
 
   IMP-001  a file in the normative tier — docs/spec/, docs/adr/, registry/ — does not name an
@@ -21,9 +21,10 @@ wrote (DR-UDLM-002).
            example". What is not legitimate is a normative sentence whose subject is an
            implementation, because a conformant peer that is not that implementation cannot read it.
 
-**Ratchet, not a wall.** 509 existing lines are the burn-down baseline and report as WARN. A NEW
-reference fails CI. The alternative — failing on all 509 — would mean either a 44-file sweep before
-anything else lands, or the gate being disabled the first time it blocked someone.
+**Ratchet, not a wall.** Existing lines are listed in tests/implementation-neutrality-baseline.yaml
+and report as WARN. A NEW reference fails CI. The alternative — failing on every existing line — would
+mean either a sweep of every file before anything else lands, or the gate being disabled the first
+time it blocked someone.
 
 **Why line-level and not file-level.** A file that legitimately names DCM once in a background note
 should not become blanket-exempt for the sentence somebody adds next month.
