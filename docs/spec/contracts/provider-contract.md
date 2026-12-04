@@ -33,7 +33,7 @@ The **base level** is the minimum a provider must implement for **a control plan
 2. **Required data** — the input schema it needs to realize/manage each target resource, so the control plane can collect intent and own the lifecycle.
 3. **Config-projection detail** — the provider supplies enough config schema/detail for a control plane to project a configuration interface at the provider's supported scale (basic text passthrough → typed; DCM ADR-023 §6). **If the provider exposes its OWN editor** (rather than being edited through the control plane's projected interface), the contract binds it to keep the audit loop closed — a provider editor is **not** an audit bypass. It MUST do three things. **(a)** Report the resulting **realized-state updates** back to the control plane (denaturalized, per-resource, §1a.5 read-back) so the config **state** is recorded (UDLM is the state system-of-record — ADR-016 §3). **(b)** Submit every edit to the control plane's **actor authorization**, so the applied change is attributed to a control plane-validated actor (item 8). **(c)** Carry its `data_classification` and `tenant_uuid` and stay **within tenant and sovereignty bounds** — an edit is governed exactly as any other boundary crossing (§4). The invariant the contract guarantees: **no config change reaches Realized without an authorized in-tenant actor, a governance-cleared edit, a read-back, and an audit leaf.** *How* control-plane projects the interface, sequences before/after actor validation, and evaluates the Governance Matrix on an edit is the control plane's to implement (a peer may differ — ADR-008). How one implementation does it is written up in its own repository (non-normative: DCM's
 config-projection spec).
-4. **Lifecycle functions** — the **two-phase realize** pair `reserve` / `commit`, plus `converge` / `decommission`: execute the four-state transitions the control plane drives (§6, §6a dispatch). Implementation is **reserve-then-commit** (ADR-011): `reserve` validates + holds with **no side effects**; `commit` builds the held reservation; nothing is committed until the whole reserved graph validates. All MUST be **idempotent / re-entrant** (ADR-006 convergence) so the control plane can re-drive.
+4. **Lifecycle functions** — the **two-phase realize** operations `reserve` / `commit` / `release`, plus `converge` / `decommission`: execute the four-state transitions the control plane drives (§6, §6a dispatch). Implementation is **reserve-then-commit** (ADR-011): `reserve` validates + holds with **no side effects**; `commit` builds the held reservation; nothing is committed until the whole reserved graph validates. All MUST be **idempotent / re-entrant** (ADR-006 convergence) so the control plane can re-drive.
 5a. **Selectable characteristics on what it advertises** — this applies where a provider reports a resource that a consumer will be PLACED ON rather than handed (a network, a storage class, a namespace). The provider MUST report the characteristics that make one instance distinguishable from another for placement, not only a name. A name alone is unusable: five networks reported by one cluster and five by another are incomparable, and the placement author "does not know anything" about any of them — the objection that produced this clause (engineering review, 2026-08-10).
    Concretely for networks: `zone` (what kind — a governed taxonomy term) and `tier` (how good — a governed floor), declared on every network Base from one home in `common-elements.schema.json`. For storage: `tier` and `capabilities` on `StorageClass`. **THE PARTY THAT KNOWS IS THE PARTY THAT REPORTS** — a consumer cannot supply this and a hand-maintained mapping table goes stale, which is why it is a registration obligation rather than a field somebody may fill.
    A characteristic the provider is SILENT about does not satisfy a requirement for it. Silence is not denial, but neither is it a promise, so a match refuses rather than assumes — the alternative is a workload placed on a network nobody claimed was isolated.
@@ -59,13 +59,13 @@ A resource's relationships arise at two different points in the lifecycle, and t
 
 **A consumer may override a relationship's category** where their intent requires it. DNS, for example, is `soft` by default (any resolvable name will do, remappable on rehydration). A consumer who **must** have a specific FQDN raises it to `hard`, so the control plane treats that exact name as a firm requirement rather than a remappable one. The override travels with the request; the default lives on the catalog item.
 
-### 1b.1 Accommodating a broker's custom information (DCM ADR-009 §3)
+### 1b.1 Accommodating a broker's custom information (UDLM ADR-009 §3)
 
 When a provider brokers a dependency it does **not** own (a VM provider needs a `IPAddress` the IP provider owns — `fulfillment: provider`), it conveys the criteria the dependency needs via a constituent `binding` into the target resource. **Most of what a broker conveys is a shared foundational reference, not custom info.** The IP case needs only the **target `VLAN` segment (or `Location`)** so the IP provider knows *where* to allocate. No NIC, MAC, or switch-port is involved (binding the returned IP to a vNIC is the VM provider's own post-allocation concern). That path needs **no accommodation** — the base type already references the shared segment.
 
 Accommodation is the **rarer** case: a broker must convey **genuinely provider_specific realize-time state the base type does not model** (e.g. a vendor-specific offload or QoS class). A provider that **owns** a resource type therefore **MUST** make that type accommodate such fields in one of two sanctioned ways. A **brokering** provider **MUST** use whichever the target offers when — and only when — a shared reference does not suffice:
 
-- **(a) Base-type extension surface** — the target type carries an open extension block (a provider-extension layer, `domain: provider`, `layering-and-versioning.md`) into which the broker's fields are written, namespaced to the contributing provider. The base type stays vendor-neutral.
+- **(a) Base-type extension surface** — the target type carries an open extension block (a provider extension layer, `layer_type: service`, layering-and-versioning §4.1) into which the broker's fields are written, namespaced to the contributing provider. The base type stays vendor-neutral.
 - **(b) Custom resource type layered on the base** — a Type or Provider Class (`docs/spec/foundations/class-tiers.md`) that extends the base and adds the broker's fields as first-class.
 
 A type that supports **neither** — where a genuinely-bespoke field is required — is **non-conformant for brokered fulfillment**. *Note:* `IPAddress` is **not** such a case: it needs only the shared segment reference above, so it requires no extension and no derived type. Accommodation applies only where the base type cannot carry provider_specific realize-time state at all. See UDLM ADR-009 for the end-to-end flow.
@@ -102,7 +102,9 @@ All providers register through the same pipeline. The submission is `registry/pr
 ```yaml
 # schema: provider-registration.schema.json
 # Identity, version and status (layering-and-versioning §4b)
+record_type: provider_registration
 uuid: <uuid>
+conforms_to: udlm/1.0
 handle: "<tier>/<category>/<name>"    # e.g., "org/compute/eu-west-prod-1"
 version: "1.0.0"
 
@@ -126,13 +128,13 @@ description: "<what this provider does>"
 # All providers declare these. NOTE (DCM ADR-022): the sovereignty_declaration is a CLAIM, not proof.
 # For sovereign/restricted zones the control plane honors it for placement only when backed by a resolved
 # sovereign_authorization / adequacy accreditation; an unattested declaration is treated at
-# self_asserted tier (see storage-providers.md §6). Drift detection is the backstop, not the gate.
+# self_asserted tier (see accreditation-and-authorization-matrix.md §3.3.1). Drift detection is the backstop, not the gate.
 # SCOPE (accreditation-and-authorization-matrix.md §3.3.1): this is the provider-level DEFAULT stance. A capability MAY override it per
 # (verb × domain) category — finest-granularity-wins — because residency differs by what is realized
 # (e.g. Compute EU-only, Storage global). Trust requires a 1-1 match between each sovereignty claim and
 # an accreditation attesting EXACTLY its scope; a claim at either scope with no matching accreditation
 # is self_asserted and never honored. Claim and accreditation are reconciled, never assumed to agree.
-sovereignty_declaration:                       # the SINGLE sovereignty shape — every capability (storage-providers §11.2, etc.) references this, none redefines it
+sovereignty_declaration:                       # the SINGLE sovereignty shape — every capability references this, none redefines it
   # --- REQUIRED core (the matchable base) ---
   operating_jurisdictions: [<country_codes>]   # ISO 3166 — sovereignty regime matched EXACTLY (accreditation-matrix §3.8)
   data_residency_zones: [<zone_ids>]           # ISO 3166 subdivisions — residency SUBSUMES down the hierarchy (US covers US-MN)
@@ -186,7 +188,7 @@ needs_from_implementation:
   - domain: cost
     description: "Cost estimation and attribution data"
 
-# Endpoints (which endpoints are required varies by type — see extensions)
+# Endpoints (which are required depends on the capabilities declared, §8)
 health_endpoint: "https://<provider>/health"
 
 # Zero trust identity
@@ -198,7 +200,7 @@ certificate:
 
 # NOTE: trust_posture is NOT submitted here. Trust is never self-declared (DCM ADR-022) — the provider
 # submits attestation EVIDENCE (its certificate, accreditation references) and THE CONTROL PLANE COMPUTES the
-# posture in the dcm_registration_verdict below. A trust_posture supplied in this block is rejected.
+# posture in the registration_verdict below. A trust_posture supplied in this block is rejected.
 
 # Declared network reachability — so onboarding a provider is a DECLARATION, not a
 # manual firewall edit. the control plane provisions the egress/ingress policy from this block; an
@@ -219,6 +221,9 @@ network_reachability:
 
 ```yaml
 # schema: registration-verdict.schema.json
+record_type: registration_verdict
+uuid: <uuid>
+conforms_to: udlm/1.0
 provider_uuid: <uuid>
 trust_posture: verified | vouched | provisional   # COMPUTED by the control plane from attestation:
                                        # verified = attestation independently checked;
@@ -232,7 +237,7 @@ capability_admissions:                 # ADR-PROV-003 — PLATFORM-LEVEL admin d
   - capability: realize_resources/Machine   # disposition: pending | approved | provisional | denied — COARSE,
     disposition: denied                # platform-wide. GRANULAR approval (per tenant/zone/resource/context) is
   - capability: serve_data/Network           # POLICY (Governance Matrix), not here. Domain granularity is inherent:
-    disposition: provisional           # a category IS verb×domain (approve /Storage, deny /Compute independently).
+    disposition: provisional           # a category IS verb×domain (approve /Storage, deny /Machine independently).
 effective_capabilities: [realize_resources/Storage]   # COMPUTED intersecting CEILING (ADR-PROV-003); starts EMPTY:
                                        # the default-deny ceiling formula (declared ∩ admitted ∩ registry-enabled
                                        # ∩ Governance-Matrix-permitted) — this verdict block / PRV-009
@@ -245,7 +250,7 @@ attestation:
 
 ```
 
-Field notes: `rotation_interval` is the maximum certificate age the control plane tolerates before flagging. `trust_posture` and `effective_accepts_roles` live in the **control-plane-assigned verdict**, not the provider submission. The provider supplies attestation **evidence** (certificate, accreditation references) and the control plane **computes** the verdict; a provider-supplied value is ignored/rejected. `capability_admissions` and `effective_capabilities` (ADR-PROV-003) are likewise verdict-side and admin-owned. A **platform admin** dispositions each *declared* capability/category at **platform level** (`pending | approved | provisional | denied` — coarse; **granular** per-tenant/zone/context approval is **policy**, not here), **default-deny** (unusable until admitted). `effective_capabilities` is the **computed intersecting ceiling** (declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted). A provider holds no authority from declaring, and can never exceed this set. The disposition is **immutable/append-only**: every change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason + resulting disposition), and the current disposition is the LIFO-newest such event — the same durability model as relationship edges (SPEC-DESIGN §18a–e). `network_reachability` is consumed by the platform to provision connectivity so no per-provider manual firewall change is required.
+Field notes: `rotation_interval` is the maximum certificate age the control plane tolerates before flagging. `trust_posture` and `effective_accepts_roles` live in the **control-plane-assigned verdict**, not the provider submission. The provider supplies attestation **evidence** (certificate, accreditation references) and the control plane **computes** the verdict; a provider-supplied value is rejected. `capability_admissions` and `effective_capabilities` (ADR-PROV-003) are likewise verdict-side and admin-owned. A **platform admin** dispositions each *declared* capability/category at **platform level** (`pending | approved | provisional | denied` — coarse; **granular** per-tenant/zone/context approval is **policy**, not here), **default-deny** (unusable until admitted). `effective_capabilities` is the **computed intersecting ceiling** (declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted). A provider holds no authority from declaring, and can never exceed this set. The disposition is **immutable/append-only**: every change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason + resulting disposition), and the current disposition is the LIFO-newest such event — the same durability model as relationship edges (SPEC-DESIGN §18a–e). `network_reachability` is consumed by the platform to provision connectivity so no per-provider manual firewall change is required.
 
 **Registration lifecycle states:**
 ```
@@ -270,7 +275,7 @@ registration obligations, not storage behavior). How an implementation *executes
 | `SOV-003` | When a provider sovereignty change violates a Tenant's sovereignty requirements, affected resources are re-evaluated and the declared action applied: `notify_only`, `pause`, `migrate`, or `emergency_migrate`. |
 | `SOV-004` | Auto-migration triggered by SOV-003 uses provider-portable rehydration; the non-compliant provider is excluded from the placement candidate set, and the migration is a first-class, fully-audited operation. |
 | `SOV-005` | Certification validity periods are tracked; a certification expiring within P30D warns the provider and affected Tenants, and an expired certification triggers SOV-003 re-evaluation. |
-| `SOV-006` | A sovereignty zone cited by an entity (`sovereignty.zone`) resolves to a declared `SovereigntyZone` record stating the ISO 3166 jurisdictions it spans, and any supranational regimes. A coined label with no declaration cannot be matched against an accreditation's `scope.geographic_scope`, so §3.8's residency-subsumption rule has nothing to evaluate and the placement is unverifiable rather than merely undocumented. The zone declares jurisdiction only — physical location is `Location` and does not cross a peer boundary. |
+| `SOV-006` | A sovereignty zone cited by an entity (`sovereignty.zone`) resolves to a declared `SovereigntyZone` record stating the ISO 3166 jurisdictions it spans, and any supranational regimes. A coined label with no declaration cannot be matched against an accreditation's `scope.geographic_scope`, so the residency-subsumption rule (accreditation-and-authorization-matrix §3.8) has nothing to evaluate and the placement is unverifiable rather than merely undocumented. The zone declares jurisdiction only — physical location is `Location` and does not cross a peer boundary. |
 
 ---
 
@@ -305,10 +310,9 @@ which says the provider broke. It carries the required-versus-declared compariso
 reader can tell a mis-routed request (another provider is eligible; fix the routing) from an
 unsatisfiable one (none is; the requirement itself has no home).
 
-**The related architectural question — whether an absolute provider pin should be able to skip
-eligibility filtering at all — is open and specified in ADR-050 (the absolute pin). ADR-050 weighs
-demoting the pin to a preference within the eligible set against keeping it absolute behind an
-explicit override record, and against splitting it into two differently-named fields.**
+**ADR-050 (the absolute pin) settles the related question.** The ceiling always applies at the
+dispatch boundary, and a pin is a preference among eligible providers, never a bypass. Whether a
+deliberate, recorded bypass exists at all is an operational choice the control plane owns.
 
 ---
 
@@ -344,7 +348,7 @@ Every interaction with every provider is evaluated against the Governance Matrix
 Outbound interaction (the control plane → Provider):
   1. Classify all fields in the payload by data_classification
   2. Resolve provider's active accreditations
-  3. Evaluate Governance Matrix: permitted | strip_field | deny | redact
+  3. Evaluate Governance Matrix: ALLOW | ALLOW_WITH_CONDITIONS | STRIP_FIELD | REDACT | AUDIT_ONLY | DENY
   4. Apply field permissions
   5. Audit record written (regardless of outcome)
   6. If DENY: interaction blocked; entity enters PENDING_REVIEW if appropriate
@@ -364,7 +368,7 @@ Inbound interaction (Provider → the control plane):
 | `discover` | the control plane → provider | `{discover_endpoint}` — enumerate or query existing state |
 | `query` | the control plane → provider | `{query_endpoint}`, `{capabilities_endpoint}` — read provider data/options |
 | `introspect` | the control plane → provider | `{dependency_introspection_endpoint}` — observed dependency edges |
-| `lifecycle` | provider → the control plane | `{dcm_lifecycle_endpoint}` — report a state change (§6) |
+| `lifecycle` | provider → the control plane | `{lifecycle_endpoint}` — report a state change (§6) |
 | `telemetry` | provider → the control plane | telemetry delivery (§7) |
 
 A credential issued for one operation cannot be used for another; a provider receiving an interaction whose scoped operation does not match the called endpoint MUST reject it (`403`).
@@ -391,7 +395,7 @@ Higher profiles add: certificate pinning, per-message signing, hardware attestat
 Providers must report changes to the **lifecycle state of the realized resources they host** — drift from requested state, degradation, capacity events, or an unsanctioned out-of-band change — via lifecycle events. (This is why the base registration payload carries no `state` field: realized state is reported through this channel after implementation, not declared at registration.) This is a base contract obligation — not optional:
 
 ```json
-POST {dcm_lifecycle_endpoint}
+POST {lifecycle_endpoint}
 {
   "event_uuid": "<uuid>",
   "event_type": "<event_type>",       // resource.drift_detected | resource.degraded |
@@ -421,7 +425,7 @@ Realization is **two-phase** (reserve → commit). The *data-model* contract —
 | **`commit`** | execute | Realize the **held** reservation; write Realized State. Issued by the control plane only after the commit barrier. **MUST fail if the hold is expired or released** (signals the control plane to re-reserve). Idempotent / re-entrant (ADR-006). |
 | **`release`** | abort | Drop the hold; return the reserved capacity/identity. Issued on validation failure or cancellation. Idempotent — releasing an already-released or expired hold is a no-op. |
 
-**Each of `reserve` / `commit` / `release` is a governed boundary crossing — same data scoping as any dispatch.** Every request carries **only the `role: execution` slice** of the Requested snapshot (`docs/spec/contracts/data-roles.md`; `PRV-008`) — `reserve` carries just what the provider needs to validate, hold, and compute criteria; `commit` the same slice to build; non-execution (control-plane) roles never cross. The **Governance Matrix fires at every crossing** (reserve, commit, *and* release), so *what data goes to which provider, for what use* is scoped identically across all three phases — the two-phase split adds request types, **not** new data-exposure paths. (For `fulfillment: provider`, the criteria the parent computes and the reserved facts it returns are execution-role data on the same governed boundary; the parent-identity minimum-necessary rule of §1b.2 still applies.)
+**Each of `reserve` / `commit` / `release` is a governed boundary crossing — same data scoping as any dispatch.** Every request carries **only what dispatch admits** from the Requested snapshot (DSP-001..004, `docs/spec/contracts/data-roles.md` §3; `PRV-008`, `PRV-013`). `reserve` carries just what the provider needs to validate, hold, and compute criteria; `commit` the same slice to build; non-execution (control-plane) roles never cross. The **Governance Matrix fires at every crossing** (reserve, commit, *and* release), so *what data goes to which provider, for what use* is scoped identically across all three phases — the two-phase split adds request types, **not** new data-exposure paths. (For `fulfillment: provider`, the criteria the parent computes and the reserved facts it returns are execution-role data on the same governed boundary; the parent-identity minimum-necessary rule of §1b.2 still applies.)
 
 **TTL is negotiated, and expiry is an implied release:**
 - **The reserve request carries a `requested_ttl`.** The provider **grants** a TTL within the **`min_hold_ttl` / `max_hold_ttl`** range it advertises (§8.1); it MAY clamp the request to that range. It returns `granted_ttl` + absolute `expires_at`. The control plane plans the commit barrier against the **shortest** granted TTL across the reserved graph.
@@ -429,7 +433,7 @@ Realization is **two-phase** (reserve → commit). The *data-model* contract —
 - **the control plane does not trust the provider event for correctness — it has its own backstop.** the control plane independently tracks `expires_at` (it holds the reserve grant) and arms a **separate watchdog**, `reservation_reconcile_grace` (`docs/spec/lifecycle/operational-models.md` §2), *after* the hold's expiry. If the provider fails to emit `reservation.expired` within that grace, **the control plane emits its own `reservation.expiry_unconfirmed` event** (control-plane-authored, for audit) and fires the **`RESERVATION_EXPIRY_UNCONFIRMED` Recovery Policy**. That policy force-resolves via **`RELEASE_AND_NOTIFY_AFFECTED`**: an **explicit `release` to the delinquent provider and to every affected party** (providers holding dependent reservations in the same reserved graph), plus a provider **non-conformance** flag. A provider that skips its required event does not strand the graph — the control plane times it out and explicitly releases all parties by policy.
 - **TTL is changeable in both directions.** the control plane **renews** a hold by re-issuing `reserve` for the existing `reservation_hold_uuid` with a new `requested_ttl` (idempotent — same hold, re-granted TTL) to keep a valid hold alive while the rest of the graph reconciles. A **provider MAY initiate a TTL change** on a hold it granted by emitting a `reservation.ttl_changed` lifecycle event (§6, bounded by its own min/max). It may extend the hold, or **shorten** it because it can no longer hold that long. The control plane reconciles by committing sooner or re-planning. A provider MUST NOT silently outlive or undercut the granted TTL without signaling.
 
-The reservation hold is a **first-class, TTL'd** object recorded in the Requested-state resolution (`reservation_hold_uuid` in `placement.yaml`, `docs/spec/foundations/service-dependencies.md` §11), so the full reserved graph is auditable **before** commit. A provider with nothing to hold (a purely idempotent config target) MAY implement `reserve` as **validate-only** — validate + return facts, hold nothing (`hold_supported: false`, §8.1) — and `commit` as its realize. The two-phase contract still holds; the hold is simply empty.
+The reservation hold is a **first-class, TTL'd** object recorded in the Requested-state resolution (`reservation_hold_uuid` in `placement.yaml`, `docs/spec/foundations/service-dependencies.md` §11b), so the full reserved graph is auditable **before** commit. A provider with nothing to hold (a purely idempotent config target) MAY implement `reserve` as **validate-only** — validate + return facts, hold nothing (`hold_supported: false`, §8.1) — and `commit` as its realize. The two-phase contract still holds; the hold is simply empty.
 
 ```json
 // RESERVE — validate + hold, no side effects; the control plane requests a TTL, provider grants within min/max
@@ -472,10 +476,8 @@ the flow exists.
 or a packaged ("canned") solution is desired — the control plane CAN serve as the
 authoritative telemetry/monitoring platform itself, fulfilling the collection
 obligation *and* the storage/query/alerting role through a deployable
-observability component (**dcm-observability**). Both postures satisfy this
+observability component. Both postures satisfy this
 contract; the choice is a deployment decision, not an architectural fork.
-The reference implementation of this component is being developed with an
-observability stack as its test bed.
 
 **Registration declaration (the telemetry descriptor):** providers declare
 their telemetry surface at registration alongside other capabilities. **the control plane
@@ -499,8 +501,8 @@ telemetry:
                                              # the minimum; richer streams declared here
   per_resource_scoping: true                 # signals carry entity UUID/handle labels so
                                              # collection is attributable per resource
-  per_tenant_scoping: true                   # signals carry tenant scope (X-the control plane-Tenant /
-                                             # tenant_uuid label) so collection + the
+  per_tenant_scoping: true                   # signals carry tenant scope (a tenant_uuid
+                                             # label) so collection + the
                                              # dashboards/alerts built on it isolate per tenant
 ```
 
@@ -534,14 +536,14 @@ this surface.
 
 Each provider shares the base contract (Section 1–7) and adds a typed capability extension declaring what it can do. There is **one axis**: the **capability**, expressed as **(verb × domain)** (ADR-PROV-002). What earlier drafts split into "provider kinds" (interaction shape) versus "yielded capabilities" is unified here — both are capabilities:
 
-- The former **kinds** are capability **verbs**: Service/Resource = `realize_resources`, Information = `serve_data`, Process = `execute_workflows`, Peer the control plane = `federate`. (A Composite Service is *not* a kind — it is an ordinary `realize_resources` provider registering a multi-resource definition, §8.3.)
+- The former **kinds** are capability **verbs**: Service/Resource = `realize_resources`, Information = `serve_data`, Process = `execute_workflows`, Peer control plane = `federate`. (A Composite Service is *not* a kind — it is an ordinary `realize_resources` provider registering a multi-resource definition, §8.3.)
 - The former **yields** are simply more capabilities: **authentication** = `authenticate`; **credential issuance**, **notification** (`Notification.*`), **ITSM** (`ITSM.*`), and **telemetry** (§7) are `realize_resources`/`serve_data` scoped to those domains. Any provider that declares the capability exercises it — there is no separate "kind of provider."
 
-A provider declares its capabilities once; the **capability categories** (verb × domain; §9) it occupies follow, non-exclusive, and are what policy targets. The profiles below sit under `capability_profiles` in the registration, one per verb. A profile is the detail behind a declared capability, and needs that capability declared.
+A provider declares its capabilities once; the **capability categories** (verb × domain; §9) it occupies follow, non-exclusive, and are what policy targets. The profiles below sit under `capability_profiles` in the registration: one per verb, plus `composite_service` for a provider that registers a composite (§8.3). A profile is the detail behind a declared capability, and needs that capability declared.
 
 ### 8.1 `realize_resources` — Service / Resource profile
 
-**What it does:** Realizes resources. Receives assembled payloads, provisions the resource, returns realized state. The same provider also **declares** other capabilities by declaring their resource types: credential issuance (`Credential.*` — see [Credentials](../governance/credentials.md)), notification delivery (`Notification.*`), and ITSM integration (`ITSM.*`). These are **capabilities declared on a provider, not separate provider types** — a provider that declares `Credential.*` *is* a credential-issuing provider for those types.
+**What it does:** Realizes resources. Receives assembled payloads, provisions the resource, returns realized state. The same provider also **declares** other capabilities by declaring their resource types: credential issuance (`CredentialRef` — see [Credentials](../governance/credentials.md) §1), notification delivery (`Notification.*`), and ITSM integration (`ITSM.*`). These are **capabilities declared on a provider, not separate provider types** — a provider that declares `CredentialRef` *is* a credential-issuing provider for the credential types it lists.
 
 **Additional endpoints:**
 ```
@@ -551,7 +553,7 @@ GET  {discover_endpoint}                      # parameterless full enumeration o
 POST {discover_endpoint}                      # filtered/scoped discovery — takes a query body
                                               # (filters, scope, resource-type selectors)
 POST {dependency_introspection_endpoint}      # receive entity_uuid; return observed dependency
-                                              # edges for that entity (see entities/
+                                              # edges for that entity (see foundations/
                                               # service-dependencies.md §3a)
 GET  {capabilities_endpoint}                  # return available options (networks, images, storage classes)
 ```
@@ -648,7 +650,7 @@ The control plane resolves `instance_size` → raw via this catalog, then applie
 
 **Placement selects from `inventory ∩ capacity-sufficient ∩ policy-eligible`** — the eligible set is the
 substrate's definition; the selection algorithm over it belongs to the implementation (non-normative:
-DCM ADR-019). A consumer's `*_ref` selection (e.g. `placement.location_ref`, `networks[].network_ref`) MUST resolve to a resource in that eligible set; when `fulfillment: platform` (DCM ADR-009), the control plane chooses within it. Consumption debits the selected resource's capacity and any applicable **quota** (the tenant-quota structure — the consumption side, September P7).
+DCM ADR-019). A consumer's `*_ref` selection (e.g. `placement.location_ref`, `networks[].network_ref`) MUST resolve to a resource in that eligible set; when `fulfillment: platform` (UDLM ADR-009), the control plane chooses within it. Consumption debits the selected resource's capacity and any applicable **quota** (quota settings on the tenancy `Grouping`, read through the `quota.*` match sources).
 
 **Boundary (ADR-008):** the advertisement *shape* (inventory/capacity/eligibility) is UDLM — a peer must read another provider's advertisement identically or placement disagrees. The placement *algorithm* and how a provider computes free capacity are the control plane/provider.
 
@@ -683,7 +685,7 @@ capability_profiles:
 
 ### 8.3 Composite Service Definitions
 
-> the control plane treats composite payloads (multiple constituent resource types delivered as one catalog item) as Composite Services registered by ordinary Service Providers. There is no separate provider type for composition — a Service Provider that handles a multi-resource catalog item registers a Composite Service definition and fulfills the constituents it owns (those flagged `provided_by: self`). the control plane handles expansion, placement of `external` constituents, dependency resolution, binding field injection, sequencing, and compensation. See doc 05 (Resource Type Hierarchy) and doc 30 (Composite Service Composition Model) for the full model.
+> the control plane treats composite payloads (multiple constituent resource types delivered as one catalog item) as Composite Services registered by ordinary Service Providers. There is no separate provider type for composition — a Service Provider that handles a multi-resource catalog item registers a Composite Service definition and fulfills the constituents it owns (those flagged `provided_by: self`). the control plane handles expansion, placement of `external` constituents, dependency resolution, binding field injection, sequencing, and compensation.
 
 **What it does:** Delivers a composite payload — multiple constituent resource types with declared dependencies and delivery requirements — as a single catalog item. The registering Service Provider declares a Composite Service definition (constituent resource types, dependencies, and delivery requirements) so the control plane can place, sequence, and govern the constituents. For its own resource types (`provided_by: self`), the registering provider executes as a standard Service Provider — one constituent payload in, one realized state out. All orchestration, placement, sequencing, failure handling, and compensation are performed by the control plane using the declared dependency graph.
 
@@ -747,11 +749,11 @@ capability_profiles:
 
 **Data direction:** Consumer sends credentials → the auth-capable provider validates → returns token + claims → the control plane extracts actor identity.
 
-> **Credential capability.** Credential issuance is the sibling capability, declared via `Credential.*` + a `credential_capability` block (assurance + attestation level the implementation selects against). Its full contract — issuance, rotation, revocation, declare-and-select, the broker model — lives in [Credentials](../governance/credentials.md). Like auth, it is a declared capability, not a separate provider type; the control plane brokers it and never holds the value (CPX-001).
+> **Credential capability.** Credential issuance is the sibling capability, declared via `CredentialRef` + a `credential_capability` block (assurance + attestation level the implementation selects against). Its full contract — issuance, rotation, revocation, declare-and-select, the broker model — lives in [Credentials](../governance/credentials.md). Like auth, it is a declared capability, not a separate provider type; the control plane brokers it and never holds the value (CPX-001).
 
 ---
 
-### 8.5 `federate` — Peer the control plane (Federation)
+### 8.5 `federate` — Peer control plane (Federation)
 
 **What it does:** Another control-plane instance participating in federation. Treated as a typed Provider with a federation tunnel as the communication channel.
 
@@ -798,9 +800,6 @@ capability_profiles:
   execute_workflows:
     supported_definitions:               # the Process-family classes the provider binds to (CLS-005)
       - Automation.OSPatch
-      - Automation.Backup
-      - Automation.ComplianceScan
-      - Automation.DataMigration
     max_concurrent_executions: 10
     timeout_default: PT30M
     idempotent: true
@@ -810,7 +809,7 @@ capability_profiles:
 
 **Data direction:** the control plane sends job payload → Process Provider executes → reports progress via status polling or callback → returns result payload on completion. Result payload follows standard denaturalization — provider-native output translated to the control plane unified format.
 
-**Lifecycle:** `PENDING → EXECUTING → COMPLETED | FAILED | CANCELLED`. No ongoing lifecycle management — process resources reach a terminal state and stay there.
+**Execution state** (`execution_state`; ruling D7 gives a run its own axis): `REQUESTED → INITIATED → EXECUTING → COMPLETED | FAILED | CANCELLED`. No ongoing lifecycle management — a run reaches a terminal execution state and stays there.
 
 ---
 
@@ -872,10 +871,10 @@ Endpoints are illustrative, not contractual.
     "entity_lifecycle": {
       "description": "Entity state-change events (substrate stream names — event-catalog.md)",
       "data_streams": {
-        "entity_realized": { "subscribe_endpoint": "/api/v1/webhooks" },
-        "entity_state_changed": { "subscribe_endpoint": "/api/v1/webhooks" },
-        "entity_decommissioning": { "subscribe_endpoint": "/api/v1/webhooks" },
-        "entity_decommissioned": { "subscribe_endpoint": "/api/v1/webhooks" }
+        "entity.realized": { "subscribe_endpoint": "/api/v1/webhooks" },
+        "entity.state_changed": { "subscribe_endpoint": "/api/v1/webhooks" },
+        "entity.decommissioning": { "subscribe_endpoint": "/api/v1/webhooks" },
+        "entity.decommissioned": { "subscribe_endpoint": "/api/v1/webhooks" }
       }
     }
   }
@@ -883,7 +882,7 @@ Endpoints are illustrative, not contractual.
 ```
 
 An implementation's actual capability inventory lives with the implementation — for the control plane it is the
-[Control-Plane Capabilities Matrix](https://github.com/croadfeldt/dcm/blob/main/architecture/the control plane-Capabilities-Matrix.md)
+[Control-Plane Capabilities Matrix](https://github.com/croadfeldt/dcm/blob/main/architecture/DCM-Capabilities-Matrix.md)
 (one advertisement key per matrix capability, kept current by the implementation, versioned per
 DISC-005).
 
@@ -908,14 +907,15 @@ A consuming system integrating with a UDLM-conformant implementation:
 1. Consumer queries:  GET /api/v1/capabilities?domain=cost
 
 2. Implementation responds with:
-   - cost.estimated event stream (subscribe via webhook)
-   - cost.attributed event stream (subscribe via webhook)
+   - com.example.cost_estimated event stream (subscribe via webhook)
+   - com.example.cost_attributed event stream (subscribe via webhook)
+     (implementation-defined streams carry a reverse-DNS prefix, EVT-006)
    - the query API the capability advertises (`api_endpoint`)
    - payload schemas for each
 
 3. Consumer subscribes: POST /api/v1/webhooks
    {
-     "event_types": ["cost.estimated", "cost.attributed", "entity.realized"],
+     "event_types": ["com.example.cost_estimated", "com.example.cost_attributed", "entity.realized"],
      "callback_url": "https://consumer.example.com/events",
      "auth": { "type": "hmac_sha256", "secret_ref": "..." }
    }
@@ -951,7 +951,7 @@ When a provider registers with `needs_from_implementation`, the implementation M
 {
   "matched_capabilities": {
     "cost": {
-      "streams": ["cost.estimated", "cost.attributed"],
+      "streams": ["com.example.cost_estimated", "com.example.cost_attributed"],
       "subscribe_endpoint": "/api/v1/webhooks",
       "auto_subscribed": false,
       "action_required": "POST to subscribe_endpoint to activate"
@@ -962,7 +962,7 @@ When a provider registers with `needs_from_implementation`, the implementation M
       "auto_subscribed": false
     },
     "placement_decisions": {
-      "streams": ["placement.decided"],
+      "streams": ["com.example.placement_decided"],
       "subscribe_endpoint": "/api/v1/webhooks",
       "auto_subscribed": false
     }
@@ -1021,11 +1021,11 @@ The substrate requires the following invariants on capability discovery interact
 | `PRV-004` | Peer control-plane instances are treated as typed providers. Federation is the Provider abstraction applied across control-plane instances — not a separate abstraction. |
 | `PRV-005` | Adding a new provider type requires implementing the base contract and defining a capability extension. No changes to the control-plane core are required. |
 | `PRV-006` | Service Providers that declare `dependency_introspection.supported: true` MUST respond to the dependency-introspection endpoint for any entity they host. Returned edges are recorded as observed (not declared) per [Service Dependencies](../foundations/service-dependencies.md) §3a and policies OBS-001..OBS-005. Providers that do not declare the capability are exempt; the substrate records `dependency_introspection_unavailable` for affected entities. |
-| `PRV-007` | Observability is part of the base contract: providers declare their telemetry surface (metrics, logs, events) at registration using standard exposition formats. The control plane MUST be able to manage collection — discover, configure delivery, verify activity, and audit-record — for all appropriate resources. It is not required to arbiter the telemetry data itself, but MAY serve as the authoritative telemetry/monitoring platform (dcm-observability) where none exists or a canned solution is desired. Integration mechanism TBD (leading candidate: UDLM-modeled export). |
+| `PRV-007` | Observability is part of the base contract: providers declare their telemetry surface (metrics, logs, events) at registration using standard exposition formats. The control plane MUST be able to manage collection — discover, configure delivery, verify activity, and audit-record — for all appropriate resources. It is not required to arbiter the telemetry data itself, but MAY serve as the authoritative telemetry/monitoring platform where none exists or a canned solution is desired. Integration mechanism TBD (leading candidate: UDLM-modeled export). |
 | `PRV-008` | Only `role: execution` data crosses the dispatch boundary by default (ADR-PROV-001; [data-roles.md](data-roles.md)). The payload a provider receives is the INTERSECTION of its declared `accepts_roles` and what the Governance Matrix permits at the control plane→Provider boundary. Sovereignty/profile policy may strip a role a provider requested; it can never widen beyond `accepts_roles`. `role: assembly` (and other control-plane roles) MUST NOT be naturalized to a provider that has not opted in, and MUST NOT be copied into the realized record. |
-| `PRV-009` | **Default-deny (ADR-PROV-003).** By default no use of a provider is allowed: a declared capability/category grants no authority and is UNUSABLE until admitted — `effective_capabilities` starts empty. At registration control-plane records each declared capability/category in the control-plane-assigned verdict (`capability_admissions`) as `pending` — the platform-admin worklist. A platform admin dispositions each at **platform level** (`approved \| provisional \| denied` — coarse, platform-wide) via the Admin API (mechanism: the control-plane registration spec §7.4a; RBAC `platform_admin`; approver stringency is **profile-governed** per PROF-010 — "default safe": the security default derives from the platform profile(s) in use, and no profile weakens default-deny). **Granular / conditional approval** (per tenant/zone/resource/context) is **policy** — Governance-Matrix rules — not an admin-disposition field; domain granularity is inherent (a category IS verb×domain). the control plane enforces only the **computed intersecting ceiling** `effective_capabilities` — the default-deny formula is defined once in §2's `dcm_registration_verdict` (`effective_capabilities = declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted`; mirrors `PRV-008`/`accepts_roles`); a provider can never invoke outside it. The disposition is admin-set (never self-declared); every admission change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason), immutable, reconstructed LIFO. `provisional` = admitted but restricted/shadowed. |
-| `PRV-011` | **The `effective_capabilities` ceiling (`PRV-009`) is enforced at the dispatch boundary.** Every dispatch — placed, routed, pinned, or operator-overridden — re-checks that the target provider's `effective_capabilities` covers the required capability at the required grain (resource type at the required `spec_version`, §8.1) before any work is handed over. No routing mechanism, pin, or override exempts a dispatch from this check; a pin selects among eligible providers, it does not confer eligibility (§2b). A mismatch refuses **pre-dispatch** with `placement.capability_mismatch` — an eligibility outcome, distinct from `provider.unavailable`, which reports a provider that broke — carrying the required-versus-declared comparison so a mis-routed request is distinguishable from an unsatisfiable one. Eligibility is decided from the provider's registration declarations, never by attempting the operation and observing failure. |
-| `PRV-012` | **A provider may originate a request when its need crosses a provider boundary.** A provider that cannot satisfy a dispatched request from what it owns may request another provider's offering as a UDLM request of its own. That request is made from its service account, in its tenant, under its authority, evaluated by policy like any request, carrying `caused_by_request` (DEP-018). It may not act under the consumer's authority, reuse the consumer's `root_request_uuid`, or pass the fulfilling provider anything about the consumer: only its own request's execution slice and placement requirements cross. Growing a pool it already owns is mechanism, not a record (dcm ADR-023). Realization updates the graph as records: the new substrate's realized record, the provider's realized record `depends_on` it, a moved consumer entity gets a superseding realized record; RHY-007 observed edges are the backstop. |
+| `PRV-009` | **Default-deny (ADR-PROV-003).** By default no use of a provider is allowed: a declared capability/category grants no authority and is UNUSABLE until admitted — `effective_capabilities` starts empty. At registration control-plane records each declared capability/category in the control-plane-assigned verdict (`capability_admissions`) as `pending` — the platform-admin worklist. A platform admin dispositions each at **platform level** (`approved \| provisional \| denied` — coarse, platform-wide) via the Admin API (mechanism: the control-plane registration spec §7.4a; RBAC `platform_admin`; approver stringency is **profile-governed** per the control plane's rule PROF-010, which is not a UDLM rule — "default safe": the security default derives from the platform profile(s) in use, and no profile weakens default-deny). **Granular / conditional approval** (per tenant/zone/resource/context) is **policy** — Governance-Matrix rules — not an admin-disposition field; domain granularity is inherent (a category IS verb×domain). the control plane enforces only the **computed intersecting ceiling** `effective_capabilities` — the default-deny formula is defined once in §2's `registration_verdict` (`effective_capabilities = declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted`; mirrors `PRV-008`/`accepts_roles`); a provider can never invoke outside it. The disposition is admin-set (never self-declared); every admission change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason), immutable, reconstructed LIFO. `provisional` = admitted but restricted/shadowed. |
+| `PRV-011` | **The `effective_capabilities` ceiling (`PRV-009`) is enforced at the dispatch boundary.** Every dispatch — placed, routed, pinned, or operator-overridden — re-checks that the target provider's `effective_capabilities` covers the required capability at the required grain (resource type at the required `version`, §8.1) before any work is handed over. No routing mechanism, pin, or override exempts a dispatch from this check; a pin selects among eligible providers, it does not confer eligibility (§2b). A mismatch refuses **pre-dispatch** with `placement.capability_mismatch` — an eligibility outcome, distinct from `provider.unavailable`, which reports a provider that broke — carrying the required-versus-declared comparison so a mis-routed request is distinguishable from an unsatisfiable one. Eligibility is decided from the provider's registration declarations, never by attempting the operation and observing failure. |
+| `PRV-012` | **A provider may originate a request when its need crosses a provider boundary.** A provider that cannot satisfy a dispatched request from what it owns may request another provider's offering as a UDLM request of its own. That request is made from its service account, in its tenant, under its authority, evaluated by policy like any request, carrying `caused_by_request` (DEP-018). It may not act under the consumer's authority, reuse the consumer's `root_request_uuid`, or pass the fulfilling provider anything about the consumer: only its own request's execution slice and placement requirements cross. Growing a pool it already owns is mechanism, not a record (DCM ADR-023). Realization updates the graph as records: the new substrate's realized record, the provider's realized record `depends_on` it, a moved consumer entity gets a superseding realized record; RHY-007 observed edges are the backstop. |
 | `PRV-013` | **A provider declares what it needs beyond its class; policy decides.** Dispatch is zero trust (DSP-001..004). A provider gets the elements of the class it binds and nothing else by default. A further need goes in the registration's `requests_data`, with a reason. Policy grants, narrows or refuses each need, and may strip any element. `accepts_roles` only narrows. The requested record's `dispatch` block is the receipt. |
 
 ---
