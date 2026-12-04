@@ -95,9 +95,9 @@ conformant Job record:
 
 | Ships with it | Enforced by |
 |---|---|
-| At least one validating `spec.examples` | `tests/check_spec_examples.py` — **EXG-001/002** |
+| At least one validating example in `spec_examples` on the class (served as `spec.examples`) | `tests/check_spec_examples.py` — **EXG-001/002** |
 | Satisfiable and discriminating schema | `registry/tools/fuzz_type_specs.py` |
-| `outputs` **or** an `outputs-exempt:` note, a `context` block, resolvable relationship targets, `adopts[]` backing adoption prose | `tests/check_type_standard.py` — rule-36 **G1/G2/G5/G7** |
+| `outputs` **or** an `outputs_exempt:` note, a `context` block, resolvable relationship targets, `adopts[]` backing adoption prose | `tests/check_type_standard.py` — rule-36 **G1/G2/G5/G7** |
 | `coverage:` block resolves (or the spec visibly joins the backlog) | `registry/tools/spec_coverage.py --check` — **COV-001/002** |
 
 > **On the backlog grace:** `spec_coverage` COV-002 permits a spec to sit in
@@ -113,9 +113,10 @@ conformant Job record:
   that make migration a provider swap).
 - **The `Job` class:** copy `registry/classes/process/job/_base.yaml`. It carries `depends_on` graph
   edges, the portable-intent block (`definition_ref` / `parameters` / `targets` / `schedule`), the run
-  outputs (`results` / `started_at` / `completed_at`) and its `spec_examples`. Its corpus is
+  outputs (`results` / `started_at` / `completed_at`) and its `spec_examples`. The use case and flow that exercise it are
   `use-cases/automation/run-automation-job.yaml` (an idempotent run with a declared blast-radius) and
-  `docs/flows/automation-migration-and-promotion.md`.
+  `docs/flows/automation-migration-and-promotion.md`; the class does not declare them in a
+  `coverage:` block yet.
 - **Corpus and flow:** `use-cases/process-migration/` (`automation-staged-promotion`,
   `blue-green-engine-verification`, `engine-migration-canary-cutover`, `engine-upgrade-regression`,
   `process-portability-structural-query`) and `docs/flows/automation-migration-and-promotion.md` — how

@@ -17,7 +17,8 @@ example instance.
 
 Do **not** reach here for:
 
-- a **worked instance** of a type — that is `spec.examples`, in the spec itself ([`adr.md`](adr.md)
+- a **worked instance** of a type — that is `spec_examples` on the class, served as
+  `spec.examples` in the spec itself ([`adr.md`](adr.md)
   neighbor: ADR-055 — the example lives in the spec, validated against its own schema, not as a side
   file);
 - a **lifecycle narrative** across several types — that is a flow ([`flow.md`](flow.md));
@@ -52,7 +53,7 @@ A UC references a decision; it never argues one.
 4. **Meet the per-type minimum: 2–3 UCs.** A type earns its corpus with a **positive** (happy path),
    a **negative / must-reject**, and — where it composes — a **composite**. The three storage
    exemplars are exactly this set (worked pointer below).
-5. **For a must-reject UC, encode the refusal contract** (step 3 of the checklist).
+5. **For a must-reject UC, encode the refusal contract** (§3, the checklist).
 
 ## 3. The completeness checklist — and the gate for each
 
