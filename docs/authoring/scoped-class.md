@@ -186,7 +186,7 @@ A pass looks like:
 - **generate_class_specs.py --check** — one `ok (fresh)  <Type> → generated/<type>.json (N props)`
   line per compiled class, ending `N class(es) compiled (types + orderable bases), 0 issue(s)`, exit 0. A `FAIL [GEN-003]` names a served spec no class produces (a renamed class left its old file behind): delete it, or restore the class. A `FAIL [GEN-001]` means
   the committed generated file is stale — rerun **without** `--check` to rewrite it, then commit.
-- **spec_coverage.py --check** — your Class shows `✓ UC+example+flow`, `… 0 dangling`, exit 0.
+- **spec_coverage.py --check** — your Class shows `✓ UC+flow`, `… 0 dangling`, exit 0.
 
 A class change moves five derived files: the served specs, `registry/TYPE-CATALOG.md`,
 `registry/pin-manifest.json`, the coverage backlog and the model-health report. Each has a `--check`
