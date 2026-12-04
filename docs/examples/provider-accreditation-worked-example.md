@@ -31,7 +31,7 @@ A **capability** is the versioned, accreditable unit (`capability_uuid` + `versi
 |---|---|
 | **Virtual Machine Lifecycle** `44e7eb3d…` | `realize_resources/Machine` (Machine.VM) · `…/Network` (IPAddress, VirtualNetwork) · `…/Storage` (Volume) |
 | **Container Lifecycle** `a26c91c8…` | `realize_resources/Container` (Container) · `…/Network` · `…/Storage` |
-| **Cluster Lifecycle** `31aa387c…` | `realize_resources/KubernetesCluster` (KubernetesCluster) · `…/Network` (VirtualNetwork, Gateway) · `…/Storage` (Volume, Cluster) |
+| **Cluster Lifecycle** `31aa387c…` | `realize_resources/KubernetesCluster` (KubernetesCluster) · `…/Network` (VirtualNetwork, NetworkGateway) · `…/Storage` (Volume, StorageCluster) |
 
 So "full lifecycle of X and all its constituent capabilities" = **one capability that spans the
 categories X is built from**. Operational primitives (drain, online-migrate, rolling-update, rehearsal)
@@ -56,7 +56,7 @@ they carry no per-category override and inherit the provider default):
 
 ```json
 {
-  "provider": { "name": "full-stack-sp", "uuid": "ee72f521-…", "kind": "service" },
+  "provider": { "name": "full-stack-sp", "uuid": "ee72f521-…", "kind": "service", "version": "1.0.0" },
   "adopted_standard_support": [
     { "standard": "Redfish",    "supports": ">=1.0",   "direction": "consume" },
     { "standard": "KubeVirt",   "supports": ">=1.0",   "direction": "consume" },
