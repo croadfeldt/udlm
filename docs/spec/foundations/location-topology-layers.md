@@ -195,7 +195,7 @@ Drafting and review are stages of a change before it becomes a record, not recor
 
 **Substrate-required lifecycle behaviors:**
 
-- **Decommissioning a layer:** When a layer is being decommissioned, its layer transitions to `deprecated`. During the deprecation window, the implementation MUST stop routing new requests to entities placed at or below that layer. Existing resources MUST receive a `location.decommission_warning` notification. The layer transitions to `retired` when all resources have been migrated.
+- **Decommissioning a layer:** When a location is being decommissioned, its layer transitions to `deprecated`. During the deprecation window, the implementation MUST stop routing new requests to entities placed at or below that layer. Existing resources MUST receive a `location.decommission_warning` notification. The layer transitions to `retired` when all resources have been migrated.
 
 - **Layer data changes:** When layer data changes (a new property added, a certification achieved, etc.), a new version of the layer MUST be published. The Requested State for existing resources is NOT retroactively updated — provenance is preserved. Future requests and re-realizations pick up the new data.
 
@@ -237,9 +237,9 @@ custom_location_type:
 
 ---
 
-## 8. UDLM System Policies
+## 8. Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `LOC-001` | Every resource entity MUST have a resolved leaf-layer UUID. Requests without a resolvable location are rejected at validation time. |
 | `LOC-002` | Location layers are Core Layers. They MUST NOT contain service-specific or provider_specific data. Location layers that include resource-type-scoped fields are invalid. |

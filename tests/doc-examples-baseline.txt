@@ -127,14 +127,10 @@ docs/spec/foundations/location-topology-layers.md 1d76f5c0c3a3f35d
 docs/spec/foundations/ownership-sharing-allocation.md 0043787a982bdfe1
 docs/spec/foundations/resource-grouping.md 2cfd491706c7b8a1
 docs/spec/foundations/resource-grouping.md 7443924f3d305a68
-docs/spec/foundations/resource-service-entities.md 01138d38447e659c
 docs/spec/foundations/resource-service-entities.md 1d464ccfe6f63a61
 docs/spec/foundations/resource-service-entities.md 355fe32822249736
-docs/spec/foundations/resource-service-entities.md 3b64e80064fa8840
-docs/spec/foundations/resource-service-entities.md 495f3f1c987563db
 docs/spec/foundations/resource-service-entities.md 4b39891399b5f785
 docs/spec/foundations/resource-service-entities.md 6971700be7fcd6ff
-docs/spec/foundations/resource-service-entities.md 6eb7c8d5b8b2da87
 docs/spec/foundations/resource-service-entities.md 7c77119008ef98fe
 docs/spec/foundations/resource-service-entities.md aa9e7f4a66878326
 docs/spec/foundations/resource-service-entities.md b9a14d2ae7d305b8
@@ -156,7 +152,6 @@ docs/spec/foundations/template-composition-model.md f89693d4463f7031
 docs/spec/foundations/universal-groups.md 0825409057ca607c
 docs/spec/foundations/universal-groups.md 3cab359974586e4d
 docs/spec/foundations/universal-groups.md df7fe5e27e4b5840
-docs/spec/foundations/universal-groups.md f47cbdab04e8187f
 docs/spec/governance/accreditation-and-authorization-matrix.md 5e1c767d7f397af8
 docs/spec/governance/accreditation-and-authorization-matrix.md 5f13d42096e9fcca
 docs/spec/governance/accreditation-and-authorization-matrix.md 6e1a30fa93fc49f1

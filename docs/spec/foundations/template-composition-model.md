@@ -142,7 +142,7 @@ A single Composite Service can mix `self` and `external` constituents freely.
 
 ### 2.3 Dependency Graph
 
-The control plane constructs a directed acyclic graph from the `depends_on` declarations. Constituents with no unresolved dependencies execute concurrently within the control plane's standard pipeline. Each dependency edge encodes that the source constituent's realized state must exist before the target constituent can be dispatched.
+The control plane constructs a directed acyclic graph from the `depends_on` declarations. Constituents with no unresolved dependencies execute concurrently within the control plane's standard pipeline. Each `depends_on` entry says the named constituent must be realized before the declaring one is dispatched.
 
 The dependency graph drives:
 - **Forward execution** — constituent dispatch order during request fulfillment
@@ -267,7 +267,7 @@ Realized records the runtime outcome. As constituent dispatches return, their re
 | `OPERATIONAL` | All `required` constituents are operational. `partial` constituents are operational or accepted-degraded. |
 | `DEGRADED` | All `required` constituents are operational but one or more `partial` constituents failed. Whether this is an acceptable resting condition depends on profile policy. |
 | `FAILED` | One or more `required` constituents failed. Compensation has been triggered. |
-| `COMPENSATING` | Recovery Policy is executing compensation (dependency-reverse decommission of successfully realized constituents). |
+| `COMPENSATION_IN_PROGRESS` | Recovery Policy is executing compensation (dependency-reverse decommission of successfully realized constituents). |
 | `COMPENSATION_FAILED` | Compensation itself failed. Orphan detection is active for any constituents not cleanly torn down. |
 | `PARTIALLY_COMPENSATED` | Compensation completed with one or more constituents that could not be torn down cleanly. |
 
@@ -432,7 +432,7 @@ registration:
     standards_compliance: [...]
 ```
 
-A registration is rejected if any of the following holds. Two are defined here because they are
+A registration is rejected if any of the following holds. Three are defined here because they are
 required nowhere else; the rest are consequences of rules that already exist and are cited, not
 restated — one requirement, one definition.
 
@@ -491,9 +491,9 @@ producer re-versions — would make the catalog's contents depend on when they w
 
 ---
 
-## 11. System Policies
+## 11. Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `CMP-001` | A Composite Service's `self` constituents are dispatched using the standard Services API. The registering provider receives a standard constituent payload and returns a standard realized state. No special dispatch protocol exists for composite constituents. |
 | `CMP-002` | Constituent execution ordering is derived from the `depends_on` declaration by the control plane. The registering provider does not sequence constituent dispatch. |
@@ -503,7 +503,7 @@ producer re-versions — would make the catalog's contents depend on when they w
 | `CMP-006` | `provided_by: external` constituents are placed by the placement using standard placement rules. The Composite Service definition does not influence external constituent provider selection. |
 | `CMP-007` | In transparent composition visibility mode, constituent entity UUIDs are `deterministic_uuid(parent_composite_uuid + component_id)` — stable across rehydration. |
 | `CMP-009` | Constituent bindings are re-resolved against the producing type's **current** declared output surface at request validation, not only at catalog admission — so a producer re-versioned after admission, or a composition the catalog never checked together, still refuses. The check runs after expansion and before policy and dispatch (§7), so no constituent is provisioned and no compensation is needed. The refusal is emitted as `validation.binding_undeclared_output` and names the producer type, the requested output, and the outputs that type declares; the declared output surface is cited as the authority. A producer type absent from the registry is a refusal, not a skip — an unresolvable producer cannot be shown to declare anything. The refusal's audit record names the catalog item, the failing constituent, and the undeclared output as subjects (`AUD-024`) — stated here so an implementer working from this rule alone carries all three, not only the producer surface. |
-| `CMP-013` | A consumer MUST be able to learn, **before ordering**, that a composition contains parts they would not be able to read once realized. The model carries the fact — `composition.unreadable_constituents`, the component_ids unreadable to THIS actor over THIS placement — and the decision is policy's: a catalog may withhold the item, mark it unorderable, or offer it anyway. UDLM picks none of those (rule 42). Where a policy refuses, the refusal NAMES the unreadable parts: "denied" alone tells a consumer nothing they can act on, whereas naming the database tells them exactly which access to request. Evaluated at catalog render and again at request validation — the CMP-009 placement, before dispatch, so nothing is provisioned and no compensation is needed. **`composition_visibility` does not cover this**: it declares ADDRESSABILITY — whether a part has an identity you could refer to. A part can be fully addressable and still unreadable to you, because access is decided by the grouping it lands in. Real visibility is addressability AND access. *Conformance target: `runtime`* — it binds a live catalog and a live evaluation pass, so no in-repo artifact can test it; the artifact half is the fact's existence in the governed vocabulary (PFACT-001).
+| `CMP-013` | A consumer MUST be able to learn, **before ordering**, that a composition contains parts they would not be able to read once realized. The model carries the fact — `composition.unreadable_constituents`, the component_ids unreadable to THIS actor over THIS placement — and a policy decides: a catalog may withhold the item, mark it unorderable, or offer it anyway. UDLM picks none of those (rule 42). Where a policy refuses, the refusal NAMES the unreadable parts: "denied" alone tells a consumer nothing they can act on, whereas naming the database tells them exactly which access to request. Evaluated at catalog render and again at request validation — the CMP-009 placement, before dispatch, so nothing is provisioned and no compensation is needed. **`composition_visibility` does not cover this**: it declares ADDRESSABILITY — whether a part has an identity you could refer to. A part can be fully addressable and still unreadable to you, because access is decided by the grouping it lands in. Real visibility is addressability AND access. *Conformance target: `runtime`* — it binds a live catalog and a live evaluation pass, so no in-repo artifact can test it; the artifact half is the fact's existence in the governed vocabulary (PFACT-001).
 
 ---
 

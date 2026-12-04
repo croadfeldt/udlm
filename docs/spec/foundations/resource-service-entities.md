@@ -103,40 +103,19 @@ The response is selected by Policy Engine evaluation against:
 
 ## 4. Ownership Models
 
-UDLM defines **three** ownership models, canonically in [`ownership-sharing-allocation.md`](ownership-sharing-allocation.md) — `whole_allocation`, `allocation`, and `shareable`. This section illustrates them and defines the **ownership-transfer event** (a change of owner, *not* a fourth model). Every Provider Catalog Item declares which model(s) it supports; the model is recorded in the entity's provenance at creation.
+UDLM defines **three** ownership models, canonically in [`ownership-sharing-allocation.md`](ownership-sharing-allocation.md) — `whole_allocation`, `allocation`, and `shareable`. This section illustrates them and defines the **ownership-transfer event** (a change of owner, *not* a fourth model).
 
 ### 4.1 Allocation Model
 
-The provider retains internal ownership of the underlying infrastructure. The consumer owns the Resource/Service Entity (the allocation) in their Tenant. The provider can reclaim the underlying resource when the entity is decommissioned.
-
-**Characteristics:**
-
-- Provider retains asset ownership
-
-- Consumer owns the allocation — the Entity in their Tenant
-
-- Provider has reclaim rights on decommission
-
-- Underlying infrastructure may be shared or subdivided
-
-- The implementation manages the Entity lifecycle; provider manages the underlying resource
-
-**Examples:** Virtual Machine, Container, Network Port, IP Address, Firewall Rule, Database Instance
+**Allocation.** The consumer owns a new entity carved from a pool: an IPAddress from an IPAddressPool. The pool's owner keeps the pool, and the allocation returns to it on decommission ([ownership-sharing-allocation](ownership-sharing-allocation.md) §2.2, OWN-002, OWN-005).
 
 ---
 
 ### 4.2 Whole Allocation Model
 
-The entire physical or logical resource is allocated as a single indivisible unit to one consumer's Tenant. The provider retains internal ownership but the consumer has exclusive use of the whole resource. The resource cannot be subdivided or shared during the allocation period.
+**Whole allocation.** The consumer owns the whole entity outright: a VM, a container. The providing platform Tenant has no ownership claim on it ([ownership-sharing-allocation](ownership-sharing-allocation.md) §2.1, OWN-001).
 
-**Characteristics:**
-- Provider retains asset ownership
-- Consumer has exclusive, indivisible use
-- The resource is not shared or subdivided
-- Provider has reclaim rights on decommission
-- The implementation manages the Entity lifecycle
-
-**Examples:** Dedicated Bare Metal server (provider-owned), Dedicated Network appliance, Whole storage array allocation
+**Shareable.** The third model has no subsection here. One Tenant owns the entity, and consumers hold a stake in it, never a part of it: a VLAN (§2.3 of the same page, OWN-003).
 
 ---
 
@@ -171,20 +150,7 @@ ownership_transfer:
 
 ### 4.4 Ownership Model Declaration
 
-Every Provider Catalog Item must declare the ownership model(s) it supports:
-
-```yaml
-# illustrative: not schema-checked — a class declares one ownership_model at the Type tier (OWN-007)
-catalog_item:
-  uuid: <uuid>
-  ownership_models_supported:
-    - whole_allocation
-    - allocation
-    - shareable
-  default_ownership_model: <one of the above>
-  transfer_policy_required: <true|false>
-  # If true, a policy must govern any ownership-transfer event (§4.3)
-```
+A class declares one `ownership_model` at the Type tier (OWN-007). A provider cannot change it.
 
 ---
 
@@ -209,7 +175,7 @@ REQUESTED → PENDING → PROVISIONING → REALIZED → OPERATIONAL
 
 | Operational phase / status | Description |
 |-------|-------------|
-| `REQUESTED` | Request submitted, Intent State captured *(coincides with lifecycle_state `Requested`)* |
+| `REQUESTED` | Intent assembled, Requested State committed *(coincides with lifecycle_state `Requested`)* |
 | `PENDING` | Requested State assembled, awaiting provider dispatch |
 | `PROVISIONING` | Provider is fulfilling the request |
 | `REALIZED` | Provider has fulfilled the request, Entity exists, Realized State captured |
@@ -269,7 +235,8 @@ All terminal states are permanent. The execution record is immutable after reach
 > **Machine-validatable:** the Process execution axis is the `process` block on `registry/entity-view.schema.json` (`execution_state` + `affected_entities`). It is a SEPARATE axis from the four-state `lifecycle_state` (data-model-core §3 [D7]); `registry/tools/validate.py` requires it on `family: Process` instances and forbids it elsewhere. Everything else about a run lives where the Job class puts it: the intent in `spec` fields (`definition_ref`, `parameters`, `targets`, `max_execution_time`, `on_max_exceeded`, `trigger`, `schedule`), the run facts in typed `outputs` (`started_at`, `completed_at`, `results`), the executing provider in the record's provider field, and the authorizing policy in the write's seal (ADR-059 — authorization is a ledger claim, not record state).
 
 ```yaml
-job_record:
+# illustrative: the entity view of a Job, a read model that is never authored (RHY-006)
+job_view:
   uuid: <uuid>
   family: Process           # ADR-027 family (bounded execution)
   resource_type: Job        # the one runs class — no per-domain subtypes
@@ -470,9 +437,10 @@ The substrate defines the typed outcome vocabulary for Provider Update Notificat
 
 ### 7a.5 Pre-Authorization of Provider Updates (Contract)
 
-Categories of provider updates can be pre-authorized through policy, eliminating the need for per-change human approval. The substrate provides the policy declaration shape:
+Categories of provider updates can be pre-authorized through policy, eliminating the need for per-change human approval. The block below is illustrative. The policy schema is `registry/policy.schema.json`, and one deployment's values (a provider, a limit) go in a policy configuration (policy-contract §9):
 
 ```yaml
+# illustrative: not the policy schema
 policy:
   type: validation
   enforcement_class: compliance
@@ -485,7 +453,7 @@ policy:
         changed_fields: [memory.size, cpu.count]
         change_within_bounds:
           memory.size: { max_increase_factor: 2 }
-          cpu_count: { max_increase_factor: 2 }
+          cpu.count: { max_increase_factor: 2 }
       action: approve
       audit_note: "Auto-scale approved per payments team scaling policy"
 ```
@@ -506,14 +474,14 @@ This pre-authorization pattern allows providers to implement auto-scaling, auto-
 | `ENTITY_HEALTH_CHANGE` | Lifecycle event | No |
 | `DECOMMISSION_NOTICE` | Lifecycle event | No |
 
-### 7a.7 System Policies
+### 7a.7 Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `RSE-010` | Realized State only changes via an authorized request that produces a corresponding Requested State record. Drift detection, discovery cycles, and lifecycle events do not write to the Realized Store. |
 | `RSE-011` | Provider Update Notifications are evaluated by the Policy Engine before any Realized State change. Rejected notifications do not update Realized State — the discrepancy becomes drift. |
 | `RSE-012` | Categories of provider updates may be pre-authorized via Validation policy. Pre-authorized updates are processed automatically without per-change human approval. |
-| `RSE-013` | Provider Update Notifications that require consumer approval place the entity in PENDING_REVIEW state. The provider receives a "pending_approval" response and the change is queued until resolution. |
+| `RSE-013` | Provider Update Notifications that require consumer approval set the `PENDING_REVIEW` condition on the entity. The provider receives a "pending_approval" response and the change is queued until resolution. |
 
 ---
 
@@ -569,16 +537,16 @@ dependencies:
     relation: <declared relation name (common-elements §9)>
     target_field: <field>          # binds_to only
     # nature (constituent|operational|informational) is derived from edge_type — entity-relationships §4
-    # lifecycle policy per edge is an obligation with no schema field yet — entity-relationships §8
+    # a lifecycle policy decides what happens on a relationship event; it is never a field on the edge — entity-relationships §8
 ```
 
 ---
 
-## 9. UDLM System Policies for Resource/Service Entities
+## 9. Rules for Resource/Service Entities
 
-The following are **non-overridable UDLM substrate policies** that apply to all Resource/Service Entities. Any conformant implementation MUST enforce these:
+The following are **non-overridable UDLM substrate rules** that apply to all Resource/Service Entities. Any conformant implementation MUST enforce these:
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `RSE-001` | Every Resource/Service Entity must belong to exactly one Tenant. |
 | `RSE-002` | Every Resource/Service Entity must have a UUID. |
@@ -642,17 +610,17 @@ Base Layer (lowest — e.g., no TTL by default)
 
 ### 9a.4 Expiry Enforcement Contract
 
-The substrate requires that a conformant implementation provide a Lifecycle Constraint Enforcer (or equivalent) that monitors realized entities, fires `on_expiry` actions when constraints are reached, and records all enforcement in provenance and the Audit Store. Entities whose `on_expiry` action fails to execute MUST enter `PENDING_EXPIRY_ACTION` state and trigger an escalation (LTC-005). The mechanism by which this enforcement is implemented is an implementation choice.
+The substrate requires that a conformant implementation provide a Lifecycle Constraint Enforcer (or equivalent) that monitors realized entities, fires `on_expiry` actions when constraints are reached, and records all enforcement in provenance and the Audit Store. When an entity's `on_expiry` action fails to execute, the implementation MUST set the `PENDING_EXPIRY_ACTION` condition on it and trigger an escalation (LTC-005). The mechanism by which this enforcement is implemented is an implementation choice.
 
-### 9a.5 System Policies
+### 9a.5 Rules for lifecycle time constraints
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `LTC-001` | Lifecycle time constraints follow standard data model precedence. |
 | `LTC-002` | Compliance-class Validation policies may lock lifecycle constraints as immutable. |
 | `LTC-003` | Expiry enforcement is a substrate-required control plane function. |
 | `LTC-004` | When multiple time constraints exist, the earliest expiry wins. |
-| `LTC-005` | Failed expiry action execution triggers `PENDING_EXPIRY_ACTION` state and escalation. |
+| `LTC-005` | Failed expiry action execution sets the `PENDING_EXPIRY_ACTION` condition and triggers escalation. |
 
 ---
 
@@ -661,7 +629,8 @@ The substrate requires that a conformant implementation provide a Lifecycle Cons
 Every Job declares a maximum execution time — `max_execution_time` is a mandatory Job element (ENT-002), not optional. A run with no execution bound creates operational blindness (the implementation cannot know if it is hung).
 
 ```yaml
-job_record:
+# illustrative: the entity view of a Job, a read model that is never authored (RHY-006)
+job_view:
   resource_type: Job
   states:
     requested:
@@ -678,7 +647,7 @@ job_record:
       on_grace_period_expiry: escalate
 ```
 
-`max_execution_time` is the run's `lifecycle_constraint.ttl` with `reference_point: realization_timestamp`; `on_max_exceeded` maps onto the standard `on_expiry` action vocabulary, and the softer edges (warning, grace) ride the general enforcement block (§9a.2).
+`max_execution_time` is the run's `lifecycle_constraints.ttl` with `reference_point: realization_timestamp`; `on_max_exceeded` maps onto the standard `on_expiry` action vocabulary, and the softer edges (warning, grace) ride the general enforcement block (§9a.2).
 
 Profile-governed defaults for `on_max_exceeded` are implementation-configurable; the substrate requires that profiles in the stricter direction (e.g., `fsi`, `sovereign`) default to deterministic termination, while looser profiles MAY default to `notify`.
 
@@ -770,6 +739,7 @@ contract for transfers.
 
 Policy-governed maximum when needed:
 ```yaml
+# illustrative: not the policy schema
 policy:
   type: validation
   enforcement_class: compliance
@@ -781,14 +751,14 @@ policy:
 
 ---
 
-## 10. UDLM System Policies — Entity and Dependency Gaps
+## 10. Further rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `RSE-014` | Ownership transfer count is unlimited by default. Policy may declare a maximum transfer count per resource type. Each transfer is immutably recorded with a monotonically incrementing transfer_number and mandatory reason field. |
 | `RSE-015` | Bare metal resources declare `allocation_model: whole_unit` and `shareability.allowed: false`. Placement holds are exclusive. Providers must report the server's physical identity in the realized payload and notify of any sharing attempt. |
-| `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. LOW confidence triggers a Mode 1 Information Provider query by default in standard+ profiles. Profile determines the default action per confidence level. |
-| `RSE-017` | Process Resource entities must declare `max_execution_time`. This field is mandatory. Execution time is enforced by the substrate-required Lifecycle Constraint Enforcer. Profile governs the default `on_max_exceeded` action. |
+| `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. LOW confidence triggers a Mode 1 dynamic capacity query by default in standard+ profiles. Profile determines the default action per confidence level. |
+| `RSE-017` | Every Job must declare `max_execution_time` (ENT-002). This field is mandatory. Execution time is enforced by the substrate-required Lifecycle Constraint Enforcer. Profile governs the default `on_max_exceeded` action. |
 | `RSE-018` | Entity `billing_state` (billable, non_billable, or reduced_rate) is a first-class field injected by policy during state transitions. A consuming cost-analysis component reads `billing_state` for cost attribution. The substrate does not decide billing policy — it carries the billing signal. |
 
 ---
