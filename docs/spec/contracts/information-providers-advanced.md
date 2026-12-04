@@ -159,7 +159,7 @@ score = min(100, base(authority_level)
 
 ### 2.6 Score Bands — For Policy Use (Closed Substrate Vocabulary)
 
-Policies use bands, not raw scores. This avoids the brittleness of threshold values like "reject if score < 73":
+Policies normally use bands. A raw score is there for the cases that need arithmetic. Bands avoid the brittleness of threshold values like "reject if score < 73":
 
 | Band | Score Range (default) | Policy Label |
 |------|------------|-------------|
@@ -241,7 +241,7 @@ Adjusted derivation configs are stored as Policy Group artifacts — versioned, 
 
 ### 3.1 Authority as Layer Data
 
-Information Provider authority scope and priority are **layer-defined** — not just policy-driven. They represent static organizational knowledge about information architecture ("our CMDB is the authoritative source for business unit data"). This knowledge belongs in a `platform` domain layer — versioned, lifecycle-managed, and inherited by all requests.
+Information Provider authority scope and priority are **declared in a layer**, not left to a policy. They represent static organizational knowledge about information architecture ("our CMDB is the authoritative source for business unit data"). This knowledge belongs in a `platform` domain layer — versioned, lifecycle-managed, and inherited by all requests.
 
 ```yaml
 layer:
@@ -469,9 +469,9 @@ Substrate invariants:
 
 ---
 
-## 9. UDLM System Policies
+## 9. Rules (`INF-*`)
 
-| Policy | Rule |
+| ID | Rule |
 |--------|------|
 | `INF-001` | Information Providers declare `authority_level` (primary, secondary, advisory) and `authority_scope` (resource types and fields). Conflicting authority scope declarations are detected at registration time. Conflicting field values from different providers at ingestion time are resolved per declared strategy. All conflicts produce audit records. |
 | `INF-003` | Information Provider extended schemas are versioned using semver. Removing a field or changing a field type is a major (breaking) version bump requiring a declared migration plan. Adding an optional field is a minor bump. A conformant implementation validates incoming push data against the declared schema version. |
