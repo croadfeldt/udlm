@@ -65,7 +65,7 @@ but executed by the control plane (ADR-008).
 | 7 | cross-domain/udlm-dependency-graph-data-model | ordering `edge_type`s; ADR-010 derived fault-domain/blast-radius; graph-integrity | Covered |
 | 8 | compute/cross-provider-dependency-ordering | graph-integrity DAG; DCM ADR-009; ADR-011 reserve ordering | Covered (convergence = DCM ADR-006) |
 | 9 | intent-fulfillment/operational-dependency-cascade | ADR-010 `UnmetDependency` (blocking, blast_radius) | Covered |
-| 10 | cross-domain/dynamic-rehydration | four-states §5 (replay intent, UUID preserved) | Covered (plan derivation = the control plane) |
+| 10 | cross-domain/dynamic-rehydration | four-states §5 (replay intent; the UUID is kept on a restore in place, and a rebuild is a new UUID traced by lineage, RHY-005) | Covered (plan derivation = the control plane) |
 | 11 | compute/vm-provision-provider-failure-refused | policy §13 recovery; four-states §2.5 conditions; ADR-011 release | Covered |
 | 12 | observability/rehydration-rto-measurement | ADR-003 rto/rpo; realized snapshots | the control plane/Observability-runtime |
 | 13 | compute/idempotent-reconvergence | `generation`/`observed_generation`; four-states §3 | Covered (no-op decision = DCM ADR-006) |
@@ -123,11 +123,11 @@ The surface is complete (§3–§4). Remaining before the tag (`VERSIONING.md` "
    runner is **deferred** (§6) — until it exists, 1.0 cannot honestly claim the conformance bar.
 4. **`0.1 → 1.0` re-stamp** — the mechanical procedure in `VERSIONING.md`; runs last, once 1–3 pass.
 
-   **No `Accepted` record may be unrealized at the tag.** `Status` follows the standard (Nygard;
-   `docs/adr/README.md`) — it records whether stakeholders agreed, never whether anything was built,
-   and the two axes do not gate each other day to day: accepted-and-unbuilt is the standard order,
-   built-and-unratified is this repo's. At the 1.0 tag they must meet, because a ratified decision
-   with no surface means the spec does not describe the model it claims. Each record must be
+   **No `Accepted` record may be unrealized at the tag.** In this phase `Accepted` means built
+   (`docs/adr/README.md`): the gate refuses an Accepted record with nothing behind it
+   (`ADR-REAL-005`, `tests/check_adr_realization.py`). So the gate holds this criterion on every
+   change. A ratified decision with no surface would mean the spec does not describe the model it
+   claims. Each record must be
    realized, superseded, or rejected before ratification rather than alongside it;
    `tests/check_adr_realization.py` reports the split and #544 tracks it.
 
@@ -135,16 +135,15 @@ The surface is complete (§3–§4). Remaining before the tag (`VERSIONING.md` "
 
 - **Executable conformance test runner** — the record-level half exists: `tests/conformance.py`, suite
   1.0.0 (`CONFORMANCE.md` §8). The wire-level half, the §6 checklist run against an implementation's
-  interop surfaces, is 1.x. `CONFORMANCE.md` stays Draft until the tag.
+  interop surfaces, is 1.x. `CONFORMANCE.md` has been at release candidate, not Draft,
+  since the rc1 cut (its status line; row 163).
 - **Draft contracts not load-bearing for the 21 UCs** — `error-model`, `time-and-clock`,
   `retry-semantics`, `rate-limit-and-backpressure`: finish or mark stable-by-reference before tag.
-- **Per-type `stability` field** — coarse maturity signal while the spec is `0.x`; deferred candidate
-  (`SPEC-DESIGN-REQUIREMENTS`).
+- **Per-part stability** — done: `registry/stability.yaml` holds one row for every class, record
+  schema and spec document (row 133: every part of the spec says how stable it is).
 - **Type completeness polish** — `relationships` blocks **added** to `Workload` / `BMC` /
   `Hardware.BiosProfile` (#98, 2026-07-15; retired by row 084); `CredentialRef` **defined** (#99, closing the
-  referenced-but-undefined secrets-as-reference target). **Remaining:** 4 types are `portability: partial`
-  (checked: `bmc`/`software.service` promoted to `portable`, `bios-profile` stays `partial` — its
-  attributes are an opaque vendor passthrough). The `Credential.*` resource types (`credentials.md §2`) are
+  referenced-but-undefined secrets-as-reference target). The `Credential.*` resource types (`credentials.md §2`) are
   **deferred by design, not a gap** — credential values never enter UDLM, so the reference model
   (`CredentialRef` + `credential_record`) covers 0.1 the way Kubernetes covers it (one `Secret` +
   a `type` discriminator). A future *requestable-credential* UC would split by **lifecycle** (Secret /
@@ -170,4 +169,5 @@ Plus the 2026-07-15 **recurrence-prevention layer**: SPEC-DESIGN **§33** (singl
 (resource-type role, ADR-016), the guards `tests/check_single_source.py` · `check_profile_tables.py` ·
 `check_standards_registered.py`, and the indices `docs/file-index.md` · `registry/profile-settings-index.md`.
 
-`conforms_to: udlm/0.1` on every type + schema today; the tag re-stamps to `udlm/1.0` (§5.4).
+Every current record and class has said `conforms_to: udlm/1.0` since the release-candidate cut
+(row 163: the cut re-stamped the spec version).
