@@ -120,7 +120,7 @@ def main():
 
     print(f"tier/state conflation: {scanned} document(s) scanned")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for rel, n, why, frag, line in hits:
         print(f"  ✗ TIER-001 {rel}:{n} — {frag!r} {why}")
         print(f"      {line}")

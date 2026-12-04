@@ -294,7 +294,8 @@ def main() -> int:
         cur_md = open(OUT_MD, encoding="utf-8").read() if os.path.exists(OUT_MD) else ""
         cur_js = open(OUT_JSON, encoding="utf-8").read() if os.path.exists(OUT_JSON) else ""
         if cur_md != md or cur_js != js:
-            print("STALE: registry/MODEL-HEALTH.md / model-health.json do not match the tree — regenerate.")
+            print("STALE: registry/MODEL-HEALTH.md / model-health.json do not match the tree. "
+                  "Run scripts/regen.sh and commit what it changes.")
             return 1
         print("MODEL-HEALTH.md and model-health.json are current.")
         return 0

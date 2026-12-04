@@ -141,7 +141,7 @@ def main():
 
     print(f"status claims: {rows} completion row(s) checked against what exists")
     for m2 in st:
-        print(f"  FAIL [{m2}")
+        print(f"  FAIL {m2}")
     for m2 in fails:
         print(f"  ✗ {m2}")
     if fails or st:

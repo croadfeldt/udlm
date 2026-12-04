@@ -95,7 +95,7 @@ def main():
 
     print(f"retired enum values: {len(rules)} retirement(s) checked against every registry enum")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for src, path, val, label in found:
         print(f"  ✗ TERM-002 {src}{path}: offers {val!r}, whose name is retired — {label}. A "
               f"consumer picking it gets a value no document describes and cannot ask about "

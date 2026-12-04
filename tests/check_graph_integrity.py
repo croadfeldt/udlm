@@ -278,7 +278,7 @@ def main():
         print(f"wrote {os.path.relpath(out, ROOT)}")
 
     for f in fails:
-        print("FAIL [" + f)
+        print("FAIL " + f)
     for a, b in same:
         print(f"note: {a} and {b} state one fact from both ends (ERL-002); listed, not yet settled")
     declared = len(two_sided) // 2

@@ -102,7 +102,7 @@ def main():
         pending = sorted((rid for rid in want if rid not in have), key=lambda i: sort_key({"id": i, "order": next(r["order"] for r in rows if r["id"] == i)}))
         strict = "--strict" in sys.argv
         for f in fails:
-            print(f"FAIL [{f}")
+            print(f"FAIL {f}")
         if pending:
             print(("FAIL [REG-003] " if strict else "pending: ") + f"{len(pending)} row(s) not rendered into the README yet: "
                   + ", ".join(pending) + ("" if strict else " (run render_register.py in a refresh PR)"))

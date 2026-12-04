@@ -120,7 +120,7 @@ def main():
             print(f"{rt:42} ✗ DANGLING {', '.join(bad)}")
         else:
             covered.append(rt)
-            print(f"{rt:42} ✓ UC+example+flow")
+            print(f"{rt:42} ✓ UC+flow")
     n = len(covered) + len(backlog) + len(dangling)
     print(f"\n{len(covered)}/{n} covered · {len(backlog)} in backlog · {len(dangling)} dangling")
 

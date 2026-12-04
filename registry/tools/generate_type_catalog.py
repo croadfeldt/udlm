@@ -58,7 +58,8 @@ def main():
     if "--check" in sys.argv:
         current = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
         if current != text:
-            print("STALE: registry/TYPE-CATALOG.md does not match the specs' context blocks — regenerate.")
+            print("STALE: registry/TYPE-CATALOG.md does not match the specs' context blocks. "
+                  "Run scripts/regen.sh and commit what it changes.")
             return 1
         print("TYPE-CATALOG.md is current.")
         return 0
