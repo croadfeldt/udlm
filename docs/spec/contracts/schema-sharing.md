@@ -83,7 +83,7 @@ that catalogs all its declared types and extensions.
       { "id": "IPAddress", "version": "0.14.1", "schema_url": "/schemas/entity_types/IPAddress/0.14.1" }
     ],
     "event_types": [
-      { "id": "request.scheduled", "version": "1.0.0", "schema_url": "/schemas/event_types/request.scheduled/1.0.0" }
+      { "id": "com.example.request_scheduled", "version": "1.0.0", "schema_url": "/schemas/event_types/com.example.request_scheduled/1.0.0" }
     ],
     "credential_types": [],
     "location_layer_types": [
@@ -244,7 +244,7 @@ in `registry/generated/`, each already carrying a canonical `$id` of the form
 `https://udlm.dev/registry/udlm/1.0/policy.schema.json`). That `$id` **is** the
 canonical URL a bundle references; `validate_registry.py` enforces that a spec's
 `$id` spec-segment matches its `conforms_to`, so the core-schema URLs move with
-the spec version at the 0.1→1.0 cutover (`registry/VERSIONING.md`). The baseline includes:
+the spec version (`registry/VERSIONING.md`). The baseline includes:
 
 - The record schemas — every `registry/*.schema.json`: `state-record`, `entity-view`, `policy`,
   `layer`, `profile`, `decision-record`, `audit-record`, `audit-leaf`, `commit-log-entry`,
@@ -262,7 +262,7 @@ These are the **shared vocabulary** every peer can assume. An implementation's b
 manifest lists only its *own* extensions on top of this baseline; it does not
 re-publish the core. The bundle-manifest shape itself (§3) is the normative
 structure; publishing it as a machine-validatable `schema-bundle.schema.json` is
-a tracked follow-on tied to the conformance suite (`registry/UDLM-0.1-SCOPE.md` §6).
+not yet done (`registry/UDLM-0.1-SCOPE.md` §5 item 2 tracks finishing this contract).
 
 ---
 

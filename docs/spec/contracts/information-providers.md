@@ -12,7 +12,7 @@
 
 An **Information Provider** is a registered control-plane provider that serves as the authoritative source for a specific category of data that the control plane needs to reference but does not own. It exposes external data to the control plane through a standard interface, enabling the control plane to look up, verify, and relate external records without caching or owning them.
 
-In the unified provider model ([provider-contract.md](provider-contract.md) §8), an "Information Provider" is a provider that declares the **`serve_data`** capability — fixed provider *types* are superseded by capability declarations, and `serve_data` is the convenience label for the serve-authoritative-external-data capability profile. A provider MAY declare `serve_data` alongside others (e.g. an IPAM that both serves data and realizes resources). This document details the `serve_data` capability; it follows the same registration, health check, trust, and contract model as any provider — adapted where applicable to the lookup-only nature of information retrieval.
+In the unified provider model ([provider-contract.md](provider-contract.md) §8), an "Information Provider" is a provider that declares the **`serve_data`** capability — fixed provider *types* are superseded by capability declarations, and "Information Provider" is the convenience label for a provider that declares it. A provider MAY declare `serve_data` alongside others (e.g. an IPAM that both serves data and realizes resources). This document details the `serve_data` capability; it follows the same registration, health check, trust, and contract model as any provider — adapted where applicable to the lookup-only nature of information retrieval.
 
 ---
 
@@ -37,7 +37,7 @@ All providers implement one unified base contract and declare **capabilities** r
 |--------------|---------|---------------|-----------------|
 | **`realize_resources`** (Service Provider) | Executes work, realizes resources | implementation → provider → implementation | Yes — the implementation owns the realized entity |
 | **`serve_data`** (Information Provider) | Serves authoritative external data | implementation → provider (lookup only) | No — the external system is authoritative |
-| **composite service definition** | Composes multiple providers | implementation → meta → child providers → implementation | Yes — the implementation owns the composite result |
+| **composite service definition** | Composes multiple providers | implementation → each constituent's provider → implementation | Yes — the implementation owns the composite result |
 
 ---
 
@@ -225,22 +225,23 @@ Policy Engine evaluates:
 
 ## 8. Information Type Registry
 
-Information types live in the same Resource Type Registry as Resource Types, distinguished by category prefix. Same versioning, same deprecation model, same governance.
+Information types are ordinary classes in the registry, named `Base[.Type]` like any other (naming-conventions §1). Same versioning, same deprecation model, same governance.
 
 ### 8.1 Standard Information Type Categories
 
 | Category | Description | Examples |
 |----------|-------------|---------|
 | `Business.*` | Business organizational data | BusinessUnit, CostCenter, ProductOwner |
-| `Identity.*` | Identity and access data | Person, ServiceAccount, Group |
+| `Identity.*` | Identity and access data | Person, ServiceAccount; a group is the separate Base `IdentityGroup` |
 | `Compliance.*` | Regulatory and compliance data | RegulatoryScope, AuditFramework |
 | `Operations.*` | Operational reference data | Runbook, SLA, SupportContract |
 
 ### 8.2 Example Information Types
 
-These show the shape. `Identity.Person` is a registered class (`registry/classes/access/identity/identity/person.yaml`); the `Business.*` types are not in the registry yet.
+These show the shape. `Identity.Person` is a registered class; the `Business.*`, `Compliance.*` and `Operations.*` types are not in the registry yet.
 
 ```yaml
+# illustrative: the shape of an information type; no Business.* class is registered
 # Business.BusinessUnit
 information_type:
   uuid: <uuid>
@@ -293,25 +294,9 @@ information_type:
       lookup_supported: false
     - name: status
       lookup_supported: false
-
-# Identity.Person
-information_type:
-  uuid: <uuid>
-  name: Identity.Person
-  standard_fields:
-    - name: uuid
-      lookup_supported: true
-    - name: name
-      lookup_supported: true
-    - name: email
-      lookup_supported: true
-    - name: employee_id
-      lookup_supported: true
-    - name: department_uuid
-      lookup_supported: false
-    - name: status
-      lookup_supported: false
 ```
+
+For a registered class, read the class: `registry/classes/access/identity/identity/person.yaml`.
 
 ### 8.3 Custom Information Types
 
@@ -422,7 +407,7 @@ So an organization can start with an external Information Provider reference and
 
 ---
 
-## 12. Open Questions
+## 12. Resolved Questions
 
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
@@ -440,11 +425,11 @@ So an organization can start with an external Information Provider reference and
 
 - **Entity Relationships** — the universal relationship model that uses Information Provider references
 
-- **Service Provider** — counterpart provider type for resource provisioning
+- **Service Provider** — the label for a provider that declares `realize_resources`
 
 - **Resource Type Registry** — the unified registry containing both Resource Types and Information Types
 
-- **Trust Contract** — the provider trust model shared across all provider types
+- **Trust Contract** — the provider trust model every provider shares
 
 - **Naturalization/Denaturalization** — translation between external native format and the control plane unified format
 
