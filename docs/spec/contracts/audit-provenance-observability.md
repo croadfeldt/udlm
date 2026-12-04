@@ -150,13 +150,13 @@ separation exists to prevent.
 
 ---
 
-## 5. System policies (audit / observability)
+## 5. Rules (`APO-*`)
 
 These are UDLM data (profile-governed where noted); the mechanism an implementation uses to satisfy them lives
 in control-plane architecture docs.
 
-| ID | Policy |
-|----|--------|
+| Rule | Statement |
+|------|-----------|
 | `APO-001` | The audit store is a specialized store contract — append-only, RFC 9162 Merkle integrity ([D2]/AUD-006), reference-based retention, compliance-grade queries. The event stream is the delivery channel only, not the compliance destination. |
 | `APO-002` | Audit records are replicated by live sync (regional peers) or signed-bundle export (sovereign peers); sovereignty checks are required before any replication, and Merkle integrity ([D2]) is preserved across transport. A fully isolated sovereign peer keeps a local-only audit store with manual export. |
 | `APO-003` | Store failures are themselves recorded via the synchronous commit-log entry (a consensus-durable store independent of all data stores). An audit-store self-failure produces `pending_forward` records. On recovery a gap record (`AUDIT_STORE_UNAVAILABLE`) with the outage window is inserted, so the audit-tree gap is explicit and auditable. |
