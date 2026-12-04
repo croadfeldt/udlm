@@ -1,18 +1,18 @@
 # The 21 release use cases vs the corpus — reconciliation
 
-**What this settles:** which of the 21 release-scope use cases (`registry/UDLM-0.1-SCOPE.md`) already
-exist in the `use-cases/` corpus under a different handle, and which are genuinely absent. The corpus
-is the broader register (166 entries today) and **should contain the 21**; when this was written, **none of
-the 21 resolved** and all 23 flow citations dangled.
+**What this settles:** how each of the 21 release-scope use cases (`registry/UDLM-0.1-SCOPE.md`) maps to
+a handle in the `use-cases/` corpus. The corpus is the broader register (167 entries on 2026-12-04) and
+contains the 21. All 44 flow citations resolve (`tests/check_uc_traceability.py`, baseline empty). The
+sections below record how each mapping was decided.
 
 **Why it matters:** every `uc-NN-*.md` flow ends with `UC source: <handle>` — the one pointer that makes
 a flow traceable back to its authoritative scenario (success criteria, actors, refusal cases). Without
 it an engineer reading a flow has nowhere to go.
 
-**State as of 2026-08-07:** 7 mapped (section A), 14 to author (section B), 0 unresolved. 14 of 44
-citations resolve; the rest are declared debt in `tests/uc_traceability_baseline.txt`, which only
-shrinks. `tests/check_uc_traceability.py` fails if a fixed pointer re-breaks OR if a resolved one is
-left in the baseline. (The "What remains" section below carries the current state: all 44 resolve.)
+**State when first written (2026-08-07):** 7 mapped (section A), 14 to author (section B), 0 unresolved,
+and 14 of 44 citations resolved. The rest were declared debt in `tests/uc_traceability_baseline.txt`,
+which only shrinks. `tests/check_uc_traceability.py` fails if a fixed pointer breaks again, or if a
+resolved one is left in the baseline. The "What remains" section carries the state today.
 
 ---
 
@@ -35,7 +35,7 @@ decision, not authoring work.
 
 Ten from the first pass, plus UC-07, 08, 10, and 16 from the section-C rulings — **fourteen**.
 
-These need authoring. Checked against the full 149 — the near-miss column names the closest entry and
+These needed authoring. Checked against the whole corpus as it stood then (149 entries) — the near-miss column names the closest entry and
 why it is **not** the same use case.
 
 | UC | Scope handle | Closest corpus entry | Why it does not cover it |
@@ -69,27 +69,27 @@ All seven resolved. Three became mappings (folded into section A above); four mo
 | 17 | **Map** → `osac/cloud-provider-registration`. |
 | 18 | **Map** → `osac/provider-portability-new-cloud`. |
 
-### Open gap from the UC-09 ruling
+### The UC-09 gap (closed)
 
-**Blast-radius derivability has no corpus coverage.** UC-09's third criterion — *impact / blast-radius
-of the missing dependency is derivable from the graph* — is in no entry, and `operational-dependency-cascade`
-does not carry it. It is the same derived-property claim UC-07 makes, so the two should be settled
-together: whichever record asserts that fault-domain and blast-radius are *derived* from the declared
-graph (ADR-010) is where this criterion belongs.
+**Blast-radius derivability had no corpus coverage.** UC-09's third criterion — *impact / blast-radius
+of the missing dependency is derivable from the graph* — was in no entry, and `operational-dependency-cascade`
+did not carry it. It is the same derived-property claim UC-07 makes, so the two were settled
+together: the record that asserts fault-domain and blast-radius are *derived* from the declared
+graph (ADR-010) is where this criterion belongs. "What remains" names that record.
 
 ---
 
-## Two structural problems the mapping exposes
+## Two structural problems the mapping exposed (settled)
 
-**Six scope handles are document paths, not use cases.** UC-12, UC-14, UC-15, UC-16, UC-19, and UC-21
-are spelled `docs/spec/contracts/…` and `docs/spec/governance/…` in the scope register's handle column.
+**Six scope handles were document paths, not use cases.** UC-12, UC-14, UC-15, UC-16, UC-19, and UC-21
+were spelled `docs/spec/contracts/…` and `docs/spec/governance/…` in the scope register's handle column.
 A document is not a use case; those rows never had a corpus handle to dangle *from*. This is why the
 `docs/spec/*` rows cluster in section B — the register recorded where the *requirement* is written, not
 what the *scenario* is.
 
-**The `libvirt-vm-provider/*` and `dcm-core/*` namespaces do not exist in the corpus at all.** Five scope
-UCs use them. The corpus organizes by domain (`compute/`, `storage/`, `network/`) rather than by
-provider, so those five need a namespace decision, not just a rename.
+**The `libvirt-vm-provider/*` and `dcm-core/*` namespaces did not exist in the corpus at all.** Five scope
+UCs used them. The corpus organizes by domain (`compute/`, `storage/`, `network/`) rather than by
+provider, so those five needed a namespace decision, not just a rename.
 
 ## What remains
 
