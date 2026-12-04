@@ -26,7 +26,7 @@ Cost is a **two-way** contract between a UDLM-conformant implementation (for exa
 
 - **Inbound (engine → the substrate and its control plane):** the engine returns cost (`cost.attributed`, provider-contract §10), which the implementation **consumes** — attributing it to the owning tenant, and OPTIONALLY feeding it into its own decisions (placement, budgets). 
 
-**The engine computes; it never decides.** No placement, budget, or quota decision is delegated into the cost calculation. Those decisions stay in the implementation as **policy** ([ADR-COST-001](../../../docs/adr/ADR-COST-001-metering-placement-reference-dont-model.md)), using returned cost as an *input*. The cost engine is a pure function: `(resource dimensions + cost model) → cost`.
+**The engine computes; it never decides.** No placement, budget, or quota decision is delegated into the cost calculation. Those decisions stay in the implementation, where a policy makes them using returned cost as an *input* ([ADR-COST-001](../../../docs/adr/ADR-COST-001-metering-placement-reference-dont-model.md): a policy decides cost questions, a provider calculates). The cost engine is a pure function: `(resource dimensions + cost model) → cost`.
 
 ---
 
@@ -57,7 +57,7 @@ priced_by:
 - On a **Resource Type Spec** → the default for all instances of the type.
 - On a **realized entity** → a per-instance **override** (per-customer / per-contract pricing, whose lifecycle stays external).
 
-`external_model_id` is a black box: UDLM never defines the cost model's contents. **Which** `priced_by` applies (type default vs instance override, per customer/contract) is admin **policy**, not data.
+`external_model_id` is a black box: UDLM never defines the cost model's contents. A policy decides **which** `priced_by` applies (type default vs instance override, per customer/contract); it is not data.
 
 ### 2.3 The lookup contract (resolution)
 
@@ -102,6 +102,6 @@ The control plane's metering resolver walks each Resource Type's `metering.dimen
 
 - **Data:** `spec.metering` (the meterable surface) + `priced_by` (the cost-model reference). No rates, no formulas.
 
-- **Policy:** which `priced_by` wins (type default vs per-customer instance override); whether returned cost gates placement/budget/quota — all admin policy in the implementation.
+- **Policy:** which `priced_by` wins (type default vs per-customer instance override); whether returned cost gates placement/budget/quota — a policy in the implementation decides both.
 
 - **Provider:** the cost engine (`serve_data:cost`) computes; a telemetry provider (`serve_data`) supplies opex usage. The implementation consumes; neither decides on the engine's behalf.
