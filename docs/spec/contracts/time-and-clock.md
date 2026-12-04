@@ -71,7 +71,7 @@ Where an artifact has multiple timestamp candidates, this is the authoritative o
 | Artifact | Authoritative timestamp source |
 |---|---|
 | Event | Set by the commit log at append time, NOT by the emitter |
-| Audit record | Set by the audit log at append time |
+| Audit record | Set by the commit log at the synchronous write (AUD-013), not at later enrichment |
 | Lifecycle state transition | Set by the system effecting the transition |
 | Scheduled request `not_before` | Set by the consumer at submission |
 | Provider callback report | Provider-supplied; subject to §7 validation |
