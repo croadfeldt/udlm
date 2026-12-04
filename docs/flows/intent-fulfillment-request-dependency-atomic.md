@@ -31,8 +31,8 @@ sequenceDiagram
     Note over U: members held at Requested — reservation is NOT activation
     alt one member transiently unsatisfiable, window open
         P-->>C: WARNING — unit held (hold-all), names blocking member
-        U-->>P: member converges to all can reserve
-        P->>U: activate ALL atomically (Requested to Realized)
+        U-->>P: member converges, so all can reserve
+        P->>U: activate ALL atomically (Requested, then Realized)
         U-->>C: unit Realized (none ahead of the others)
     else member permanently unsatisfiable (or window expires)
         P->>U: cancel-all — release every reservation
@@ -55,7 +55,7 @@ sequenceDiagram
 ## What UDLM does not decide
 
 The window value, and the mechanics of a clean cancel-all (releasing reservations, any rollback of
-side effects) — control-plane policy over the coupling and statuses UDLM declares (ADR-008). UDLM owns the
+side effects): a control-plane policy decides these, over the coupling and statuses UDLM declares (ADR-008). UDLM owns the
 request nature, the hold-all/cancel-all propagation semantics, and the reservation contract.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)

@@ -26,9 +26,9 @@ sequenceDiagram
     participant P as Platform (reconciler)
     participant DNS as DNS (soft operational dep)
     participant Ct as Container (dependent)
-    C->>P: Intent (container operational(soft)to DNS)
+    C->>P: Intent (container would like DNS, a soft operational dependency)
     P->>DNS: reserve? unrealized
-    Note over Ct: soft edge to never blocks, window not consulted
+    Note over Ct: a soft edge never blocks, the window is not consulted
     P->>Ct: reserve + realize — DEGRADED
     Ct-->>C: Realized (degraded — reduced capability)
     P-->>C: WARNING — missing DNS named, capability reduced (not silent)
@@ -48,8 +48,8 @@ sequenceDiagram
 
 ## What UDLM does not decide
 
-What "degraded" operationally means for a given workload and whether an operator is paged on it —
-control-plane or provider policy over the degraded surface UDLM declares (ADR-008). UDLM owns the soft-never-blocks
+What "degraded" operationally means for a given workload and whether an operator is paged on it:
+a control-plane or provider policy decides both, over the degraded surface UDLM declares (ADR-008). UDLM owns the soft-never-blocks
 semantics and the degraded/partial surfacing vocabulary.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
@@ -65,5 +65,5 @@ semantics and the degraded/partial surfacing vocabulary.
 |---|---|
 | The model + the soft rows | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (soft) |
 | The hard sibling | [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) |
-| Edge strength (hard/soft), degraded | `docs/spec/foundations/service-dependencies.md`, `docs/spec/contracts/provider-contract.md` |
+| Edge strength (hard/soft), degraded | `docs/spec/foundations/service-dependencies.md` §4 (strength says only whether the dependent waits), `docs/spec/contracts/provider-contract.md` §8.3 (`partial_delivery_supported`, `DEGRADED`) |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

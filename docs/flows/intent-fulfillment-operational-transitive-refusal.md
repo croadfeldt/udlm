@@ -1,7 +1,7 @@
 # Operational transitive refusal — the stage
 
 **What this settles:** how a **permanent** refusal at the root of an operational chain propagates
-up it — the PVC-refused-takes-the-container-and-app case. Because a permanent member is refused
+down it, to everything that depends on the root — the PVC-refused-takes-the-container-and-app case. Because a permanent member is refused
 immediately regardless of the convergence window, its operational dependents inherit the status
 **transitively**, and the whole chain is surfaced together, naming the root. It builds on
 [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) (the
@@ -28,11 +28,11 @@ sequenceDiagram
     participant PVC as PVC (root)
     participant Ct as Container
     participant App as App
-    C->>P: Intent (app operationalto container operationalto PVC)
-    P->>PVC: validate to permanent policy violation
+    C->>P: Intent (app operationally depends on container, container on PVC)
+    P->>PVC: validate, finds a permanent policy violation
     Note over PVC: status = refused (immediate, window inert)
-    P->>Ct: dependency refused to blocked_permanent
-    P->>App: dependency (container) blocked_permanent to blocked_permanent
+    P->>Ct: dependency refused, so blocked_permanent
+    P->>App: dependency (container) blocked_permanent, so blocked_permanent
     Note over App,Ct: inherited transitively down the operational chain, nothing realized dangling
     P-->>C: REFUSAL-with-resolution — root = PVC + violated rule, chain = container, app
     P->>P: members outside this chain realize normally
@@ -52,7 +52,7 @@ sequenceDiagram
 ## What UDLM does not decide
 
 Whether the refused chain is torn down, left inert, or routed for human override, and how the
-refusal is delivered — control-plane policy over the statuses and surfacing contract UDLM declares (ADR-008).
+refusal is delivered: a control-plane policy decides these, over the statuses and surfacing contract UDLM declares (ADR-008).
 UDLM owns the `refused`/`blocked_permanent` vocabulary, the transitive-inheritance semantics, and
 the root-naming obligation.
 
@@ -71,4 +71,5 @@ the root-naming obligation.
 | The model + the matrix cell | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (operational · permanent) |
 | Transient sibling | [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) |
 | Refusal-with-resolution surface | [surface-names-root](intent-fulfillment-surface-names-root.md) (case 008 of the family) |
+| The four fulfillment conditions and `blocked_on` | `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]` |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

@@ -31,7 +31,7 @@ sequenceDiagram
     participant PVC as PVC (operational dep)
     participant Ct as Container (dependent)
     participant Ind as Independent members
-    C->>P: Intent (container operationalto PVC, plus independents)
+    C->>P: Intent (container operationally depends on PVC, plus independents)
     P->>Ind: reserve + realize (no dependency on PVC)
     Ind-->>C: Realized
     P->>PVC: reserve? no eligible storage capacity (transient)
@@ -41,8 +41,8 @@ sequenceDiagram
     loop reconciliation (w > 0)
         P->>PVC: re-attempt reserve
     end
-    PVC-->>P: capacity freed to Realized
-    P->>Ct: recompute-dependents to reserve + realize
+    PVC-->>P: capacity freed, PVC Realized
+    P->>Ct: recompute dependents, then reserve + realize
     Ct-->>C: Realized (converged)
     P-->>C: warning clears
 ```
@@ -61,8 +61,8 @@ sequenceDiagram
 ## What UDLM does not decide
 
 The **window value** (`w`) and whether a stalled transient member is eventually given up or waits
-forever, and the schedule on which the reconciler re-attempts — those are control-plane policy over the
-window/nature UDLM declares (ADR-008). UDLM defines the operational nature, the `blocked_transient`
+forever, and the schedule on which the reconciler re-attempts: a control-plane policy decides these, over
+the window and nature UDLM declares (ADR-008). UDLM defines the operational nature, the `blocked_transient`
 status, the convergence-order contract, and the surfacing obligation; the control plane's reconciler drives them.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
@@ -81,4 +81,5 @@ status, the convergence-order contract, and the surfacing obligation; the contro
 | The model + the matrix cell | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (operational · transient) |
 | Reservation vs activation | ADR-011 (validate-and-reserve) |
 | Edge strength (hard/soft) | `docs/spec/foundations/service-dependencies.md`, ADR-027 |
+| The four fulfillment conditions and `blocked_on` | `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]` |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |
