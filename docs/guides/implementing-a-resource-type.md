@@ -34,8 +34,8 @@ and return a **`reservation_hold_uuid` + your computed realize-time facts** (the
 Write **no** Realized state. Release the hold on TTL or failure — because you built nothing, there is nothing to
 compensate.
 
-**4 · Commit at the barrier** — four-states §2.3a. Only when DCM signals the whole graph is reserved and policy is
-green do you **build** the VM. This is the *only* phase that mutates infrastructure.
+**4 · Commit at the barrier** — four-states §2.3a. Only when DCM signals that the whole graph is reserved and every
+policy has passed do you **build** the VM. This is the *only* phase that mutates infrastructure.
 
 **5 · Denaturalize + report (the load-bearing step)** — provider-contract §1a.5, §1b. Translate the built VM back
 to UDLM and report realized/discovered state **per resource** with the **identity correlation** (UDLM `uuid` ↔ your
@@ -73,15 +73,17 @@ Run this checklist against the cited contracts. Every box should be checkable **
 If any box is **not** checkable from the cited contract, that is a concrete implementability gap — **file it**.
 Surfacing exactly those is the point of this walkthrough.
 
-## The deeper proof (scheduled next)
+## The deeper proof
 
-The strongest implementability evidence is emitting a working **TOSCA profile** for this type
-([prior-art & positioning](../design/prior-art-and-positioning.md) §9, exit-1). If the contract round-trips to a
-standard profile with acceptable ergonomics, it is buildable **by construction**. That same spike answers the
-"why not extend TOSCA" question. Targeted before the 1.0 freeze.
+The strongest evidence that the contract can be built is a working **TOSCA profile** for this type.
+`registry/tools/tosca_emit.py` emits one and round-trips it clean.
+[`docs/research/tosca-profile-spike.md`](../research/tosca-profile-spike.md) records the result and answers
+"why not extend TOSCA".
 
 ## The contracts you build against (CONFORMANCE §5)
 
-Required, not excludable — **foundations** (four-states, layering-and-versioning, data-model-core), **wire**
-(identifier-scheme, error-model, event-catalog, schema-sharing), **operational** (provider-contract,
-policy-contract, data-store-contracts). The **test suite** (CONFORMANCE §8) is what certifies you did it.
+Required, not excludable (CONFORMANCE §5.1 to §5.3) — **foundations** (context-and-purpose, data-model-core,
+foundations, entity-types, four-states, layering-and-versioning, ownership-sharing-allocation), **wire**
+(identifier-scheme, time-and-clock, error-model, event-catalog, schema-sharing), **operational**
+(retry-semantics, rate-limit-and-backpressure, provider-contract, policy-contract, data-store-contracts).
+§5.4 to §5.7 name more, some required and some excludable. The **test suite** (CONFORMANCE §8) is what certifies you did it.
