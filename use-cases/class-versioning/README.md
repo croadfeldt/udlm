@@ -1,12 +1,13 @@
 # class-versioning — how class inheritance evolves, pins, and proves itself
 
-Nine cases probing the scoped-Class system's evolution contract before it is ruled: what a
+Twenty-one cases on how a class changes over time, as ADR-045 (evolution and pinning), ADR-046
+(blue/green promotion) and ADR-051 (identity, version, revision) ruled it. They cover what a
 Base Class change does to everything built on it, where version pins are legal, and how
-blue/green typed-output diffing turns unpinning into a tested act. Mixed semantics: 001, 003,
-005, and 007 are expected to work; 002, 004, 006, 008, and 009 succeed only if the system
-**refuses** (the must-reject convention — refusals typed, actionable, audited).
+blue/green typed-output diffing turns unpinning into a tested act. Mixed semantics in the first
+nine: 001, 003, 005, and 007 are expected to work; 002, 004, 006, 008, and 009 succeed only if the
+system **refuses** (the must-reject convention — refusals typed, actionable, audited).
 
-The family encodes candidate rulings the ADRs will settle, so a gap analysis over it measures
+The family encodes those rulings, so a gap analysis over it measures
 the decisions, not just the mechanics: intra-registry references are by handle with the
 registry ref as the only internal pin (004); organizational pins are `@version`/`@digest`-exact
 (ADR-051), honored

@@ -51,5 +51,5 @@ reconciliation loop (`reserve→recompute-dependents`), `dependencies[].strength
 
 The **complete permutation matrix** these cases sample from — nature × member-status × window —
 is enumerated in [`docs/design/intent-fulfillment-model.md`](../../docs/design/intent-fulfillment-model.md),
-with a flow per case under [`docs/flows/`](../../docs/flows/README.md). Contracts here are proposed
-pending the intent-fulfillment ADR; the corpus measures the decisions first.
+with a flow per case under [`docs/flows/`](../../docs/flows/README.md). ADR-052 (dependency nature
+and the convergence window) has since ruled these contracts; the corpus was its input.
