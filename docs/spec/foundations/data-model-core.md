@@ -103,15 +103,18 @@ document is defect-fixed to defer here. Each section lists the detailed document
 
 - **The `nature` axis** (constituent|operational|informational) is expressed by:
   constituents[] (constituent), edge_type ordering semantics (operational), `references`
-  (informational). A peer or management concept is a declared relation name (under
-  `references` and `depends_on` respectively), never an edge_type.
+  (informational). A peer or management concept is a declared relation name under `depends_on`,
+  never an edge_type. Peers each declare `depends_on` with the strength their side warrants
+  (entity-relationships §5).
 
 - **Composites** declare `constituents[]` (membership, ordering-neutral) and explicit
   `depends_on` edges (ordering). Ordering is always explicit, never inferred from membership.
 
-- **Graphs are emergent and acyclic** over ordering edge_types (depends_on/contained_by/binds_to);
-  forward topological order = provision/startup, **reverse = teardown/shutdown** — teardown is
-  a first-class projection of the same edges. `soft` edges order but never block
+- **Graphs are emergent** over ordering edge_types (depends_on/contained_by/binds_to). A cycle of
+  hard edges has no order and is rejected; a cycle that contains a soft edge is `degraded`, and a
+  policy decides (ERL-003). Where there is no cycle, forward topological order =
+  provision/startup, **reverse = teardown/shutdown** — teardown is a first-class projection of
+  the same edges. `soft` edges order but never block
   (service-dependencies §4, §6.4).
 
 - **Projection to an execution DAG.** An execution engine's graph is typically a single untyped
