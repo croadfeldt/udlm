@@ -2,7 +2,7 @@
 
 **Type:** research note (decision support — not normative)
 **Date:** 2026-07-14 · **Method:** three-stream prior-art review (identity/attestation; sovereign-cloud/federation; authorization/admission), each claim checked against primary sources.
-**Feeds:** `docs/spec/governance/accreditation-and-authorization-matrix.md` §3.7–§3.10, `registry/accreditation.schema.json`, `registry/provider-adopted-standards.schema.json` (`conformance_claims` + `enforcement_plane`), accreditation-and-authorization-matrix.md §3.3.1/§4a, `registry/standards-adoption-register.md` (Attestation section).
+**Feeds:** `docs/spec/governance/accreditation-and-authorization-matrix.md` §3.7–§3.10, `registry/accreditation.schema.json`, `registry/provider-adopted-standards.schema.json` (`conformance_claims` + `enforcement_plane`), accreditation-and-authorization-matrix.md §3.3.1 and §4, `registry/standards-adoption-register.md` (Attestation section).
 
 ## What this settles
 
@@ -22,7 +22,7 @@ I built the accreditation model before checking it against how the rest of the w
 
 1. **Verifiability — accreditations were unsigned assertions.** Closed by making an accreditation a **verifiable credential**: `proof` (accreditor signature) + `trust_anchor` (CAB / eIDAS TSP / government registry / DID / X.509), field-named after W3C VC. The control plane verifies the signature and chains to the anchor *before* it appraises scope. (matrix §3.7; W3C VC + RATS Endorsement.)
 
-2. **Data-plane vs control-plane — the universal leak.** Every sovereign-cloud offering I reviewed splits *who can operate/see telemetry* (control plane) from *where the bytes rest* (data plane); a single "sovereign" bit conflates them. Closed with `enforcement_plane` (`data` | `control` | `both`) on both the provider stance and the accreditation scope, matched exactly. UDLM and the control plane form a **declaration-and-placement layer, not a byte enforcer** (Gaia-X's own posture). So for a data-plane requirement the control plane **conveys the requirement + execution-slice to the enforcing provider and verifies that provider's data-plane attestation**; the provider enforces residency of the bytes. (matrix §3.8.)
+2. **Data-plane vs control-plane — the universal leak.** Every sovereign-cloud offering I reviewed splits *who can operate/see telemetry* (control plane) from *where the bytes rest* (data plane); a single "sovereign" bit conflates them. Closed with `enforcement_plane` (`data` | `control` | `both`) on the provider stance and `plane` on the accreditation scope, matched exactly. UDLM and the control plane form a **declaration-and-placement layer, not a byte enforcer** (Gaia-X's own posture). So for a data-plane requirement the control plane **conveys the requirement + execution-slice to the enforcing provider and verifies that provider's data-plane attestation**; the provider enforces residency of the bytes. (matrix §3.8.)
 
 3. **Two-gate decision was implicit.** RATS separates *verification* (is the evidence authentic?) from *appraisal* (does it satisfy policy?); VC separates *verification* from *validation*. I had folded both into "does it match." Closed by making the two gates explicit and independently-failing: **(1) cryptographic verification** of proof/anchor/status/currency, then **(2) scope appraisal** (the 1-1 match). A forged-but-in-scope credential and a genuine-but-out-of-scope one are different failures. (matrix §3.7.)
 
@@ -44,5 +44,5 @@ I take **vocabulary** from W3C VC (`proof`, `verification_method`, `proof_purpos
 
 ## Open follow-ons
 
-- **TODO #24 — credential referencing / reference-passing.** A `Security.CredentialRef` carried in the reserve/commit dispatch as role:execution data (never the secret itself). SPIFFE/SPIRE is the reference model.
+- **TODO #24 — credential referencing / reference-passing.** A `CredentialRef` carried in the reserve/commit dispatch as role:execution data (never the secret itself). SPIFFE/SPIRE is the reference model.
 - **TODO #25 — just-in-time credentials.** Short-lived credentials issued at the reserve/commit barrier (SPIFFE-SVID-like), so a provider holds a secret only for the window it acts. Follows #24.

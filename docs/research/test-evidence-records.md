@@ -44,9 +44,7 @@ and the producing run. The result is in an adopted report format: CTRF preferred
 CTRF is the first test-report format adopted here, so the standards register can follow. The type
 narrows the subject to a package and adds the vulnerability, its role, the VEX statement, and the
 version range. A suite with no vulnerability in view binds at the base, as any producer needing nothing
-beyond the base does. One tooling gap applies today: the generator emits flat specs for types only. So
-a record bound at the base validates its envelope and not its fields, until the generator emits a flat
-spec for a base. The provider class carries what only the harness knows: the application revision, the
+beyond the base does. The provider class carries what only the harness knows: the application revision, the
 call sites, and the generation-time validation with its mutation and flake numbers. Every record the
 harness makes today binds at the provider class and stays valid; the signed statement is adopted on the
 base, since any producer can sign a result.
@@ -64,15 +62,15 @@ predecessor.
    `integrity.head` equals it. The head is computed by `registry/tools/integrity_chain.py`, so the
    harness calls that code rather than its own.
 3. Walk `supersedes` back through the record's history if the claim depends on it.
-4. Follow `job_ref` for how the test was produced, `software_package_ref` and `vulnerability_ref` for
-   what it is about, and `vex_statement_ref` for the claim it supports.
+4. Follow `job_ref` for how the test was produced, `subject_ref` for the package it is about,
+   `vulnerability_ref` for the vulnerability, and `vex_statement_ref` for the claim it supports.
 
 The join runs one way, from the statement to the record. The record carries nothing about the
 statement, because the head it is verified against covers the whole record.
 
 ## What the worked records show
 
-All six are under `registry/examples/`, from one real run of the harness on a FastAPI application's
+All five are under `registry/examples/`, from one real run of the harness on a FastAPI application's
 dependency-fix pull request:
 
 - `example-vulnerability-cve-2024-33664.yaml`: the vulnerability, one discovered record, observed by

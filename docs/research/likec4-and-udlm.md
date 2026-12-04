@@ -46,7 +46,7 @@ external actor (`customer`) isn't provisioned — it informs public-facing confi
 
 | LikeC4 | Constituent (`component_id`) | `resource_type` | `provided_by` (back-end provider) |
 |---|---|---|---|
-| `db` | `db` | `Data.Database` | external — the control plane places a DB provider |
+| `db` | `db` | `Database` | external — the control plane places a DB provider |
 | `api` (`depends_on: [db]`) | `api` | `Container` | external — a container provider |
 | `web` (`depends_on: [api]`) | `web` | `Container` | external — a container provider |
 | `web -> api`, `api -> db` | dependency edges | — | drive the DAG |
@@ -57,7 +57,7 @@ compositeService:
   name: online-shop
   constituents:                       # derived 1:1 from LikeC4 elements
     - component_id: db
-      resource_type: Data.Database
+      resource_type: Database
       provided_by: external
       depends_on: []
       required_for_delivery: required
@@ -67,14 +67,14 @@ compositeService:
       depends_on: [db]                # from  api -> db
       required_for_delivery: required
       bindings:                       # typed references over the edge (core-tenets T4)
-        - { field: process.env.DATABASE_URL, from: db.connection_string }
+        - { from_component: db, output: connection_string, to_field: process.env.DATABASE_URL }
     - component_id: web
       resource_type: Container
       provided_by: external
       depends_on: [api]               # from  web -> api
       required_for_delivery: required
       bindings:
-        - { field: process.env.API_URL, from: api.endpoint }
+        - { from_component: api, output: endpoint, to_field: process.env.API_URL }
         - { field: network.ports[0].visibility, value: external }   # customer -> web
 ```
 
@@ -128,7 +128,7 @@ subset is deterministic and lossless — no logic, just hints:
 ```likec4
 db = container 'Orders DB' {
   technology 'PostgreSQL'
-  metadata { udlm.resource_type 'Data.Database' }
+  metadata { udlm.resource_type 'Database' }
 }
 api -> db 'reads/writes' {
   metadata { udlm.edge 'depends_on' }   // vs 'references' for async/runtime-only
