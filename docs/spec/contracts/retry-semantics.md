@@ -40,8 +40,8 @@ error-code definitions.
 
 Retried operations MUST be idempotent across attempts. The contract:
 
-1. The retried request MUST reuse the **original `Idempotency-Key`** (or
-   equivalent idempotency identifier per [`event-catalog.md`](event-catalog.md)).
+1. The retried request MUST reuse the **original `Idempotency-Key`** (for an event, the
+   `event_uuid` that EVT-002 in [`event-catalog.md`](event-catalog.md) makes its idempotency key).
 2. The receiving peer MUST recognize the repeated key and:
 
    - Return the **same result** as the previous attempt if the previous attempt
@@ -72,12 +72,12 @@ Normative parameters:
 | Multiplier | 2 | Each subsequent attempt doubles the base |
 | Maximum delay | 60 seconds | Cap on any single delay |
 | Jitter | full | Actual delay is uniform random in `[0, computed_delay]` |
-| Maximum attempts | 5 | Including the initial attempt = 6 total |
+| Maximum retries | 5 | Plus the initial attempt: six attempts in all |
 
 If the error response includes `retry_after_seconds`, the consumer MUST wait
 at least that long, then apply jitter on the remainder if necessary.
 
-Implementations MAY use stricter parameters (more attempts, longer caps) per
+Implementations MAY use stricter parameters (fewer attempts, longer caps) per
 profile. They MUST NOT use looser ones at interop boundaries — peers count
 on the parameters as ceilings.
 
@@ -182,7 +182,7 @@ A conformant implementation MUST:
 
 - [`rate-limit-and-backpressure.md`](rate-limit-and-backpressure.md) — rate-limit-driven retries
 
-- [`event-catalog.md`](event-catalog.md) — Idempotency-Key in event envelopes
+- [`event-catalog.md`](event-catalog.md) — `event_uuid`, the idempotency key of an event (EVT-002)
 
 - [`operational-models.md`](../lifecycle/operational-models.md) — recovery policies after exhaustion
 
