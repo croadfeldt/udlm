@@ -71,13 +71,10 @@ Each hard constraint cites the UDLM contract it derives from.
 18. Relationships are **first-class and typed** (`depends_on`/`binds_to`/`references`/`contained_by`),
     target **resource types** (never provider_specific refs), and form **acyclic** composite DAGs
     (`docs/spec/foundations/service-dependencies.md`, `docs/spec/foundations/template-composition-model.md`). **[enforced: shape]**
-18a. **One authoritative direction — no stored inverse.** A relationship is declared **once**, on the
-    **dependent/subordinate side** (the resource that `depends_on` / is `contained_by` / `binds_to` /
-    `references` another). Only **direct** (one-generation) edges are recorded; ancestry/descendants are a
-    **query**, not a record. The inverse is **derived** by traversal (a reverse index); storing it as a second
-    authoritative record is a conformance violation — denormalization drifts (cf. the `ownership_model`
-    deferral: "the authoritative declaration the relationships conform to, not a derived copy"). Prior art:
-    Git parent-pointers, Kubernetes `ownerReferences`. **[enforced: shape]**
+18a. **One authoritative direction — no stored inverse.** An edge is declared once, on the dependent, and
+    its inverse is derived (ERL-002; entity-relationships §2.1 says which record is the dependent). Only
+    **direct** (one-generation) edges are recorded; ancestry/descendants are a **query**, not a record. Prior
+    art: Git parent-pointers, Kubernetes `ownerReferences`. **[enforced: shape; GRAPH-004]**
 18b. **Targets MUST resolve (referential integrity).** Every relationship target resolves by **`target_uuid`**
     (authoritative; `target_handle` advisory — never name alone), to a resource in scope. An unresolved target
     is a **dangling reference**, flagged by `registry/tools/validate.py` — never silently accepted.

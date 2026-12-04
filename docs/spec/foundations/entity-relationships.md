@@ -30,7 +30,7 @@ notification traversal, and the graph itself (`ERL-*`, `REL-005+`).
 An edge is **declared one-sided and derived two-sided**: it lives on the declaring entity's
 record as a `dependencies[]` entry (`registry/state-record.schema.json`), and the inverse
 reading is **computed**, never stored. Every `edge_type` has a derivable inverse, so the graph
-is navigable both ways without a second record (`GRAPH-001..003`,
+is navigable both ways without a second record (`GRAPH-001..004`,
 `tests/check_graph_integrity.py`). There is no relationship object with its own uuid, no
 `direction` field, and no inverse *type* — an old `required_by` is just the inbound reading of a
 `depends_on`.
@@ -68,6 +68,42 @@ dependencies:
 The storage entity records nothing: its inbound `depends_on` reading is derived from the VM's
 declaration when the graph is traversed.
 
+### 2.1 Which record declares an edge
+
+The edge type fixes the direction: `A depends_on B` says A needs B, `A contained_by B` says A is
+inside B, and neither has a stored reverse (ERL-002). So an edge sits on the record the fact is
+about, the **dependent**. To tell which record that is, ask in order and stop at the first yes:
+
+| # | Question | If yes | Example |
+|---|---|---|---|
+| 1 | Is one inside the other, so that removing the outer one removes the inner one? | The inner one declares `contained_by` | A node pool declares its `cluster`. A volume declares its `pool`. |
+| 2 | Does one stop working while the other is absent? | The one that stops declares `depends_on`, or `binds_to` when what it needs is one named output (§3) | A machine declares the volume its guest mounts (`mounts_volume`). |
+| 3 | Does neither order the other? | The edge is `references`, declared on the record whose own fields carry the detail | A machine declares `mounts`, because its `mounts` entry names the share. |
+
+The declaring record is the one that changes when the fact changes, so a shared record (a host, a
+pool, a share) is not rewritten each time something starts or stops using it. A relationship's
+description says which record declares it and why.
+
+Three cases look like exceptions and are not:
+
+- **A composite lists its constituents**, and a constituent carries no back-reference
+  ([entity-types](entity-types.md) §2.2). The composite is the dependent.
+- **Peers** each declare an edge to the other (§5). Those are two facts, one per member.
+- **A symmetric link**, `connects_to` (`registry/common-elements.md` §7a), is declared once from
+  either end. Neither end is the dependent.
+
+**Two true statements can point opposite ways, and one is stored.** A cluster needs its control-plane machines,
+and a machine built for a cluster can be called part of it. The machine is not inside the cluster in
+question 1's sense: it exists before the cluster and can outlive it. Question 2 decides, and the
+cluster declares `depends_on`. Two ordering edges are a cycle
+(ERL-003). An ordering edge one way and a `references` edge back are one fact stored twice
+(ERL-002), and the ordering edge stays: the walks read it and stop at a reference
+([service-dependencies](service-dependencies.md) §6.4). GRAPH-004 finds the classes that declare
+toward each other ([graph-integrity](../../guides/graph-integrity.md)).
+
+The reverse is read, never written. It has a name only where a named walk gives it one
+([service-dependencies](service-dependencies.md) §6.5).
+
 ---
 
 ## 3. Edge Model — edge_type + relation
@@ -77,7 +113,7 @@ Every edge carries two tiers, one authoritative field each (data-model-core §4,
 - **`edge_type`** — closed, universal: `depends_on` (`strength: hard|soft`), `contained_by`, `binds_to` (`target_field`), `references`. Ordering, traversal, and lifecycle projection consume ONLY `edge_type` + `strength`. Aligned with OASIS TOSCA root relationship types and ECMA-424 CycloneDX `dependsOn`.
 - **`relation`** — domain tier: a name DECLARED by the pinned class (`relationships[].name`), adopted from a standard where one names the concept (RFC 8343/8345, TOSCA). A relation **refines** its edge_type and never overrides the edge_type's ordering semantics (REL-003); a consumer that does not understand a relation falls back to edge_type behaviour — the dependency graph is always a strict projection of the data.
 
-**The inverse is derived** (§2): one edge, declared on the depending side; the inbound reading is computed at traversal. There is no separate inverse *type*.
+**The inverse is derived** (§2): one edge, declared on the dependent (§2.1); the inbound reading is computed at traversal. There is no separate inverse *type*.
 
 `references` and a declared peer `relation` exist so `depends_on` is never overloaded to mean "just points at" — they carry **no** lifecycle coupling, which ordering edge_types must never imply. *Example:* a VM `references` its **Business Unit** / Cost Center / Product Owner so cost rollup, ownership, and reporting work — but destroying or suspending the Business Unit must **not** touch the VM. *Example (peer):* the members of a cluster (two database replicas, two firewall HA partners) each declare a `cluster_peer` relation — equal entities where neither owns or contains the other, so lifecycle authority sits on each side independently.
 

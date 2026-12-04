@@ -576,7 +576,7 @@ outputs:
 
 relationships_created:
   # the disk's Volume is not listed here: the volume declares `realizes_disk` to this machine on its
-  # own record (the consumer-declares rule), joining on its `disk_entry`
+  # own record (the dependent declares, entity-relationships §2.1), joining on its `disk_entry`
   - edge_type: binds_to
     relation: network_attachment
     target_type: VirtualNetwork
