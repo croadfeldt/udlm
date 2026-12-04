@@ -34,11 +34,11 @@ All sources follow the same pattern: ingest, enrich, and promote. The same data 
 
 **Non-blocking.** Entities that cannot be immediately assigned a Tenant do not block migration or discovery. They land in the `__transitional__` Tenant and are resolved progressively. Migration does not require every entity to be assigned before any entity can proceed.
 
-**Provenance transparency.** Ingested entities are honest about their provenance depth. The audit record of an ingestion (`migration` or `discovery`) signals that the chain has limited depth. The ingestion record carries the confidence level.
+**Provenance transparency.** Ingested entities are honest about their provenance depth. The audit record of an ingestion (`migration` or `discovery`) signals that the chain has limited depth. The admitting seal carries the confidence level (§5).
 
 **Promotion gates governance.** An entity in a holding state cannot be the parent of a new allocated resource claim, cannot be used as a hard dependency by new requests, and cannot receive new operational relationships until promoted. Informational relationships are permitted — entities can be referenced during enrichment.
 
-**Audit completeness.** Every ingested entity carries an `ingestion_record` in its provenance. Every Tenant assignment, enrichment action, and promotion event is recorded with actor, timestamp, and reason.
+**Audit completeness.** Every admitting write is sealed, and the seal carries the ingestion evidence (§5). Every Tenant assignment, enrichment action, and promotion event is recorded with actor, timestamp, and reason.
 
 ---
 
@@ -152,7 +152,7 @@ When an entity is ingested, the implementation attempts auto-assignment to a rea
 | Provider context | Medium | Resource was provisioned by a known provider associated with a Tenant |
 | No signal found | Low | No auto-assignment possible — entity goes to `__transitional__` |
 
-Multiple signals can be combined. If signals conflict, the higher-confidence signal wins and the conflict is recorded in the ingestion record with `ingestion_confidence: medium` regardless of individual signal strengths.
+Multiple signals can be combined. If signals conflict, the higher-confidence signal wins and the conflict is recorded in the admitting seal with `ingestion_confidence: medium` regardless of individual signal strengths.
 
 The **priority order** in which signals are evaluated is an implementation configuration choice (declared in a platform-domain layer), but the substrate requires:
 - `explicit_tenant_tag` MUST always have highest priority when present.
@@ -187,7 +187,7 @@ Service Provider performs discovery scan
   │    - ingestion_source: brownfield_discovery
   │    - State: INGESTED
   │    - Tenant: __transitional__ (pending enrichment)
-  │    - ingestion_record linking to Discovered State UUID
+  │    - an admitting seal that cites the Discovered-state reference (§5)
   │
   ▼  Enrichment
   │  Business data associated (owner, cost center, purpose)
@@ -235,10 +235,10 @@ In all cases: once an entity reaches `PROMOTED`, it has a Realized State record 
 
 ---
 
-## 9. UDLM System Policies — Full List
+## 9. Rules — Full List
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `ING-001` | Every entity ingested must be assigned to exactly one Tenant — either a real Tenant or `__transitional__` — before it is eligible for new requests. |
 | `ING-002` | Entities in `INGESTED` or `ENRICHING` state may not be the parent resource for a new allocated resource claim. |
 | `ING-003` | The `__transitional__` Tenant is system-managed — cannot be deleted, renamed, or used for new resource provisioning. |
@@ -261,7 +261,7 @@ In all cases: once an entity reaches `PROMOTED`, it has a Realized State record 
 ## 10. Related Concepts
 
 - **`__transitional__` Tenant** — system-managed holding Tenant for unassigned ingested entities
-- **Ingestion Record** — provenance record carried by every ingested entity
+- **Ingestion evidence** — carried on the seal of the admitting write (§5). There is no separate ingestion record kind.
 - **Four States** — Discovered State is the entry point for brownfield ingestion; Realized State is the output of promotion
 - **Brownfield** — existing infrastructure not yet under lifecycle management
 - **Drift Detection** — begins for brownfield entities at the moment of promotion

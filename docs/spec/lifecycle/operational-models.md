@@ -23,9 +23,9 @@ The Recovery Policy Model is the foundational concept. Timeouts, cancellation ou
 
 ## 2. Timeout Model
 
-### 2.1 Three Timeout Scopes (Substrate Contract)
+### 2.1 Three Timeout Scopes and Two Reservation Bounds (Substrate Contract)
 
-The substrate defines three distinct timeout concerns. Each is independently configurable and independently audited. Specific default durations are implementation-configurable; the contract is that these three scopes exist and each has profile-governed defaults.
+The substrate defines three distinct timeout concerns. Each is independently configurable and independently audited. Specific default durations are implementation-configurable; the contract is that these three scopes exist and each has profile-governed defaults. The block below also declares two bounds on the reserve phase: `reservation_reconcile_grace` and `reservation_reconcile_budget`.
 
 ```yaml
 # illustrative: profile value table
@@ -67,8 +67,8 @@ timeout_declarations:
       fsi: PT5S
       sovereign: PT10S
     on_timeout: skip this provider; continue placement loop with remaining candidates
-    # Reserve query timeout does not trigger RESERVE_QUERY_TIMEOUT recovery policy
-    # unless ALL candidates have timed out or been exhausted
+    # One provider timing out fires no recovery trigger. RESERVE_QUERY_ALL_EXHAUSTED
+    # fires only when every candidate has timed out or refused.
 
   reservation_reconcile_grace:
     description: "control-plane-side watchdog after a reservation hold's expires_at. A provider MUST emit
@@ -656,7 +656,7 @@ The substrate defines the precedence order for recovery policy resolution:
 1. Resource-type-level override (most specific)
 2. Tenant-level override
 3. Active profile's recovery posture group
-4. System default (automated-reconciliation)
+4. System default (`recovery-automated-reconciliation`)
 
 First matching policy for the trigger condition wins.
 Multiple recovery policies for the same trigger at the same domain level
@@ -673,8 +673,8 @@ The declaration shape — `required_for_delivery: required|partial|optional`, `c
 `compensation_order`, `partial_delivery_policy` — has one home:
 [template-composition-model](../foundations/template-composition-model.md) §2.4/§2.4a. This section owns only the
 **runtime**: execution order (§6.2) and compensation failure (§6.3). In the worked example below, `vm` was
-declared `required` with `compensation_order: 3` and `ip` `required` with `compensation_order: 1`; `dns` and
-`loadbalancer` are `partial` (`compensation_on_failure: skip`).
+declared `required` with `compensation_order: 3` and `ip` `required` with `compensation_order: 1`; `dns` is
+also `required`, and `loadbalancer` is `partial` (`compensation_on_failure: skip`).
 
 ### 6.2 Compensation Execution Order (Substrate Contract)
 
@@ -760,11 +760,11 @@ Orphan candidates MUST be surfaced to platform admin and generate a NOTIFICATION
 
 ---
 
-## 8. Recovery Lifecycle States (Substrate Vocabulary)
+## 8. Recovery Conditions (Substrate Vocabulary)
 
-Five additional lifecycle states are part of the substrate vocabulary. Any conformant implementation MUST recognize and propagate these:
+Five recovery condition types are part of the substrate vocabulary. They are `status.conditions` on the entity, never values of `lifecycle_state` (four-states §2.5). Any conformant implementation MUST recognize and propagate these:
 
-| State | Meaning | Recovery Policy Trigger |
+| Condition type | Meaning | Recovery Policy Trigger |
 |-------|---------|------------------------|
 | `TIMEOUT_PENDING` | Dispatch timeout fired; cancellation sent; awaiting outcome | `DISPATCH_TIMEOUT` |
 | `LATE_REALIZATION_PENDING` | Provider responded after timeout; NOTIFY_AND_WAIT active | `LATE_RESPONSE_RECEIVED` |
@@ -772,7 +772,7 @@ Five additional lifecycle states are part of the substrate vocabulary. Any confo
 | `COMPENSATION_IN_PROGRESS` | Composite service rollback underway | — |
 | `COMPENSATION_FAILED` | Rollback itself failed; orphaned resources possible | `COMPENSATION_FAILED` |
 
-> **Data-model note (data-model-core §3 [D7]):** the recovery states below are `status.conditions` OVERLAYS on the universal four-state `lifecycle_state` — they are NOT new `lifecycle_state` enum values. A dispatch-timed-out entity is still `lifecycle_state: Requested`/`Realized`; `TIMEOUT_PENDING` etc. are condition types the recovery machinery reads. This control-plane-runtime state machine is the operational view over those conditions.
+> **Data-model note (data-model-core §3):** the recovery conditions above are `status.conditions` OVERLAYS on the universal four-state `lifecycle_state` — they are NOT new `lifecycle_state` enum values. A dispatch-timed-out entity is still `lifecycle_state: Requested`/`Realized`; `TIMEOUT_PENDING` etc. are condition types the recovery machinery reads. This control-plane-runtime state machine is the operational view over those conditions.
 
 Updated state machine:
 
@@ -799,10 +799,10 @@ COMPENSATION_FAILED → [human resolves] → FAILED (after manual cleanup)
 
 ---
 
-## 9. UDLM System Policies
+## 9. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `OPS-010` | Assembly timeout, dispatch timeout, and reserve-query timeout are independently configurable. All are profile-governed with resource-type overrides permitted for types with legitimately long provisioning times. |
 | `OPS-011` | Cancellation is always best-effort. A conformant implementation MUST NEVER guarantee cancellation success. All cancellation outcomes flow through the Recovery Policy model. |
 | `OPS-012` | Provider cancellation capability is declared at registration. Providers that do not support cancellation use the CANCEL_PENDING → LATE_RESPONSE_RECEIVED path when a cancel is requested during PROVISIONING. |

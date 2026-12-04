@@ -16,7 +16,7 @@ the provider/policy contracts, and the per-entity authoring rubric
 ## P0 — Lifecycle is the spine *(existing)*
 The four states **Intent → Requested → Realized → Discovered** are distinct, typed, immutable
 records — never collapsed into one reconciled object. Every principle below hangs off this: audit
-chains the transitions, observability compares Discovered against Requested, the dependency graph
+chains the transitions, observability compares Discovered against Realized, the dependency graph
 orders implementation, and sovereignty governs where each state may live. (`docs/spec/foundations/four-states.md`)
 
 ## P1 — Auditability by construction
@@ -30,7 +30,7 @@ audit records that **survive at least as long as any referenced resource**.
   (`$dynamicRef` is forbidden). A record must be re-validatable years later against the same contract.
 - **Field-level provenance.** Every assembled field records the layer / policy / actor / provider
   that set it — the *same* per-field provenance the control plane's audit chain consumes (see G3).
-- **Interpretability across retention.** Tombstones (`supersededBy`): never delete a field within a
+- **Interpretability across retention.** Tombstones: never delete a field within a
   major version, so historical Realized/Discovered records stay interpretable for their full
   retention lifetime.
 - **Change-by-replacement.** `createOnly`/immutable fields force replace → supersession, recorded as
@@ -109,7 +109,7 @@ boundaries.
 ## Casing note — JSON-Schema-keyword-adjacent markers
 
 **Documented exception to the snake_case rule** (`registry/naming-conventions.md` §4): schema
-*markers* that live in the JSON-Schema keyword layer — `createOnly`, `supersededBy`,
+*markers* that live in the JSON-Schema keyword layer — `createOnly`,
 `$dynamicRef`, and their kin — keep their source casing, exactly as JSON Schema's own keywords
 (`allOf`, `additionalProperties`, …) do. They are vocabulary of the schema language, not native
 UDLM data-model keys; recasing them would detach them from the standards that define them.
