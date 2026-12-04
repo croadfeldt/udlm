@@ -8,7 +8,7 @@
 
 ## What this adds over request-realization
 
-- **The unmet edge is named.** Not "reserve failed" but "VM `nic0` depends_on bridge `br0`: absent". This is the `UnmetDependency` diagnostic of [ADR-010](../adr/ADR-010-dependency-graph-completion.md) (dependent, edge, severity, reach), and the clear-reason rule request-realization cites (DCM ADR-024, [§ Where the value comes from](request-realization.md#where-the-value-comes-from)) applied to a dependency rather than a field.
+- **The unmet edge is named.** Not "reserve failed" but "VM `nic0` depends_on bridge `br0`: absent". This is the `UnmetDependency` diagnostic of [ADR-010](../adr/ADR-010-dependency-graph-completion.md) (dependent, edge, severity, reach), and the clear-reason stop of request-realization ([§ Where the value comes from](request-realization.md#where-the-value-comes-from): a policy stops with a named reason), applied to a dependency rather than a field.
 - **Blocking, not silent.** Convergence of the dependent VM halts until the bridge exists. The member is typed `blocked_transient` (the dependency can still clear) or `blocked_permanent` (it cannot). The failure surfaces before the blackhole, not after.
 - **Impact is derivable.** The blast radius of the missing dependency comes from the UC-07 graph: what else waits on this bridge, what is at risk.
 
@@ -54,3 +54,4 @@ request existed, exactly as the lifecycle answer describes.
 
 - Base flow: [request-realization](request-realization.md). UC source: `intent-fulfillment/operational-dependency-cascade`.
 - Edges and impact queries come from [UC-07](uc-07-udlm-dependency-graph-data-model.md); the happy-path ordering is [UC-08](uc-08-cross-provider-dependency-ordering.md). The nature-by-status permutations: [`docs/design/intent-fulfillment-model.md`](../design/intent-fulfillment-model.md).
+- The fulfillment conditions and `blocked_on`: `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]`.

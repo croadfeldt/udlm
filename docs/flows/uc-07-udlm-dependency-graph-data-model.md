@@ -1,6 +1,6 @@
 # UC-07 · Dependency graph as first-class data — the stage
 
-**What this settles:** the dependency graph is *modeled data* in UDLM, not something the control plane infers at runtime. Two ordering `edge_type`s carry it (`contained_by` containment, `depends_on` requirement), plus a **derived** fault-domain projection: co-reference to org-ratified fault-domain anchors ([ADR-010](../adr/ADR-010-dependency-graph-completion.md): exposure is derived from shared anchors, never authored). The control plane queries the graph for ordering and impact. A **lighter** flow: it **builds on [request-realization](request-realization.md)** and documents only what this case adds.
+**What this settles:** the dependency graph is *modeled data* in UDLM, not something the control plane infers at runtime. Three of the four `edge_type`s order: `depends_on` (needs it to work), `contained_by` (is inside it) and `binds_to` (borrows one named output). `references` never orders. On top sits a **derived** fault-domain projection: co-reference to org-ratified fault-domain anchors ([ADR-010](../adr/ADR-010-dependency-graph-completion.md): exposure is derived from shared anchors, never authored). The control plane queries the graph for ordering and impact. A **lighter** flow: it **builds on [request-realization](request-realization.md)** and documents only what this case adds.
 
 > **Use Case:** `cross-domain/udlm-dependency-graph-data-model`. **Persona:** platform-operator · **Profile:** standard.
 
@@ -8,8 +8,8 @@
 
 ## What this adds over request-realization
 
-- **Edges are typed data, not runtime guesses.** Two ordering `edge_type`s, each with defined meaning: containment (`contained_by`, parent/child) and requirement (`depends_on`). Shared fault domain (co-located risk) is **derived** from co-reference to fault-domain anchors (ADR-010), not a third authored edge.
-- **The graph is queryable two ways.** For **convergence order** (topological over `depends_on` plus containment) and for **blast radius and redundancy** (what falls with this node, and what survives).
+- **Edges are typed data, not runtime guesses.** Three ordering `edge_type`s, each with defined meaning: containment (`contained_by`, parent/child), requirement (`depends_on`) and binding (`binds_to`, one borrowed output). Shared fault domain (co-located risk) is **derived** from co-reference to fault-domain anchors (ADR-010), not another authored edge.
+- **The graph is queryable two ways.** For **convergence order** (topological over `depends_on` plus containment) and for **blast radius and redundancy** (what falls with this node, and what survives). A build reads the edges forward (the needs walk). Blast radius reads them backward (the dependents walk), which does not climb `contained_by`: a host's failure reaches its guests, a guest's does not reach its siblings (service-dependencies §6.4).
 - **Ordering is derived, not decorated.** The control plane reads order and impact *from* the graph ([the fault-domain lens, SPEC-DESIGN §29 triad](request-realization.md#data--policy--provider-required-lens--spec-design-29)); nothing computes a separate ordering table or keeps a hand-maintained impact list.
 
 ## The flow — only what's different

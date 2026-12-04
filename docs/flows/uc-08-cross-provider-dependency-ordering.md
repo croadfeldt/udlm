@@ -4,13 +4,13 @@
 
 > **Use Case:** `compute/cross-provider-dependency-ordering`. **Persona:** platform-operator · **Profile:** standard.
 
-**In one breath.** request-realization builds one resource; UC-07 made the `depends_on` edges data. This case makes the control plane *converge in topological order* over those edges even when the prerequisite lives in another provider. The VM depends on a host bridge owned by a network or host provider: the VM waits until the bridge is Realized, then builds; teardown reverses. A prerequisite that is not realized yet **blocks** the dependent with a typed pending state; it never silently skips.
+**In one breath.** request-realization builds one resource; UC-07 made the `depends_on` edges data. This case makes the control plane *converge in topological order* over those edges even when the prerequisite lives in another provider. The VM depends on a host bridge owned by a network or host provider: the VM waits until the bridge is Realized, then builds; teardown reverses. A `hard` prerequisite that is not realized yet **holds** the dependent: it carries the `blocked_transient` condition and names the bridge in `blocked_on` (DEP-017); it never silently skips. A `soft` one still orders the two and never holds the dependent (service-dependencies §4).
 
 ## What this adds over request-realization
 
 - **Ordering spans providers.** The `depends_on` prerequisite (a host bridge) is realized by a *different* provider than the dependent VM; the control plane sequences across that boundary.
 - **Topological convergence, reverse teardown.** Prerequisites first, dependents after; on teardown, dependents first, prerequisites last.
-- **Block, never skip.** An unrealized dependency holds the dependent in place with a typed pending state: the base flow's reserve-before-build extended to "prerequisite realized before build".
+- **Block, never skip.** An unrealized `hard` dependency holds the dependent in place under the `blocked_transient` condition: the base flow's reserve-before-build extended to "prerequisite realized before build".
 
 ## The flow — only what's different
 
