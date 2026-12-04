@@ -138,7 +138,7 @@ capabilities:
 
 sovereignty_declaration:
   operating_jurisdictions: [US]
-  data_residency_zones: [us-east-1]
+  data_residency_zones: [US]
   enforcement_plane: both
   data_residency_guarantee: true
 
@@ -477,7 +477,6 @@ spec:
   networks:
     - name: eth0
       network_ref: uuid/b7e3f1a2-...   # → existing VirtualNetwork
-      ip_mode: dynamic
       # RESOLVED, not necessarily stated. The consumer may have written a requirement
       # instead — a zone, a tier, a segment — and placement converged on this network
       # (ADR-036: name-selectable but requirements-authoritative). By dispatch the
@@ -503,7 +502,7 @@ string whose uuid path resolves the target and whose optional `@pin` names an im
 - `network_ref` → `VirtualNetwork`
 - `namespace` → `KubernetesNamespace`
 - `storage_class` → `StorageClass`
-- `ip_address` → `IPAddress`
+- `networks[].ip_address_ref` → `IPAddress`
 - Storage volume attachments → `Volume`
 
 **The principle:** if something has identity and lifecycle, and other resources depend on it, it's a
@@ -571,13 +570,14 @@ realized:
   storage_path: "/dev/rbd0"
 
 outputs:
-  internal_dns: "vm-0042.tenant-alpha-prod.k8s-east.example"
-  ssh_endpoint: "192.0.2.42:22"
+  hostname: "vm-0042.tenant-alpha-prod.k8s-east.example"
+  primary_ip: "192.0.2.42"
+  provider_handle: "k8s-prod-east/tenant-alpha-prod/vm-0042"
 
 relationships_created:
   # the disk's Volume is not listed here: the volume declares `realizes_disk` to this machine on its
   # own record (the dependent declares, entity-relationships §2.1), joining on its `disk_entry`
-  - edge_type: binds_to
+  - edge_type: references
     relation: network_attachment
     target_type: VirtualNetwork
     target_ref: uuid/b7e3f1a2-...        # → same VirtualNetwork from intent
@@ -605,8 +605,7 @@ record. Policies determine the response (alert, re-converge, or escalate).
 
 **Lifecycle actions.** Respond to system-driven lifecycle actions:
 - **Converge** — the system asks the provider to bring a drifted resource back to its intended state
-- **Update** — a consumer changes their intent; the system re-enriches and dispatches the delta
-- **Scale** — increase or decrease a resource's capacity
+- **Update** — a consumer changes their intent, a change of capacity included; the system re-enriches and dispatches the delta
 - **Decommission** — tear down the resource and confirm removal
 
 **Re-registration.** If the provider's capabilities change (new resource types, a changed Provider Class,
