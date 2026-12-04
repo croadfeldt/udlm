@@ -10,6 +10,7 @@ the [review sweep](../../CONTRIBUTING.md#the-review-sweep--what-every-pr-is-chec
 ```bash
 ./scripts/signoff.sh              # checks against origin/main
 ./scripts/signoff.sh <base-ref>   # e.g. a release branch
+./scripts/signoff.sh --only 'Liskov'   # a named subset while you work; a subset is not signoff
 ```
 
 It runs every gate CI runs, reports pass/fail per gate, and **exits non-zero if any hard gate fails** —
@@ -29,7 +30,7 @@ are where most review findings actually come from.
 The recurring review findings, distilled. A good PR self-checks these in its *Why*.
 
 - **Scope — the peer test (ADR-008).** Could an independent conformant peer decide this differently and still
-  be valid? *Yes → DCM* (Policy/implementation); *No → UDLM* (portable substrate). Implementation mechanism in the
+  be valid? *Yes → DCM* (a policy or the implementation decides); *No → UDLM* (portable substrate). Implementation mechanism in the
   portable model is a finding.
 - **Reduce to existing (T7).** No net-new mechanism unless the *Why* shows nothing existing composes to cover it.
 - **Adopt by reference (T5).** Don't re-express a concept a credible external standard already solves.
@@ -43,6 +44,8 @@ The recurring review findings, distilled. A good PR self-checks these in its *Wh
 - **Sizing.** ≤ 2–3k lines, one complete subject; split larger changes along logical boundaries.
 - **Document the why.** Rationale lives in the repo (design note / tenet / ADR), not just the diff.
 - **Git hygiene.** Rebased on a **freshly-fetched** `origin/main` (fetch before any `reset --hard`).
+- **Cleanliness (Q1–Q7).** The semantic residues no gate sees: single-source prose, vocabulary drift in
+  prose, the boundary (ADR-008), provider-neutrality, doc scoping. The script names the brief they come from.
 
 ## 3 · The scrub is a hard line for shared content
 
@@ -58,5 +61,5 @@ one-line reason in the PR *Why*).
 
 ---
 
-*Adopting this in another repo* (e.g. DCM): copy `scripts/signoff.sh`, point it at that repo's check set, and
-reference this procedure — the judgment checklist is repo-agnostic.
+*Adopting this in another repo* (e.g. DCM): copy `scripts/signoff.sh` and `scripts/ci-steps.py`, point
+`ci-steps.py` at that repo's CI workflow, and reference this procedure — the judgment checklist is repo-agnostic.

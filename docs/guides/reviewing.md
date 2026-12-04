@@ -28,7 +28,7 @@ Read the checks list once so you recognize what you are *not* on the hook for.
 |---|---|---|
 | **Valid by construction** — every type/instance/provider matrix validates against its meta-schema | that the JSON is well-formed or schema-conformant | `tests/validate_registry.py`, `registry/tools/validate.py` |
 | **Identity is honest** — uuid frozen; a change bumps the version under the publish law; immutable records supersede, never edit | that the version bump is present and sufficient | `tests/check_identity_integrity.py` (ADR-051), `tests/ci_compat_gate.py` |
-| **Spec-completeness — a spec travels with its story** — a UC, an in-spec example, and a flow, declared in a `coverage:` block that resolves | that the story *exists* and is wired to the spec | `registry/tools/spec_coverage.py` (COV-001/002), `tests/check_spec_examples.py` (EXG-001/002), `tests/check_type_standard.py` (rule 36) |
+| **Spec-completeness — a spec travels with its story** — a UC, an in-spec example, and a flow, declared in a `coverage:` block that resolves, or the class is listed in `registry/spec-coverage-backlog.yaml` (62 of 75 are today) | that the story *exists* and is wired to the spec | `registry/tools/spec_coverage.py` (COV-001/002), `tests/check_spec_examples.py` (EXG-001/002), `tests/check_type_standard.py` (rule 36) |
 | **Vocabulary is settled** — agreed terms, dimensions, personas only; retired synonyms fail | that the words are on-charter | `tests/check_model_vocabulary.py`, `tests/check_uc_dimensions.py`, `tests/check_uc_personas.py`, `tests/check_terminology.py` |
 | **Fuzz-discrimination** — every type is satisfiable *and* rejects malformed intent (dropped-required, enum-violation, wrong-type, unknown-key); composed graphs reject cycles/undeclared outputs | that the schema actually discriminates good input from bad | `registry/tools/fuzz_type_specs.py`, `tests/check_composition_hammer.py` |
 | **Single source** — one rule / one definition, one home, one ID; reference, never restate | that nothing was duplicated | `tests/check_single_source.py`, `tests/check_definition_single_source.py` |
@@ -44,7 +44,8 @@ The gates cannot decide any of the following. This is your checklist; a good PR 
 each in its *Why*, and your job is to confirm the argument holds — or name where it doesn't.
 
 - **The boundary — is this UDLM or DCM? (ADR-008 — the peer test: could an independent conformant
-  peer decide this differently and still be valid? yes → DCM/Policy, no → UDLM portable substrate).**
+  peer decide this differently and still be valid? yes → DCM, where a policy or the implementation
+  decides; no → UDLM, the portable substrate).**
   This is the single most important call you make. Portable data and *declarative* constraints are
   UDLM; anything computed, negotiated, or executed is DCM. An implementation mechanism smuggled into the
   portable model is a finding, however cleanly it validates. See
