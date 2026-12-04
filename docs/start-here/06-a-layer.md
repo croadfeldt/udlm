@@ -1,7 +1,7 @@
 # Step 6 — a layer
 
-In step 4 the requested record had values nobody wrote in the intent: `sockets`, `cores_per_socket`.
-A layer put them there. A layer is a record of values an estate applies to requests before a
+In step 4 the requested record had a value nobody wrote in the intent: `placement.location_ref`.
+A layer put it there. A layer is a record of values an estate applies to requests before a
 provider sees them: defaults, and bounds that nothing below may cross.
 
 ## Do this
