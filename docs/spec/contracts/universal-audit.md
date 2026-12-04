@@ -20,7 +20,7 @@ The Universal Audit Model defines the **unconditional obligation** for every con
 - **What** — the subject of the change (entity UUID, type, handle)
 - **Action** — what happened (closed vocabulary — not free text)
 
-**The retention requirement:** Audit records must survive at least as long as any referenced resource or group is live. Policy governs what happens after all affected parties reach terminal state.
+**The retention requirement:** Audit records must survive at least as long as any referenced resource or group is live. A policy decides what happens after all affected parties reach terminal state.
 
 ---
 
@@ -30,11 +30,11 @@ The Universal Audit Model defines the **unconditional obligation** for every con
 
 **Append-only — tamper-evident.** Audit records are never modified or deleted while retention obligations apply. Each record is a leaf in the RFC 9162 Merkle tree (§8; [D2]/AUD-006) — inclusion and consistency proofs against signed tree heads make insertion, modification, or deletion of already-logged records detectable.
 
-**Guaranteed delivery — not guaranteed synchrony.** Audit writes use a write-ahead log (WAL) pattern — the change and its audit record are written to a local WAL first, then delivered to the Audit Store asynchronously with retry. A change is never silent — it may be briefly buffered, but delivery is guaranteed before the WAL is cleared.
+**Durable before success, enriched after.** A change writes a commit-log entry to a consensus-durable store before it reports success (§7, AUD-001). The full audit record is built from that entry and delivered to the Audit Store afterwards, with retry. A change is never silent: the entry is kept until the Audit Store confirms receipt (AUD-009).
 
 **Reference-based retention — not time-based.** Audit records are retained while any referenced entity is live. Fixed time schedules (7 years, 10 years) are applied only after all referenced entities reach terminal state. A record created 20 years ago is retained unconditionally if any entity it references is still operational.
 
-**Policy-governed post-lifecycle retention.** After all referenced entities reach terminal state, policy determines how long to keep the audit record. Default is 7 years post-retirement (FSI-aligned). Organizations configure per Profile.
+**Policy-governed post-lifecycle retention.** After all referenced entities reach terminal state, a policy decides how long to keep the audit record. Default is 7 years post-retirement (FSI-aligned). Organizations configure per Profile.
 
 ---
 
@@ -44,7 +44,7 @@ The Universal Audit Model defines the **unconditional obligation** for every con
 # illustrative: a summary; context, retention and integrity here are not yet fields of registry/audit-record.schema.json (#723)
 audit_record:
   # IDENTITY — immutable once written
-  record_uuid: <uuid>
+  record_uuid: <uuid v7>
   sequence_uuid: <uuid v7 — position in the stream, required (time-and-clock §4)>
   record_timestamp: <RFC 3339 UTC 'Z', millisecond precision permitted — when the change occurred (common-elements §8.1)>
   implementation_version: <version of the implementation that produced this record>
@@ -222,6 +222,15 @@ The `action` field uses a GOVERNED vocabulary — `registry/taxonomies/action.ya
 | `LOGIN` | Actors | Actor authentication event |
 | `LOGOUT` | Actors | Actor session ended |
 | `CONFIG_CHANGE` | Platform | The control plane configuration changed (profile activated, etc.) |
+| `READ` | Data | Data is looked at |
+| `WRITE` | Data | Data is placed into a thing |
+| `STORE` | Data | Data is durably retained somewhere. Distinct from `WRITE`: where it lands is the governed question |
+| `REPLICATE` | Data | Data is copied to a second location |
+| `EXPORT` | Data | Data leaves the boundary for a destination outside it |
+| `NOTIFY` | Data | Data is sent to an endpoint as a message |
+| `FEDERATE` | Data, requests | Data or a request crosses to a peer authority |
+| `EXECUTE` | Processes | A process runs against a thing |
+| `CAPABILITY_ADMIT` | Providers | A declared provider capability is admitted to the effective set |
 
 ---
 
@@ -482,14 +491,14 @@ them; how it exposes them (the API surface) is implementation control-plane, not
 
 ---
 
-## 9. System policies (audit)
+## 9. Rules (`AUD-*`)
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `AUD-001` | Every modification to any control-plane artifact must produce a Commit Log entry synchronously before the operation returns success. Commit Log write failure aborts the operation — no silent unaudited changes. |
 | `AUD-002` | Audit records are append-only and immutable. No audit record may be modified or deleted while retention_status is `live` or `policy_governed`. |
 | `AUD-003` | Audit records must survive at least as long as any referenced entity is in a non-retired/non-decommissioned state (retention_status: live). |
-| `AUD-004` | Post-lifecycle retention is governed by policy. Default is `retain_for: P7Y` after all referenced entities reach terminal state. |
+| `AUD-004` | A policy decides post-lifecycle retention. Default is `retain_for: P7Y` after all referenced entities reach terminal state. |
 | `AUD-005` | The actor field must identify both the immediate actor and the authorized_by human actor chain to the extent traceable. |
 | `AUD-006` | Audit records form a Merkle tree (RFC 9162 pattern). Each leaf carries a signature from the producing service and a payload hash linking it to adjacent leaves in the request chain. |
 | `AUD-007` | The action field must use the closed vocabulary — free-text action fields are invalid and must be rejected at write time. |
@@ -506,9 +515,9 @@ them; how it exposes them (the API surface) is implementation control-plane, not
 
 ---
 
-## 10. Universal Audit Gap Resolutions
+## 10. Verification, capacity, system actors and distributed trees
 
-### 10.1 Integrity Verification Modes (Q1)
+### 10.1 Integrity Verification Modes
 
 Merkle-tree integrity verification operates at three independent levels:
 
@@ -537,7 +546,7 @@ integrity_verification:
 
 Continuous verification is part of tree append (not a separate process). Scheduled sweep catches tampering between writes. On-demand is available for incident investigation, compliance audit, and pre-report verification.
 
-### 10.2 Commit Log Maximum Capacity (Q2)
+### 10.2 Commit Log Maximum Capacity
 
 The Commit Log has a configurable maximum capacity with a declared overflow policy — different profiles have different trade-offs between availability and audit completeness.
 
@@ -559,7 +568,7 @@ commit_log_capacity:
 
 **`reject_new_ops` for fsi/sovereign:** Operating without a functional audit trail is a compliance violation in regulated environments. Stopping operations is preferable to operating unaudited — same principle as Commit Log quorum unavailability → abort operation (STO-002).
 
-### 10.3 System-Initiated Audit Records (Q3)
+### 10.3 System-Initiated Audit Records
 
 Audit records for system-initiated changes use the same **nested actor shape as every other
 record** (§3, AUD-005): `actor.immediate.type: system_component` with a `system_actor` detail
@@ -592,7 +601,7 @@ System actor records are full audit records — they appear in all queries and c
 - `filter: actor.immediate.type IN (system_component, policy, scheduled_job)` → all automated lifecycle operations
 - `filter: actor.immediate.type = service_account` → all API/programmatic changes
 
-### 10.4 Distributed Audit Integrity (Q4)
+### 10.4 Distributed Audit Integrity
 
 In distributed control-plane deployments (hub, regional and sovereign instances), each instance maintains its own independent Merkle tree. Federation-level integrity is provided by daily Merkle root proofs.
 
@@ -616,16 +625,16 @@ distributed_audit_trees:
 
 **Cross-instance queries:** Records from different trees are presented as parallel trees with cross-references via `correlation_id`. Not merged into a single chain — each instance's chain remains independently verifiable. Federation-level verification requires connectivity to the hub instance; per-instance verification is always available locally.
 
-### 10.5 System Policies — Universal Audit Gaps
+### 10.5 Rules (`AUD-*`)
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `AUD-020` | Merkle-tree integrity verification operates at three levels: continuous (leaf hashed and inserted on every write), scheduled sweep (weekly to every 6 hours per profile), and on-demand (operator-triggered for any time range). Verification failure triggers a security alert and integrity incident. New audit writes continue — halting writes is itself a security risk. |
 | `AUD-021` | The Commit Log has configurable maximum capacity with a declared overflow policy: alert_and_continue (standard/prod) or reject_new_ops (fsi/sovereign). Backpressure alerts fire at 75% and 90% capacity. Records older than P7D trigger escalation regardless of capacity. |
 | `AUD-016` | Audit records for system-initiated changes use the nested actor shape (AUD-005): actor.immediate.type: system_component with a system_actor detail block identifying control-plane component and trigger, and an authorized_by chain naming the authorizing policy. System actor records are full audit records appearing in all queries and compliance reports. actor.immediate.type (single vocabulary: human, service_account, system_component, policy, provider, scheduled_job) enables filtering between human-, service-account-, and system-initiated changes. |
 | `AUD-017` | In distributed control-plane deployments, each instance maintains its own independent Merkle tree scoped to that instance. Federation-level integrity is maintained via daily Merkle root proofs computed from all instance chain tips, stored at the hub instance. Cross-instance audit queries present parallel chains with cross-references via correlation_id. |
 
-## 11. Audit vs Observability — The Definitive Distinction (Q16)
+## 11. Audit vs Observability — The Definitive Distinction
 
 Audit and Observability are separate components with separate storage contracts, separate consumers, and opposite fundamental trade-offs. They cannot be combined without violating one contract or the other.
 
@@ -655,22 +664,11 @@ Observability data MAY reference audit record UUIDs for correlation — a spike 
 
 These are different questions requiring different storage architectures.
 
-### 11.3 System Policy
+### 11.3 Rules (`AUD-*`)
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `AUD-022` | Audit and Observability are separate components with separate storage contracts, consumers, and failure behaviors. Audit is compliance-grade, append-only, Merkle-treed (RFC 9162 — per-instance trees, signed tree heads), long-retention. Observability is operational, time-series, high-throughput, short-retention. They serve different consumers and cannot be combined without violating one contract or the other. Observability data may reference audit record UUIDs for correlation but is stored separately. |
-
----
-
-## 12. Open Questions
-
-| # | Question | Impact | Status |
-|---|----------|--------|--------|
-| 1 | Should integrity verification run continuously or on-demand? | Security | ✅ Resolved — three levels: continuous write (tree append), scheduled sweep (weekly to 6-hourly per profile), on-demand (operator-triggered); failure → security alert + integrity incident (AUD-020) |
-| 2 | Should the WAL have a configurable maximum capacity, and what happens when it is reached? | Availability | ✅ Resolved — configurable max capacity; alert_and_continue (standard/prod); reject_new_ops (fsi/sovereign); backpressure at 75%/90%; P7D max age escalation (AUD-021) |
-| 3 | Should audit records for system-initiated changes (no human actor) be flagged differently in the dashboard? | Operational | ✅ Resolved — nested actor shape with actor.immediate.type: system_component + system_actor block (component/trigger) + authorized_by chain; full audit records; enables filtering in queries and dashboards (AUD-016) |
-| 4 | How does integrity verification interact with distributed control-plane deployments where audit records may be written to multiple regional stores? | Architecture | ✅ Resolved — per-instance RFC 9162 Merkle trees with signed tree heads; federation integrity via daily cross-instance consistency proofs at the hub instance; cross-instance queries via parallel trees + correlation_id (AUD-017) |
 
 ---
 
@@ -678,7 +676,7 @@ These are different questions requiring different storage architectures.
 
 - **[audit-provenance-observability.md](audit-provenance-observability.md)** — three distinct concerns; this document covers the audit concern in full
 - **Field-Level Provenance** — data lineage embedded in every payload; separate from audit records
-- **[data-store-contracts.md](data-store-contracts.md)** — Audit Store contract: append-only, WAL delivery, RFC 9162 Merkle tree (signed tree heads), retention tracking
+- **[data-store-contracts.md](data-store-contracts.md)** — Audit Store contract: append-only, commit-log delivery, RFC 9162 Merkle tree (signed tree heads), retention tracking
 - **[universal-groups.md](../foundations/universal-groups.md)** — all group changes produce audit records per this model
 - **[policy-contract.md](policy-contract.md)** — policy activation, shadow evaluation, and external evaluation queries all produce audit records
 
