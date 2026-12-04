@@ -3,7 +3,7 @@
 **Related Documents:** [Resource and Service Entities](../foundations/resource-service-entities.md) | [Operational Models](operational-models.md) | [Request Dependency Graph](request-dependency-graph.md) | [Event Catalog](../contracts/event-catalog.md)
 
 >
-> A scheduled request is still a request — it goes through the same Intent → Requested → Realized pipeline. The only difference is when the pipeline's dispatch step fires. Scheduling is a field on the request, not a separate object type. The substrate requires that policy be evaluated at declaration time (gating) and again at dispatch time (policy correctness at the moment of execution).
+> A scheduled request is still a request — it goes through the same Intent → Requested → Realized pipeline. The only difference is when the pipeline's dispatch step fires. Scheduling is a field on the request, not a separate object type. The substrate requires that policies are evaluated at declaration time, to refuse early, and again at dispatch time, against the data and policies then current.
 
 ---
 
@@ -11,7 +11,7 @@
 
 ### 1.1 Core Concept (Substrate Contract)
 
-Every request has an implicit `schedule: immediate`. Scheduled requests make this explicit. The closed substrate vocabulary for `dispatch` is `immediate`, `at`, `window`, `recurring`.
+Every request has an implicit `schedule.dispatch: immediate`. Scheduled requests make this explicit. The closed substrate vocabulary for `dispatch` is `immediate`, `at`, `window`, `recurring`.
 
 ```yaml
 # Standard immediate request (implicit)
@@ -133,7 +133,7 @@ not_after reached without dispatch
   ▼ Request status → FAILED
   │   failure_reason: schedule_deadline_missed
   │
-  ▼ request.failed event published (urgency: medium)
+  ▼ request.failed and request.schedule_deadline_missed events published (urgency: high)
   │   consumer notified
   │
   ▼ Intent State marked terminal — no further retries
@@ -143,10 +143,10 @@ The implementation MUST emit a `request.schedule_deadline_missed` event when a `
 
 ---
 
-## 5. UDLM System Policies
+## 5. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `SCH-001` | Scheduled requests undergo compliance-class Validation policy evaluation at declaration time (to catch rejections early) and again at dispatch time (to validate against current state). Both evaluations must pass. |
 | `SCH-002` | The `not_before` field must be a future timestamp at submission time. The implementation rejects scheduled requests with a past `not_before` (returns 422). |
 | `SCH-003` | Requests that fail dispatch-time policy re-evaluation enter FAILED state with `failure_reason: schedule_policy_rejection`. Consumers receive a `request.failed` event with the rejection detail. |
