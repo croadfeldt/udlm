@@ -1,6 +1,6 @@
 # UDLM — Resource Grouping
 
-> **Related:** See [Universal Group Model](universal-groups.md) for the canonical group model. The constructs here (Tenants, Resource Groups) map 1:1 to the grouping record kind values in that model.
+> **Related:** See [Universal Group Model](universal-groups.md) for the canonical group model. The constructs here (Tenants, Resource Groups) map 1:1 to the grouping kinds in that model.
 > **Machine-validatable schema:** Tenants, Resource Groups and cross-tenant authorizations are
 > instances of the `Grouping` classes (`Grouping`, `Grouping.Tenant`, `Grouping.Authorization` —
 > `registry/classes/access/authorization/grouping/`), stored as state records
@@ -33,11 +33,11 @@ A **Tenant** is the primary ownership and isolation boundary for Resource/Servic
 
 Tenant membership is the answer to the question: **who owns this resource?**
 
-### 2.2 Tenant as a System Policy
+### 2.2 The tenant rules
 
-Mandatory Tenant membership is a **non-overridable System Policy**:
+Mandatory Tenant membership is a rule no policy can override:
 
-| Policy | Rule | Enforcement |
+| Rule | Statement | Enforcement |
 |--------|------|-------------|
 | `TEN-001` | Every Resource/Service Entity must belong to exactly one Tenant | Enforced at Entity creation — no Tenant = request rejected |
 | `TEN-002` | Tenant membership cannot be empty — a Tenant must exist before resources can be created in it | Enforced at request processing |
@@ -98,7 +98,7 @@ A resource belongs to exactly one Tenant — its **owner**. However, a resource 
 - **Ownership** (Tenant membership) — who is responsible for the lifecycle, cost, and compliance of this resource
 - **Consumption** — who uses or depends on this resource as a service
 
-Cross-tenant consumption is tracked through service requests and cost attribution — not through Tenant membership. A shared DNS service owned by a Platform Tenant can be consumed by any number of application Tenants. The DNS Entity belongs to the Platform Tenant. Consumption is tracked via service requests from each consuming Tenant.
+Cross-tenant consumption is an edge from the consuming entity to the shared one. The edge states the owner's tenant and names the grant that allows it; a type declared publicly stakeable or allocatable needs no grant (CTX-001, CTX-008, CTX-010). It is never Tenant membership. A shared DNS service owned by a Platform Tenant can be consumed by any number of application Tenants. The DNS Entity belongs to the Platform Tenant. Each consuming entity's use is one such edge.
 
 ---
 
@@ -122,7 +122,7 @@ Each group membership is a different dimension of context — not a hierarchy wi
 > [Universal Group Model](universal-groups.md) §2.2
 > ([data-model-core](data-model-core.md) §5). Every Resource Group carries
 > `resource_type: Grouping` from that model. The `dcm_default | custom` distinction
-> defined here is a **`group_subclass`** — the open, advisory axis — not a record kind.
+> defined here is a **`group_subclass`** — the open, advisory axis — not a kind.
 
 The control plane defines two subclasses of Resource Group, both implementing the same **Resource Group Interface**:
 
@@ -230,9 +230,9 @@ Tenant: Payments Platform
 
 ---
 
-## 4. System Policies for Resource Grouping
+## 4. Rules for resource grouping
 
-| Policy | Rule | Enforcement |
+| Rule | Statement | Enforcement |
 |--------|------|-------------|
 | `GRP-001` | Every Resource/Service Entity must belong to exactly one Tenant | Enforced at Entity creation |
 | `GRP-002` | A Resource/Service Entity cannot be removed from its Tenant without being transferred to another Tenant | Enforced at all lifecycle states |
@@ -329,7 +329,7 @@ custom_group_type_registration:
 
 ## 10. Cross-Tenant Authorization (reference)
 
-A cross-tenant authorization is a grouping with `record kind: cross_tenant_authorization`. Its **one home** is
+A cross-tenant authorization is a `Grouping.Authorization` record. Its **one home** is
 [universal-groups](universal-groups.md) §13 — the wire shape (the `Grouping.Authorization` fields
 `granted_by`, `granted_to`, `authorized_operations`, `valid_from`, `expires_at`, `ends_when`,
 `platform_managed`), lifecycle (creation §13.3, revocation/expiry §13.4 with the

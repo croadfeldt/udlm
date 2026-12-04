@@ -16,7 +16,7 @@
 
 ## 1. Purpose
 
-The **Universal Group Model** expresses every grouping need — tenancy, resource groups, policy groups and profiles, layer domains, activation scopes, cross-tenant authorization — as a single `grouping` entity distinguished by the grouping record kind metadata. One mental model. One API. One registry. The same UUID, versioning, lifecycle, policy targeting, and audit trail apply to every group regardless of its class, and a natural organizational structure ("everything related to Payments") is one construct, not eight.
+The **Universal Group Model** expresses every grouping need — tenancy, resource groups, policy groups and profiles, layer domains, activation scopes, cross-tenant authorization — as a single `grouping` entity distinguished by its `resource_type`. One mental model. One API. One registry. The same UUID, versioning, lifecycle, policy targeting, and audit trail apply to every group regardless of its class, and a natural organizational structure ("everything related to Payments") is one construct, not eight.
 
 **The model:**
 
@@ -48,7 +48,7 @@ grouping:
   concern_tags: [payments, pci-scope, eu-west]  # free tagging — discoverability
 
   # WHAT KIND OF GROUP
-  record kind: <see Section 2.2>
+  resource_type: <Grouping, Grouping.Tenant or Grouping.Authorization — §2.2>
   group_subclass: <user-defined semantic label — advisory only, no system behavior>
   # group_subclass examples: cost_center, business_unit, compliance_scope, project
 
@@ -149,8 +149,7 @@ illustrative YAML likewise names a shape rather than a schema.
 
 
 The `cross_tenant_authorization` class is the formal grant by which one Tenant authorizes
-another to reference, allocate from, or stake its resources (§13; lifecycle also detailed in
-[Resource Grouping](resource-grouping.md) §10). Its members are the authorized
+another to reference, allocate from, or stake its resources (§13). Its members are the authorized
 resource entities; a resource may appear in many authorizations (`per_member: many`), and the
 class is `enforced` — CTX-001 gates cross-tenant relationships on an active authorization.
 
@@ -283,7 +282,7 @@ Note this does not touch the derived `has_constituents` **shape** — a differen
 ```yaml
 # illustrative: shape of the record, not schema-checked
 grouping:
-  record kind: federation
+  resource_type: Grouping   # federation, parked
   name: "Global FSI Federation"
   member_types_permitted: [group]   # tenant_boundary groups only
   enforcement_model: advisory       # federation cannot override member Tenant isolation
@@ -422,14 +421,14 @@ The plain-`Grouping` kinds are told apart by the three settings of §2.2, which 
 
 ---
 
-## 8. System Policies
+## 8. Rules
 
 The structural invariants `GRP-INV-001`..`GRP-INV-006` are **defined once in §2.3** (every
 GRP-* id has exactly one definition; [Resource Grouping](resource-grouping.md)'s GRP-003 is a
 pointer to `GRP-INV-005` here). The
-policies below add behavior on top of those invariants:
+rules below add behavior on top of those invariants:
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `GRP-007` | Composite group `on_group_destroy` default is `detach` — destroying a group releases memberships but does not destroy members |
 | `GRP-008` | Policies targeting a composite group apply to all member types by default; `member_type_filter` narrows scope |
@@ -480,9 +479,9 @@ Organizations freely declare subclasses not in the catalog — there is no valid
 
 ### 9a.2 Group Sovereignty Interaction (Q36)
 
-Sovereignty interaction is record kind-specific:
+Sovereignty interaction is kind-specific:
 
-| record kind | Cross-Sovereignty | Notes |
+| Kind | Cross-Sovereignty | Notes |
 |-------------|-----------------|-------|
 | `tenant_boundary` | **Never** | Structural — not configurable |
 | `resource_grouping` | Permitted by default | Policy may restrict for classified resources |
@@ -492,12 +491,13 @@ Sovereignty interaction is record kind-specific:
 | `federation` | Parked (§3.6) | Not buildable as specified |
 
 ```yaml
+# illustrative: not the policy schema
 # Policy restricting cross-sovereignty resource group membership
 policy:
   type: validation
   enforcement_class: compliance
   rule: >
-    If group.record kind == resource_grouping
+    If group.resource_type == Grouping
     AND member.classification_level IN [confidential, restricted]
     AND member.sovereignty_zone != group.primary_sovereignty_zone
     THEN gate: "Classified resources cannot join cross-sovereignty resource groups"
@@ -564,9 +564,9 @@ with `membership_status: expired`, or the member is suspended, and nothing is re
 
 ### 9a.5 Group Policy Inheritance — Nested Groups (Q39)
 
-Policy inheritance for nested groups is record kind-specific and profile-governed:
+Policy inheritance for nested groups is kind-specific and profile-governed:
 
-| record kind | Default | Profile Override |
+| Kind | Default | Profile Override |
 |-------------|---------|----------------|
 | `tenant_boundary` | `opt_out` (parent cascades unless child excludes) | `opt_in` for homelab/dev/fsi/sovereign |
 | `resource_grouping` | Not applicable | Resource groups are tags — policies target them, not inherit through them |
@@ -587,21 +587,21 @@ grouping:
 
 ---
 
-## 10. System Policies — Grouping Gaps
+## 10. Further rules for grouping
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
-| `GRP-011` | The record kind set is closed — system behavior is tied to declared classes only. group_subclass is open and advisory. The control plane maintains a community subclass catalog as a non-authoritative reference. No validation or enforcement on subclass values. |
-| `GRP-012` | Sovereignty interaction is record kind-specific. Groups of kind tenant_boundary never span sovereignty boundaries (structural). Groups of kind resource_grouping may span sovereignty boundaries by default — policy may restrict for classified resources. Groups of kind policy_collection and layer_grouping are always permitted cross-sovereignty. Composite groups are governed by the sovereignty rules of their most restrictive member type. |
+| `GRP-011` | The set of grouping kinds is closed — system behavior is tied to declared classes only. group_subclass is open and advisory. The control plane maintains a community subclass catalog as a non-authoritative reference. No validation or enforcement on subclass values. |
+| `GRP-012` | Sovereignty interaction is kind-specific. Groups of kind tenant_boundary never span sovereignty boundaries (structural). Groups of kind resource_grouping may span sovereignty boundaries by default — policy may restrict for classified resources. Groups of kind policy_collection and layer_grouping are always permitted cross-sovereignty. Composite groups are governed by the sovereignty rules of their most restrictive member type. |
 | `GRP-013` | Tenant decommission requires pre-decommission validation (resource state, cross-tenant relationships, compliance holds, child group resolution). Resources follow declared lifecycle policy. Child tenant_boundary groups must be resolved before parent decommission. Audit records enter post-lifecycle retention — never destroyed as part of Tenant decommission. |
 | `GRP-014` | Group memberships support time-bounded validity via valid_from and expires_at. Membership expiry is enforced by the Lifecycle Constraint Enforcer. Expiry produces a MEMBERSHIP_EXPIRE audit record (event group.membership_expired); MEMBER_REMOVE is additionally produced only by the `remove` on_expiry action, when the member is actually removed. on_expiry action (remove, notify, suspend_member) declared per membership. Default: notify. |
-| `GRP-015` | Group policy inheritance is record kind-specific and profile-governed. tenant_boundary: opt_out (standard/prod) or opt_in (homelab/dev/fsi/sovereign). federation: always opt_in — peer consent required. composite: opt_out by default. resource_grouping and policy_collection: not applicable. |
+| `GRP-015` | Group policy inheritance is kind-specific and profile-governed. tenant_boundary: opt_out (standard/prod) or opt_in (homelab/dev/fsi/sovereign). federation: always opt_in — peer consent required. composite: opt_out by default. resource_grouping and policy_collection: not applicable. |
 
 ## 11. Related Concepts
 
 - **[resource-grouping.md](resource-grouping.md)** — original resource grouping model, now implemented via `resource_type: Grouping`
 
-- **Policy Organization** (now the policy-contract / policy-groups model) — Policy Groups and Profiles, now implemented via `record kind: policy_collection` and `record_type: profile`
+- **Policy Organization** (now the policy-contract / policy-groups model) — Policy Groups and Profiles, now implemented via the policy collection kind (a plain `Grouping`) and `record_type: profile`
 
 - **[entity-relationships.md](entity-relationships.md)** — cross-tenant authorized relationships between groups
 
@@ -615,7 +615,7 @@ grouping:
 
 ### 13.1 What Cross-Tenant Authorizations Are
 
-A `cross_tenant_authorization` is a grouping with `record kind: cross_tenant_authorization`. It is the formal mechanism by which one Tenant grants another Tenant permission to reference, allocate from, or stake a resource that belongs to the granting Tenant.
+A `cross_tenant_authorization` is a `Grouping.Authorization` record. It is the formal mechanism by which one Tenant grants another Tenant permission to reference, allocate from, or stake a resource that belongs to the granting Tenant.
 
 Without a cross-tenant authorization, entities in different Tenants cannot form relationships. The authorization is the bridge that enables cross-Tenant resource sharing while maintaining isolation.
 
@@ -659,11 +659,11 @@ cross_tenant_authorization:
 
 ### 13.3 Who Creates Cross-Tenant Authorizations
 
-| Creator | Scenario | Authorization type |
+| Creator | Scenario | How it is recorded |
 |---------|---------|-------------------|
-| Granting Tenant Admin | Standard: NetworkOps authorizes AppTeam to use VLAN-100 | explicit |
-| Platform Admin | Emergency or platform-managed shared infrastructure | platform_managed |
-| Pre-authorization policy | Policy automatically authorizes based on conditions | policy_auto |
+| Granting Tenant Admin | Standard: NetworkOps authorizes AppTeam to use VLAN-100 | `platform_managed` is `false` or absent |
+| Platform Admin | Emergency or platform-managed shared infrastructure | `platform_managed: true` (CTX-004) |
+| Pre-authorization policy | Policy automatically authorizes based on conditions | No field names the policy. Who created the grant is in the submission's audit record (§13.2) |
 
 ### 13.4 Revocation and Its Consequences
 
@@ -691,9 +691,9 @@ Authorization revoked (by granting Tenant admin, platform admin, or expiry)
   └── On deadline: on_deadline_exceeded recovery policy fires
 ```
 
-### 13.5 System Policies — Cross-Tenant Authorization
+### 13.5 Rules for cross-tenant authorization
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `CTX-001` | A cross-tenant relationship requires an active cross-tenant authorization, or a resource type that declares itself publicly_stakeable / publicly_allocatable in its Resource Type Spec. The edge names which (CTX-010). |
 | `CTX-002` | Cross-tenant authorization revocation places all active dependent entities in PENDING_REVIEW. Revocation does not immediately release allocations. |
@@ -706,8 +706,8 @@ Authorization revoked (by granting Tenant admin, platform admin, or expiry)
 | `CTX-008` | A resource type declaring `publicly_stakeable` / `publicly_allocatable` satisfies CTX-001 as a **standing declaration**. The required-grant set reports it as *satisfied by standing declaration* rather than omitting it, so the relationship stays visible. The declaration waives the per-grant authorization, never the boundary: ownership, revocation, and decommission behave exactly as for a granted stake. |
 | `CTX-010` | **A cross-tenant edge states its target's tenant and names its grant.** It carries `target_tenant_uuid` and an `authorization_ref` to the `Grouping.Authorization` that allows it, unless the target's type is a standing declaration (CTX-008). The gate verifies each statement: the tenant matches the target, and the grant exists, was granted by the target's tenant to the holder, and scopes the target. Nothing is inferred; a grant that merely fits is refused. Gate: `tests/check_grant_derivation.py`. |
 
-**Conformance targets (ADR-066; the discipline is #419).** Each rule above names the class of product
-it binds, and whether this repository can check it. A rule this repository cannot check is not
+**Conformance targets (ADR-066; the discipline is #419).** The list below names, for four of the rules above, the class of product each binds
+and whether this repository can check it. A rule this repository cannot check is not
 thereby unenforced — it is evidenced by a peer implementation, and saying so is the point.
 
 - **CTX-005** — target **control-plane**. Not checkable here: the derivation is provable (a reference
