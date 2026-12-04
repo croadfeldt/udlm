@@ -71,6 +71,9 @@ adopt-vs-invent criteria? (b) What proven mechanisms LIMIT dependency-graph brea
 | 10 | meta-schema `relationships.target` is the unversioned type NAME — edges already version-decoupled ✅ (codify as an explicit rule) |
 | 7 | Tier-2 `Vendor.Type` namespace + `provider_hints` ≈ augmentation-in-new-module ✅ (make it the normative extension mechanism for #198) |
 
+`provider_hints` has since been removed. Provider-specific data is now a Provider-Class
+`SharedDataElement` (ADR-038).
+
 ## Gaps → actions — APPLIED 2026-07-04
 
 | # | Action | Landed at |
