@@ -7,12 +7,13 @@ those cases ride every normal analysis run like the rest of the corpus — the d
 the validation share one source of truth.
 
 The running example: Base Class `Machine` carries a `memory` element (a Quantity object) that
-every compute descendant — VM, Container, BareMetalHost — includes at Base scope.
+every `Machine` Type (VM, BareMetalHost, LPAR) includes at Base scope.
 
 ## The worked scenario: one element, three changes
 
 **Change 1 — additive (UC-001).** The maintainer adds an optional `hugepages` sub-property to
-the `memory` element. One change set carries the Base Class edit, every regenerated Type and
+the `memory` element. (`memory.hugepages` is already in the class; the scenario imagines it being
+added, for illustration.) One change set carries the Base Class edit, every regenerated Type and
 Provider Class, every regenerated flat spec, and the regeneration manifest. Each regenerated
 artifact keeps its identity uuid, takes a minor/patch bump, and lands a new digest row in the pin
 manifest (ADR-051). The fuzz, composition, and compat gates re-prove every
