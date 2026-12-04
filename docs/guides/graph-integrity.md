@@ -1,18 +1,20 @@
 # Graph integrity — acyclicity and the dependency-cycle diagnostic
 
-**What this settles:** the dependency graph the estate forms has one hard invariant — it must be a
-**DAG** — and when that invariant is violated the violation is **first-class, exposed data**, not a
+**What this settles:** the ordering graph the estate forms has one hard invariant: no cycle made
+only of `hard` edges. A cycle with a `soft` edge in it is allowed, is reported as `degraded`, and a
+policy decides what to do. A violation is **first-class, exposed data**, not a
 buried resolver error. This defines the invariant, the `DependencyCycle` diagnostic UDLM exposes, and
-how policy addresses it. The control plane computes it (DCM, the example implementation, in its
+how a policy responds to it. The control plane computes it (DCM, the example implementation, in its
 dependency-resolution architecture); UDLM owns the shape and the invariant.
 
 ## The invariant
 
 Every typed dependency edge (`depends_on`, `contained_by`, `binds_to` — the ordering kinds, aligned to
 TOSCA `DependsOn`/`HostedOn`/`BindsTo`) contributes to one directed graph over the estate. That graph
-**must be acyclic**: an ordered shutdown/startup, an impact/blast-radius traversal, and an implementation
+**must have no all-hard cycle**: an ordered shutdown/startup, an impact/blast-radius traversal, and an implementation
 plan all require a topological order, which exists **iff** the graph is a DAG. A cycle means no such
-order exists — the estate cannot be safely sequenced. Acyclicity is therefore a modeled invariant of
+order exists — the estate cannot be safely sequenced. A soft edge in the cycle is the place to break
+it. The absence of an all-hard cycle is therefore a modeled invariant of
 the estate, not an implementation detail of any one consumer.
 
 This is not new graph theory — we adopt the standard result (a finite digraph is topologically
@@ -39,13 +41,15 @@ answer "what does this host contain?", invert the pools' `contained_by`. So a re
 `tests/check_graph_integrity.py` keeps the derivation sound, so a one-sided *declaration* is never a
 one-sided *graph*:
 
-- **`GRAPH-001`** — the edge-type registry matches the `edge_type` enum in the spec meta-schema (the
-  inverse map cannot drift from the allowed edge types).
+- **`GRAPH-001`** — the edge-type registry matches the `edge_type` enum in
+  `registry/common-elements.schema.json` (the inverse map cannot drift from the allowed edge types).
 - **`GRAPH-002`** — every edge `target` resolves to a real resource type or Class; a dangling target is
   refused, because the derived inverse would otherwise land on nothing.
 - **`GRAPH-003`** — every declared edge has a derivable inverse. The gate builds the two-sided adjacency
   (declared + derived) and can emit it with `--emit` as a dependency-graph JSON file, on demand and never
-  committed, for a consumer or the estate-explorer that wants the materialized bidirectional graph.
+  committed, for a consumer or the estate-explorer that wants the materialized bidirectional graph. Delete the
+  file afterwards. While it sits in `registry/generated/`, the generator check (GEN-003) and
+  `validate.py` fail on it.
 - **`GRAPH-004`** — two classes that each declare a relationship toward the other have been judged by
   a person. Such a pair states either two facts or one fact from both ends, and a program cannot tell
   which: the edge types and names can differ while the fact is one.
@@ -83,7 +87,7 @@ mistake. An *authored ⇄ discovered* cycle is an intent-vs-reality conflict (wh
 with what a probe observed). An *… ⇄ policy-injected* cycle means a broad rule closed a loop on a
 specific resource. Same cycle shape, very different remediation — so the mechanism tags travel with it.
 
-## Policy addresses it (Data·Policy·Provider)
+## A policy decides the response (Data · Policy · Provider)
 
 - **Data (this spec).** UDLM carries the invariant and the `DependencyCycle` shape. It does **not**
   compute cycles — a cycle is derived state, never stored on the resources themselves.
@@ -109,5 +113,6 @@ Example policy intents this enables (authored as records, not code):
 The invariant is what every graph consumer already relies on — ordered shutdown/startup, topology
 rendering, blast-radius. Exposing its violation as severity-ranked, provenance-tagged, policy-governed
 data turns "the estate won't order" from an opaque dead end into an actionable signal. Reference
-implementations today: the estate CI's **CYCLE-001** gate (fails the build and prints the offending chain)
+implementations today: the estate CI's **CYCLE-001** gate (fails the build on any ordering cycle and
+prints the chain; it does not read `strength` yet, so it treats a degraded cycle as blocking)
 and the estate-explorer `/api/order` `cycles[]` output.
