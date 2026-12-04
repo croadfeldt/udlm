@@ -48,18 +48,19 @@ The realized record gets no control-plane data either. The provider reports what
 A class declares an element's role once (`role` on the element). A record may narrow further with a `roles` map keyed by dot-path. Absent means `execution`: required by the bound class, admitted under DSP-002. List only the exceptions.
 
 ```yaml
-states:
-  requested:
-    fields: { cpu: {…}, memory: {…} }          # role: execution (default) → dispatched
-    roles:
-      cost_attribution: cost                     # field-level override
-      diagnostics: assembly                       # section-level (prefix) override
-    assembly:                                     # the non-dispatched section (role: assembly)
-      unapplied:
-        - { field: memory, source: {kind: layer, id: <uuid>}, attempted_value: "32GB",
-            disposition: overridden, reason: "tenant cap layer set 16GB", at: "2026-07-07T…Z" }
-      excluded_layers:
-        - { layer_uuid: <uuid>, reason: activation_condition_false }
+# schema: state-record.schema.json
+record_type: requested_record
+state: Requested
+fields: { cpu: {…}, memory: {…} }              # role: execution (default) → admitted (DSP-002)
+roles:
+  cost_attribution: cost                         # field-level override
+  diagnostics: assembly                           # section-level (prefix) override
+assembly:                                         # the non-dispatched section (role: assembly)
+  unapplied:
+    - { field: memory, source: {kind: layer, id: <uuid>}, attempted_value: "32GB",
+        disposition: overridden, reason: "tenant cap layer set 16GB", at: "2026-07-07T…Z" }
+  excluded_layers:
+    - { layer_uuid: <uuid>, reason: activation_condition_false }
 ```
 
 **Cascade / precedence:** field-level path **>** section-level prefix **>** record default (`execution`). One rule.
