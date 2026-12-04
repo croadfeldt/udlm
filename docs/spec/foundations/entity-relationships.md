@@ -93,7 +93,9 @@ Three cases look like exceptions and are not:
   either end. Neither end is the dependent.
 
 **Two true statements can point opposite ways, and one is stored.** A cluster needs its control-plane machines,
-and a machine built for a cluster can be called part of it. Two ordering edges are a cycle
+and a machine built for a cluster can be called part of it. The machine is not inside the cluster in
+question 1's sense: it exists before the cluster and can outlive it. Question 2 decides, and the
+cluster declares `depends_on`. Two ordering edges are a cycle
 (ERL-003). An ordering edge one way and a `references` edge back are one fact stored twice
 (ERL-002), and the ordering edge stays: the walks read it and stop at a reference
 ([service-dependencies](service-dependencies.md) §6.4). GRAPH-004 finds the classes that declare
