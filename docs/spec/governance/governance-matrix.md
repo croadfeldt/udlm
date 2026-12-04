@@ -126,8 +126,8 @@ data:
 > resource. One vocabulary serves both the matrix and the audit record, so *"was this action
 > authorized?"* is answered by matching a permit against a record.
 >
-> UDLM carries the vocabulary and the format. **Whether a given actor may perform a given action is
-> policy's call and the implementation's** — the matrix declares the axes a decision is made over,
+> UDLM carries the vocabulary and the format. **A policy and the implementation decide whether a
+> given actor may perform a given action** — the matrix declares the axes a decision is made over,
 > never the decision.
 
 ### 2.3 Axis 3 — Target (Where)
@@ -207,8 +207,7 @@ governance_matrix_rule:
   uuid: <uuid>
   handle: "system/matrix/phi-federation-boundary"
   version: "1.0.0"
-  status: active                       # active | deprecated | retired
-  tier: system | platform | tenant | resource_type | entity
+  status: active                       # proposed | active | deprecated | retired (policy-contract §6)
 
   description: "PHI must not cross to federated peers without HIPAA accreditation"
   rationale: "HIPAA 45 CFR 164.502 — minimum necessary standard for PHI disclosure"
@@ -222,11 +221,6 @@ governance_matrix_rule:
 
   # Decision
   decision: ALLOW | DENY | ALLOW_WITH_CONDITIONS | STRIP_FIELD | REDACT | AUDIT_ONLY
-
-  # Enforcement level
-  enforcement: hard | soft
-  # hard: cannot be relaxed by any downstream rule; ever
-  # soft: downstream rules at same or higher domain can tighten further
 
   # Obligations that must hold for ALLOW_WITH_CONDITIONS. Declarative requirements, not
   # comparisons: each names a REQUIRED STATE, and the subsumption rule in
@@ -246,6 +240,23 @@ governance_matrix_rule:
     # STRIP_FIELD: remove field and proceed (if field is optional)
     # DENY_REQUEST: block entire interaction (if field is required)
     # REDACT: replace field value with <REDACTED> in payload
+```
+
+The rule holds logic. The values one deployment gives it are a policy configuration's (`POL-011`:
+a policy holds logic and no deployment's values). A profile turns the configuration on or off
+(`POL-014`), so the rule does not list its profiles.
+
+```yaml
+# illustrative: shape of the record, not schema-checked (policy-configuration.schema.json)
+policy_configuration:
+  # The one rule these values are for, pinned to a version (policy-contract §9)
+  configures: "system/matrix/phi-federation-boundary@1.0.0"
+  domain: system | platform | tenant | resource_type | entity
+
+  # Enforcement level
+  enforcement: hard | soft
+  # hard: cannot be relaxed by any downstream rule; ever
+  # soft: a rule at the same or a more specific domain can tighten it further
 
   # Audit and notification
   audit_on: [ALLOW, DENY, STRIP_FIELD, REDACT]
@@ -253,7 +264,6 @@ governance_matrix_rule:
   notification_urgency: low | medium | high | critical
 
   # Metadata
-  applicable_profiles: [standard, prod, fsi, sovereign]    # which profiles activate this rule
   compliance_basis: "HIPAA 45 CFR 164.502"                 # regulatory basis
   review_required_before: "2027-01-01"                     # when rule should be reviewed
 ```
@@ -263,7 +273,7 @@ governance_matrix_rule:
 | Decision | Meaning | Field behavior |
 |----------|---------|----------------|
 | `ALLOW` | Interaction permitted unconditionally (within field_permissions) | Fields per field_permissions |
-| `ALLOW_WITH_CONDITIONS` | Permitted only if all conditions are satisfied; DENY if conditions fail | Fields per field_permissions |
+| `ALLOW_WITH_CONDITIONS` | Permitted only if every `requires` entry holds; DENY if one does not | Fields per field_permissions |
 | `DENY` | Interaction blocked; interaction does not proceed | N/A — entire interaction stopped |
 | `STRIP_FIELD` | Specific fields are removed from the payload; interaction proceeds with remaining fields | Named fields stripped |
 | `REDACT` | Specific field values replaced with `<REDACTED>`; field presence is preserved | Named fields redacted |
@@ -272,7 +282,7 @@ governance_matrix_rule:
 ### 3.3 Hard vs Soft Enforcement (Substrate Distinction)
 
 **Hard enforcement (`enforcement: hard`):**
-- The rule decision cannot be relaxed by any more-specific or higher-domain rule
+- The rule decision cannot be relaxed by any rule at any domain (`GMX-002`)
 - A hard DENY is absolute — no Tenant-level, entity-level, or operator override can permit the interaction
 - Hard rules are reserved for: sovereign/classified data classification boundaries, regulatory hard requirements (HIPAA BAA requirement for PHI), and explicit security policies
 - Hard ALLOW is rare — it means this interaction is always permitted regardless of other rules (use with extreme caution)
@@ -283,6 +293,10 @@ governance_matrix_rule:
 - A soft DENY cannot be relaxed to ALLOW by a downstream rule (DENY always wins at the same level)
 - Most profile-level defaults are soft — they set sensible baselines that Tenants can restrict further
 
+`enforcement` is not the `strength` of a dependency (service-dependencies §4). A soft dependency never
+holds or fails its dependent. A soft rule still decides: soft means only that a more specific rule may
+tighten it.
+
 ---
 
 ## 4. Evaluation Contract (Substrate Required)
@@ -290,9 +304,9 @@ governance_matrix_rule:
 A conformant implementation MUST evaluate matching rules and produce a single terminal decision according to the following substrate-required precedence:
 
 1. **Collect** all active governance matrix rules whose `match` axes are satisfied by the interaction.
-2. **Evaluate hard constraints first.** Any hard DENY that matches produces an immediate terminal DENY; no further evaluation is required.
-3. **Evaluate soft constraints by domain precedence.** Sort matching soft rules: `entity > resource_type > tenant > platform > system`. At each precedence level, the most restrictive decision wins (`DENY > STRIP_FIELD > REDACT > ALLOW_WITH_CONDITIONS > AUDIT_ONLY > ALLOW`).
-4. **Evaluate conditions for `ALLOW_WITH_CONDITIONS`.** If any declared condition fails, the decision MUST be downgraded to DENY.
+2. **Evaluate hard rules first.** Any hard DENY that matches produces an immediate terminal DENY; no further evaluation is required.
+3. **Evaluate soft rules by domain precedence.** Sort matching soft rules: `entity > resource_type > tenant > platform > system`. At each precedence level, the most restrictive decision wins (`DENY > STRIP_FIELD > REDACT > ALLOW_WITH_CONDITIONS > AUDIT_ONLY > ALLOW`).
+4. **Evaluate `requires` for `ALLOW_WITH_CONDITIONS`.** If any `requires` entry does not hold, the decision MUST be downgraded to DENY.
 5. **Apply field permissions.** For surviving ALLOW / ALLOW_WITH_CONDITIONS decisions: enforce the rule's `field_permissions` (allowlist, blocklist, or passthrough). A stripped REQUIRED field MUST escalate to DENY_REQUEST.
 6. **Produce an audit record.** Record interaction_uuid, all matching rules, terminal decision, fields stripped/redacted, and the rule that governed the decision. Notification fires for decisions listed in the rule's `notification_on`.
 7. **Enforce the decision.** ALLOW / ALLOW_WITH_CONDITIONS: interaction proceeds with permitted fields. DENY: interaction blocked with 403 and `governance_matrix_rule_uuid`. STRIP_FIELD / REDACT: interaction proceeds with modified payload. AUDIT_ONLY: interaction proceeds with flagged audit record.
@@ -317,7 +331,7 @@ sovereignty_zone:
   display_name: "EU Western Europe Sovereign Zone"
   description: "GDPR-covered EU member states with NIS2 alignment"
 
-  jurisdictions: [DE, FR, NL, BE, AT, CH, LU]
+  jurisdictions: [DE, FR, NL, BE, AT, LU]
   excluded_jurisdictions: []             # explicit exclusions within the zone
 
   data_residency_guarantee: EU           # GDPR Article 44 transfer basis
@@ -456,10 +470,10 @@ hand-authored field lock (`docs/spec/contracts/policy-contract.md` §10 — `fie
 
 ---
 
-## 7. UDLM System Policies
+## 7. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `GMX-001` | The Governance Matrix is the single enforcement point for all cross-boundary data and capability decisions. Parallel enforcement mechanisms (standalone sovereignty checks, standalone accreditation checks) are inputs to the matrix — not independent enforcement paths. |
 | `GMX-002` | Hard rules cannot be relaxed by any downstream rule at any domain level. Hard DENY is absolute. |
 | `GMX-003` | Soft rules establish defaults that can only be tightened by downstream rules. Soft DENY cannot be relaxed to ALLOW by a more-specific rule. |
@@ -470,7 +484,7 @@ hand-authored field lock (`docs/spec/contracts/policy-contract.md` §10 — `fie
 | `GMX-008` | Compliance domain matrix rules are automatically added to the active rule set when the compliance domain is active. They compose with profile rules — they do not replace them. |
 | `GMX-009` | The Governance Matrix is evaluated before provider dispatch, before federation tunnel data transmission, before notification delivery, and before any cross-boundary capability invocation. |
 | `GMX-010` | A STRIP_FIELD decision that removes a required field escalates to DENY_REQUEST automatically. Optional fields may be stripped without blocking the interaction. |
-| `GMX-011` | A refusal to cross a sovereignty boundary is emitted as `policy.sovereignty_egress_denied` and names the **declared boundary** and the **refusing rule** (`governance_matrix_rule_uuid`), so the requester can seek an in-boundary alternative. The decision is taken on the structural surface — the target authority carried in the reference — without dereferencing the protected data. Policy in its information-flow role matches the unresolved pointer (ADR-041), so sovereignty is enforced on the address, never by first reading what it points at. The refusal payload names no protected field and carries no protected value: a refusal is itself a boundary crossing and passes the same egress guard as any other payload ([`docs/spec/contracts/error-model.md`](../contracts/error-model.md) §8a). Timing is `GMX-009`'s — before dispatch, before transmission, before serialization — because a refusal issued after the crossing is a disclosure that cannot be withdrawn. **The datum exists: it is the URF authority axis.** A reference is a URF (`identifier-scheme.md` §9), and `//authority/` is one of its five axes — elided when the target is local, present when it is a peer's. So the authority this rule decides on is carried by the reference itself and is readable without dereferencing anything, which is exactly the structural surface the rule requires. The earlier telling of this row described `target_authority` as a missing field on a six-field `Reference` object. That object was replaced by the URF grammar, where each of its fields became an axis — the authority was not dropped, it moved. |
+| `GMX-011` | A refusal to cross a sovereignty boundary is emitted as `policy.sovereignty_egress_denied` and names the **declared boundary** and the **refusing rule** (`governance_matrix_rule_uuid`), so the requester can seek an in-boundary alternative. The decision is taken on the structural surface — the target authority carried in the reference — without dereferencing the protected data. Policy in its information-flow role matches the unresolved pointer (ADR-041), so sovereignty is enforced on the address, never by first reading what it points at. The refusal payload names no protected field and carries no protected value: a refusal is itself a boundary crossing and passes the same egress guard as any other payload ([`docs/spec/contracts/error-model.md`](../contracts/error-model.md) §8a). Timing is `GMX-009`'s — before dispatch, before transmission, before serialization — because a refusal issued after the crossing is a disclosure that cannot be withdrawn. **The datum exists: it is the URF authority axis.** A reference is a URF (`identifier-scheme.md` §9), and `//authority/` is one of its five axes — elided when the target is local, present when it is a peer's. So the authority this rule decides on is carried by the reference itself and is readable without dereferencing anything, which is exactly the structural surface the rule requires. |
 | `GMX-012` | A payload reduced by a field-level decision is served with a **reduction disclosure**: the response states that policy reduced it and how many fields were affected, and names the governing rule. The disclosure MUST NOT enumerate the withheld field paths or values. Absence of the disclosure asserts a complete payload, so a consumer may treat an undisclosed absence as ground truth — which is why serving a reduced payload without it is a contract violation, not a cosmetic omission. The serve is auditable through the evaluation that reduced it: the field-level decision is recorded (`EVALUATE`, naming the governing rule and the affected-field count, joined by `request_id` to the served response). A reduced payload with no such record is an unaudited disclosure-shape, the read-side twin of `AUD-023`'s unaudited denial (§6.4). |
 | `GMX-013` | One scope governs both directions: a field excluded from an actor's **read** scope is refused on **write** from that actor, emitted as `policy.field_scope_violation` naming the field path and the excluding scope. This holds for a write that sets the field and for a write that would clear it by omitting it from a round-tripped reduced projection — an omitted field an actor may not read is never merged as a deletion. The refusal names the field path and the scope; it carries neither the submitted value nor the masked one. |
 
