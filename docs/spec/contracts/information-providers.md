@@ -238,9 +238,10 @@ Information types are ordinary classes in the registry, named `Base[.Type]` like
 
 ### 8.2 Example Information Types
 
-These show the shape. `Identity.Person` is a registered class (`registry/classes/access/identity/identity/person.yaml`); the `Business.*`, `Compliance.*` and `Operations.*` types are not in the registry yet.
+These show the shape. `Identity.Person` is a registered class; the `Business.*`, `Compliance.*` and `Operations.*` types are not in the registry yet.
 
 ```yaml
+# illustrative: the shape of an information type; no Business.* class is registered
 # Business.BusinessUnit
 information_type:
   uuid: <uuid>
@@ -293,25 +294,9 @@ information_type:
       lookup_supported: false
     - name: status
       lookup_supported: false
-
-# Identity.Person
-information_type:
-  uuid: <uuid>
-  name: Identity.Person
-  standard_fields:
-    - name: uuid
-      lookup_supported: true
-    - name: name
-      lookup_supported: true
-    - name: email
-      lookup_supported: true
-    - name: employee_id
-      lookup_supported: true
-    - name: department_uuid
-      lookup_supported: false
-    - name: status
-      lookup_supported: false
 ```
+
+For a registered class, read the class: `registry/classes/access/identity/identity/person.yaml`.
 
 ### 8.3 Custom Information Types
 
