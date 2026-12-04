@@ -147,7 +147,7 @@ Some operational scenarios reassign an artifact's owner or scope:
   `entity_uuid` is preserved. The tenant-scoped handle MAY change. An audit
   record MUST be written.
 - **Implementation migration** (rare): an artifact moves between peer implementations.
-  The UUID is preserved. The new implementation treats it as imported (rule 4 above).
+  The UUID is preserved. The new implementation treats it as imported (§4, rules 1 to 3).
 - **Decommissioning**: an artifact transitions to a terminal lifecycle state.
   Its UUID remains valid for historical resolution; the handle MAY be released
   for reuse after the retention period defined in the audit policy.
@@ -222,7 +222,7 @@ block form §9.4, JSON embedding, English renderings) — never a second parse s
 | Axis | Delimiter | Carries | Values |
 |---|---|---|---|
 | authority | `//` | whose namespace; elided = local | dotted authority (ADR-038 §10; peer roots per governance-matrix.md — peers are distinct authorities that resolve their own estate) |
-| path | `/` | WHAT | `Category/Type[/Provider]` (registry space) · `estate/<handle>` (instance space) · `uuid/<v4>` (resolved form) |
+| path | `/` | WHAT | `Base[/Type[/Provider]]` (registry space) · `estate/<handle>` (instance space) · `uuid/<v4>` (resolved form) |
 | pin | `@` | WHICH version/bytes | `@MAJOR.MINOR.REVISION` or `@sha256:<hex>` — ADR-051's grammar, carried verbatim |
 | query | `?` | WHICH ONES | one RSQL expression (§9.2) + operational terms (§9.3) |
 | fragment | `#` | WHICH FIELD | dot-path element/field projection |
@@ -396,8 +396,8 @@ seals, and digests.
 
 | URF shape | Resolves to |
 |---|---|
-| `Category/Type` | the served type spec |
-| `Category/Type@pin#element` | that version's element definition |
+| `Base/Type` | the served type spec |
+| `Base/Type@pin#element` | that version's element definition |
 | `estate/<handle>` | the one instance record (cardinality 1) |
 | `estate?…` | the matching record set |
 | `…#field` | the field projection of a **cardinality-1** resolution |
@@ -411,9 +411,10 @@ stored criterion that must not move pins.
 
 `#` on a set resolution is **deferred** — refused at this revision; per-member projection
 (columnar reports) is a named future extension requiring its own ruling. Every dereference
-is a boundary crossing: the governance matrix evaluates the read, `#` projections cross the
-policy information firewall (ADR-041), and refusals follow error-model §3.3's
-existence-disclosure rule (not-found ≡ not-authorized).
+is a boundary crossing: the governance matrix evaluates the read, and `#` projections cross the
+policy information firewall (ADR-041). Refusals follow error-model §3.3's existence-disclosure
+rule: not-found inside the actor's scope; outside it, the authorization refusal whether or not
+the target exists.
 
 ### 9.7 Stored criteria
 

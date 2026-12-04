@@ -35,7 +35,7 @@ The error envelope **adopts [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) (
   "status": 400,
   "title": "Scope not recognized",
   "detail": "Scope 'tenant-foo' is not recognized by this implementation.",
-  "instance": "urn:udlm:audit:a1b2c3d4-2c95-4a1b-8d3e-7a9c1b2e4f8d",
+  "instance": "urn:udlm:audit:019e64b3-6318-7a1b-8d3e-7a9c1b2e4f8d",
   "request_id": "f3b64dda-2c95-4a1b-8d3e-7a9c1b2e4f8d",
   "retryable": false,
   "retry_after_seconds": null,
