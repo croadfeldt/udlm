@@ -21,7 +21,7 @@ Not a layer:
 - **The value belongs to one thing.** Put it in that thing's intent record.
 - **You are deciding what to do about a value.** That is a policy: [`policy.md`](policy.md).
 - **A governed list of terms** (storage tiers, OS images). That is reference data:
-  [`reference-data.md`](reference-data.md). It uses the same schema with `layer_type: reference_data`.
+  [`reference-data.md`](reference-data.md). Each term is its own `vocabulary_term` record, not a layer.
 - **The shape of a thing** (which fields a VM has). That is a class: [`scoped-class.md`](scoped-class.md).
 
 UDLM ships no defaults (NDF-001). A layer in this repository is a worked example with `example.com`
@@ -41,7 +41,8 @@ content; the values your estate wants live in your estate's own layers.
    | `policy` | policy owners | applied over the merged result; compliance-class rules override everything |
 
 2. **Copy the nearest example** from §4 into `registry/examples/`, or into your estate's own store.
-3. **Fill the envelope.** New `uuid` (v4), a `handle`, `name`, `description`, `version: 1.0.0`,
+3. **Fill the envelope.** `record_type: layer`, `conforms_to: udlm/1.0`, the `layer_type` from
+   step 1, a new `uuid` (v4), a `handle`, `name`, `description`, `version: 1.0.0`,
    `tenant_uuid`, `status: {state: active}`, `domain`, and `contributor` (who may author it and
    what review it needs). A layer with `domain: resource_type` must name its `resource_type`.
 4. **Say what it sets.** `fields`, in the shape of the class it applies to. Only values the estate
@@ -50,8 +51,8 @@ content; the values your estate wants live in your estate's own layers.
    `min`, `max`, `step` and a `reason`. Absent means unbounded, never empty.
 6. **Say what it builds on** (optional). `extends`, a list of `layer: uuid/<uuid>@<version>` with a
    `reason`, and an optional `when` (equality only). Your own limits must sit inside every parent's.
-7. **Say where it applies** (optional). `covers` names which resources this layer may inject into;
-   `applies_on` names during which scenarios. Both are URF filters.
+7. **Say where it applies** (optional). `covers` is a URF filter naming which resources this layer
+   may inject into; `applies_on` is a list of scenario names (`realize`, `reconcile`, …).
 8. **Change it later as a new record.** A published layer is never edited. A change is a new file:
    new `uuid`, higher `version`, and `supersedes` naming the old uuid.
 

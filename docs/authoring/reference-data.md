@@ -32,7 +32,7 @@ re-expression of a native value.** A vocabulary is the *reference* arm of that r
 
 1. **Write one term per record** at `registry/examples/example-vocabulary-term-<kind>-<term>.yaml`. Each is
    a `vocabulary_term` (`vocabulary-term.schema.json` `required`): `record_type: vocabulary_term`, a fresh v4
-   `uuid`, `conforms_to: udlm/0.1`, `name`, `version`, `tenant_uuid`, `vocabulary_kind`, `scope`, `term`,
+   `uuid`, `conforms_to: udlm/1.0`, `name`, `version`, `tenant_uuid`, `vocabulary_kind`, `scope`, `term`,
    `curation_state`, and `requirements`.
 2. **Set `vocabulary_kind` and `scope`.** `vocabulary_kind` is the *match axis*: **DCM ADR-012 — a
    `data_reference` is a URF string, `uuid/<v4>[@version]?reference_data_type==<kind>`, and it resolves only
@@ -78,8 +78,9 @@ of the rule in step 3 — the term *is* its requirements floor, not a string.
 (ADR-038 §3, ADR-058 §2) rather than a label. `storage_tier` sits at `Machine` and not at `Storage`
 because scope is where the ELEMENT that binds the vocabulary lives — what is being selected is the
 storage performance a *compute* resource asks for. A term filed at the wrong scope promises the
-wrong providers. For lineage, the standing pattern is
-`example-reference-data-network-zone.yaml` + its `-v2.yaml` (a new immutable version that `supersedes` v1) —
+wrong providers. For lineage, the older layer-form pair
+`example-reference-data-network-zone.yaml` + its `-v2.yaml` shows a new immutable version that
+`supersedes` v1. A vocabulary term supersedes the same way, as the storage-tier term above does —
 see DCM ADR-012 §"Consequences". How the vocabulary is consumed and requirements-matched end to end is walked in
 [`../flows/storage-provisioning-lifecycle.md`](../flows/storage-provisioning-lifecycle.md).
 
@@ -88,15 +89,16 @@ see DCM ADR-012 §"Consequences". How the vocabulary is consumed and requirement
 From the repo root:
 
 ```console
-$ python registry/tools/validate.py
+$ python3 registry/tools/validate.py
 ...
 ALL VALID — 0 invalid
 
-$ python tests/check_single_source.py
-rule-id single-source: 54 registered prefix(es); 507 rule IDs across the normative surface; 0 collide (0 baselined); 2 sanctioned co-home(s), 0 spread-debt entr(y/ies).
-vocabulary single-source: 97 closed list(s) >= 4 members across the authored registry; 1 declared in more than one file (0 baselined).
+$ python3 tests/check_single_source.py
+...
 OK — every rule-ID prefix is registered; every ID has a single definition.
 ```
+
+The last line of each is the pass signal. The lines above it carry counts that grow as files land.
 
 Both exit `0`. `validate.py` checks reference resolution and `supersedes` lineage as part of the sweep and
 prints an advisory change-impact section (which references are pinned to a superseded version) before the
