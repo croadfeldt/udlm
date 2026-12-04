@@ -47,8 +47,10 @@ the layout grammar is [ADR-061](../docs/adr/ADR-061-class-directory-hierarchy.md
 projection of family + name segments), and the rules every definition must satisfy are
 [`SPEC-DESIGN-REQUIREMENTS.md`](SPEC-DESIGN-REQUIREMENTS.md). In one breath: create the class
 YAML under `classes/<family>/…`, fill `adopts[]` with source + license, reuse common-elements,
-ship a `spec.examples` entry, run `python3 registry/tools/generate_class_specs.py`, and commit
-the generated spec with it — `bash scripts/signoff.sh` runs every gate that will judge it.
+ship a `spec.examples` entry, run `bash scripts/regen.sh`, and commit everything it changed —
+`bash scripts/signoff.sh` runs every gate that will judge it. `regen.sh` advances the versions of
+the classes beneath the one you changed. Then it regenerates the served specs, the type catalog,
+the pin manifest, the coverage backlog and the model-health report.
 
 ## Conformance
 `registry/tools/validate.py` + the CI suite are the gate: a definition that does not validate,

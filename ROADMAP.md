@@ -1,6 +1,7 @@
 # Roadmap
 
-UDLM is at `udlm/0.1`. The path to `udlm/1.0` is one document, kept current:
+UDLM is `udlm/1.0`, at release candidate `udlm/1.0-rc1`, tagged 2026-11-04. The path to the
+`udlm/1.0` tag is one document, kept current:
 [`registry/UDLM-1.0-LOCKDOWN.md`](registry/UDLM-1.0-LOCKDOWN.md) — what 1.0 promises, the
 freeze, every open issue sorted into blockers and 1.x, the work packages, and the exit criteria.
 
@@ -15,8 +16,9 @@ freeze, every open issue sorted into blockers and 1.x, the work packages, and th
 
 ## Then
 
-- Tag `udlm/1.0-rc1`, hold 30 days with no breaking change, tag `udlm/1.0` on the maintainer's
-  go (`registry/VERSIONING.md`, the cut procedure).
+- `udlm/1.0-rc1` is tagged (2026-11-04; register row 163 cut 1.0 as a release candidate that
+  declares no part stable). Still to come: hold 30 days with no breaking change, tag `udlm/1.0`
+  on the maintainer's go (`registry/VERSIONING.md`, the cut procedure).
 
 ## After 1.0
 

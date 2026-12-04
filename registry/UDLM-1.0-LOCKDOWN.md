@@ -17,7 +17,7 @@ It replaces the exit criteria in [`UDLM-0.1-SCOPE.md`](UDLM-0.1-SCOPE.md) §5.
 3. **Class versions stay as they are** (#645). `conforms_to` says which spec a record follows;
    `version` says which revision of the class. A class version only means something inside its
    spec major, so `Machine 2.4.1` promises the same under `udlm/1.0` as it did under `0.1`.
-   `VERSIONING.md` gets one sentence saying so. No `type_ref`, pin or estate record changes.
+   `VERSIONING.md` says so (the cut procedure, step 4). No `type_ref`, pin or estate record changes.
 
 Three more, from the research in [`docs/research/udlm-1.0-research.md`](../docs/research/udlm-1.0-research.md)
 (maintainer, 2026-10-29). These set up the framework; none of them says we are there yet.
@@ -25,14 +25,16 @@ Three more, from the research in [`docs/research/udlm-1.0-research.md`](../docs/
 4. **Every part is marked stable or experimental.** Seven of nine specs studied declare stability
    per component, and ship 1.0 with the unsettled parts marked experimental rather than waiting for
    them. UDLM does the same: each schema, class and contract carries a `stability` marker, and only
-   stable parts carry the 1.0 promise. WP0 adds the marker, the gate and the list of what is stable.
+   stable parts carry the 1.0 promise. WP0 added the manifest and its gate
+   (`registry/stability.yaml`, `tests/check_stability.py`); no part is stable yet (ruling 7).
 5. **One production deployment, stated honestly.** The estate runs the model end to end and passes
    suite 1.0.0; the conformance declaration says it is the authors' own deployment. Two independent
    implementations is the IETF and W3C floor; UDLM does not claim that level and says so.
 6. **A release candidate with a 30-day hold.** When the exit criteria hold, the repo is tagged
    `udlm/1.0-rc1`. 1.0 is tagged only after 30 days with no breaking change and the suite green;
    a breaking change restarts the clock (OCI's rule). The maintainer's go is recorded as a register
-   row. We are not at this stage; this is the rule for when we are.
+   row. The repo was tagged `udlm/1.0-rc1` on 2026-11-04 (row 163: 1.0 is cut as a release
+   candidate that declares no part stable).
 
 Two more (maintainer, 2026-11-03), on what stable means and how a part earns it.
 

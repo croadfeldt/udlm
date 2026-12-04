@@ -48,7 +48,7 @@ nothing behind it.
 surface named — established by reading the decision against it, never inferred from a file
 existing. A schema can exist and carry none of what a record decided.
 
-**One consequence before you edit.** `Accepted` records are immutable (`ADR-REAL-004`), and 44 of
+**One consequence before you edit.** `Accepted` records are immutable (`ADR-REAL-004`), and 47 of
 49 are Accepted. Changing the reasoning in one is a NEW record that supersedes it. The header still
 moves — `Status` and `Realized by` record where a decision stands and where it landed — but
 context, decision, alternatives and consequences are settled.
@@ -72,23 +72,9 @@ Silence is the one unacceptable answer, because silence and "nobody checked" are
 indistinguishable. `tests/check_adr_realization.py` checks the field is present and
 every path it names exists.
 
-**The two axes do not gate each other.** Accepted-and-unbuilt is the standard order.
-Built-and-unratified is this repo's, because the maintainer builds upstream while engineering
-ratifies downstream. Neither is a defect.
-
-Where they must meet is the **1.0 tag**: no `Accepted` record may be unrealized at that point, or
-the spec would not describe the model it claims (`registry/UDLM-0.1-SCOPE.md` §5). That is a release
-gate, not a status rule — an earlier version of this file made acceptance conditional on
-realization, which inverts the standard and would have prevented ratifying a direction before
-building it.
-
-**A new record starts from ** — the standard sections, the header fields, and a note on
-each explaining what it is for.
-
-**Once , the reasoning is immutable.** A change is a NEW record that supersedes this one.
-The header fields still move —  records the lifecycle and  records where the
-decision landed — but context, decision, alternatives and consequences do not:
-`tests/check_adr_realization.py` (`ADR-REAL-004`) compares the body against the base ref.
+At the **1.0 tag** no `Accepted` record may be unrealized, or the spec would not describe the
+model it claims (`registry/UDLM-1.0-LOCKDOWN.md` §6, criterion 2: no accepted ADR with nothing
+built behind it).
 
 **A new record starts from `TEMPLATE.md`** — the standard sections, the header fields, and a note on
 each explaining what it is for.
@@ -159,21 +145,20 @@ Always qualify a control-plane reference as `DCM ADR-0XX` (it resolves in the DC
 no local file are tracked in #513, and `tests/check_adr_citations.py` fails a qualified citation
 naming a number the control plane does not have.
 
-**Instance-backed decision records (`ADR-<FAMILY>-NNN`).** A third namespace: decisions recorded as
-prose here (this directory) and, for project/process decisions, in [`../dr/`](../dr/), not as machine records
-here. A reference like `ADR-038` resolves there. Current records:
+**Family-named records (`ADR-<FAMILY>-NNN`, `DR-<NAME>-NNN`).** A third namespace, beside the local
+numbers and the control plane's. Each is a prose file in this directory or in [`../dr/`](../dr/).
+Current records:
 
 | Handle | Decision | State |
 |---|---|---|
-| [ADR-PROV-001](../../docs/adr/ADR-PROV-001-data-role-classification.md) | Data-role classification — a provider receives execution data only; the dispatch payload is filtered by role | PROPOSED |
-| [ADR-PROV-002](../../docs/adr/ADR-PROV-002-provider-capabilities-and-categories.md) | Provider capabilities + capability categories — one unified declaration interface | PROPOSED |
-| [ADR-PROV-003](../../docs/adr/ADR-PROV-003-provider-capability-admission.md) | Capability admission — platform-admin disposition over a provider's *declared* capabilities (default-deny) | PROPOSED |
-| [ADR-038](../../docs/adr/ADR-038-scoped-resource-type-classes.md) | Resource-type extension model (`provider_extensions`) — additive, no-override, portability-degrading | **DEPRECATED** — superseded by ADR-038; interim carrier retiring per #202 |
-| [the RBAC bridge (`Grouping` subject_bindings + the function-capability matrix)](../../registry/function-capability-matrix.schema.json) | The control plane RBAC — default (no-IdP) admin groups/accounts/roles + governed change | PROPOSED |
-| [ADR-COST-001](../../docs/adr/ADR-COST-001-metering-placement-reference-dont-model.md) | Metering/billing is *referenced* by UDLM, not modeled in it — cost decisions are admin policy | PROPOSED |
-| [ADR-COST-002](../../docs/adr/ADR-COST-002-cost-metering-linkage-hooks.md) | Cost/metering linkage hooks — a reciprocal contract; the engine computes, never decides | PROPOSED |
-| [DR-AEP-001](../../docs/dr/DR-AEP-001-adopt-aep-conventions.md) | Adopt AEP — RFC 9457 error model + resource-oriented design + the Spectral linter | PROPOSED |
-| [DR-UDLM-DCM-001](../../docs/dr/DR-UDLM-DCM-001-runtime-prose-lives-in-dcm.md) | UDLM = data model, the control plane = implementation — runtime-architecture prose belongs in the control plane (the instance record behind [ADR-008](ADR-008-udlm-dcm-boundary.md), which is authoritative) | PROPOSED |
+| [ADR-PROV-001](../../docs/adr/ADR-PROV-001-data-role-classification.md) | Data-role classification — a provider receives execution data only; the dispatch payload is filtered by role | Accepted |
+| [ADR-PROV-002](../../docs/adr/ADR-PROV-002-provider-capabilities-and-categories.md) | Provider capabilities + capability categories — one unified declaration interface | Accepted |
+| [ADR-PROV-003](../../docs/adr/ADR-PROV-003-provider-capability-admission.md) | Capability admission — platform-admin disposition over a provider's *declared* capabilities (default-deny) | Accepted |
+| [ADR-COST-001](../../docs/adr/ADR-COST-001-metering-placement-reference-dont-model.md) | Metering/billing is *referenced* by UDLM, not modeled in it — cost decisions are admin policy | Accepted |
+| [ADR-COST-002](../../docs/adr/ADR-COST-002-cost-metering-linkage-hooks.md) | Cost/metering linkage hooks — a reciprocal contract; the engine computes, never decides | Accepted |
+| [DR-AEP-001](../../docs/dr/DR-AEP-001-adopt-aep-conventions.md) | Adopt AEP — RFC 9457 error model + resource-oriented design + the Spectral linter | Accepted |
+| [DR-UDLM-DCM-001](../../docs/dr/DR-UDLM-DCM-001-runtime-prose-lives-in-dcm.md) | UDLM = data model, the control plane = implementation — runtime-architecture prose belongs in the control plane (the instance record behind [ADR-008](ADR-008-udlm-dcm-boundary.md), which is authoritative) | Accepted |
+| [DR-UDLM-002](../../docs/dr/DR-UDLM-002-a-decision-is-not-done-until-something-checks-it.md) | A decision is not done until something checks it: a rule, a schema, a gate and an example exist, or each is marked not applicable | Accepted |
 
 A `PROPOSED` record binds nothing (ADR-031); rules citing one carry the proposal, not a ratified mandate.
 

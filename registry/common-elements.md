@@ -1,6 +1,7 @@
 # UDLM Common Elements — canonical shared shapes & the consistency sweep
 
-**Status:** 🟡 Working — referenced by SPEC-DESIGN-REQUIREMENTS §24–25
+**Status:** Normative for §8 (timestamps and notes) and §9 (the relation rules REL-001 to REL-004). The
+rest is the prose companion to `common-elements.schema.json`, referenced by SPEC-DESIGN-REQUIREMENTS §24–25.
 **Purpose:** Recurring concepts (CPU/memory, capacity, CIDR, references, quantities, time, status) get
 **one** canonical shape, reused across resource types so element names/units/structure stay consistent.
 A type that needs a shared concept references the canonical shape here rather than inventing its own.
@@ -33,8 +34,8 @@ Use for memory, storage, bandwidth, power (`"650W"`), etc.
   "cpu":    { "count": 8 },
   "memory": { "size": "32GB" } }      // Quantity
 ```
-Reused by anything that sizes compute: `Machine.VM`, a `KubernetesCluster` node pool, a
-`Database` instance. `vcpu`/`cores`/`memory_gib` are **non-canonical synonyms** — normalize to
+`KubernetesNodePool` uses it by `$ref` (`node_resources`); `Machine` and `Database` state the same
+shape inline (§3). `vcpu`/`cores`/`memory_gib` are **non-canonical synonyms** — normalize to
 `cpu.count` + `memory.size`.
 
 **`instance_size` — sizing by class (shared vocabulary, provider-mapped).** Any resource type that sizes
@@ -60,8 +61,8 @@ portably, without UDLM prescribing a fixed resource math.
 ### 2.4 Network
 - `cidr`: a CIDR string (`"192.0.2.0/24"`).
 - `disk` (`common-elements.schema.json#/$defs/disk`): one disk as portable intent — `name`, `size`, optional `storage_tier` and `role`. Declared once; Machine `disks` and KubernetesNodePool `node_disks` are lists of it (rows 112, 117).
-- `ip_family`: enum `{ ipv4, ipv6 }`, the one family of an address, pool, subnet or DHCP scope (canonicalizes `network.ip-address`'s `family`). `ip_families`: enum `{ ipv4, ipv6, dual }`, for a thing that may carry both, such as a gateway (row 102).
-- `address`: an IP string (an `outputs` value, per existing `network.ip-address`).
+- `ip_family`: enum `{ ipv4, ipv6 }`, the one family of an address, pool, subnet or DHCP scope. `ip_families`: enum `{ ipv4, ipv6, dual }`, for a thing that may carry both, such as a gateway (row 102).
+- `ip_address` (`common-elements.schema.json#/$defs/ip_address`): one IPv4 or IPv6 address as a string.
 
 ### 2.5 `Reference`
 A typed cross-entity pointer to another **resource**, written as a **URF reference**
@@ -96,7 +97,7 @@ reference-data.
 (see `registry/resource-type-data-sources.md` §3 — adopt the OSAC envelope).
 
 ### 2.7 `Timestamp`
-RFC 3339 string. Standard realized fields: `create_time`, `update_time`, `last_transition_time`.
+RFC 3339 string. A state record's own instant is `at`; a condition carries `last_transition_time`.
 
 ## 3. Consistency sweep — current registry
 
@@ -170,12 +171,14 @@ Identity:
   location:      "P1-DIMMA1"        # physical position WITHIN the parent — unique there, stable across
                                     # reboots (DIMM slot, drive bay "Bay 7", PCIe slot). Primary key.
   serial_number:  "S3F2NX0M..."      # globally unique hardware serial — survives a move to another parent
-  wwn:           "0x5000c500..."    # storage-device World-Wide Name (drives); alt global key to serial
   asset_tag:     "RF-DIMM-0042"     # OPTIONAL org-assigned asset tag
+  manufacturer:  "<vendor>"         # who made it
   model:         "M393A4K40DB3-CWE" # type identity (part number) — equal across identical units
   role:          "system"           # OPTIONAL semantic usage — distinguishes same-model by PURPOSE
                                     # (drive: boot|data|ceph-osd|cache; memory: system|persistent)
 ```
+
+`wwn` is not part of the block: a class that needs it, such as `StorageDevice`, declares it beside the `$ref`.
 
 **Discriminator precedence:** `location` (always unique within a parent) → `serial_number`/`wwn`
 (globally unique, identity-follows-the-part) → `role`/`usage` (semantic). The component **entity's own
