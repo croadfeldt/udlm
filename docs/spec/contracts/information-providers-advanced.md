@@ -34,6 +34,7 @@ Three goals drive the design:
 The **confidence_descriptor** is the primary data model. The score and band are derived from it — not the other way around. This separation removes false precision: the score is explicitly a convenience derivation, not an independent measurement.
 
 ```yaml
+# illustrative: the confidence descriptor; no registry schema governs it
 field_confidence:
   # PRIMARY — stored; set at specific lifecycle points
   authority_level: primary          # set at provider registration from authority layer
@@ -43,10 +44,10 @@ field_confidence:
   source_provider_uuid: <uuid>      # set at ingestion
 
   # DERIVED — computed on demand; never stored as primary
-  freshness: high                   # computed: (now - last_updated_at) vs thresholds
+  freshness: medium                 # computed: (now - last_updated_at) vs thresholds
   data_age_minutes: 87              # computed: now - last_updated_at
   score: 86                         # computed: from descriptor components
-  band: high                        # computed: from score vs band thresholds
+  band: very_high                   # computed: from score vs band thresholds
 ```
 
 ### 2.3 Who Sets Each Descriptor Field
@@ -170,26 +171,27 @@ Policies normally use bands. A raw score is there for the cases that need arithm
 | Very Low | 0-20 | `very_low` |
 
 ```yaml
+# illustrative: each rule is shown as prose; a policy states it in `match` and `output` (policy.schema.json)
 # Policy using band — clear and maintainable
 policy:
-  type: validation
-  enforcement_class: compliance
+  policy_type: validation
+  policy_class: compliance
   rule: >
     If field.owner_business_unit.band IN [very_low, low]
     THEN deny: "Business unit confidence insufficient — manual verification required"
 
 # Policy using individual descriptor dimensions — most precise
 policy:
-  type: validation
-  enforcement_class: compliance
+  policy_type: validation
+  policy_class: compliance
   rule: >
     If field.cost_center.corroboration == contested
     THEN deny: "Cost center is contested between providers — resolve before provisioning"
 
 # Policy using score — for mathematical thresholds
 policy:
-  type: validation
-  enforcement_class: compliance
+  policy_type: validation
+  policy_class: compliance
   rule: >
     If field.cost_center.score < 60
     THEN deny: "Cost center confidence below required threshold"
@@ -244,39 +246,39 @@ Adjusted derivation configs are stored as Policy Group artifacts — versioned, 
 Information Provider authority scope and priority are **declared in a layer**, not left to a policy. They represent static organizational knowledge about information architecture ("our CMDB is the authoritative source for business unit data"). This knowledge belongs in a `platform` domain layer — versioned, lifecycle-managed, and inherited by all requests.
 
 ```yaml
+# illustrative: `information_authority` is a shape no registry schema governs
 layer:
   handle: "platform/information-authority/cmdb-authority"
   domain: platform
-  priority: 600.0.0
-  concern_tags: [information-authority, cmdb, organizational-data]
+  precedence_order: 600
   fields:
     information_authority:
       primary_sources:
         - provider_uuid: <cmdb-provider-uuid>
           fields: [owner_business_unit, cost_center, cmdb_id, cmdb_location]
           authority_level: primary
-          priority: 900.0.0
+          priority: 900
         - provider_uuid: <asset-mgmt-provider-uuid>
           fields: [asset_tag, purchase_date, warranty_expiry, serial_number]
           authority_level: primary
-          priority: 900.0.0
+          priority: 900
       secondary_sources:
         - provider_uuid: <hr-system-uuid>
           fields: [owner_business_unit, employee_id]
           authority_level: secondary
-          priority: 500.0.0
+          priority: 500
           # Secondary: corroborates primary; used if primary unavailable
       advisory_sources:
         - provider_uuid: <monitoring-system-uuid>
           fields: [reported_hostname, reported_ip]
           authority_level: advisory
-          priority: 200.0.0
+          priority: 200
           # Advisory: context only; never used for decisions
 ```
 
 ### 3.2 Priority Within Authority Level
 
-When multiple providers have the same `authority_level`, the `priority` field (using the same numeric priority schema as layers and policies) determines which value wins:
+When multiple providers have the same `authority_level`, the `priority` field (an integer; higher wins, as with a layer's `precedence_order`) determines which value wins:
 
 ```
 Higher priority value → wins when authority levels are equal
@@ -289,21 +291,22 @@ Within same authority level: higher priority number wins
 Policies can act on authority metadata at runtime:
 
 ```yaml
+# illustrative: each rule is shown as prose; a policy states it in `match` and `output` (policy.schema.json)
 # Transformation: enrich payload with confidence-weighted values
 policy:
-  type: transformation
+  policy_type: transformation
   rule: >
-    If field.owner_business_unit.confidence_score < 60
+    If field.owner_business_unit.score < 60
     AND field.owner_business_unit.authority_level != primary
     THEN inject: request_flags.requires_manual_business_unit_verification = true
 
 # Compliance-class Validation Policy: require high confidence for financial operations
 policy:
-  type: validation
-  enforcement_class: compliance
+  policy_type: validation
+  policy_class: compliance
   rule: >
     If resource_type == Machine.VM
-    AND field.cost_center.confidence_band IN [very_low, low]
+    AND field.cost_center.band IN [very_low, low]
     THEN deny: "Cost center assignment confidence insufficient for VM provisioning"
 ```
 
@@ -416,14 +419,15 @@ information_provider_trust_score:
 A UDLM-conformant implementation MUST expose a per-entity confidence aggregation endpoint. The aggregation response shape is normative:
 
 ```yaml
+# illustrative: the response shape; no registry schema governs it
 confidence_aggregation_api:
   endpoint: GET /api/v1/entities/{uuid}/confidence
   response:
     entity_uuid: <uuid>
-    overall_band: high              # lowest band across all fields (conservative)
+    overall_band: medium            # lowest band across all fields (conservative)
     field_summaries:
       - field: owner_business_unit
-        band: high
+        band: very_high
         score: 86
         authority_level: primary
         last_updated_at: <ISO 8601>
