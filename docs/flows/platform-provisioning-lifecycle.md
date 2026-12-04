@@ -40,7 +40,7 @@ flowchart TD
 
 Which Kubernetes distribution or cloud realizes the namespace, or how a provider naturalizes a quota,
 node pool or storage class into native objects (the naturalization boundary, DCM ADR-023); the overcommit
-and eviction policy under quota pressure (policy, the control plane's). UDLM defines the platform resource
+and eviction policy under quota pressure (a control-plane policy decides). UDLM defines the platform resource
 shapes, the quota-as-ceiling and hub-dependency contract, and the surfacing contract.
 
 ## Where each piece is specified

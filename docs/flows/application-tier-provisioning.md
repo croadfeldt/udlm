@@ -15,7 +15,7 @@ solution). It documents only what the application supply chain adds: the two **a
 > `software/database-ha-no-eligible-provider-refused` (must-reject). **Persona:** platform-engineer ·
 > **Profiles:** dev / prod.
 
-**In one breath.** A package is referenced by name, version and digest, and admitted only if its CVE
+**In one breath.** A package is referenced by its package URL (`purl`) or CPE, and admitted only if its CVE
 posture clears the profile's threshold. An image is referenced by digest and admitted only if its signature
 verifies. A service deploys from an admitted image and declares its database dependency. The database
 realizes against the requirements floor (engine, HA), and the service binds to it. Four refusals gate the
@@ -26,7 +26,7 @@ must-reject naming its root, never a silent admit-with-warning or half-up servic
 
 ```mermaid
 flowchart TD
-    P["Reference package<br/>name + version + digest"] --> PG{"CVE posture ≤<br/>profile threshold?"}
+    P["Reference package<br/>purl or CPE"] --> PG{"CVE posture ≤<br/>profile threshold?"}
     PG -->|disallowed-severity CVE| PG1["Refuse — name the CVE +<br/>severity (SBOM gate)"]
     PG -->|clears| I["Reference image<br/>by digest"]
     I --> IG{"Signature verifies?"}
@@ -55,7 +55,7 @@ flowchart TD
 
 Which registry stores the image, which scanner computes the CVE posture, or which engine realizes the
 database (the naturalization boundary, DCM ADR-023); the profile's exact CVE threshold and signature-trust
-roots (policy, the control plane's). UDLM defines the artifact, service and database shapes, the
+roots (a control-plane policy decides). UDLM defines the artifact, service and database shapes, the
 admission-gate contract as declarative policy floors, the service → database dependency, and the surfacing
 contract.
 

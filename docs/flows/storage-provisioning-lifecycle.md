@@ -11,8 +11,8 @@ documents only what the *chain* adds: the ordered dependency and its failure bra
 > `storage/dataset-parent-pool-missing-refused`, `storage/fileshare-export-to-unauthorized-principal-refused`
 > (must-reject). **Persona:** platform-engineer · **Profiles:** dev / prod.
 
-**In one breath.** A pool declares capacity as a requirements floor (tier, IOPS, throughput, never a native
-class; ADR-036). A dataset reserves a bounded slice with a quota and properties, operationally dependent on
+**In one breath.** A pool declares its capacity and layout. A storage class states the floor it meets (a
+tier, never a native class; ADR-036). A dataset reserves a bounded slice with a quota and properties, operationally dependent on
 its pool. A volume or file share exposes that slice to an authorized consumer. The chain realizes bottom-up,
 each link an **operational dependency** on the one below. A missing pool refuses the dataset, an over-quota
 request refuses the volume, an out-of-scope principal refuses the share, each naming the root cause
@@ -37,17 +37,17 @@ flowchart TD
 
 - **An ordered operational dependency** — share **depends_on** dataset **depends_on** pool. Implementation is
   bottom-up, and each link cascades its failure upward, naming the *root* (ADR-052), never a bare field.
-- **Requirements-floor capacity, not a native tier** — the pool's tier is a named requirements bundle
-  (min_iops, min_throughput), name-selectable but requirements-authoritative (ADR-036). Portability is
-  retained across providers that meet the floor.
+- **Requirements-floor capacity, not a native tier** — a `StorageClass` states a `tier`, a named floor, and
+  a consumer asks by floor (`storage_tier`, `storage.min_iops`), name-selectable but requirements-authoritative
+  (ADR-036). Portability is retained across providers that meet the floor.
 - **Three distinct refusals, three roots** — missing parent (dataset), quota exceeded (volume), unauthorized
   principal (share). Each is a must-reject with a resolution, not a silent partial.
 
 ## What UDLM does not decide
 
 Which provider backs the pool (ZFS, Ceph, an array), and how it naturalizes a quota or an export into native
-form (the naturalization boundary, DCM ADR-023). The give-up bound on a transiently unrealizable link: the
-convergence window is control-plane policy (ADR-052). UDLM defines the resource shapes, the
+form (the naturalization boundary, DCM ADR-023). The give-up bound on a transiently unrealizable link: a
+control-plane policy sets it; the window itself is an intent field that defaults to defer (ADR-052 decision 3). UDLM defines the resource shapes, the
 operational-dependency chain, the requirements-floor capacity contract, and the surfacing contract. The
 control plane places, reserves, and realizes.
 

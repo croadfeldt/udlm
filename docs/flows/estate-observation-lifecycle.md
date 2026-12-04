@@ -4,7 +4,7 @@
 facility locations, directory identities, network fabric, derived topology. These are the resources a
 provider *discovers* in the real estate rather than ones a consumer *requests*. A **lighter** flow: it
 **builds on [uc-07-udlm-dependency-graph-data-model](uc-07-udlm-dependency-graph-data-model.md)** (the
-graph the observations land in) and the provider contract (a provider populates the realized plane). It
+graph the observations land in) and the provider contract (a provider reports what it discovers). It
 documents only what observation adds: normalization to the model vocabulary, the **quarantine** gate on
 off-vocabulary values, and the **refusal → audit record** cross-cut.
 
@@ -30,7 +30,7 @@ flowchart TD
     C -->|off-vocabulary field/value| Q["Quarantine — name the field + value;<br/>hold for reconciliation, never admit as valid"]
     Q --> AUD["Emit audit record<br/>(refusal ⇒ audit, single-source)"]
     C -->|conforms| D["Normalize to model vocabulary"]
-    D --> E["Link into the dependency graph<br/>realized edges + provenance"]
+    D --> E["Link into the dependency graph<br/>observed edges on the discovered record (RHY-007)"]
     E --> F["Observed record queryable<br/>(blast-radius, SBOM/CVE, topology)"]
 ```
 
@@ -39,8 +39,8 @@ flowchart TD
 - **Discovery, not request** — the resource exists; the provider reports it. The record is a discovered
   record with observation provenance (which provider, when), never an intent to fulfill.
 - **Quarantine, not silent-accept** — an observed value outside the published vocabulary is held and
-  surfaced (the field and value named), not admitted as if valid. The corpus publishes the vocabulary;
-  observation conforms to it or is quarantined for reconciliation.
+  surfaced (the field and value named), not admitted as if valid. The model publishes the vocabulary;
+  an observation conforms to it or is quarantined for reconciliation.
 - **Auditability stated once** — every refusal (a quarantine included) emits an immutable audit record
   (AUD-006, the Merkle model). This is defined in `audit/refusal-emits-audit-record` and *referenced* by
   every refusal path, not restated. That is the single-source fix for a requirement that otherwise leaks
@@ -49,8 +49,8 @@ flowchart TD
 ## What UDLM does not decide
 
 How a provider discovers the resource (scan, agent, API), or its native inventory format (the
-naturalization boundary, DCM ADR-023); the reconciliation workflow for a quarantined record (policy, the
-control plane's). UDLM defines the observed record shapes, the published vocabulary they normalize to, the
+naturalization boundary, DCM ADR-023); the reconciliation workflow for a quarantined record (a control-plane
+policy decides). UDLM defines the observed record shapes, the published vocabulary they normalize to, the
 quarantine contract, and the graph they link into.
 
 ## Where each piece is specified
@@ -58,7 +58,7 @@ quarantine contract, and the graph they link into.
 | Piece | Contract |
 |---|---|
 | The dependency graph observations land in | `uc-07-udlm-dependency-graph-data-model.md`; UDLM estate model |
-| Published vocabulary + quarantine-on-off-vocabulary | `use-cases/DIMENSION-VOCABULARY.yaml` (the DIM-001 gate, `tests/check_uc_dimensions.py`) |
+| Published vocabulary + quarantine-on-off-vocabulary | the class the record is typed by (`registry/classes/`, compiled to `registry/generated/`) and the governed taxonomies (`registry/taxonomies/`) |
 | Refusal ⇒ audit record (single-source) | `audit/refusal-emits-audit-record`; AUD-006 |
 | The observed record shapes + examples | `registry/generated/gpu.json`, `bmc.json`, `processor.json`, `storage-device.json`, `network-interface.json`, `location.json`, `topology.json`, `identity.json`, `network-switch.json`, `vlan.json` (`spec_examples`; register row 055) |
 | Corpus | `use-cases/observed/`, `use-cases/audit/` |
