@@ -91,7 +91,7 @@ stateDiagram-v2
 
 State meanings: **REQUESTED** (Intent assembled, Requested committed) · **PENDING** (awaiting provider capacity / dependency resolution) · **PROVISIONING** (provider actively realizing) · **REALIZED** (provider-confirmed, full Realized record). **OPERATIONAL** (active, healthy, in use) · **SUSPENDED** (paused, not in active use, may be billed at reduced rate) · **DECOMMISSIONING** (provider removing, dependencies being released) · **DECOMMISSIONED** (terminal).
 
-**Applicable to:** VM, VLAN, IPAddress, StorageVolume, Container, LoadBalancer, DNSRecord, FirewallRule, NetworkPort, Subnet — and every other entity the system maintains as a reconciled state.
+**Applicable to:** Machine.VM, VLAN, IPAddress, Volume, Container, DNSZone, NetworkInterface, Subnet — and every other entity the system maintains as a reconciled state.
 
 #### 2.1.1 Resource Data Model
 
@@ -301,7 +301,7 @@ An **Allocatable Pool Resource** is an Resource that serves as a pool from which
 
 See [Ownership, Sharing, and Allocation](ownership-sharing-allocation.md) for the complete model.
 
-**Examples:** IPAddressPool (allocates IPAddress entities), SubnetPool (allocates Subnet entities), VLANPool (allocates VLAN entities), StoragePool (allocates StorageVolume entities).
+**Example:** IPAddressPool, which allocates IPAddress entities (`allocation_produces_type: IPAddress` on the class).
 
 **Key property:** `ownership_model: whole_allocation` on the pool entity; allocation products have `ownership_model: allocation`.
 

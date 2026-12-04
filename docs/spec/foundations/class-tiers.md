@@ -129,13 +129,14 @@ axis (ADR-038 §10), distinguished by advertised capability, not two classes. An
 requires consumer-supplied data the Type lacks — an account, a region, a set of roles — earns a
 Provider Class, because that data must be a declared, versioned element and never an opaque blob.
 
-Depth stops at three. The `resource_type` pattern in `registry/class.schema.json` allows at most
-three segments, and that is the cap; version, capability advertisement and authority are the
-three cheaper axes to reach for first (ADR-038, *Naming depth*).
+Depth stops at three (CLS-001). The `resource_type` pattern in `registry/class.schema.json` allows at
+most three segments, and that is the cap. ADR-038's *Naming depth* section leaves the notation
+unbounded and governed by a test; the pattern is the tighter rule. That section's three cheaper
+axes still come first: version, capability advertisement and authority.
 
 ### 5.1 The offer is the Provider Class
 
-Three words name three different things:
+Four words name four different things:
 
 - A **class** is the definition (this document). Its compiled flat spec, `registry/generated/<class>.json`,
   is what the older documents called a *resource type specification*. The control plane does that
@@ -150,7 +151,7 @@ Three words name three different things:
   element. `schema` says what is valid and stays portable. `supports` says what is offered here; it
   may narrow the schema and never exceeds it. A child's clauses sit inside its parent's (`LSK-001`).
 - A **request** is the offer with its ranges collapsed: each range becomes one selected value, or
-  nothing where the element is optional. Layers and policy perform the collapse until every range is a
+  nothing where the element is optional. Layers and policies perform the collapse until every range is a
   value, which is what makes placement eligibility computable: a provider is eligible exactly when every
   selected value falls inside its clauses and every element it requires is present.
 
@@ -196,8 +197,9 @@ Five requirements hold regardless of tier. A `universal` element MUST be support
 implementing the class. A `provider_specific` element MUST be marked `portability_breaking`, and a
 consumer MUST be warned when a request carries one. `exclusive` is the only sanctioned exception to
 vendor neutrality, declared in the registry. A class that carries a provider_specific element as
-universal is invalid. The flat spec carries a type-level `portability` classification
-(`portable | partial | provider_specific`, `registry/resource-type-spec.schema.json`); a realized
+universal is invalid. The flat-spec schema admits a type-level `portability` classification
+(`portable | partial | provider_specific`, `registry/resource-type-spec.schema.json`). The control
+plane derives it; UDLM's generator does not write it. A realized
 record carries the instance's computed `portability.classification` and `portability_breaking`
 (`registry/state-record.schema.json`). The tree names and validates. The portability of a given
 *request* is computed from the classification and what providers advertise (ADR-PROV-002), never from
@@ -215,11 +217,11 @@ the tree alone.
 | `CLS-006` | **A class is named for its deliverable.** A technology name appears only when the technology is the contract (a conformance-tested standard), never when it is a product. A Base is never named for a vendor; a Type is a form or a dialect; a Provider Class is the offering. |
 | `CLS-007` | **One short name, resolved on input, never stored.** A class MAY declare one `short_name` matching the `resource_type` pattern, unique case-insensitively against every canonical name and every other short name. It is accepted at every input surface, canonicalized on write, and MUST NOT appear in `$id`, `parent`, an element `scope`, a relationship `target`, or an offering list. Gate: `tests/check_class_short_names.py`. |
 | `CLS-008` | **Instantiability belongs to the Base.** `instantiable` MAY appear only on a Base Class (`class: base`); absent means true. Gate: `tests/check_class_short_names.py`. |
+| `CLS-009` | **An element's `role` only narrows.** An element may declare a data role (`registry/class.schema.json`; vocabulary in `common-elements.schema.json`). Absent means execution: required by every provider that binds the class (DSP-002). A non-execution role removes the element from the required set for every descendant. No role adds to what a provider gets; only a policy does (DSP-003). |
 | `CLS-010` | **A class is filed, not nested.** A Base MAY declare `filed_under`: a set of canonical terms of the usage-group taxonomy (`registry/taxonomies/usage-group.yaml`). Types and Provider Classes inherit their Base's filing and MUST NOT declare one. No record of any kind carries `filed_under`; a record's groups resolve through `resource_type` to the class's current filing. A filing is organization: adding or removing one bumps no version and changes no digest (identity-excluded). Gate: `tests/check_class_groups.py`. |
 | `CLS-011` | **Link count is at least one.** Every instantiable Base of a family with a group level (Resource, Access) names at least one usage group. Gate: `tests/check_class_groups.py`. |
 | `CLS-012` | **Delimiters are never shared.** `.` separates tiers and nothing else; `/` locates and never names. A group MUST NOT appear in a class name (`Storage.StorageCluster` is refused: it reads as Base.Type). A Base name stands alone; where a widely used standard spells it, that spelling wins. |
 | `CLS-013` | **One hosting directory, many views.** A Base's file sits in exactly one group directory, `registry/classes/<family>/<group>/<class>/`, and that group is one of its filings (`CLS-PATH-001`); every other filing is a generated view under `registry/generated/groups/`. Moving a home is a `git mv`, never a record change. |
-| `CLS-009` | **An element's `role` only narrows.** An element may declare a data role (`registry/class.schema.json`; vocabulary in `common-elements.schema.json`). Absent means execution: required by every provider that binds the class (DSP-002). A non-execution role removes the element from the required set for every descendant. No role adds to what a provider gets; only policy does (DSP-003). |
 
 ## 9. Conformance
 
@@ -233,4 +235,5 @@ the tree alone.
 | review against this document; (c) is a provider-contract obligation carried by `PRV-*` | CLS-002 (a), (c) |
 | `registry/class.schema.json` (`instantiable`) and `tests/check_class_short_names.py`; `registry/tools/generate_class_specs.py` serves a flat spec for every instantiable Base, so an order at a Base validates its fields | CLS-003, CLS-008 |
 | `registry/class.schema.json` (`short_name`), `tests/check_class_short_names.py`, and `registry/tools/resolve_class_address.py`, which accepts a short name and returns the canonical class | CLS-007 |
+| `registry/class.schema.json` (an element's `role`); review against the data-roles contract (DSP-002: a provider gets the elements of the class it binds; DSP-003: only a policy grants more) | CLS-009 |
 | review; the Type-axis and naming rules are judgment the register records per family | CLS-004, CLS-005, CLS-006 |
