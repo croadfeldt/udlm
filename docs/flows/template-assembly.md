@@ -3,8 +3,8 @@
 **What this settles:** the assembly-scale telling — how a *reusable design* becomes an *orderable definition* becomes a *running system*. The decision and the *why* are **ADR-033 (Templates)**.
 
 **Two definitions and one instance** — not three states. A Pattern and a Template are both
-**definitions**; a System is the **instance**, and it is the only one of the three that carries
-`states` (ADR-033). The four states live inside the System, exactly as they live inside a record
+**definitions**; a System is the **instance**, and it is the only one of the three with state records
+(one record per state, four-states §2.7; ADR-033). The four states live inside the System, exactly as they live inside a record
 written against a `resource_type` and not inside the `resource_type` itself.
 
 That distinction is load-bearing rather than pedantic, and the clearest evidence is depth: a broad
@@ -127,8 +127,8 @@ flowchart LR
 - **The implementation (the actors):** *how* a Pattern refines into a Template (profile + placement + enrichment — the resolution policy), and *how* a Template converges into a System (the provider mechanism). Both are implementation; a conformant peer may do either differently.
 
 ## Data · Policy · Provider
-- **Data** — Pattern and Template are both definitions (Knowledge and a catalog definition respectively); a System is a realized composite + bound-activity records, and the only one of the three carrying `states`.
-- **Policy** — resolving a Pattern into a Template *is* policy; each binding's `lifecycle_policy` governs suspend/cancel propagation across the System.
+- **Data** — Pattern and Template are both definitions (Knowledge and a catalog definition respectively); a System is a realized composite + bound-activity records, and the only one of the three with state records.
+- **Policy** — a policy resolves a Pattern into a Template; each binding's `lifecycle_policy` governs suspend/cancel propagation across the System.
 - **Provider** — constituents are fulfilled by their ordinary providers; bound processes by process/automation providers; a *composable-infrastructure* provider may assemble constituents from pools (a capability, ADR-PROV-002 — not a tier).
 
 ## Where each piece is specified
