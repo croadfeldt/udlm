@@ -9,7 +9,7 @@
 > authoring another folded document anywhere in the corpus fails CI (`RHY-006`, `tests/check_state_records_only.py`).
 
 `resource-type-spec.schema.json` defines a **type**; `entity-view.schema.json` defines the
-**entity view** — one entity (or Composite Entity) as it flows through the four states, in one document. It is the data substrate **the control plane reads and writes**; UDLM carries the records, the control plane applies the
+**entity view** — one entity (or Composite Entity) as it flows through the four states, in one document. The control plane writes the state records; it and every other reader read this view. UDLM carries the records, the control plane applies the
 policy that produces them (`core-tenets.md` G3). Validate instances with `tools/validate.py`
 (`registry/examples/*`); `registry/examples/orders-db.json` is a worked example.
 
@@ -37,12 +37,11 @@ policy that produces them (`core-tenets.md` G3). Validate instances with `tools/
 | `metadata` (display_name, description, attributed `notes[]`) | human-facing context; notes are auditable records, never anonymous mutable blobs (common-elements §8.2) |
 | `adopted_standards` (per-standard negotiated binding) | **adopt-by-reference (T5)** — the realized record of the control plane's version negotiation (requested/provider/effective version + translation) |
 | `correlation_ids` (scheme + value natural keys) | **entity resolution across discovery sources** — one real resource, one uuid (dcm ADR-017 Decision C) |
-| **`tenant_uuid`** (required) | **tenancy (TEN-001/003)** — the owning Tenant: the uuid of a `tenant_boundary` grouping (`profile.schema.json`); schema-required per data-model-core §5 [D3]. Brownfield stores migrate by minting their tenants and backfilling. `registry/examples/example-tenant.yaml` is the worked example orders-db belongs to |
+| **`tenant_uuid`** (required) | **tenancy (TEN-001/003)** — the owning Tenant: the uuid of a `Grouping.Tenant` record (group class `tenant_boundary`); schema-required per data-model-core §5 [D3]. Brownfield stores migrate by minting their tenants and backfilling. `registry/examples/example-tenant.yaml` is the worked example orders-db belongs to |
 
-That set is what the **v1.0 surface** must carry to be **complete for control-plane capabilities**: lifecycle,
-audit, observability, dependency graph, sovereignty, field ownership, drift, and version pinning all
-have a home in the data. (UDLM v1.0 is still being defined — this entity-view schema is part of
-*expanding* that initial surface, not a post-1.0 refinement.)
+That set is what the **v1.0 surface** carries to be **complete for control-plane capabilities**: lifecycle,
+audit, observability, dependency graph, sovereignty and version pinning each have a home in the data.
+Drift and field ownership are computed from the records and never stored.
 
 ## The boundary (where each piece is produced)
 The records are **Data** — UDLM's. Everything that *populates* them is **Policy/the control plane**: assembly
