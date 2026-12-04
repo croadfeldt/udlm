@@ -50,7 +50,7 @@ udlm/
 │   ├── adr/  design/  authoring/  flows/  guides/  examples/  research/
 │   └── file-index.md        Per-file ownership index
 ├── registry/                Resource Type Registry — meta-schemas, the authored
-│                            classes/, generated flat specs, instances, tooling
+│                            classes/, generated flat specs, worked example records, tooling
 ├── use-cases/               The CI-consumed coverage corpus
 ├── tests/                   The gate suite
 └── scripts/                 signoff and tooling

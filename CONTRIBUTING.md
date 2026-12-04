@@ -119,8 +119,11 @@ without the why; a reviewer should be able to reconstruct *why* from the repo, n
 ## Registry changes (valid-by-construction)
 
 Every registry entry MUST validate against its meta-schema — run `python3 registry/tools/validate.py`
-(types, instances, and provider support matrices all pass, 0 invalid). A new resource type, instance,
-or provider matrix includes a worked example that passes the gate. Version per `registry/VERSIONING.md` — including the **publish law** (ADR-051): the uuid is frozen identity and never changes; any content change bumps the version (≥ REVISION), and a published (identity, version) is never republished with different bytes. Immutable records (layers, decision records, audit records, manifests) change by superseding, never by editing.
+(served specs, profiles, taxonomies, worked examples and classes all pass, `0 invalid`). A new class
+or record kind includes a worked example that passes the gate. After a class change, run
+`bash scripts/regen.sh` and commit everything it changed. It advances the versions of the classes
+beneath the one you changed. Then it regenerates the served specs, the type catalog, the pin manifest,
+the coverage backlog and the model-health report. Version per `registry/VERSIONING.md` — including the **publish law** (ADR-051): the uuid is frozen identity and never changes; any content change bumps the version (≥ REVISION), and a published (identity, version) is never republished with different bytes. Immutable records (layers, decision records, audit records, manifests) change by superseding, never by editing.
 `registry/tools/compat-check.py` enforces that the declared bump matches the change; `tests/check_identity_integrity.py` enforces the identity/publish rules.
 
 **A new resource type also meets the base standard**: SPEC-DESIGN rule 36, the twelve expectations
@@ -146,7 +149,7 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
 
 **Automated (CI).**
 - **Valid by construction** — `registry/tools/validate.py` + `tests/validate_registry.py` (`ADOPT-001`,
-  `$id`↔version). Every type/instance/provider matrix passes with a worked example.
+  `$id`↔version). Every class, served spec and worked example passes.
 - **Rule-IDs — naming + registry (ADR-028)** — every normative rule carries a `PREFIX-NNN` ID.
   **One prefix = one family = one home file**, and the prefix is **registered in
   `registry/rule-id-registry.yaml` before use**. IDs are immutable once published (retire + supersede,
@@ -163,8 +166,10 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
 - **Derivability (`DRV-001` — `SPEC-DESIGN` rule 37, "a type does not store what the model already
   computes")** — `check_derivability.py`: a history- or aggregation-shaped field declares **DERIVED**
   (with its source) or **OBSERVED**, or does not exist on the type.
-- **Registered standards** — `check_standards_registered.py`: a standard cited in prose has a register row
-  (`adopted-standards.md` §8).
+- **Registered standards (report-only)** — `check_standards_registered.py` lists a standard cited in prose
+  that neither the adoption register nor the standards catalog mentions. It warns and never fails. The
+  reviewer decides which are real gaps (`adopted-standards.md` §8, the runbook for changing an adopted
+  standard).
 - **Spec completeness — UC + flow** — `registry/tools/spec_coverage.py --check`: every Class declares
   its story in a structural **`coverage:` block** — the **Use Case(s)** (`use-cases/`) and **flow(s)**
   (`docs/flows/`) that exercise it; a Class is its own worked example. Every declared referent must
