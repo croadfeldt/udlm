@@ -19,7 +19,7 @@ quarantined.
 Do **not** reach here for:
 
 - a single type's **behavioral assertion** — that is a Use Case ([`use-case.md`](use-case.md));
-- a single type's **worked instance** — that is `spec.examples` in the spec;
+- a single type's **worked instance** — that is `spec_examples` on the class (served as `spec.examples`);
 - a **decision** about why the model is shaped this way — that is an ADR ([`adr.md`](adr.md)).
 
 A flow **builds on** [`../flows/request-realization.md`](../flows/request-realization.md) (the base
@@ -29,13 +29,14 @@ restates the base loop, it is too heavy — cut back to the delta.
 ## 2. The steps, in order
 
 1. **Create** `docs/flows/<family>-<lifecycle>.md` (e.g. `storage-provisioning-lifecycle.md`).
-2. **Write the spine**, in this order — the exemplars are byte-for-byte templates:
+2. **Write the spine**, in this order — the two exemplars show it:
    - **`# Title`** naming the family and the arc.
    - **`**What this settles:**`** — one thesis paragraph. Say what the flow resolves and that it is a
      *lighter* doc building on `request-realization.md`, so a reader knows its scope.
    - **A `>` blockquote** listing the **Use Cases** (positive and must-reject, by handle), the
      **Persona(s)**, and — because a flow is a coverage referent — the **resource types / family** it
-     covers. This line is what ties the flow back to the specs that name it.
+     covers. This line is what ties the flow back to the specs that name it (the observation
+     exemplar does this; the storage one lists no types).
    - **`**In one breath.**`** — the whole lifecycle in one dense paragraph.
    - **`## The flow`** — a **mermaid `flowchart`** with the failure and refuse branches drawn *inline*
      (not a separate diagram): every `{decision}` node has its `-->|no|` refusal edge naming the root
@@ -84,7 +85,7 @@ Copy the closest of these two:
 
 ```console
 $ python3 tests/check_links.py
-265 files scanned, 0 broken link(s), 0 new dead code-span path(s) (0 baselined)
+N files scanned, 0 broken link(s), 0 new dead code-span path(s) (0 baselined)
 ```
 
 The pass signal is the trailing `0 broken link(s)`. To confirm the flow is a resolvable coverage

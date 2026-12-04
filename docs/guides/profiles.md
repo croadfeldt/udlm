@@ -26,7 +26,7 @@ strictness, thresholds, and automation, never existence.
 
 **Floor (the guaranteed minimum):** the `dev`-sized substrate — structural validation,
 single-tenant ownership, resolved-profile evaluation, append-only audit, four-state tracking.
-**Pre-tuned by `operational_config`, not mandated:** drift / recovery / discovery **on** at low
+**Pre-tuned by the profile's `advisory` and `off` entries and its `settings`, not mandated:** drift / recovery / discovery **on** at low
 ceremony; governance-matrix **advisory**; approval ladder **none**; merkle-transparency audit
 and attestation **off**. Nothing is disabled — a floor is a minimum, not a filter (ADR-007 §2);
 making one of these floor-required is the custom-profile fork path.

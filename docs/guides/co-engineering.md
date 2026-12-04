@@ -24,8 +24,8 @@ is a peer of every other.
    is how parts get there.
 5. [`registry/VERSIONING.md`](../../registry/VERSIONING.md) and [`CONFORMANCE.md`](../../CONFORMANCE.md)
    — what a version means and what conformance certifies.
-6. [`docs/adr/README.md`](../adr/README.md) — the decisions register. Every ruling is a dated row,
-   newest on top. If you wonder why something is the way it is, the answer is a row.
+6. [`docs/adr/README.md`](../adr/README.md) — the decisions register. Every ruling is a row, newest
+   on top; git holds its date. If you wonder why something is the way it is, the answer is a row.
 
 ## Copy this file
 
@@ -40,6 +40,11 @@ example and change it; each has a page that says what to change.
 
 Check any of them with `python3 registry/tools/validate.py`. After a class change, run
 `./scripts/regen.sh` so the served specs and the pin manifest move with it.
+
+For a record, delete the copied `supersedes` and `integrity` blocks first: they seal the example's
+bytes, not yours. `validate.py` checks a record's envelope.
+`python3 tests/conformance.py <your directory>` checks its fields, when the record pins the class
+version the registry serves.
 
 ## Check your own records
 

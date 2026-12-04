@@ -82,11 +82,13 @@ onto the one Governance Matrix; it is distinct from the capability *declaration*
 
 ## 4. A worked pointer
 
-Copy the §2 examples in [`docs/spec/contracts/provider-contract.md`](../spec/contracts/provider-contract.md)
+Copy the declaration in
+[`docs/examples/provider-accreditation-worked-example.md`](../examples/provider-accreditation-worked-example.md)
 — a `service` provider that consumes Redfish/KubeVirt/Kubernetes and declares three capabilities (VM,
 Container, Cluster lifecycle), each spanning several `(verb × domain)` categories with per-category
 `topology_capability`, `operational_capability`, and (on the container capability) a narrowed `sovereignty`
-block. The same document's §8 (`serve_data`) is the `information`-kind counterpart.
+block. The `information`-kind counterpart is §8.2 (`serve_data`) of
+[`docs/spec/contracts/provider-contract.md`](../spec/contracts/provider-contract.md).
 
 For the matching accreditation, see
 [`../../registry/examples/accreditation-state-mn.yaml`](../../registry/examples/accreditation-state-mn.yaml)

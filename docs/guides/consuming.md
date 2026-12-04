@@ -39,8 +39,8 @@ Four things you can build on, all portable across any conformant implementation:
 
 Everything above is **portable** (no implementation's runtime is baked in — ADR-008, the peer test:
 *could an independent conformant peer decide this differently and still be valid? yes → it isn't in the
-substrate*), **versioned** (semver, with the publish law — §4), and **digest-addressable** (every
-published revision has a recorded sha256 — §4).
+substrate*), **versioned** (semver, with the publish law — §3), and **digest-addressable** (every
+published revision has a recorded sha256 — §3).
 
 ---
 
@@ -53,7 +53,7 @@ shape*, *what a real one looks like*, and *how it is meant to behave*.
 |---|---|---|
 | the **shape** (fields, required, refusals) | the type spec's `spec` (a JSON Schema) | `registry/generated/<class>.json`, the class name in lower case (`machine.vm.json`) |
 | what a **valid one looks like** | `spec.examples` — the worked example, CI-validated against the spec (ADR-055) | inside the same spec, under `spec.examples` |
-| how it is **meant to behave** | the `coverage:` block — its use cases + flows | top-level `coverage:` on the same spec |
+| how it is **meant to behave** | the `coverage:` block — its use cases + flows | top-level `coverage:` on the authored class under `registry/classes/` (the served spec does not carry it; a class without one is listed in `registry/spec-coverage-backlog.yaml`) |
 
 The `coverage:` block is your entry point to intended behavior. On `Machine.VM`, for
 example, it names three scoped-class use cases (compile a Type to its flat spec, portability derived
@@ -70,7 +70,7 @@ The registry layout you will navigate:
 | `registry/examples/` | worked instances of records (policies, layers, decision records, accreditations) |
 | `registry/*.schema.json` | the meta-schemas every artifact validates against |
 | `registry/consumers/` | the consumer manifests — where you declare *your* read surface (§3) |
-| `registry/pin-manifest.json` | the generated map of every published `thing → version → digest` (§4) |
+| `registry/pin-manifest.json` | the generated map of every published `thing → version → digest` (§3) |
 | `use-cases/` · `docs/flows/` | the corpus — scenarios and lifecycle flows |
 
 A fast index of the whole tree is in [`docs/file-index.md`](../file-index.md); the human-readable catalog
@@ -88,8 +88,9 @@ honest with you.
 The model separates what was *asked for* from what *exists*. Intent (declarative: what you want) flows
 `intent → requested`; a **provider populates the realized plane** with what it actually built —
 discovered runs alongside as ground truth. The full lifecycle is in
-[`docs/spec/foundations/four-states.md`](../spec/foundations/four-states.md); the realized shape is
-[`registry/entity-view.schema.json`](../../registry/entity-view.schema.json) (narrated in
+[`docs/spec/foundations/four-states.md`](../spec/foundations/four-states.md). A realized record follows
+[`registry/state-record.schema.json`](../../registry/state-record.schema.json). The folded view of all
+four states is [`registry/entity-view.schema.json`](../../registry/entity-view.schema.json) (narrated in
 [`registry/ENTITY-VIEW.md`](../../registry/ENTITY-VIEW.md)).
 
 Read the plane your job needs, and know which it is. A control plane assembling a request reads
@@ -116,8 +117,8 @@ consumer:
   description: One line on what you do with the model.
 consumes:                                    # XOR consumes_all_types: true
   - resource_type: Machine.VM
-    noted_version: 0.6.4                      # the registry version you last verified against
-    noted_digest: sha256:<64 hex>             # optional — the exact bytes (see §4)
+    noted_version: 2.8.0                      # the registry version you last verified against
+    noted_digest: sha256:<64 hex>             # optional — the exact bytes (see §3)
 schemas:                                      # optional — registry schema files you read
   - registry/resource-type-spec.schema.json
 coverage: declared                            # `verified` is your own promotion, gated in your CI
@@ -139,7 +140,7 @@ never changes, any content change bumps the `version`, and a published `(identit
 republished with different bytes (npm's rule). That is what makes `thing@version` mean something. The
 grammar is OCI/git — **tag for humans, digest for proof**:
 
-- `thing@version` (e.g. `type:Machine.VM@0.6.4`) — human-legible; resolves to a recorded
+- `thing@version` (e.g. `type:Machine.VM@2.8.0`) — human-legible; resolves to a recorded
   digest through [`registry/pin-manifest.json`](../../registry/pin-manifest.json), the generated referrer
   mapping every published `thing → version → sha256`.
 - `thing@sha256:<hex>` — the exact bytes, verified directly. Carry it as `noted_digest` on the entry

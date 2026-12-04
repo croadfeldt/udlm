@@ -11,7 +11,8 @@ graph is the edges.
    - `edge_type`: one of four words. `depends_on` (needs it to run), `contained_by` (lives inside
      it), `binds_to` (takes a value from it), `references` (points at it, nothing more).
    - `target_uuid` and `target_handle`: the other thing's identity, and its readable name.
-   - `strength`: `hard` means the VM cannot exist without it.
+   - `strength`: on a `depends_on` edge, whether the VM waits. `hard` means it needs the target to
+     function. `soft` means it would like it, and never waits or fails for it.
    - `resolved_at`: when the link was made.
 2. Look at the third edge. It `depends_on` an IP address and carries `bound_field:
    outputs.primary_ip`. That is how an output on one thing becomes an input on another: the edge
@@ -22,10 +23,9 @@ graph is the edges.
 
 ## Why only four words
 
-Every richer vocabulary somebody proposed (runs-on, mounts, attached-to, member-of) collapses into
-these four plus the class of the target. A VM that `contained_by` a host and `depends_on` a volume
-says everything "runs on" and "mounts" would, and a tool only has to understand four edge types to
-walk the whole estate.
+The four words are all a tool needs to order and walk the estate. A class may also name an edge
+(`host`, `disk`, `attaches_to`). The name says what the edge means and never changes how it orders,
+so a tool that does not know a name falls back to the four words.
 
 ## Done when
 

@@ -103,8 +103,8 @@ The full event catalog is in
 [`docs/spec/contracts/event-catalog.md`](../spec/contracts/event-catalog.md). Subscribe to the
 ones that matter to your workflow.
 
-Drift detection runs alongside — if the realized state diverges from intent,
-`drift.*` events fire. You can subscribe to those too.
+Drift detection runs alongside — if what discovery observes diverges from the realized
+state, `drift.*` events fire. You can subscribe to those too.
 
 ---
 
@@ -187,7 +187,7 @@ Retry rules:
 2. Honor `retry_after_seconds` as a minimum wait.
 3. **Reuse the original `Idempotency-Key`** on every retry. This is how the
    implementation deduplicates and avoids creating duplicate effects.
-4. Use exponential backoff with jitter: base 1s, multiplier 2, max 60s, max 5 attempts.
+4. Use exponential backoff with jitter: base 1s, multiplier 2, max 60s, at most 5 retries (6 attempts in all).
 5. The deduplication window is at least 24 hours from your first submission.
 
 If you reuse an `Idempotency-Key` with a different payload, the implementation
@@ -210,8 +210,8 @@ Conformant implementations rate-limit. When you exceed a limit, you get:
 Two ways to be a good citizen:
 
 1. **Reactive**: honor 429s and back off as instructed.
-2. **Proactive**: discover the implementation's rate-limit declarations via the
-   capability endpoint (`GET /.well-known/udlm/schema-bundle` exposes them),
+2. **Proactive**: discover the implementation's rate-limit declarations through capability
+   discovery ([`provider-contract.md`](../spec/contracts/provider-contract.md) §10),
    then plan your request rate to stay below limits.
 
 If you cross **warning** or **critical** soft thresholds (typically 75% / 90%
@@ -313,8 +313,8 @@ Read the error:
 
 - `validation.*` → your submission was malformed; fix the payload.
 - `authz.*` → you don't have permission; check your scopes.
-- `policy.*` → a policy denied your request; the `details` field names the
-  policy and reason.
+- `policy.*` → a policy denied your request; `detail` and the context members
+  beside it name the policy and the reason.
 - `rate_limit.*` → you're submitting too fast; back off.
 - `lifecycle.*` → invalid state transition (e.g., trying to cancel a request
   that's already terminal).
@@ -326,9 +326,9 @@ record for support follow-up.
 
 ### 11.5 "Something I created drifted"
 
-If realized state diverges from intent (someone changed the provider's reality
-out of band, hardware failure, etc.), a `drift.*` event fires. The drift
-record points at the original intent and the discovered state. Decide:
+If what is actually there diverges from the realized state (someone changed it
+out of band, hardware failed), a `drift.*` event fires. The drift record carries
+the realized value and the discovered value. Decide:
 
 - **Accept the drift**: update intent to match reality.
 - **Reconcile**: submit a remediation request to drive reality back to intent.
@@ -348,7 +348,7 @@ See [`docs/spec/lifecycle/operational-models.md`](../spec/lifecycle/operational-
 | Repeated `validation.timestamp_skew_exceeded` | Clock skew | Run NTP; check your timestamps are UTC |
 | `conformance.feature_not_implemented` on a feature you need | Implementation doesn't support it | Read the conformance declaration; pick a different implementation OR change your approach |
 | Realized state never arrives, no failure event | Provider may be stuck | Check `entity.*` events; an operator may need to investigate |
-| Errors with `message` you can't interpret | Localization mismatch | Match on `error_code`, not `message`; codes are normative |
+| Errors with a `detail` you can't interpret | Localization mismatch | Match on `type`, not `detail`; types are normative |
 | Audit query returns nothing for a UUID | Wrong tenant scope or audit retention expired | Check tenant; check retention policy in the implementation's docs |
 
 ---

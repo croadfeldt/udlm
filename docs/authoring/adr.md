@@ -39,7 +39,9 @@ the decision before you record a new one.
 1. **Claim the next number.** ADRs are locally sequenced `ADR-0NN`; create
    `docs/adr/ADR-0NN-<kebab-title>.md`. A control-plane decision is cited as `DCM ADR-0NN` and lives
    in the DCM repo — never renumber into the local space.
-2. **Write the header** — `**Status:**` (Proposed until engineering accepts), `**Date:**`, `**Type:**`
+2. **Start from [`../adr/TEMPLATE.md`](../adr/TEMPLATE.md) and fill the header** — `**Status:**`
+   (`Proposed` means decided and not built; `Accepted` means built), `**Realized by:**` (the schema,
+   contract or gate that carries it, or `_not yet_`), `**Date:**`, `**Type:**`
    (Architecture Decision Record — a `DecisionRecord`, architecture scope).
 3. **Write the on-ramp: `**Background — read first**`** (DOC-001). Cite each dependency **once, with
    what it settles** — never a bare number ("ADR-051 — identity = a spec's normative bytes, the digest
@@ -48,9 +50,8 @@ the decision before you record a new one.
 4. **Write the body** — `## Context` (the specific forces; assume domain literacy), `## Decision`
    (active, one decision-area, numbered clauses), `## Consequences` (only the non-obvious
    easier/harder). Cut anything that doesn't move the decision.
-5. **Add `## The standards, and what each settles here`** — a table: each adopted standard → the rule
-   it contributes → how it is realized here. (ADR-055's table adopts JSON Schema / OpenAPI / Spectral
-   this way.)
+5. **Add `## Alternatives considered`** — what else was on the table and why it lost. Where the
+   decision adopts a standard, say which rule it contributes.
 6. **Add the `## Data · Policy · Provider` lens** — the three foundational abstractions, required on
    every ADR: *Data* = what UDLM models/holds, *Policy* = what DCM decides/computes, *Provider* = what
    is declared possible and executes. A decision that cannot name all three (or say "n/a, because…")
@@ -73,6 +74,7 @@ record discipline the whole registry uses for immutable artifacts.
 | No retired terminology in the prose (e.g. no `provider_extensions`, no merged-away policy names) | `tests/check_terminology.py` — TERM-001 |
 | Any rule-ID you *define* lives only in its registered home file; elsewhere you *cite* it | `tests/check_single_source.py` — one prefix = one home (ADR-028); an out-of-home definition fails |
 | Every relative Markdown link resolves (Background refs, the index row, the DCM/spec pointers) | `tests/check_links.py` |
+| `**Realized by:**` is present, and every path it names exists | `tests/check_adr_realization.py` — ADR-REAL-001, ADR-REAL-002 |
 | The Data · Policy · Provider lens is present | convention (the required lens; the decision-record schema makes it a required field) |
 | The Background on-ramp cites each dependency once, with its gist | DOC-001 (author's job — no gate writes the clear sentence) |
 
@@ -83,10 +85,12 @@ in `registry/rule-id-registry.yaml` **before** you use it.
 
 ## 4. A worked pointer
 
-Copy [`../adr/ADR-048-staleness-as-declared-expectation.md`](../adr/ADR-048-staleness-as-declared-expectation.md).
-It is the exemplar for every section. Its `Background — read first` on-ramp cites rule-36, ADR-051 and
-the coverage gate once each, with what each settles. Its body covers one decision area in numbered
-clauses, then the Data · Policy · Provider lens and a scope edge. Its one-line index row in
+Start from [`../adr/TEMPLATE.md`](../adr/TEMPLATE.md). For a finished record read
+[`../adr/ADR-048-staleness-as-declared-expectation.md`](../adr/ADR-048-staleness-as-declared-expectation.md)
+(staleness is judged against a declared expectation): its on-ramp cites each dependency once, with
+what it settles. For the Data · Policy · Provider section read
+[`../adr/ADR-008-udlm-dcm-boundary.md`](../adr/ADR-008-udlm-dcm-boundary.md) (the UDLM and
+control-plane boundary). ADR-048's one-line index row in
 `../adr/README.md` shows the gist a new ADR must supply.
 
 ## 5. Run the gates

@@ -5,15 +5,15 @@ that asked for it to the record discovery made of it. About ten minutes. Each st
 open and the document that owns the rule, so you can go deeper wherever you need to.
 
 The example is `app-01`, a VM on a KVM host. Its four records live in `registry/examples/`; CI
-validates and seals them on every change, so what you read here is what the gates accept.
+validates them and verifies their seals on every change, so what you read here is what the gates accept.
 
 ## 1. The class says what a VM is
 
 Open `registry/classes/resource/compute/machine/vm.yaml`.
 
 A **class** is a named data contract. `Machine.VM` is a Type of the `Machine` Base: `Machine` holds what
-every machine shares (cpu, memory, storage, guest OS), and `Machine.VM` adds what only a VM has
-(firmware, networks, placement, a disk layout). Where an element sits is how portable it is: an order
+every machine shares (cpu, memory, storage, disks, guest OS), and `Machine.VM` adds what only a VM has
+(firmware, networks, placement). Where an element sits is how portable it is: an order
 placed at `Machine` can be filled by a VM, a bare-metal host or an LPAR; an order at `Machine.VM` by
 any hypervisor. A provider that needs data of its own adds a third tier, a Provider Class.
 

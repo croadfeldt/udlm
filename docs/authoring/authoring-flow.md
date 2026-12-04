@@ -44,8 +44,8 @@ flowchart TD
   Every must-reject use case carries the same refusal contract: typed, actionable, whole, non-leaking,
   auditable.
 - **Coverage is a declaration, not a discovery (H).** You *state* which use cases and flows exercise the
-  artifact, in a `coverage:` block on it. The gate then checks that what you named actually resolves and
-  references the artifact — so the story can't silently drift from the thing.
+  artifact, in a `coverage:` block on it. The gate then checks that what you named exists. Whether it
+  really exercises the artifact is for the reviewer.
 
 ## The gates, and what each is really asking
 
@@ -53,8 +53,8 @@ flowchart TD
 |---|---|---|
 | Is it valid against its schema? | authoring to `registry/*.schema.json` | `validate_registry.py`, `validate.py` |
 | Is its identity honest? | new uuid for new; version bump for a change | `check_identity_integrity.py` (ADR-051) |
-| Does it ship a valid example? | one in `spec.examples`, validated | `check_spec_examples.py` (EXG-001/002) |
-| Does it travel with its story? | a `coverage:` block that resolves + references it | `spec_coverage.py` (COV-001/002/004) |
+| Does it ship a valid example? | one in `spec_examples` on the class (served as `spec.examples`), validated | `check_spec_examples.py` (EXG-001/002) |
+| Does it travel with its story? | a `coverage:` block that resolves | `spec_coverage.py` (COV-001 to COV-003) |
 | Do its use cases speak the model's vocabulary? | reusing the agreed dimensions + personas | `check_uc_dimensions.py`, `check_uc_personas.py` |
 | Does the type reject malformed intent? | a discriminating schema | `fuzz_type_specs.py` |
 
