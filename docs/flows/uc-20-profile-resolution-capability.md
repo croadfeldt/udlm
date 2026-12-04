@@ -20,7 +20,7 @@ compared as capability sets by set-containment, never ranked.
   carries `approved` and `default` flags (`registry/profile.schema.json`).
 - **Profiles are capability sets, compared by containment.** One profile is "more" than another only if its
   capability set contains the other's; there is no numeric rank. Comparison is by content, not by tier.
-- **Onboarding is atomic.** Identity boundary, profile binding (a universal group of kind `policy_profile`),
+- **Onboarding is atomic.** Identity boundary, profile binding (membership of a policy-profile `Grouping`, universal-groups §2.2),
   quotas, and auth claims either all persist or none do. A partial tenant is never left behind.
 - **Overlays compose, they don't merge in.** A compliance/sovereignty overlay is layered *with* the profile so
   it stays separable and auditable, not baked into the profile where it would be invisible.
@@ -40,7 +40,7 @@ Requests from this tenant then run request-realization under the bound profile.
 
 ## Success criteria (from the UC)
 - The control plane resolves the instance profile from the platform approved list and default.
-- Tenant onboarding binds the tenant to the resolved profile via a `policy_profile` group.
+- Tenant onboarding binds the tenant to the resolved profile by membership of a policy-profile `Grouping`.
 - Onboarding is atomic: either all steps persist or none do.
 - A compliance/sovereignty overlay is composed with the profile, not folded into it.
 - Profiles are capability sets compared by content set-containment, not by rank.
@@ -63,4 +63,4 @@ request existed, exactly as the lifecycle answer describes.
 
 ## Pointers
 - Base flow: [request-realization](request-realization.md). Companion policy-resolution UC: [UC-19](uc-19-policy-resolution-capability.md). UC source: `cross-domain/profile-resolution-capability`.
-- Groups, including the `policy_profile` kind: [`docs/spec/foundations/universal-groups.md`](../spec/foundations/universal-groups.md).
+- Groups, including the policy-profile grouping: [`docs/spec/foundations/universal-groups.md`](../spec/foundations/universal-groups.md).

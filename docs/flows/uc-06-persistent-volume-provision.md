@@ -1,10 +1,10 @@
 # UC-06 · Persistent volume bound to a pool — the stage
 
-**What this settles:** the first case whose request names another resource. A `Volume` declares its capacity, access mode and reclaim policy, and binds to the capacity source it draws from. The storage provider carves it out, and the realized record publishes what was built. A **lighter** flow: it **builds on [request-realization](request-realization.md)** and documents only what this case adds.
+**What this settles:** the first case whose request names another resource. A `Volume` declares its capacity, access mode and reclaim policy, and names the pool it is carved from. The storage provider carves it out, and the realized record publishes what was built. A **lighter** flow: it **builds on [request-realization](request-realization.md)** and documents only what this case adds.
 
 > **Use Case:** `storage/provision-volume-bound-to-pool`. **Persona:** platform-engineer · **Profile:** standard.
 
-**In one breath.** A platform engineer requests a persistent volume, the PVC-like unit an application consumes, with a size, an access mode and a reclaim policy. The volume names the pool it binds to; that pool is its single capacity source. The storage provider carves the requested size from it, honors the access mode and reclaim policy, and the volume reaches Realized with those properties readable from its record. The binding edge is first-class data, so the volume rehydrates by replaying the same request against the same pool.
+**In one breath.** A platform engineer requests a persistent volume, the PVC-like unit an application consumes, with a size, an access mode and a reclaim policy. The volume names the pool it is carved from; that pool is its single capacity source. The storage provider carves the requested size from it, honors the access mode and reclaim policy, and the volume reaches Realized with those properties readable from its record. The `pool` edge is first-class data, so the volume rehydrates by replaying the same request against the same pool.
 
 ## What this adds over request-realization
 - **A reference in the payload.** The request binds to an existing capacity source. Placement and reserve must resolve and honor that reference, not just stand up an isolated resource.
@@ -31,7 +31,7 @@ Everything else (assemble, place, enrich, reserve, commit, converge) is request-
 - The volume rehydrates by replaying the same request against the same pool.
 
 ## Data · Policy · Provider
-- **Data:** the `Volume` record (`capacity`, `access_mode`, `volume_mode`, `storage_class`, `reclaim_policy`), its binding edge, and the outputs on its realized record.
+- **Data:** the `Volume` record (`capacity`, `access_mode`, `volume_mode`, `storage_class`, `reclaim_policy`), its `pool` edge, and the outputs on its realized record.
 - **Policy:** system defaults only (`system_defaults_only`); no governance overlay in this case.
 - **Provider:** the one eligible storage provider (`single_eligible`) carves the volume and reports the realized record.
 

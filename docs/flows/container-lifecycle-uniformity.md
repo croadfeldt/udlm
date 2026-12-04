@@ -1,7 +1,7 @@
 # Container lifecycle — one model with VMs, on-prem or cloud
 
 **What this settles:** that a **container is a first-class UDLM resource** on the *same* model as a VM:
-the same intent shape, the same dependency graph, the same request-realization and rehydration pipeline.
+the same kind of record, the same dependency graph, the same request-realization and rehydration pipeline.
 So form factor (**container vs VM**) and location (**on-prem vs cloud**) are a **provider choice, not a
 different process**. It **builds on [request-realization](request-realization.md)** and is the VM
 provisioning story ([uc-03](uc-03-vm-standard-provision.md)) shown to be **form-factor-neutral**.
@@ -9,8 +9,10 @@ provisioning story ([uc-03](uc-03-vm-standard-provision.md)) shown to be **form-
 > **Use Case:** `compute/container-lifecycle`. **Persona:** application-team-member · **Profile:** prod.
 
 **In one breath.** `Container` and `Machine.VM` are **peer resource types** in one registry under one
-edge model. So a container is declared with the same intent shape (image, resources, networks, storage,
-placement), and its dependencies are the **same typed edges**. It flows through the **same
+edge model. So a container is declared the same way: a typed record against a class, under one meta-schema
+(`registry/class.schema.json`). The elements differ. A container states `image`, `resources` and `network`.
+A VM states `guest_os`, `cpu`, `memory`, `networks` and `placement`. Its dependencies are the **same typed
+edges**. It flows through the **same
 request-realization pipeline** (assemble → policy → validate-and-reserve → commit). Placement selects the
 provider, a **container runtime** or a **hypervisor**, on-prem or in a cloud, and the realized record
 carries provider_specific facts against the same provider-neutral intent. Everything downstream
@@ -20,7 +22,7 @@ the thing is a container or a VM, on-prem or cloud. One model, one process, all 
 ## The flow
 ```mermaid
 flowchart TD
-  INT["Intent — Container OR Machine.VM<br/>same shape: image · resources · networks · storage · placement"] --> GRAPH["Dependency graph<br/>the same typed edges regardless of form factor"]
+  INT["Intent — Container OR Machine.VM<br/>a typed record against its class, under one meta-schema"] --> GRAPH["Dependency graph<br/>the same typed edges regardless of form factor"]
   GRAPH --> PIPE["Request-realization<br/>the same pipeline: assemble · policy · validate-and-reserve · commit"]
   PIPE --> PROV{"Placement selects the provider"}
   PROV -->|container runtime| CONT["Realized container"]
@@ -47,7 +49,7 @@ flowchart TD
   (`registry/tools/tosca_emit.py`).
 
 ## Success criteria (from the UC)
-- A `Container` is declared with the **same intent shape** as a VM and validated against the same
+- A `Container` is declared as a typed record against its class, as a VM is, and validated against the same
   meta-schema.
 - Its dependencies are the **same typed edges** in the one dependency graph.
 - It flows through the **same request-realization pipeline**; only the placed **provider** differs.
@@ -55,8 +57,8 @@ flowchart TD
 - On-prem vs cloud is a **placement/sovereignty** decision, not a separate process.
 
 ## Data · Policy · Provider
-- **Data:** the container's intent (image · resources · networks · storage · placement), its typed edges,
-  and the realized record — the same shapes a VM uses.
+- **Data:** the container's intent (`image`, `resources`, `network`), its typed edges, and the realized
+  record. The record shapes are the ones a VM uses; the elements are the container class's own.
 - **Policy:** placement (which provider / location), sovereignty, and the usual validation — identical to the
   VM path.
 - **Provider:** a container runtime *or* a hypervisor realizes the intent; the model is neutral to which,

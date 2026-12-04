@@ -11,7 +11,8 @@ provisioning adds: the **subnet-overlap** gate and the segment → services → 
 > `network/composite-segment-with-services` (positive); `network/overlapping-subnet-refused`
 > (must-reject). **Persona:** platform-engineer · **Profiles:** dev / prod.
 
-**In one breath.** A virtual network declares a subnet on a VLAN. UDLM refuses it if the subnet overlaps
+**In one breath.** A `Subnet` declares the virtual network it is inside (`network`) and the VLAN that carries
+it (`segment`). UDLM refuses it if the subnet overlaps
 an existing segment, naming the conflict rather than silently co-existing. A gateway, a DHCP scope over an
 IP pool, and a DNS zone attach as operational dependents; IP addresses then allocate from the pool. The
 chain realizes top-down. Each service is an operational dependency on the segment, and exhaustion or
@@ -44,8 +45,8 @@ flowchart TD
 ## What UDLM does not decide
 
 Which SDN or fabric realizes the segment, or how a provider naturalizes a VLAN, scope or zone into native
-form (the naturalization boundary, DCM ADR-023); the reclamation policy for released addresses (policy,
-the control plane's). UDLM defines the network resource shapes, the overlap-exclusivity and dependency
+form (the naturalization boundary, DCM ADR-023); the reclamation policy for released addresses (a control-plane
+policy decides). UDLM defines the network resource shapes, the overlap-exclusivity and dependency
 contract, and the surfacing contract.
 
 ## Where each piece is specified

@@ -51,7 +51,8 @@ flowchart TD
 
 Which hypervisor, runtime or kubelet realizes the compute, or how a provider naturalizes a size or image
 into native form (the naturalization boundary, DCM ADR-023). The retry and give-up bound on a transient
-provider failure: the convergence window is control-plane policy (ADR-052). UDLM defines the resource
+provider failure: a control-plane policy sets it; the window itself is an intent field that defaults to defer
+(ADR-052 decision 3). UDLM defines the resource
 shapes, the requirements-floor and capability-eligibility contract, and the surfacing contract. The
 control plane places, reserves, and realizes.
 

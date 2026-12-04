@@ -45,7 +45,7 @@ request-realization first.
 | Flow | What it stages |
 |---|---|
 | [Compute provisioning](compute-provisioning-lifecycle.md) | A compute intent is placed on a provider whose declared capabilities meet its requirements floor. |
-| [Container lifecycle](container-lifecycle-uniformity.md) | A container is a peer of a VM: same intent shape, same graph, same pipeline, on-prem or cloud. |
+| [Container lifecycle](container-lifecycle-uniformity.md) | A container is a peer of a VM: same kind of record, same graph, same pipeline, on-prem or cloud. |
 | [Storage provisioning](storage-provisioning-lifecycle.md) | Pool → dataset → volume or share, each link an operational dependency on the one below. |
 | [Network provisioning](network-provisioning-lifecycle.md) | Segment → gateway → address services → allocation, with the subnet-overlap gate. |
 | [Platform provisioning](platform-provisioning-lifecycle.md) | A hub provisions a namespace under a quota, backed by a node pool and a storage class. |
@@ -80,7 +80,7 @@ status × window) and the corpus family
 | Flow | What it stages |
 |---|---|
 | [Operational dependency cascade](intent-fulfillment-operational-dependency-cascade.md) | container hard-depends on PVC; transient PVC → container blocked_transient, waits, converges; independents proceed; root surfaced |
-| [Operational transitive refusal](intent-fulfillment-operational-transitive-refusal.md) | permanently-refused PVC → blocked_permanent propagates up the chain (container, app); one rooted refusal |
+| [Operational transitive refusal](intent-fulfillment-operational-transitive-refusal.md) | permanently-refused PVC → blocked_permanent propagates down the chain (container, app); one rooted refusal |
 | [Request dependency, atomic](intent-fulfillment-request-dependency-atomic.md) | ten request-coupled peer VMs — hold-all until all can, cancel-all on permanent shortfall; both from one binding |
 | [Request vs operational, the distinction](intent-fulfillment-request-vs-operational-distinction.md) | the same two members under an operational edge (directional) vs a request edge (mutual) — the nature is what differs |
 | [The convergence window](intent-fulfillment-convergence-window.md) | the same transient member at `w=0` fail-fast, `w=N` converge-then-give-up, `w=∞` defer — the sole converge dial |

@@ -51,8 +51,8 @@ flowchart TD
 ## What UDLM does not decide
 
 Which product stores the logs, how a sender is configured (an rsyslog drop-in, a Redfish EventDestination, a
-cluster log forwarder), the staleness bound, and whether every resource must have a shipper. The last two are
-policy: a deployment may require a shipper for every realized machine and raise the gap when one is missing.
+cluster log forwarder), the staleness bound, and whether every resource must have a shipper. A policy decides
+the last two: a deployment may require a shipper for every realized machine and raise the gap when one is missing.
 UDLM defines the record shapes, the binding and the protocol match. The control plane and its providers
 realize them.
 
