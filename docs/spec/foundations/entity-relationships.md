@@ -54,7 +54,7 @@ dependencies:
 
   - target_handle: "vm/db-replica-b"     # equal HA partner
     edge_type: depends_on
-    strength: soft                       # never orders, never blocks (service-dependencies §4)
+    strength: soft                       # would like it; never blocks (service-dependencies §4)
     relation: cluster_peer
 
 # Resolved — the same edges at reserve, uuids filled in:
@@ -115,7 +115,7 @@ Every edge carries two tiers, one authoritative field each (data-model-core §4,
 
 **The inverse is derived** (§2): one edge, declared on the dependent (§2.1); the inbound reading is computed at traversal. There is no separate inverse *type*.
 
-`references` and a declared peer `relation` exist so `depends_on` is never overloaded to mean "just points at" — they carry **no** lifecycle coupling, which ordering edge_types must never imply. *Example:* a VM `references` its **Business Unit** / Cost Center / Product Owner so cost rollup, ownership, and reporting work — but destroying or suspending the Business Unit must **not** touch the VM. *Example (peer):* the members of a cluster (two database replicas, two firewall HA partners) each declare a `cluster_peer` relation — equal entities where neither owns or contains the other, so lifecycle authority sits on each side independently.
+`references` exists so `depends_on` is never overloaded to mean "just points at" — it carries **no** lifecycle coupling, which ordering edge_types must never imply. *Example:* a VM `references` its **Business Unit** / Cost Center / Product Owner so cost rollup, ownership, and reporting work — but destroying or suspending the Business Unit must **not** touch the VM. *Example (peer):* the members of a cluster (two database replicas, two firewall HA partners) each declare a `cluster_peer` relation, a `depends_on` whose strength says whether that member needs its peer or would like it (§5). They are equal entities where neither owns or contains the other, so lifecycle authority sits on each side independently.
 
 ---
 
@@ -145,7 +145,7 @@ combinations are not representable. The recurring patterns:
 | Core constituent (VM ↔ its boot disk) | `constituents[]` / `contained_by` | `constituent` | required |
 | Operational dependency (incl. cross-tenant allocation) | `edge_type: depends_on` + `strength: hard\|soft` | `operational` | required |
 | Business context (Business Unit, Cost Center, Owner) | `edge_type: references` | `informational` | none |
-| Cluster members / HA partners | mutual `edge_type: depends_on` (`strength: soft`), one edge per direction, with a declared `relation` (e.g. `peer_of`) | `operational` | per side |
+| Cluster members / HA partners | mutual `edge_type: depends_on`, one edge per direction, each with the strength its side warrants and a declared `relation` (e.g. `peer_of`). Both `hard` is a cycle with no order (ERL-003) | `operational` | per side |
 | Component management authority | a declared `relation` (e.g. `manages`) refining `depends_on` or `contained_by` | per edge_type | required |
 | Physical place (a host in a rack, a rack in a site) | `edge_type: contained_by` + `relation: located_in` to a `Location`; a Location nests in its parent the same way | `constituent` | none: a place does not destroy what stands in it |
 | Capacity carved from a pool (a volume in a pool, a pool in a cluster) | `edge_type: contained_by` + `relation: pool` on the volume; `relation: cluster` on the pool | `constituent` | required: the pool encapsulates the volume |
@@ -694,7 +694,7 @@ The relationship graph exists across all four states:
 |--------|------|
 | `ERL-001` | Every edge at rest identifies its target by uuid (`target_uuid`, resolved from `target_handle` at reserve — AEP-124) |
 | `ERL-002` | An edge is declared on exactly one entity; its inverse reading is derived, never stored (GRAPH-003) |
-| `ERL-003` | Cycles over the ordering edge_types (`depends_on`, `contained_by`) are invalid and must be rejected; non-ordering `references` cycles (including reflexive self-reference, e.g. the multi-cluster self-managed hub) are legal and outside the ordering sort |
+| `ERL-003` | A cycle over the ordering edge_types (`depends_on`, `contained_by`) with no `soft` edge in it is invalid and must be rejected. One with a `soft` edge is `degraded` and a policy decides ([graph-integrity](../../guides/graph-integrity.md)). Non-ordering `references` cycles (including reflexive self-reference, e.g. the multi-cluster self-managed hub) are legal and outside the ordering sort |
 | `ERL-004` | A constituent or operational relationship must be governed by a lifecycle policy (§8) somewhere in the authority chain before provider dispatch |
 | `REL-005` | An external relationship targets an entity served by a registered Information Provider (a provider declaring `serve_data`) |
 | `REL-006` | `edge_type` must be from the closed set (`depends_on`, `contained_by`, `binds_to`, `references`); a named `relation` must be declared by the pinned class (REL-001/003) |

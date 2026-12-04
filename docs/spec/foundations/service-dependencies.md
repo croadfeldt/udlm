@@ -182,12 +182,16 @@ The substrate stores both edge natures side-by-side; the implementation decides 
 ## 4. Dependency Strength
 
 Every declared dependency carries a `strength` — the same enum the state-record edge model uses
-(`strength: hard|soft` on `depends_on` edges, data-model-core §4; degrade-don't-break is DEP-006):
+(`strength: hard|soft` on `depends_on` edges, data-model-core §4; degrade-don't-break is DEP-006).
+Strength answers one question: does the dependent need the target to function, or would it like it?
 
 | Strength | Description | Behavior |
 |----------|-------------|----------|
-| `hard` | Must be realized before or alongside the dependent resource | Failure of dependency fails the dependent resource |
-| `soft` | Preferred but not blocking | Failure of dependency is recorded but does not block the dependent resource |
+| `hard` | The dependent needs it to function | The dependent waits for it and fails with it |
+| `soft` | The dependent would like it | It is attempted; its failure or absence is recorded and never holds or fails the dependent |
+
+Strength decides nothing else. Order comes from the edge type, and what a walk brings in comes from
+the walk (§6.4).
 
 **Conditional dependencies are a construction predicate, not a third strength.** A catalog item
 declares them in `conditional_dependencies[]` with a `condition` block (§9); the Policy Engine
@@ -286,15 +290,16 @@ for how each edge type is read; this table restates it (row 167):
 | `binds_to` | followed | followed | no | no |
 | `references` | no | no | no | **yes**: pointing at something is not needing it |
 
-A `soft` `depends_on` never orders and never blocks, so no walk follows it. Its target is still
-attempted when it is in the same request, and its failure is recorded without failing the
-dependent (§4, §8.1). If the order matters, the dependency is `hard`. An absent `strength` reads as
-`hard`. The **needs walk** is what a build, a rehydration (§9) or a start runs:
+A `soft` `depends_on` is not followed, so it never brings its target into a walk. When both ends are
+already in the walk it orders them as any `depends_on` does, and the target's failure or absence
+never holds or fails the dependent (§4, §8.1). An absent `strength` reads as `hard`. The **needs
+walk** is what a build, a rehydration (§9) or a start runs:
 the closure of what the root needs, ordered topologically, foundations first. A node's step is one
 more than the highest step of anything it needs; step 0 needs nothing else in the closure; one step
 can be realized in parallel (§8.1). The **dependents walk** is what a stop, power-off or decommission
 runs: the same closure read backwards, leaves first. A cycle is DEP-002: its members get no step
-and are reported, never silently ordered.
+and are reported, never silently ordered. A cycle with a `soft` edge in it can be ordered without
+that edge, and a policy decides whether to ([graph-integrity](../../guides/graph-integrity.md)).
 
 The dependents walk does not follow `contained_by` upward on purpose. A host contains its guests, so
 walking `contains` from one guest would drag every unrelated sibling into its blast radius; measured
@@ -565,7 +570,7 @@ catalog_item:
 | `DEP-005` | Every node in a dependency graph must have a UUID | Enforced at graph construction |
 | `DEP-006` | **Dangling-reference semantics (degrade, don't break):** a reference whose target cannot be resolved renders the *referencing* entity nonoperational in the OPERATIONAL projection while remaining intact in the INTENDED projection. That holds until the target appears or the reference is repointed (adopts RFC 8345 leafref semantics). Never hard-fail at runtime; never silently tolerate. | The control plane runtime, at operational-state derivation. Authoring stores (git estates) instead validate-at-write and REJECT dangling references — the authoring gate is hard-fail by design. |
 | `DEP-007` | **Two-phase decommission (tombstone):** an entity with inbound edges MUST NOT be hard-deleted. Transition to `lifecycle_state: Decommissioned` first (its UUID remains resolvable and is never reused — identifier-scheme §5); referencing entities then repoint or retire; hard removal only once no inbound edges remain. Edges to a `Decommissioned` entity are valid-but-flagged (the tombstone window). | Authoring validation (retire-first suggestion on removal) + control-plane decommission workflow. |
-| `DEP-009` | **Walks read the registry:** any consumer that orders, scopes or tears down over the graph follows an edge only as `registry/edge-types.yaml` `walk` says (§6.4): `needs` and `dependents` per edge type, `soft` never followed, `references` terminates, `contained_by` cascades down and is not walked up. A consumer with its own table is a second model and drifts. | Authoring: the registry is the single source; consumers (control plane, estate tooling) cite it and read it. |
+| `DEP-009` | **Walks read the registry:** any consumer that orders, scopes or tears down over the graph follows an edge only as `registry/edge-types.yaml` `walk` says (§6.4): `needs` and `dependents` per edge type, `soft` not followed (it orders only what the walk already holds), `references` terminates, `contained_by` cascades down and is not walked up. A consumer with its own table is a second model and drifts. | Authoring: the registry is the single source; consumers (control plane, estate tooling) cite it and read it. |
 | `DEP-010` | **Location is derived:** a resource's location is the nearest `Location` over `contained_by` (§6.4), never a stored field on the resource. | Consumers derive at read time; a stored copy is DRV-001 drift. |
 | `DEP-008` | **Constrained reference topology:** edge types carry structural constraints and violations are machine-reported with typed codes, never silently accepted (Kubernetes cross-namespace-ownerReference analog). Initial normative set: `connects_to` (common-elements §9) only between `device_class: physical` NetworkInterface instances; `lower_layer` and `parent_device` only between interfaces of the SAME containing device. Types may declare further constraints in `relationships[]`. | Authoring validation + control-plane graph construction. |
 | `DEP-019` | **A named walk reads the registry:** a consumer that answers a scoping question over declared relationships, such as which running things carry what an advisory names, follows the steps `registry/walks.yaml` gives for that walk and nothing else (§6.5). A step names a relationship a class declares, a reference a class holds in a field, or a derived join. A consumer with its own table is a second model and drifts. | Authoring: `tests/check_walks.py` proves every step against the classes and refuses a walk in which an observed edge could be read as two relationships. Consumers cite the walk by name and read the registry. |
