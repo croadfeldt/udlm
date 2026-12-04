@@ -23,7 +23,7 @@ is on the **audit chain**. Prod executes an already-validated path; it is not a 
 ## The flow
 ```mermaid
 flowchart TD
-  ING["Ingest — a library or image update<br/>any trigger: CVE · upstream release · base image"] --> TGT["Identify targets<br/>deployments referencing it — name · version · digest"]
+  ING["Ingest — a library or image update<br/>any trigger: CVE · upstream release · base image"] --> TGT["Identify targets<br/>the affected walk — image digest · package purl or CPE"]
   TGT --> BLAST["Blast-radius<br/>from the dependency graph"]
   BLAST --> WINDOW["Change window<br/>resolved via ITSM — change calendar as sourced knowledge"]
   WINDOW --> POLICY{"Apply policies<br/>governance · standards / compliance · validation"}
@@ -49,8 +49,10 @@ flowchart TD
 - **The trigger is a supply-chain ingest.** A library/image update enters as a classified change record —
   the same pipeline as rehydration, one door over. *What* changes is settled by ADR-045 (atomic
   recompilation, pins, visible debt); this flow is the calendar and ceremony around it.
-- **Targets + blast-radius are derived.** The dependency graph returns the affected deployments (by
-  name/version/digest), not a hand-kept list ([uc-07](uc-07-udlm-dependency-graph-data-model.md)).
+- **Targets and reach are derived.** The affected walk (`registry/walks.yaml`, service-dependencies §6.5)
+  finds the running things that carry the update: an image by digest, a package by purl or CPE, never by name
+  alone. The reach, what fixing those disturbs, is the dependents walk over that set
+  ([uc-07](uc-07-udlm-dependency-graph-data-model.md); DEP-020). An answer lists what it could not judge.
 - **The change window comes from the ITSM system.** The estate's change policy resolves the window from the
   **change calendar as sourced knowledge** (adopt by reference, ADR-053). The control plane integrates the
   ITSM; it does not replace it. Scheduling gates decide *when*; evidence gates decide *whether*, and no
