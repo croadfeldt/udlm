@@ -360,10 +360,10 @@ Historical approval records MUST retain their `stored_tier_weight` from time of 
 
 ---
 
-## 4. UDLM System Policies
+## 4. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `ATM-001` | Authority tiers are identified by name, not numeric weight. Numeric weight is resolved from list position at evaluation time and is never hardcoded in configuration. |
 | `ATM-002` | A profile sets the `auto` tier's `max_score` ceiling; UDLM sets none (#490). How much risk an estate auto-approves is its posture, not the model's. |
 | `ATM-003` | Custom tiers must declare `decision_gravity` consistent with their position in the ordered list. A tier with lower gravity may not be inserted after a tier with higher gravity. |

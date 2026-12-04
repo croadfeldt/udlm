@@ -25,7 +25,7 @@ Every authentication mode UDLM admits — static API key, local users, GitHub OA
 
 ## 2. Auth and Credentials as Capabilities
 
-Authentication and credential issuance are **capabilities** (yields) a provider declares — **not** separate provider kinds; there are no provider types, only capabilities (ADR-PROV-002). The verb vocabulary, capability categories, and registration floor are [provider-contract](../contracts/provider-contract.md) §§2, 8–9. Auth is declared via `auth_capability`; credential issuance via `CredentialRef` + `credential_capability` ([Credentials](credentials.md) §1, the broker model). There is no `auth_provider`, `credential_provider`, or `notification_service` *kind* — those are capabilities any provider declares.
+Authentication and credential issuance are **capabilities** (yields) a provider declares — **not** separate provider kinds; there are no provider types, only capabilities (ADR-PROV-002). The verb vocabulary, capability categories, and registration floor are [provider-contract](../contracts/provider-contract.md) §§2, 8–9. Auth is declared as the `authenticate` capability, with its detail in `capability_profiles.authenticate`; credential issuance via `CredentialRef` + `credential_capability` ([Credentials](credentials.md) §1, the broker model). There is no `auth_provider`, `credential_provider`, or `notification_service` *kind* — those are capabilities any provider declares.
 
 > **Identity-model authority (UDLM vs an implementation's auth architecture).** This document and the
 > `Identity.*` types (`Identity.Person` / `Identity.ServiceAccount` / `IdentityGroup`, the RBAC bridge (`Grouping` subject_bindings + the function-capability matrix))
@@ -342,7 +342,7 @@ auth_provider_chain:
 
 ## 6. Credential Types and Issuance (Data Model)
 
-Credential issuance is a **capability** a provider declares (`credential_capability` plus the `CredentialRef` class — [credentials.md](credentials.md) §1.2 and §9), **not** a separate provider kind (§2; ADR-PROV-002 and ADR-PROV-003, capability-not-kind). "Credential Provider" here means *a provider that declares that capability* — a cross-cutting dependency any implementation component or provider registration references for secret resolution. The substrate REQUIRES that credentials are never stored directly by the implementation; they are always referenced. The canonical capability declaration (assurance, attestation, credential types, secret engines) is defined once in [credentials.md](credentials.md) §9; the block below adds only the backend-connection specifics.
+Credential issuance is a **capability** a provider declares (`credential_capability` plus the `CredentialRef` class — [credentials.md](credentials.md) §1.2 and §9), **not** a separate provider kind (§2; ADR-PROV-002 and ADR-PROV-003, capability-not-kind). "Credential Provider" here means *a provider that declares that capability* — a cross-cutting dependency any implementation component or provider registration references for secret resolution. The substrate REQUIRES that credentials are never stored directly by the implementation; they are always referenced. The canonical capability declaration (assurance, attestation, credential types, secret engines) is defined once in [credentials.md](credentials.md) §9.
 
 The registration shape is owned by [credentials.md](credentials.md) — the `credential_capability`
 declaration (§1.2 summary, §9 full shape, §13 external-CA config) and the closed `credential_types`
@@ -406,10 +406,10 @@ Every rung is authenticated. The ladder is about setup effort — not whether au
 
 ---
 
-## 9. System Policies
+## 9. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `AUTH-001` | All authentication must be handled through a registered Auth Provider. The built-in Auth Provider is always available and cannot be deregistered. |
 | `AUTH-002` | Multiple Auth Providers may be registered simultaneously. The ingress layer routes to the appropriate provider based on the authentication signal in the request. |
 | `AUTH-003` | Auth Provider trust level governs how decisions are treated: authoritative (accepted as-is), verified (with Policy Engine augmentation), advisory (full re-evaluation). |
