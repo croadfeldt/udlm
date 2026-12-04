@@ -4,7 +4,7 @@
 implements: registration §2, sovereignty obligations `SOV-*` §2a, health §3, governance-matrix
 enforcement §4, zero trust §5, lifecycle §6, two-phase realize §6a, observability §7. Then the
 capability extension model §8, the capability registry §9, the discovery wire protocol §10,
-and the `PRV-*` system policies.
+and the `PRV-*` rules.
 
 **In one breath.** Every provider is the same base contract with one varying part: its
 **capability extension** — the operations exposed, the data flowing each direction, and the
@@ -236,7 +236,7 @@ capability_admissions:                 # ADR-PROV-003 — PLATFORM-LEVEL admin d
     disposition: approved              # UNUSABLE until admitted; each starts `pending` at registration.
   - capability: realize_resources/Machine   # disposition: pending | approved | provisional | denied — COARSE,
     disposition: denied                # platform-wide. GRANULAR approval (per tenant/zone/resource/context) is
-  - capability: serve_data/Network           # POLICY (Governance Matrix), not here. Domain granularity is inherent:
+  - capability: serve_data/Network           # decided by Governance Matrix rules, not here. Domain granularity is inherent:
     disposition: provisional           # a category IS verb×domain (approve /Storage, deny /Machine independently).
 effective_capabilities: [realize_resources/Storage]   # COMPUTED intersecting CEILING (ADR-PROV-003); starts EMPTY:
                                        # the default-deny ceiling formula (declared ∩ admitted ∩ registry-enabled
@@ -250,7 +250,7 @@ attestation:
 
 ```
 
-Field notes: `rotation_interval` is the maximum certificate age the control plane tolerates before flagging. `trust_posture` and `effective_accepts_roles` live in the **control-plane-assigned verdict**, not the provider submission. The provider supplies attestation **evidence** (certificate, accreditation references) and the control plane **computes** the verdict; a provider-supplied value is rejected. `capability_admissions` and `effective_capabilities` (ADR-PROV-003) are likewise verdict-side and admin-owned. A **platform admin** dispositions each *declared* capability/category at **platform level** (`pending | approved | provisional | denied` — coarse; **granular** per-tenant/zone/context approval is **policy**, not here), **default-deny** (unusable until admitted). `effective_capabilities` is the **computed intersecting ceiling** (declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted). A provider holds no authority from declaring, and can never exceed this set. The disposition is **immutable/append-only**: every change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason + resulting disposition), and the current disposition is the LIFO-newest such event — the same durability model as relationship edges (SPEC-DESIGN §18a–e). `network_reachability` is consumed by the platform to provision connectivity so no per-provider manual firewall change is required.
+Field notes: `rotation_interval` is the maximum certificate age the control plane tolerates before flagging. `trust_posture` and `effective_accepts_roles` live in the **control-plane-assigned verdict**, not the provider submission. The provider supplies attestation **evidence** (certificate, accreditation references) and the control plane **computes** the verdict; a provider-supplied value is rejected. `capability_admissions` and `effective_capabilities` (ADR-PROV-003) are likewise verdict-side and admin-owned. A **platform admin** dispositions each *declared* capability/category at **platform level** (`pending | approved | provisional | denied` — coarse; **granular** per-tenant/zone/context approval is decided by Governance Matrix rules, not here), **default-deny** (unusable until admitted). `effective_capabilities` is the **computed intersecting ceiling** (declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted). A provider holds no authority from declaring, and can never exceed this set. The disposition is **immutable/append-only**: every change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason + resulting disposition), and the current disposition is the LIFO-newest such event — the same durability model as relationship edges (SPEC-DESIGN §18a–e). `network_reachability` is consumed by the platform to provision connectivity so no per-provider manual firewall change is required.
 
 **Registration lifecycle states:**
 ```
@@ -268,7 +268,7 @@ capabilities (A4 landed 2026-07-23: these moved here from storage-providers.md b
 registration obligations, not storage behavior). How an implementation *executes* the responses
 (pause, migrate, quarantine) is control-plane, owned by control-plane architecture docs.
 
-| ID | Policy |
+| ID | Rule |
 |----|--------|
 | `SOV-001` | All provider registrations must include a `sovereignty_declaration` covering operating jurisdictions, legal frameworks, data-residency guarantees, external dependencies, certifications with validity periods, and government-access risk. |
 | `SOV-002` | Providers must notify the platform when any declared sovereignty data changes; a sovereignty change is treated as discovered drift and triggers policy re-evaluation. The notification SLA is declared at registration. |
@@ -614,7 +614,7 @@ eligibility:                             # declared constraints; policy resolves
 Rules:
 - **Availability is provider-authoritative; cost is not.** A provider declares no cost: cost is referenced, never modeled (ADR-COST-001), so a provider cannot under-declare cost to win placement. Advertised **inventory + capacity** are authoritative for *what exists and how much is free*. They are **bounded**, though: the control plane cross-checks against realized state. Over-advertising (claiming free capacity that isn't) is a **drift finding**, not a silent win.
 - **Refreshed, not static.** Capacity changes are pushed via the `resource.capacity_changed` lifecycle event (§6), so placement reads current free capacity, not registration-time values.
-- **Eligibility is policy, not provider fiat.** The provider *declares* constraints; the **org's policy + Governance-Matrix** resolve which advertised resources a given consumer/zone/tenant may actually select (the "org ratifies" rule). A provider cannot grant itself selection authority by advertising.
+- **A policy decides eligibility, not the provider.** The provider *declares* constraints; the **org's policy + Governance-Matrix** resolve which advertised resources a given consumer/zone/tenant may actually select (the "org ratifies" rule). A provider cannot grant itself selection authority by advertising.
 
 **Size-class resolution — `instance_size_catalog` (the abstract↔precise bridge).** When a resource type ships sized-by-class (`instance_size` — ADR-014, `common-elements §2.2`), the class is a *comparable but abstract* vocabulary. To let placement compare an abstract size against a **raw** requirement (or resolve one provider's class against another's), the provider **declares its class → raw mapping** here. The provider is the authority on what *its* `medium` is (ADR-014: the provider owns the concrete mapping):
 
@@ -999,9 +999,9 @@ The substrate requires the following invariants on capability discovery interact
 
 ---
 
-### 10.4 Discovery Policies (`DISC-*`)
+### 10.4 Discovery rules (`DISC-*`)
 
-| ID | Policy |
+| ID | Rule |
 |----|--------|
 | `DISC-001` | Capability advertisement is read-only and requires authentication. No anonymous capability queries. |
 | `DISC-002` | Webhook subscriptions MUST be tenant-scoped. A provider's subscription only receives events for entities in its authorized scope. |
@@ -1011,9 +1011,9 @@ The substrate requires the following invariants on capability discovery interact
 
 ---
 
-## 11. System Policies (`PRV-*`)
+## 11. Rules (`PRV-*`)
 
-| Policy | Rule |
+| ID | Rule |
 |--------|------|
 | `PRV-001` | All providers implement the base contract. No provider is exempt from registration, health check, sovereignty declaration, governance matrix enforcement, or zero trust authentication. |
 | `PRV-002` | Governance Matrix evaluation occurs before every provider interaction. It is not configurable per provider and cannot be bypassed. |
@@ -1023,7 +1023,7 @@ The substrate requires the following invariants on capability discovery interact
 | `PRV-006` | Service Providers that declare `dependency_introspection.supported: true` MUST respond to the dependency-introspection endpoint for any entity they host. Returned edges are recorded as observed (not declared) per [Service Dependencies](../foundations/service-dependencies.md) §3a and policies OBS-001..OBS-005. Providers that do not declare the capability are exempt; the substrate records `dependency_introspection_unavailable` for affected entities. |
 | `PRV-007` | Observability is part of the base contract: providers declare their telemetry surface (metrics, logs, events) at registration using standard exposition formats. The control plane MUST be able to manage collection — discover, configure delivery, verify activity, and audit-record — for all appropriate resources. It is not required to arbiter the telemetry data itself, but MAY serve as the authoritative telemetry/monitoring platform where none exists or a canned solution is desired. Integration mechanism TBD (leading candidate: UDLM-modeled export). |
 | `PRV-008` | Only `role: execution` data crosses the dispatch boundary by default (ADR-PROV-001; [data-roles.md](data-roles.md)). The payload a provider receives is the INTERSECTION of its declared `accepts_roles` and what the Governance Matrix permits at the control plane→Provider boundary. Sovereignty/profile policy may strip a role a provider requested; it can never widen beyond `accepts_roles`. `role: assembly` (and other control-plane roles) MUST NOT be naturalized to a provider that has not opted in, and MUST NOT be copied into the realized record. |
-| `PRV-009` | **Default-deny (ADR-PROV-003).** By default no use of a provider is allowed: a declared capability/category grants no authority and is UNUSABLE until admitted — `effective_capabilities` starts empty. At registration control-plane records each declared capability/category in the control-plane-assigned verdict (`capability_admissions`) as `pending` — the platform-admin worklist. A platform admin dispositions each at **platform level** (`approved \| provisional \| denied` — coarse, platform-wide) via the Admin API (mechanism: the control-plane registration spec §7.4a; RBAC `platform_admin`; approver stringency is **profile-governed** per the control plane's rule PROF-010, which is not a UDLM rule — "default safe": the security default derives from the platform profile(s) in use, and no profile weakens default-deny). **Granular / conditional approval** (per tenant/zone/resource/context) is **policy** — Governance-Matrix rules — not an admin-disposition field; domain granularity is inherent (a category IS verb×domain). the control plane enforces only the **computed intersecting ceiling** `effective_capabilities` — the default-deny formula is defined once in §2's `registration_verdict` (`effective_capabilities = declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted`; mirrors `PRV-008`/`accepts_roles`); a provider can never invoke outside it. The disposition is admin-set (never self-declared); every admission change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason), immutable, reconstructed LIFO. `provisional` = admitted but restricted/shadowed. |
+| `PRV-009` | **Default-deny (ADR-PROV-003).** By default no use of a provider is allowed: a declared capability/category grants no authority and is UNUSABLE until admitted — `effective_capabilities` starts empty. At registration control-plane records each declared capability/category in the control-plane-assigned verdict (`capability_admissions`) as `pending` — the platform-admin worklist. A platform admin dispositions each at **platform level** (`approved \| provisional \| denied` — coarse, platform-wide) via the Admin API (mechanism: the control-plane registration spec §7.4a; RBAC `platform_admin`; approver stringency is **profile-governed** per the control plane's rule PROF-010, which is not a UDLM rule — "default safe": the security default derives from the platform profile(s) in use, and no profile weakens default-deny). **Granular / conditional approval** (per tenant/zone/resource/context) is decided by Governance-Matrix rules, not by an admin-disposition field; domain granularity is inherent (a category IS verb×domain). the control plane enforces only the **computed intersecting ceiling** `effective_capabilities` — the default-deny formula is defined once in §2's `registration_verdict` (`effective_capabilities = declared ∩ admitted ∩ registry-enabled ∩ Governance-Matrix-permitted`; mirrors `PRV-008`/`accepts_roles`); a provider can never invoke outside it. The disposition is admin-set (never self-declared); every admission change is an explicit forward `CAPABILITY_ADMIT` audit event (actor + reason), immutable, reconstructed LIFO. `provisional` = admitted but restricted/shadowed. |
 | `PRV-011` | **The `effective_capabilities` ceiling (`PRV-009`) is enforced at the dispatch boundary.** Every dispatch — placed, routed, pinned, or operator-overridden — re-checks that the target provider's `effective_capabilities` covers the required capability at the required grain (resource type at the required `version`, §8.1) before any work is handed over. No routing mechanism, pin, or override exempts a dispatch from this check; a pin selects among eligible providers, it does not confer eligibility (§2b). A mismatch refuses **pre-dispatch** with `placement.capability_mismatch` — an eligibility outcome, distinct from `provider.unavailable`, which reports a provider that broke — carrying the required-versus-declared comparison so a mis-routed request is distinguishable from an unsatisfiable one. Eligibility is decided from the provider's registration declarations, never by attempting the operation and observing failure. |
 | `PRV-012` | **A provider may originate a request when its need crosses a provider boundary.** A provider that cannot satisfy a dispatched request from what it owns may request another provider's offering as a UDLM request of its own. That request is made from its service account, in its tenant, under its authority, evaluated by policy like any request, carrying `caused_by_request` (DEP-018). It may not act under the consumer's authority, reuse the consumer's `root_request_uuid`, or pass the fulfilling provider anything about the consumer: only its own request's execution slice and placement requirements cross. Growing a pool it already owns is mechanism, not a record (DCM ADR-023). Realization updates the graph as records: the new substrate's realized record, the provider's realized record `depends_on` it, a moved consumer entity gets a superseding realized record; RHY-007 observed edges are the backstop. |
 | `PRV-013` | **A provider declares what it needs beyond its class; policy decides.** Dispatch is zero trust (DSP-001..004). A provider gets the elements of the class it binds and nothing else by default. A further need goes in the registration's `requests_data`, with a reason. Policy grants, narrows or refuses each need, and may strip any element. `accepts_roles` only narrows. The requested record's `dispatch` block is the receipt. |
