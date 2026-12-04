@@ -91,7 +91,7 @@ Audit records have the strictest contract — they are the compliance evidence t
 
 - **Tamper-evident (Merkle)** — audit records are the leaves of an RFC 9162 (Certificate Transparency v2.0) Merkle tree (ruling D2; the normative model is [universal-audit](universal-audit.md) `AUD-006`). The tree gives per-leaf signatures, signed tree heads, and O(log n) inclusion and consistency proofs. Breaking the chain is detectable by verifying inclusion/consistency proofs; a conforming implementation exposes a chain-verification operation.
 
-- **Non-repudiable** — every record captures `immediate_actor_uuid`, `authorized_by_uuid`, `session_uuid`, and the complete before/after state.
+- **Non-repudiable** — every record captures `actor.immediate` (who acted, with its `session_uuid`), `actor.authorized_by` (who authorized it), and the complete before/after state.
 
 - **Retention** — minimum P365D across all deployment profiles; `fsi`/`sovereign` profiles may require P2555D (7 years).
 
