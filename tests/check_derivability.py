@@ -30,7 +30,7 @@ Scope, and the two limits it buys (2026-07-25 hardening):
     Caught four live undeclared readings (occupant_count, allocated_count, free_count,
     managed_cluster_count) that the original `^(last_|runs_|total_|history_|previous_)|_completed$`
     pattern missed entirely.
-  - The `outputs-exempt:` note no longer excuses a DECLARED output. Its job is to explain why a
+  - The `outputs_exempt` field no longer excuses a DECLARED output. Its job is to explain why a
     realizable type declares NO outputs (check_type_standard G1); as a blanket file-level
     escape it let an exempt type add any history-shaped output for free.
 Known limits (deliberate): names only — a derivable value under a neutral name

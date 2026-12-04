@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Every part of the spec says how stable it is (STB-001..003).
+"""Every part of the spec says how stable it is (STB-001..005).
 
 `registry/stability.yaml` lists every class, every record schema and every spec document with
-one of three words (UDLM-1.0-LOCKDOWN.md §1 ruling 4; VERSIONING.md "Stability marker"):
+one of four words (UDLM-1.0-LOCKDOWN.md §1 ruling 4; VERSIONING.md "Stability marker"):
 
   stable        carries the 1.0 promise — nothing removed, renamed or narrowed inside 1.x
+  candidate     has a worked record and a dated register row; on its way to stable (graduation.md)
   experimental  may change in a minor without deprecation; not part of the 1.0 claim
   reference     a document that states no rule, so there is nothing to promise
 
   STB-001  a class, record schema or spec document exists and has no row       -> FAIL
   STB-002  a row names a part that does not exist, or names one twice         -> FAIL
   STB-003  a row's value is not one of the four words                          -> FAIL
-  STB-004  a candidate class has no worked record, or no `candidate_since` date   -> FAIL (GRD-002)
+  STB-004  a candidate class has no worked record (GRD-002), or a candidate or
+           stable row has no `candidate_since` date (GRD-005)                     -> FAIL
   STB-005  a stable row lacks `stable_since`, 90 days as candidate, or evidence of
            at least 10 records judged by a named conformance report               -> FAIL (GRD-003)
 

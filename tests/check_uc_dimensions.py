@@ -5,7 +5,7 @@ declared vocabulary (use-cases/DIMENSION-VOCABULARY.yaml).
 Why: the dimension fields were free strings enforced nowhere in-repo, and the DAV engine's
 private vocabulary silently quarantined off-list values — ~86% of the corpus, undetected until
 the 2026-07-28 sweep (F1). This gate makes the vocabulary a closed, single-sourced contract so
-drift is caught at authoring, not lost at analysis time. Wire into CI + signoff.
+drift is caught at authoring, not lost at analysis time.
 
 Exit 0 = every UC's dimensions are in-vocabulary; 1 = at least one off-vocabulary value (the
 message names the value, the dimension, and — if it is a known folded alias — the canonical

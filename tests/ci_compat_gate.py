@@ -13,7 +13,7 @@ watched registry/resource-types/ until that directory retired; it then passed wi
 
 Usage: tests/ci_compat_gate.py [base_ref]   (base_ref default: origin/main)
 Exit 0 = all changed specs declare a sufficient bump (or are new); 1 = at least one
-under-declared. Wire into .github/workflows/validate.yml.
+under-declared.
 """
 import os
 import subprocess

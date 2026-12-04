@@ -13,7 +13,7 @@ Two rules, two strengths — the industry pattern (Spectral `oas3-valid-schema-e
            the gate refuses to re-add one — presence never regresses).
 
 `spec.examples` is the JSON Schema `examples` keyword inside the `spec` schema, so an example sits in
-the document it illustrates and is checked against that same schema. Run with --check in CI.
+the document it illustrates and is checked against that same schema.
 """
 import glob
 import json
@@ -149,7 +149,7 @@ def main():
     covered = sum(1 for rt, _, _ in resource_type_specs() if rt not in missing_now)
     total = len(resource_type_specs())
     for f in fails:
-        print("FAIL [" + f)
+        print("FAIL " + f)
     print(f"{covered}/{total} resource-type spec(s) carry a validated example; "
           f"{len(missing_now)} missing ({len(baseline)} baselined).")
     print(f"{m_covered}/{m_total} meta-schema(s) carry a validated whole-artifact example; "

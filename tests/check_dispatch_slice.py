@@ -14,7 +14,7 @@ rule (data-roles.md §3):
   DSP-004  a requested record carries `dispatch` (records written before ruling 081 are declared
            debt in tests/dispatch_slice_baseline.txt, which only shrinks).
 
-Scans registry/examples/** and registry/instances/**. Self-tests an admitted path outside the
+Scans registry/examples/**. Self-tests an admitted path outside the
 class with no grant, a grant whose policy is absent, and a stripped-and-admitted path, so the gate
 cannot pass vacuously. Bindable from tests/check_must_reject.py as `judge(record, index)`.
 """

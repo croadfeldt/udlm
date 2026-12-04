@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Model-vocabulary guard: prose examples must speak the schema-enforced vocabulary.
 
-How model drift creeps in: the machine-readable layer — the JSON Schemas and the ~30
-resource-type specs — is validated by tests/validate_registry.py, so it stays coherent. The
+How model drift creeps in: the machine-readable layer — the JSON Schemas and the served
+specs — is validated by other gates, so it stays coherent. The
 YAML/JSON *examples embedded in the narrative .md docs* are validated by nothing, so they drift
 from the schema freely. That is exactly how entity-relationships.md kept describing a six-type
 `relationship_type` / `nature` edge model for months after the authoritative model became the
 two-tier `edge_type` + `relation` shape that entity-view.schema.json + every type spec use.
 
 This gate closes that gap for the relationship/edge vocabulary — the surface that drifted — by
-reading the SAME authority the registry does (the `edge_type` enum straight out of
-entity-view.schema.json) and scanning fenced code blocks in the docs for:
+reading the SAME authority the registry does (the `edge_type` vocabulary, through
+registry/tools/refstore.py from its single home) and scanning fenced code blocks in the docs for:
   1. RETIRED edge fields   — `relationship_type(s):`, `relationship_nature:`, edge-field `nature:`,
                              and the edge field `kind:` (retired for edges → `edge_type`, ADR-026)
   2. INVALID `edge_type:` values — any `edge_type:` whose value is not in the schema enum
@@ -43,15 +43,15 @@ _P = r"^\s*(?:-\s*)?"
 _EDGE = r"(depends_on|contained_by|binds_to|references)"
 RETIRED_FIELDS = [
     (re.compile(_P + r"relationship_types?\s*:"),   "use `edge_type` (+ `strength`) and a declared `relation` name"),
-    (re.compile(_P + r"relationship_nature\s*:"),   "nature is derived from `edge_type` — drop the field (entity-relationships.md §6)"),
+    (re.compile(_P + r"relationship_nature\s*:"),   "nature is derived from `edge_type` — drop the field (entity-relationships.md §4)"),
     # ANY authored `nature:` is retired, not only the three known readings. The value-scoped form
     # missed `nature: context` in ADR-054 for two weeks — an INVENTED fourth nature, which is worse
     # than a retired one: a retired value at least names something the model once meant. Nature is
-    # DERIVED from edge_type and never stored (§6), so the field is wrong whatever follows the colon.
+    # DERIVED from edge_type and never stored (§4), so the field is wrong whatever follows the colon.
     # Bare-word values only, so `nature: <the derived reading>` in a placeholder and prose like
     # "the nature: of the thing" are not caught by an over-broad match.
     (re.compile(_P + r"nature\s*:\s*(<?\s*)?[a-z][a-z_]*\b"),
-                                                    "nature is derived from `edge_type`, not a stored field — drop it (§6). "
+                                                    "nature is derived from `edge_type`, not a stored field — drop it (§4). "
                                                     "A context edge is `edge_type: references` + a declared `relation` "
                                                     "(entity-relationships.md §4: `references` IS the business-context cell)"),
     # edge-field `kind:` is retired → `edge_type` (ADR-026). Value-scoped so source.kind is safe.

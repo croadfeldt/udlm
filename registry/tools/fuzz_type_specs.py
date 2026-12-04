@@ -35,7 +35,7 @@ schema is BOTH satisfiable and discriminating:
           deterministic, and ref chains/cycles are depth-capped.
 
 No fixtures: instances are synthesized from the schemas, so new/changed types are covered the
-commit they land. Exit non-zero on any ACCEPT/REJECT/OUTPUTS/DEEP failure. Wire into CI.
+commit they land. Exit non-zero on any ACCEPT/REJECT/OUTPUTS/DEEP failure.
 """
 import copy
 import json
