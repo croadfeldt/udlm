@@ -11,6 +11,10 @@
 # file is the single source for each walk's steps (row 173; service-dependencies.md §6.5, DEP-019).
 # A consumer reads it and follows nothing else. It changes nothing about the ordering walks.
 #
+# A named walk may also read ordering edges by name. The ordering walks follow every `depends_on`
+# alike, so they cannot tell a cluster's machines from anything else it needs. `cluster_members`
+# reads the three relationships that say so (row 188), and no record stores the list.
+#
 # A step is one of four kinds (`via`):
 #
 #   relationship     one relationship a class declares by name. `declared_on` is the class whose
@@ -51,6 +55,7 @@
 #   affected  a thing that runs or carries the software. These records are the affected set.
 #   service   the unit people own that affected things make up. It restates the affected set and
 #             adds nothing to it.
+#   member    a record that belongs to the record the walk started from: a cluster's machine.
 #
 # A walk may be entered at any class a step reads from: "what runs this image" starts at
 # SoftwareImage and skips the steps before it.
@@ -62,7 +67,7 @@
 # (knowledge-family.md §4.10, row 179).
 
 record_type: walk_registry
-version: 0.5.0
+version: 0.6.0
 
 walks:
   - walk: affected
@@ -185,3 +190,41 @@ walks:
         field: fields.constituents[].container_ref
         read: reverse
         yields: service
+
+  - walk: cluster_members
+    description: >-
+      Which machines make up a cluster. From a KubernetesCluster to the machines that run its
+      control plane, to its node pools, and to the worker machines that joined each pool. No record
+      stores the list (DRV-001, row 188).
+    start: KubernetesCluster
+    steps:
+      # The cluster depends on its control-plane machines, so that edge is on the cluster.
+      - step: control_plane
+        from: KubernetesCluster
+        to: [Machine]
+        via: relationship
+        declared_on: KubernetesCluster
+        relation: control_plane
+        edge_type: depends_on
+        read: forward
+        yields: member
+      # A pool is inside its cluster and says so.
+      - step: pools
+        from: KubernetesCluster
+        to: [KubernetesNodePool]
+        via: relationship
+        declared_on: KubernetesNodePool
+        relation: cluster
+        edge_type: contained_by
+        read: reverse
+        yields: evidence
+      # A worker depends on the pool it joined, so the same edge says which pool it is in.
+      - step: workers
+        from: KubernetesNodePool
+        to: [Machine]
+        via: relationship
+        declared_on: Machine
+        relation: node_pool
+        edge_type: depends_on
+        read: reverse
+        yields: member

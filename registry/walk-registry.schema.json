@@ -161,8 +161,8 @@
         },
         "yields": {
           "type": "string",
-          "enum": ["evidence", "affected", "service"],
-          "description": "What a reached record is in the answer. `evidence`: on the path, says why. `affected`: a thing that runs or carries the software; these are the affected set. `service`: the unit people own that affected things make up."
+          "enum": ["evidence", "affected", "service", "member"],
+          "description": "What a reached record is in the answer. `evidence`: on the path, says why. `affected`: a thing that runs or carries the software; these are the affected set. `service`: the unit people own that affected things make up. `member`: a record that belongs to the record the walk started from."
         }
       },
       "allOf": [

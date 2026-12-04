@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine/2.9.0",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine/2.10.0",
   "conforms_to": "udlm/1.0",
   "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9",
   "resource_type": "Machine",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -20,7 +20,7 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "2.9.0",
+          "version": "2.10.0",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         }
       ]
@@ -422,6 +422,13 @@
       "description": "Declared on the machine: its guest mounts this local Volume (a spec.mounts entry with `volume_ref`). A dependency, so it can order: the requester sets its strength on the edge. Hard (the default) realizes the volume first and lets its retirement reach the machine; soft lets the machine come up without it."
     },
     {
+      "edge_type": "depends_on",
+      "target": "KubernetesNodePool",
+      "name": "node_pool",
+      "cardinality": "0..1",
+      "description": "Declared on the machine: the node pool it joined as a worker. A worker is no node without its cluster, and the pool is inside the cluster, so the machine is the dependent and a pool never lists its machines. A control-plane machine does not declare it: the cluster depends on that machine (KubernetesCluster `control_plane`), and both edges on one machine are a cycle."
+    },
+    {
       "edge_type": "references",
       "target": "Bucket",
       "name": "buckets",
@@ -515,7 +522,8 @@
       "FileShare — the network shares its guest mounts (`mounts`).",
       "Volume — a local volume its guest mounts in place of a share (`mounts`, `volume_ref`).",
       "Bucket — the object-storage buckets its workloads use (`buckets`), each with a CredentialRef.",
-      "CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference."
+      "CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.",
+      "KubernetesNodePool — the node pool a worker machine joined (`node_pool`)."
     ]
   }
 }
