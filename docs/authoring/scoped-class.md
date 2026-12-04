@@ -16,7 +16,7 @@ element (`element` name), its declarative `schema` fragment, its curation `state
   the category.
 - **Type** (`class: type`) — `parent` is a Base (`Machine.VM`, `parent: Machine`). Elements port across the
   type's providers.
-- **Provider** (`class: provider`) — `parent` is a Type (`Machine.VM.OCPVirt`), provider-authored. Elements
+- **Provider** (`class: provider`) — `parent` is a Type (`Machine.VM.CExampleCloud`), provider-authored. Elements
   are provider-bound.
 
 The scope position **is** the portability — there is no separate `portability` field to declare (ADR-038
@@ -60,7 +60,7 @@ Do **not** author a Class when:
    `examples` is not required. Point at the `scoped-class/*` UCs and
    `docs/flows/scoped-class-lifecycle.md`. **Produces:** the story link.
 6. **Compile.** Run the generator to compile your Type Class + its ancestors into the flat spec, and
-   **commit** the generated artifact under `registry/generated/`. **Produces:** `registry/generated/<Type>.json`,
+   **commit** the generated artifact under `registry/generated/`. **Produces:** `registry/generated/<type in lower case>.json` (`machine.vm.json`),
    the wire contract consumers read — proof your Class lands as a conformant flat spec.
 
 ## 3. Completeness checklist — and the gate that enforces each
@@ -73,7 +73,7 @@ Do **not** author a Class when:
 | Every element's `scope` equals the Class's `resource_type` | `tests/check_class_liskov.py` — scope check |
 | Every redeclared element **refines** its ancestor (add-or-refine, never contradict) | `tests/check_class_liskov.py` — **LSK-001** (type change / enum widen / looser bound / dropped required) |
 | The Type Class compiles to a spec that validates against `resource-type-spec.schema.json` | `registry/tools/generate_class_specs.py --check` — **GEN-002** (compiled spec not conformant) |
-| The committed `registry/generated/<Type>.json` is a faithful recompilation (not stale) | `registry/tools/generate_class_specs.py --check` — **GEN-001** (stale — regenerate) |
+| The committed `registry/generated/<type in lower case>.json` is a faithful recompilation (not stale) | `registry/tools/generate_class_specs.py --check` — **GEN-001** (stale — regenerate) |
 | Every `registry/generated/*.json` is produced by a class that exists | `registry/tools/generate_class_specs.py --check` — **GEN-003** (orphan: delete the file, or restore the class that produces it; a normal regenerate deletes it) |
 | A `coverage:` block whose UC handles and flow files resolve | `registry/tools/spec_coverage.py --check` — **COV-001** |
 
@@ -152,10 +152,10 @@ declared clauses and every required element is present.
 
 Copy the pair **`registry/classes/resource/compute/machine/_base.yaml`** (the Base Class — `cpu`, `memory`, `storage`,
 `storage_tier`, `guest_os` at `Machine` scope) and **`registry/classes/resource/compute/machine/vm.yaml`** (the Type Class
-— `parent: Machine`, adding VM-only `firmware` and `boot_order`). Together they show a Base authored from
+— `parent: Machine`, adding VM-only `firmware`, `networks` and `placement`). Together they show a Base authored from
 scratch, a Type extending it under Liskov, a governed-vocabulary element (`storage_tier` →
 `values.reference_data_type`), and coverage pointing at `scoped-class/*` UCs. Their compiled output is
-`registry/generated/machine.vm.json` (14 properties). The flow is
+`registry/generated/machine.vm.json`. The flow is
 `docs/flows/scoped-class-lifecycle.md` — author → extend → compile → resolve.
 
 For the **provider tier**, copy **`registry/examples/classes/resource/compute/machine/vm/cexample-cloud.yaml`**.
