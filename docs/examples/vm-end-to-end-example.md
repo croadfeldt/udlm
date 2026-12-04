@@ -15,12 +15,13 @@ disk_size:    100Gi
 
 # The type surface — sizing is a oneOf: EITHER a provider-neutral class...
 instance_size: medium        # ...OR explicit topology (cpu: {count: 4}, memory: {size: 8Gi})
-guest_os:
-  os_image: linux-server-9   # a reference into the provider-advertised os_image vocabulary
-                             # (DCM ADR-012 reference data; policy validates membership at request;
-                             # inline OS spec is the explicit portability_breaking escape)
+guest_os: uuid/8a2b1c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d?reference_data_type==os_image
+                             # a data reference to the provider's os_image entry (register row 012:
+                             # shared reference data is referenced by uuid, never copied). A policy
+                             # validates membership at request. An inline OS spec is the explicit
+                             # portability_breaking escape.
 firmware:
-  type: uefi                 # bios|uefi; uefi default
+  type: uefi                 # legacy or uefi; uefi default
   secure_boot: true
   vtpm: true                 # Win11-class guests need all three
 run_state:
@@ -49,12 +50,11 @@ Intent carries **no** IP, vNIC, host, or volume — none exist yet. It carries *
 | `vm-app` | `Machine.VM` | `contained_by host-a` · `references fac-rack3` (placement) · `references net-dmz` (attachment) |
 | `vnic-app-eth0` | **`NetworkInterface` `device_class: virtual`**, vlan_membership→`net-vlan-20` | `contained_by vm-app` · `references net-dmz` · `parent_device br0@host-a` (rides the host bridge) |
 | `ip-app` (192.0.2.55) | `IPAddress` | `attaches_to vnic-app-eth0` — allocated by the network/IPAM provider |
-| `vol-app` (100Gi) | `Volume` | `provisioned_by pool-fast` · `realizes_disk vm-app` (disk entry `root`) |
+| `vol-app` (100Gi) | `Volume` | `pool pool-fast` (`contained_by`) · `realizes_disk vm-app` (disk entry `root`) |
 
-That is the **entire** graph for one VM: 4 foundational + 4 realized resources, 9 typed edges. Every one resolves to an existing resource type.
+That is the **entire** graph for one VM: 6 foundational + 4 realized resources, and 9 typed edges on the realized four. Every one resolves to an existing resource type.
 
-**Realized outputs (the E2 binding surface).** At Realized, `vm-app` publishes its typed outputs —
-the first registry type to do so; the pattern the fleet follows:
+**Realized outputs (the E2 binding surface).** At Realized, `vm-app` publishes its typed outputs:
 
 ```yaml
 outputs:
@@ -63,7 +63,7 @@ outputs:
   hostname: "vm-app.dmz.example"
   mac_addresses: ["52:54:00:ab:12:34"]
   provider_handle: "vm-app-9f3c"    # opaque provider-native id — correlation only
-  run_state: running
+  observed_run_state: running
 ```
 
 A downstream consumer binds by contract, never by string-splicing: a `binds_to` edge with
@@ -73,7 +73,7 @@ composite examples' "app-server IPs feed the LB pool" flow is exactly this edge.
 ## The fulfillment modes at play (ADR-009)
 
 - **placement** (`fac-rack3`) — **consumer** selection of a foundational resource; DCM checks eligibility by policy.
-- **network attachment** (`net-dmz`) — **consumer** selection; the **vNIC + IP** are then **platform/provider** fulfilled: `ip_mode: dynamic` → the network provider allocates `ip-app` and reports it back (realized relationship, provider-authoritative).
+- **network attachment** (`net-dmz`) — **consumer** selection; the **vNIC + IP** are then **platform/provider** fulfilled: `allocation: dhcp` on the `IPAddress` → the network provider allocates `ip-app` and reports it back (realized relationship, provider-authoritative).
 - **disk** — **platform** fulfilled: DCM provisions `vol-app` from `pool-fast` from `disk_size`.
 
 ## How it's realized — two-phase (ADR-011)
@@ -110,21 +110,21 @@ Every shared/foundational resource a VM touches across its whole life, and who o
 | Location | `Location` | placement (`references`) | facilities / DC | ✔ |
 | VLAN / segment id | `VLAN` | segment (`references`, via the network) | network / fabric | ✔ |
 | Virtual network | `VirtualNetwork` | attachment (`references`) | network | ✔ |
-| IP address | `IPAddress` | `binds_to` (dynamic/static/byo) | IPAM | ✔ |
+| IP address | `IPAddress` | `depends_on` (static, dhcp, link_layer or random) | IPAM | ✔ |
 | DNS record/zone | `DNSZone` | name→IP (operate; remap on rehydrate) | DNS | ✔ |
 | Storage pool | `StoragePool` / `StorageCluster` | volume source | storage | ✔ |
-| Volume | `Volume` | disk (`realizes_disk`, declared on the volume) | storage | — (consumable) |
+| Volume | `Volume` | disk: the VM declares `disk` (`depends_on`, the ordering edge); the volume declares `realizes_disk` (which named disk it is) | storage | — (consumable) |
 | Hypervisor host | `Machine.BareMetalHost` | `contained_by` (placement result) | compute / hypervisor (libvirt, KubeVirt) | ✔ |
 | Realm / identity | `DirectoryService` | auth (scope-derived from `tenant_uuid`) | identity (a directory service) | ✔ |
 | Secret | `CredentialRef` | `references` (never inline) | credential / secrets | ✔ |
-| Power feed | `PowerFeed` | via the host's PSU (fault domain) | facilities | ✔ |
+| Power feed | `PowerFeed` | through its host, which `depends_on` each feed (fault domain) | facilities | ✔ |
 | Time sync | (ADR-005 capability) | clock discipline | provider-attested per profile | — (capability) |
 | Telemetry sink | observability provider surface | logs/metrics | observability | ✔ |
-| Backup / DR target | `Storage.*` | data replication (rehydrate) | backup / DR | ✔ |
+| Backup / DR target | `Volume` (`replica_of`) and `VolumeSnapshot` | data replication (rehydrate) | backup / DR | ✔ |
 
 **What this tells us:** the roots are all typed (`Location`, `VLAN`, `VirtualNetwork`, `IPAddress`, `DNSZone`, `StoragePool`, `DirectoryService`, `CredentialRef`, `PowerFeed`, `Machine.BareMetalHost`). The gaps are **capacity/inventory advertisement** on their owning providers (every ✔ owner must advertise what it offers so placement can select) and **quota** on consumption. No new resource *types* fall out of the full lifecycle — only the provider-advertisement + eligibility surface around the roots already named here.
 
-## Gaps this example confirms
+## What this example relies on
 
 - **`VLAN`** — a foundational shared reference (owned by a network/fabric provider, selected by reference like `Location`); `VirtualNetwork references VLAN`. No inline encapsulation field.
 - **The VM selections exist**: `networks[].network_ref` + `placement.location_ref`, which this trace relies on.
