@@ -330,7 +330,10 @@ target (RHY-007). A step is therefore recognized by three facts: the class of th
 the edge, the edge type, and the class the target resolves to. A record of a Type counts as a record
 of its Base. For that to be sound, a class in a walk never reaches one target class by two
 relationships of the same edge type. `tests/check_walks.py` refuses a walk where one does, and proves
-every class, relationship and field a step names against the classes.
+every class, relationship and field a step names against the classes. A `field_reference` is proven
+against the class the reference points at, too. A class declares the target of every reference it
+holds as `target` on the field's schema (common-elements §2.5). The gate refuses a field that declares
+no target or points at a class the step does not read from.
 
 **The affected walk** is the first named walk. It answers which running things carry what an
 advisory names. This table restates the registry:

@@ -1,7 +1,7 @@
 must_reject:
   rule: payload.outputs
   gate: conformance
-  because: A provider reports a Workload 0.12.0 endpoint exposed `via` a mechanism the class does not name, and with
+  because: A provider reports a Workload 0.12.1 endpoint exposed `via` a mechanism the class does not name, and with
     no `name`. An endpoint is what a consumer binds to and what a gate compares with the workload's stated
     exposure; an entry outside the declared shape is a URL nobody can reason about (row 166).
 record:
@@ -12,8 +12,8 @@ record:
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
   resource_type: Workload
-  type_version: 0.12.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Workload/0.12.0
+  type_version: 0.12.1
+  type_ref: https://udlm.dev/registry/udlm/1.0/Workload/0.12.1
   handle: cexample/services/shop-web
   at: '2026-11-09T13:00:00Z'
   time_source: example clock, NTP-synced
