@@ -188,7 +188,7 @@ Strength answers one question: does the dependent need the target to function, o
 | Strength | Description | Behavior |
 |----------|-------------|----------|
 | `hard` | The dependent needs it to function | The dependent waits for it and fails with it |
-| `soft` | The dependent would like it | It is attempted; its failure or absence is recorded and never holds or fails the dependent |
+| `soft` | The dependent would like it | When the target is already part of the operation, it is attempted, and its failure or absence is recorded and never holds or fails the dependent. A target reached only through a soft edge is left out (§6.4) |
 
 Strength decides nothing else. Order comes from the edge type, and what a walk brings in comes from
 the walk (§6.4).
@@ -464,7 +464,7 @@ The dependency graph determines resolution order. Resources with no unsatisfied 
 
 - A resource node can only be dispatched when all its `hard` dependencies are in SATISFIED state
 
-- `soft` dependencies do not block dispatch — they are attempted but failure does not block
+- `soft` dependencies do not block dispatch — one that is part of the same request is attempted, but its failure does not block
 
 - `conditional` dependencies are evaluated by the Policy Engine before the graph is constructed — if conditions are not met, the conditional dependency node is not added to the graph
 
