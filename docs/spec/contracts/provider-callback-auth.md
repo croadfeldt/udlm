@@ -153,7 +153,7 @@ callback_credential:
       # Note: registration uses a registration_token, not this credential
     # Scope is bound to the provider_uuid — cannot be used for other providers
   non_transferable: true
-  bound_to_ip: <IP|null>       # fsi/sovereign profiles: IP-bound
+  bound_to_ip: <IP|null>       # set where the active profile requires IP binding
   revocation_check_url: <substrate revocation endpoint>
 ```
 
@@ -349,13 +349,13 @@ Components that validate inbound credentials MUST maintain a local revocation ca
 
 - Cache invalidation is immediate on revocation event receipt (not TTL-based)
 
-The revocation cache MUST ensure revocation propagates within the profile-governed SLA (PT30S standard; PT15S sovereign).
+The revocation cache MUST ensure revocation propagates within the profile-governed SLA.
 
 ---
 
-## 10. UDLM System Policies
+## 10. Rules (`PCA-*`)
 
-| Policy | Rule |
+| ID | Rule |
 |--------|------|
 | `PCA-001` | All provider-to-implementation calls MUST present both a valid Layer 1 identity attestation factor and a valid Layer 2 callback credential. Neither layer alone is sufficient. |
 | `PCA-002` | Callback credentials are scoped to the `provider_uuid` and MUST NOT be used to act on entities hosted at other providers. |

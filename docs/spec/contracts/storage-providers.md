@@ -45,7 +45,7 @@ pattern and consistency requirement (a provider may occupy several):
 | **GitOps store** | Intent / Requested state | deterministic, handle-addressable, diff-readable, independently verifiable |
 | **Write-once snapshot store** (Realized) | Realized-state snapshots | immutable, versioned, write-once (data-store-contracts.md §2.3) |
 | **Event stream store** | State-change events | append-only, ordered, retention-bounded |
-| **Search index** | Queryable projection | **non-authoritative, rebuildable** — never ground truth (D1) |
+| **Search index** | Queryable projection | **non-authoritative, rebuildable** — never ground truth (STO-003) |
 | **Audit store** | Provenance / audit records | append-only, tamper-evident (Merkle) (data-store-contracts.md §3) |
 
 The **invariant** each must uphold is owned by [data-store-contracts.md](data-store-contracts.md). The
@@ -105,7 +105,7 @@ fixed requirement; how a store replicates, fails over, or migrates is implementa
 ## 4. Caches are implementation-internal
 
 An implementation MAY maintain internal performance caches in front of the authoritative stores. The only
-data-model invariant is the one from D1: **caches are non-authoritative projections** — the authoritative
+data-model invariant is this: **caches are non-authoritative projections** — the authoritative
 store always wins, a cache hit is never ground truth, and any cache is rebuildable from its authoritative
 store. Cache topology, patterns (cache-aside, invalidation-on-write), staleness windows, and which
 components cache what are implementation concerns (see control-plane architecture docs) — they require no
@@ -130,25 +130,25 @@ registration or trust and are not Storage Providers.
 ## 6. Sovereignty
 
 A Storage Provider declares its sovereignty like any other provider — the `sovereignty_declaration`
-structure and the provider-sovereignty policies (`SOV-001..005`) are owned by
+structure and the provider-sovereignty rules (`SOV-001..006`) are owned by
 [provider-contract.md](provider-contract.md) §2a (registration obligations live on the registration
 contract). The gist: every registration carries a sovereignty declaration;
 declared-sovereignty changes are discovered drift triggering re-evaluation; violations apply the
 declared action, with auto-migration via provider-portable rehydration; expiring certifications warn
-at P30D.
+at P30D. A cited sovereignty zone must be a declared `SovereigntyZone` record (SOV-006).
 
 Storage-specific: a store holding state in a jurisdiction that falls out of compliance is a **data-at-rest**
-sovereignty incident. SOV-002/003/004 state the *policy*; *how* an implementation executes the response (pause,
+sovereignty incident. SOV-002/003/004 state the *rule*; *how* an implementation executes the response (pause,
 migrate, quarantine) is control-plane, owned by control-plane architecture docs.
 
 ---
 
-## 7. System policies (storage)
+## 7. Rules (`STO-*`)
 
-These profile-governed policies are UDLM data (a profile tightens them); the *mechanism* by which a
+These profile-governed rules are UDLM data (a profile tightens them); the *mechanism* by which a
 implementation enforces them is the control plane.
 
-| ID | Policy |
+| ID | Rule |
 |----|--------|
 | `STO-001` | Storage Providers must declare replication capabilities. The active profile determines the minimum replication requirement; a provider below the profile minimum cannot be activated for that profile's stores. |
 | `STO-002` | Storage Provider failure behavior is declared per store sub-profile and governed by the active profile. Writes are queued, never silently dropped; a quorum loss on a strongly-consistent store aborts the triggering operation; audit unavailability accumulates rather than loses; a search-index outage degrades queries without impacting writes. The concrete per-store handling is implementation architecture (the control plane). |
@@ -170,5 +170,5 @@ To keep one home per concern, the following are **not** in this contract:
 
 - **Sovereignty declaration structure + change response** → [provider-contract.md](provider-contract.md).
 
-- **Storage-architecture system policies** (`STO-*`, `SOV-*`) → the policy store; this document does not
-  restate them.
+- **Sovereignty rules** (`SOV-*`) → [provider-contract.md](provider-contract.md) §2a. The storage rules
+  (`STO-*`) are in §7 of this document.
