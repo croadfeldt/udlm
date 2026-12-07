@@ -42,8 +42,8 @@ reasonable home. A category is never a class: a grouping earns a Base only by th
 (`CLS-002`); `UPS` is a Base filed under `power` (ADR-075), `Hardware` is a group with no Base.
 
 Resource vs Information: a **provisioned server is a Resource**; the **data it holds is Information**.
-A directory *server* is a Resource class filed under `identity` and `services`; `Identity.*`
-(Person/Group/ServiceAccount) is the Information data — don't conflate them.
+A directory *server* is a Resource class filed under `identity` and `services`; `Identity.Person`,
+`Identity.ServiceAccount` and `IdentityGroup` are the Information data — don't conflate them.
 
 ## 2a. Provider capabilities and capability categories (ADR-PROV-002)
 
@@ -81,8 +81,9 @@ Before adding a type, check whether the concept is already expressed by an exist
   `registry/examples/`) — `host-01` is an instance of `Machine.BareMetalHost`. Don't create a type to
   mean "an instance of X."
 - **An allocation of a resource to a consumer** is the **Ownership/Allocation model**
-  (`docs/spec/foundations/ownership-sharing-allocation.md`: whole-allocation / carved-allocation / shareable) —
-  not a new type. "Allocate a host to a tenant" = whole-allocation of `Machine.BareMetalHost`, not a
+  (`docs/spec/foundations/ownership-sharing-allocation.md`; `ownership_model`: `whole_allocation`,
+  `allocation` or `shareable`) —
+  not a new type. "Allocate a host to a tenant" = `whole_allocation` of `Machine.BareMetalHost`, not a
   separate `BareMetalInstance` type.
 - **A new type** is warranted only for a genuinely distinct *kind of thing* with its own contract.
 
@@ -159,7 +160,7 @@ routing mechanics live in the control plane (DCM ADR-018).
   recorded as a **metadata value**, not a key: `adopts[].standard_name` (`"SerialNumber"`, Redfish),
   a field-level `x-standard` pointer, or `aliases[]`. Foreign casing (camelCase/PascalCase) may appear
   **only** as a metadata value, an enum/string value, or inside an explicitly-opaque extension/raw blob
-  (e.g. `provider_hints`, `x-…`, discovered-raw) — **never** as a typed resource key. This keeps the
+  (e.g. `x-…`, discovered-raw) — **never** as a typed resource key. This keeps the
   AEP-bound wire uniformly snake_case (SPEC-DESIGN §22–23, §23a).
 - **SQL / store identifiers stay `snake_case`** (`discovered_records`, `intent_records`) — same casing as
   the model, so the projection is identity.
@@ -204,8 +205,9 @@ The binding adoption verdicts are each type's `adopts[]` and `standards-adoption
 input behind this table is `resource-type-data-sources.md`.
 
 Authoring follows the registry process (`docs/spec/governance/registry-governance.md` §3, `CONTRIBUTING.md`):
-each type validates against the meta-schema (`tools/validate.py`), ships ≥1 worked example, records
-`adopts[]` provenance + license, and starts at `status: developing` until promoted.
+each type validates against the meta-schema (`tools/validate.py`), ships ≥1 worked example and records
+`adopts[]` provenance + license. It enters the registry at `status: active` once its review is
+accepted. `developing` and `proposed` are review stages, not `status` values (`VERSIONING.md`).
 
 ## Extension model — augment, don't fork
 
@@ -215,7 +217,7 @@ composability). Normative rules:
 
 1. **Never add vendor/org fields to a Core Base.** Vendor and organization specifics live at
    the extension surface only: a Type or Provider Class beneath the Core Base (§1 — never a parallel
-   `Vendor.Type` namespace), or `provider_hints` on the instance (SPEC-DESIGN §17/§24).
+   `Vendor.Type` namespace) (SPEC-DESIGN §17/§24).
 2. **Extensions are additive against the base** — a Type or Provider Class layers new properties and
    non-topological references onto its parent; it does not redefine or remove the parent's
    semantics (the RFC 8345 "augmentations in a new module" pattern).

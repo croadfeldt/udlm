@@ -1,7 +1,8 @@
 # Maintainers
 
-The people who decide what goes into UDLM. A decision is recorded as a row in the decisions
-register, `docs/adr/README.md`, dated, newest on top.
+The people who decide what goes into UDLM. A decision is recorded as one file in the decisions
+register, `docs/adr/register/<number>.md`. The table in `docs/adr/README.md` is rendered from
+those files, newest on top.
 
 | Name | GitHub ID | Company | Role |
 |---|---|---|---|

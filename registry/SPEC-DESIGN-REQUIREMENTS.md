@@ -61,7 +61,7 @@ Each hard constraint cites the UDLM contract it derives from.
     naturalize → realize → denaturalize (`docs/spec/contracts/provider-contract.md`).
 16. **Any deviation from full portability MUST be explicitly declared** via `portability`. **[enforced: enum]**
 17. **No provider_specific (vendor-exclusive) data in the universal spec** — those ride declared
-    extension points (`portability` + `provider_hints` / the provider surface). **This binds adoption
+    extension points (a Provider Class and its `SharedDataElement`s, §34; ADR-038). **This binds adoption
     too:** a type MUST NOT pull a standard's *vendor-exclusive* elements into its portable spec. A
     standard that is itself vendor-exclusive is adopted only at the provider/extension surface
     (`portability: provider_specific`), never in the base contract — the portable spec stays the
@@ -69,8 +69,10 @@ Each hard constraint cites the UDLM contract it derives from.
 
 ### Relationships
 18. Relationships are **first-class and typed** (`depends_on`/`binds_to`/`references`/`contained_by`),
-    target **resource types** (never provider_specific refs), and form **acyclic** composite DAGs
-    (`docs/spec/foundations/service-dependencies.md`, `docs/spec/foundations/template-composition-model.md`). **[enforced: shape]**
+    and target **resource types** (never provider_specific refs). Their ordering edges (`depends_on`,
+    `contained_by`) form no cycle of `hard` edges; a cycle with a `soft` edge in it is `degraded` and a
+    policy decides (ERL-003, `docs/spec/foundations/entity-relationships.md`;
+    `docs/spec/foundations/service-dependencies.md`, `docs/spec/foundations/template-composition-model.md`). **[enforced: shape]**
 18a. **One authoritative direction — no stored inverse.** An edge is declared once, on the dependent, and
     its inverse is derived (ERL-002; entity-relationships §2.1 says which record is the dependent). Only
     **direct** (one-generation) edges are recorded; ancestry/descendants are a **query**, not a record. Prior
@@ -166,7 +168,7 @@ Each hard constraint cites the UDLM contract it derives from.
     casing (Redfish PascalCase `SerialNumber`, Metal3 camelCase `serialNumber`) — is recorded as a
     **metadata value**, never a key: `adopts[].standard_name`, a field-level `x-standard` pointer, or
     `aliases[]`. Foreign casing MAY appear ONLY as such a metadata value, as an enum/string *value*, or
-    inside an explicitly-opaque extension/raw blob (`provider_hints`, `x-…`, discovered-raw) — **never**
+    inside an explicitly-opaque extension/raw blob (`x-…`, discovered-raw) — **never**
     as a typed key in the resource body. This keeps the canonical wire (and the AEP-bound API it
     rides) uniformly `snake_case` even though the registry adopts many differently-cased standards
     (`registry/naming-conventions.md` §4 carve-outs). A type that mints a foreign-cased live key violates
@@ -255,8 +257,8 @@ Each hard constraint cites the UDLM contract it derives from.
     re-run the evaluation.
 
 32. **Tenancy is schema-enforced.** Every state record and entity view carries a required
-    `tenant_uuid` — the uuid of a `tenant_boundary` grouping validating against
-    `registry/profile.schema.json` / `Grouping` (TEN-001/TEN-003, `docs/spec/foundations/resource-grouping.md` §2.2;
+    `tenant_uuid` — the uuid of a `Grouping.Tenant` record (group class `tenant_boundary`,
+    `registry/classes/access/authorization/grouping/`) (TEN-001/TEN-003, `docs/spec/foundations/resource-grouping.md` §2.2;
     `docs/spec/foundations/data-model-core.md` §5 [D3]). **[enforced]** (`registry/tools/validate.py`;
     referential existence of the tenant is a store-level check, not a schema one).
 
@@ -342,8 +344,11 @@ Each hard constraint cites the UDLM contract it derives from.
     **(k) Corpus use cases:** the type ships model-validation
     use cases in `use-cases/` covering its capability axes: **usage (provision through day-2
     update), migration, rehydration, portability, sovereignty, and tenancy**. An assessment tool's gap
-    analysis can then detect regressions per type, not just per model. **[enforced: review; (b), (j),
-    and (k) are CI-gate candidates — outputs-nonempty, example-currency, and UC-coverage checks]**
+    analysis can then detect regressions per type, not just per model. **[enforced: review, with
+    three gates. `tests/check_type_standard.py` holds (b) outputs-nonempty and (l) context-present.
+    `tests/check_spec_examples.py` holds (j): an example exists and validates (EXG-001, EXG-002); its
+    currency is by review. `registry/tools/spec_coverage.py --check` holds (k): a class declares its
+    use cases or joins the backlog (COV-001, COV-002).]**
 
 37. **Derivability — a type does not store what the model already computes.** A value the model
     can compute from records it already holds is computed on read, not stored as an independent
@@ -497,10 +502,12 @@ rationale isn't lost or re-litigated. Default to **not** adding: a field earns i
 is a clear need/value **and** it is not cleanly derivable from what already exists (minimal-core, §
 Design principles; don't denormalize derivable facts).
 
-| Candidate | Where it would live | Status | Why deferred · inclusion trigger |
-|---|---|---|---|
-| `ownership_model` (`whole-allocation` \| `allocation` \| `shareable`) | resource type spec | **Deferred** (2026-06-27) | Would be a policy anchor for decommission-safety / cost-attribution / placement (`docs/spec/foundations/ownership-sharing-allocation.md`). Deferred because: every current type is `whole-allocation` (no discrimination yet), the pattern is largely **derivable** from pool/stake relationships (denormalization → drift risk), and it may be **instance-level** for types realizable multiple ways (static vs pooled IP). **Add when** the first non-whole-allocation type is authored (a pool → `allocation`, or a declared-shareable resource), as the *authoritative declaration the relationships conform to* — not a derived copy. |
-| `stability` (`experimental` \| `stable`) | resource type spec | **Deferred** (2026-06-27) | An explicit per-type maturity marker, separate from lifecycle `status` (`active`/`deprecated`/`retired`). Deferred because **maturity is already carried by the version** (`0.x` pre-stable → `1.0` stable, K8s-style — see VERSIONING.md "Lifecycle vs. maturity"), so a per-type field is redundant while the whole spec is `0.x`. **Add when** per-type maturity must differ from the global `0.x/1.0` (e.g. one type is battle-tested while the spec is still pre-1.0). The review stage (`developing`/`proposed`) is a governance-workflow concern, never a `status`/`stability` value. |
+None open. Two earlier candidates are built:
+
+- `ownership_model` is a class field with the values `whole_allocation`, `allocation` and `shareable`
+  (`registry/resource-type-spec.schema.json`; `docs/spec/foundations/ownership-sharing-allocation.md` §2).
+- Stability is a row per part in `registry/stability.yaml`, not a field on the type (register row 133:
+  every part of the spec says how stable it is).
 
 ---
 _E1–E5 name the five enhancement opportunities this rubric builds on: constraint profiles, typed
