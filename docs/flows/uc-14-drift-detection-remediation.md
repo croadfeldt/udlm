@@ -23,7 +23,7 @@ reconciliation window.
   comparison and a **severity classification** the recovery policy keys on. Severity uses the model's enum
   `minor | significant | critical` (four-states §6.1): the highest tier across field criticality, profile
   thresholds, and provider or consumer injection.
-- **Recovery is policy, not a fixed reaction.** What to do about drift (re-converge, alert, quarantine) is a
+- **A recovery policy decides the response; it is not a fixed reaction.** What to do about drift (re-converge, alert, quarantine) is a
   recovery policy decision, so different severities and resources can be handled differently.
 - **Remediation is verified, not fire-and-forget.** After the action runs, its result is recorded and checked,
   closing the loop rather than assuming success.

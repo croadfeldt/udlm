@@ -97,7 +97,7 @@ estate is populated by providers reporting what they have.
 flowchart LR
   subgraph SRC["WHO KNOWS — populated before any request exists"]
     direction TB
-    PROV["Provider registration<br/>declares capability, capacity,<br/>and what each thing IS (§2.5a)"]
+    PROV["Provider registration<br/>declares capability, capacity,<br/>and what each thing IS (provider-contract §1a, item 5a)"]
     DISC["Discovery<br/>observes what actually exists"]
     PROV --> EST[("Estate<br/>VLAN · Subnet<br/>VirtualNetwork · IPAddressPool<br/>StorageClass · KubernetesNamespace")]
     DISC --> EST
@@ -191,7 +191,7 @@ given a parallel class: the VPC is the `VirtualNetwork` and the subnet is the ad
 it. The three clouds converged on that shape independently, so re-expressing it would invent a fourth.
 
 **`network_ref` is optional.** Requiring it would force a consumer to name a network they have no basis
-to choose between, which is exactly the objection above. Stating nothing means policy decides. Stating a
+to choose between, which is exactly the objection above. Stating nothing means a policy decides. Stating a
 requirement means the loop must satisfy it. Naming a network that fails a stated requirement is a
 **conflict**, not an override.
 

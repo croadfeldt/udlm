@@ -2,8 +2,8 @@
 
 **What this settles:** that an unsatisfiable intent must reach the consumer as an **actionable
 surface** — a warning (transient) or a refusal-with-resolution (permanent) — never only a missable
-structured field. A partial realization that reports its shortfall solely as a `partial_failures`
-field, with no warning, is **refused as insufficient surfacing**. A field is not a signal. It stages
+structured field. A partial realization that reports its shortfall solely as a structured
+field (the use case calls it `partial_failures`), with no warning, is **refused as insufficient surfacing**. A field is not a signal. It stages
 the surfacing constraint that gates every cell of
 [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md), paired with
 [surface-names-root](intent-fulfillment-surface-names-root.md).
@@ -61,5 +61,5 @@ surfaced, first-class and distinct from any structured record.
 |---|---|
 | The surfacing constraint over the matrix | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) |
 | The root-naming sibling | [surface-names-root](intent-fulfillment-surface-names-root.md) (case 008 of the family) |
-| Degraded / partial vocabulary | `docs/spec/contracts/provider-contract.md` (`partial_delivery`, `DEGRADED`) |
+| Degraded / partial vocabulary | `docs/spec/contracts/provider-contract.md` §8.3 (`partial_delivery_supported`, `DEGRADED`) |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

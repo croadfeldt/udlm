@@ -50,9 +50,8 @@ The lifecycle answer — the personas, what a request contains, what data is add
 [request-realization § Who provides what, and when](request-realization.md#who-provides-what-and-when).
 It holds for every use case.
 
-**This case's delta:** the driving persona is **`cloud-operator`**. Everything that persona relies on —
-layers, tenant binding, policies, provider capability — was declared by the others *before* this
-request existed, exactly as the lifecycle answer describes.
+**This case's delta:** the driving persona is **`cloud-operator`**, and there is no consumer request.
+This case *is* the declaration of provider capability that later requests rely on.
 
 ## Pointers
 

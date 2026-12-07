@@ -29,10 +29,10 @@ sequenceDiagram
     loop reconciliation over time
         P->>PVC: re-attempt reserve
     end
-    PVC-->>P: capacity freed to Realized
-    P->>Ct: recompute-dependents to reserve + realize
+    PVC-->>P: capacity freed, PVC Realized
+    P->>Ct: recompute dependents, then reserve + realize
     Ct-->>C: Realized (converged — no re-request)
-    P-->>C: surfaced state: blocked_transient to realized, warning clears
+    P-->>C: surfaced state: blocked_transient becomes realized, warning clears
     Note over P,C: convergence traces to the original intent (auditable)
 ```
 
@@ -49,7 +49,7 @@ sequenceDiagram
 
 ## What UDLM does not decide
 
-The reconciliation cadence and how long "later" may be before a policy gives up (the window) — control-plane policy over the desired-state model UDLM declares (ADR-008). UDLM owns the persistence semantics and
+The reconciliation cadence and how long "later" may be before a policy gives up (the window): a control-plane policy decides both, over the desired-state model UDLM declares (ADR-008). UDLM owns the persistence semantics and
 the `blocked_transient → realized` status transition.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
@@ -67,4 +67,5 @@ the `blocked_transient → realized` status transition.
 | The model + the cell | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (operational · transient · `w=∞`) |
 | The initial hold | [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) |
 | The window that permits deferral | [convergence-window](intent-fulfillment-convergence-window.md) |
+| The four fulfillment conditions and `blocked_on` | `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]` |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

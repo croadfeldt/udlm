@@ -47,8 +47,8 @@ flowchart TD
 ## What UDLM does not decide
 
 Which secret store (Vault, a KMS) holds the material, or how a provider resolves and injects it (the
-naturalization boundary, DCM ADR-023); the rotation and lease policy on a resolved secret (policy, the
-control plane's). UDLM defines the reference shape, the scope contract, the directory-source and escrow
+naturalization boundary, DCM ADR-023); the rotation and lease policy on a resolved secret (a control-plane
+policy decides). UDLM defines the reference shape, the scope contract, the directory-source and escrow
 shapes, and the surfacing contract, never the secret itself.
 
 ## Where each piece is specified

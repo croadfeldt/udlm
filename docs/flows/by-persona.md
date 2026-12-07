@@ -1,7 +1,8 @@
 # Flows by persona — how each role uses the system
 
-**What this settles:** the 21 September-release use cases, grouped by the **persona** who drives
-them: a usage view of the system, one role at a time. Every entry is a **lighter** flow that builds on
+**What this settles:** which flows each **persona** drives: a usage view of the system, one role at a
+time. It lists the 21 September-release use cases, UC-22 and four cross-cutting flows. The
+intent-fulfillment and family flows are in the [README](README.md) index. Every entry is a **lighter** flow that builds on
 [request-realization](request-realization.md); read that first. Each release flow has a **stage** (in
 dcm-project/udlm, the model's telling) and a **play** (in the example implementation, croadfeldt/dcm,
 the engine's telling). The links below resolve to the docs in *this* repo.
@@ -40,7 +41,7 @@ Runs a cloud or sovereign capacity provider: registers it with its capabilities 
 - [UC-17 · Provider registration + capability](uc-17-provider-registration-capability.md)
 - [UC-18 · Provider-portable rebuild](uc-18-provider-portable-rebuild.md)
 
-## compliance-auditor / auditor — provenance and cryptographic audit
+## compliance-auditor — provenance and cryptographic audit
 Verifies what happened: field-level provenance and tamper-evident proofs.
 - [UC-05 · Realized status with field-level provenance](uc-05-vm-status-provenance.md)
 - [UC-15 · Cryptographic audit verification](uc-15-audit-merkle-tree-verification.md)

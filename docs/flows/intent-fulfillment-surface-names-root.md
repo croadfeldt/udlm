@@ -46,7 +46,8 @@ always.
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
 
 - **Data:** the surface must carry the root unsatisfied dependency and the transitive chain, not just
-  the immediate member.
+  the immediate member. The record stores only the immediate blocker, in `blocked_on`. The surface finds
+  the root by walking the chain (DEP-017).
 - **Policy:** the surfacing contract requires root + chain; naming only the proximate member is
   refused.
 - **Provider:** reports the root failure; the platform composes it into a rooted surface rather than a
@@ -59,4 +60,5 @@ always.
 | The surfacing constraint over the matrix | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) |
 | The chain it surfaces | [operational-transitive-refusal](intent-fulfillment-operational-transitive-refusal.md) |
 | The silent-partial sibling | [surfacing-mandatory](intent-fulfillment-surfacing-mandatory.md) (case 009 of the family) |
+| The four fulfillment conditions and `blocked_on` | `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]` |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

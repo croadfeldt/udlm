@@ -19,7 +19,7 @@ requester can act on, and any partial artifact is reconciled, not left dangling.
   request-realization. The new surface is after commit begins and the provider errors.
 - **Bounded, not indefinite.** The request is never left Pending waiting on a provider that will not finish.
   The recovery conditions of [four-states §2.5](../spec/foundations/four-states.md) (`TIMEOUT_PENDING`,
-  `INDETERMINATE_REALIZATION`, `COMPENSATION_IN_PROGRESS`, `COMPENSATION_FAILED`) are a `status.conditions`
+  `LATE_REALIZATION_PENDING`, `INDETERMINATE_REALIZATION`, `COMPENSATION_IN_PROGRESS`, `COMPENSATION_FAILED`) are a `status.conditions`
   overlay; the lifecycle state itself never changes.
 - **A typed failure, with a resolution.** The terminal state says *provider failure*, names the failing
   provider and the stage, and offers a resolution. A retryable transient is distinguishable from an

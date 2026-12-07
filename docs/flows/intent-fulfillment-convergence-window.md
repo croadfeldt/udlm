@@ -45,9 +45,9 @@ flowchart TD
 
 ## What UDLM does not decide
 
-The **default window** when the intent states none, the concrete value of `N`, and the schedule of
-re-attempts — control-plane policy over the window UDLM carries as an intent field (ADR-008). UDLM defines the
-window as an intent field and the transient/permanent distinction it acts on.
+The value of `N`, what a give-up executes, and the schedule of re-attempts: a control-plane policy decides
+each (ADR-008). UDLM defines the window as an intent field, its default (defer when the intent states none;
+a profile may set another, ADR-052 decision 3), and the transient and permanent distinction it acts on.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
 

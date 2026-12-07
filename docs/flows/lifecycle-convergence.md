@@ -5,7 +5,7 @@
 The three primitives:
 
 - **Intent** — the declared desired state. Mutable; its values include *exists-as-X* and *absent* (decommission). *(Intent = `absent` reclaims the realized resource; the entity record is retained as `Decommissioned` for audit — the record does not vanish.)*
-- **Realized** — the actual state. `Realized` = reality with an intent behind it; `Discovered` = observed reality with *no* intent. Between Intent and Realized sits `Requested`, the converged request the control plane sends the provider ([request-realization](request-realization.md)); this flow folds it into the act.
+- **Realized** — the actual state. `Realized` is what a provider built for an intent. `Discovered` is what a sweep saw, whether or not an intent stands behind it: for a managed entity it is the other side of the drift comparison, for an unmanaged one it is the only record. Between Intent and Realized sits `Requested`, the converged request the control plane sends the provider ([request-realization](request-realization.md)); this flow folds it into the act.
 - **Converge** — the one act (a Data · Policy · Provider loop) that drives Realized toward Intent. A **gap** (Intent ≠ Realized) is what it closes.
 
 ---

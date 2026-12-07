@@ -81,7 +81,7 @@ never modified. The **requested** state is what the system decided to ask the pr
 only once the loop converges, which is what makes it storable. The **realized** state is the payload the
 provider returned, stored on success only.
 
-**Policy is engaged three times in one request**, and that is the thing worth carrying away:
+**Policies are engaged three times in one request**, and that is the thing worth carrying away:
 convergence before dispatch, the response when realization fails, and the action when realized differs
 from requested. Same mechanism, three moments. A failure writes nothing to realized. A difference is not
 resolved here either: policies decide whether to notify, to instruct the provider to change the
@@ -162,12 +162,13 @@ someone was asked at the time.
 Only the **portable** fields the type declares as consumer-supplied:
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 resource_type: Machine.VM
 cpu: { count: 4 }
-memory: 16GiB
+memory: { size: 16Gi }
 guest_os: <reference to a governed OS image>
-network: <reference to a governed network>
-storage: [{ size: 100GiB, class: <reference to a governed storage class> }]
+networks: [{ network_ref: <reference to a governed network> }]
+disks: [{ name: data, size: 100Gi, storage_tier: <a governed storage tier> }]
 ```
 
 What a consumer **never** supplies: the provider, the host, the datastore path, the namespace, the IP
@@ -199,7 +200,7 @@ This is the single most important thing to take from this flow. If a request lan
 nobody "set" it wrongly: either a capability declaration, a capacity advertisement, or a policy said so.
 The placement record names which.
 
-### 5. When policy is engaged — three times, not once
+### 5. When policies are engaged — three times, not once
 
 The clearest answer to *when*:
 
@@ -210,7 +211,7 @@ The clearest answer to *when*:
 | 3 | **On difference**, after realization | the action — notify, instruct the provider to change the resource, or update the request where the provider's change is the one that has to win |
 
 Same mechanism, three moments. Neither UDLM nor the control plane has a built-in action for (2) or (3):
-the model carries the facts, policy carries the decision. A profile may extend what the options are.
+the model carries the facts, a policy carries the decision. A profile may extend what the options are.
 
 ### The four records
 
@@ -348,9 +349,7 @@ widen it past what policy allows.
 stays portable). Ask for more and get precision (fewer fit, and you may tie the request to one provider's
 ground). Neither is more correct. It is the user's call, and the flow runs the same either way.
 
-(Grounded in the specificity spectrum, `docs/spec/contracts/policy-contract.md` §2.4; the request `placement` block;
-and soft-vs-hard dependencies, `docs/spec/contracts/provider-contract.md` §1b. "Any resolvable name" vs "this exact
-FQDN" is the same idea one level down.)
+(Grounded in the specificity spectrum, `docs/spec/contracts/policy-contract.md` §2.4, and the request `placement` block.)
 
 ## The rules that always hold
 
