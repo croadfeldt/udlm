@@ -169,5 +169,8 @@ Plus the 2026-07-15 **recurrence-prevention layer**: SPEC-DESIGN **§33** (singl
 (resource-type role, ADR-016), the guards `tests/check_single_source.py` · `check_profile_tables.py` ·
 `check_standards_registered.py`, and the indices `docs/file-index.md` · `registry/profile-settings-index.md`.
 
-Every current record and class has said `conforms_to: udlm/1.0` since the release-candidate cut
-(row 163: the cut re-stamped the spec version).
+Every class says `conforms_to: udlm/1.0` since the release-candidate cut (row 163: the cut re-stamped
+the spec version). Of the worked examples under `registry/examples/`, 72 of 82 files say `udlm/1.0`
+or carry no `conforms_to` because their kind's schema has none (the audit, commit-log,
+conformance-declaration and evaluation-context examples); the layer examples and the network-zone
+pair stay at their pinned `udlm/0.1`.
