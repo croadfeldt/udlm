@@ -98,7 +98,7 @@ links:
 | `itsm.*` | 3 | ITSM integration record lifecycle (§21) |
 | `group.*` | 4 | grouping lifecycle (appendix) |
 | `authorization.*` | 1 | Cross-tenant authorization events (appendix) |
-| **Total** | **105** | across 28 domains |
+| **Total** | **124** | across 29 domains |
 
 ---
 
@@ -114,7 +114,7 @@ links:
 | `request.approved` | info | Required tier approval recorded; pipeline resumes |
 | `request.placement_complete` | info | Provider placement complete; Requested State committed |
 | `request.dispatched` | info | Payload dispatched to provider(s) |
-| `request.compound_assembled` | info | Compound service payload assembled (composite service composite request) |
+| `request.compound_assembled` | info | Composite service payload assembled |
 | `request.dependencies_resolved` | info | Constituent dependencies resolved (composite service) |
 | `request.realized` | medium | Provider confirmed implementation; Realized State written |
 | `request.failed` | high | Request failed at any stage |
@@ -859,8 +859,8 @@ index is complete; it does not restate them.
 
 ## 18. System Policies
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `EVT-001` | Every event must include the base envelope fields (`event_uuid`, `event_type`, `event_schema_version`, `timestamp`, `implementation_version`, `implementation_instance_uuid`, `urgency`). Events omitting required envelope fields are invalid and must not be published. |
 | `EVT-002` | `event_uuid` is the idempotency key. Consumers must treat duplicate `event_uuid` values as already-processed. The control plane may re-deliver events on failure; this is not a bug. |
 | `EVT-003` | `timestamp` is sourced from the Commit Log Stage 1 write and **inherits the Commit Log's RFC 3339 UTC 'Z' microsecond-precision instant** (universal-audit §7) — one cross-store precision, no re-stamping. It represents when the event was authoritatively recorded, not when it was delivered. |
@@ -902,7 +902,7 @@ rehydration.started        rehydration.paused           rehydration.interrupted
 rehydration.completed      rehydration.blocked
 
 policy.activated           policy.deactivated           policy.evaluated
-policy.shadow_result
+policy.shadow_result       policy.sovereignty_egress_denied  policy.field_scope_violation
 
 credential.rotating        credential.revoked           credential.idle
 credential.expired
@@ -935,6 +935,8 @@ schema.bundle_updated
 
 process.timeout
 
+subscription.*             (15 events, §17b; named in subscription-lifecycle.md)
+
 accreditation.verified     accreditation.status_changed accreditation.registry_mismatch
 accreditation.verification_stale  accreditation.document_expired
 accreditation.contract_event      accreditation.expiry_approaching
@@ -946,7 +948,7 @@ group.membership_expired
 authorization.granted
 ```
 
-**Total: 105 event types across 28 domains.** The index (§2), this total, and the quick reference above agree.
+**Total: 124 event types across 29 domains.** The index (§2), this total, and the quick reference above agree.
 
 ---
 
@@ -1003,10 +1005,10 @@ accreditation.contract_event:
   dcm_action_taken: activated | pending_review | revoked | none
 ```
 
-### 20.2 System Policy
+### 20.2 Rules (`EVT-ACM-*`)
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `EVT-ACM-001` | `accreditation.status_changed` events with `action_taken: immediate_revocation` are non-suppressable — they are delivered to Compliance Team and Platform Admin regardless of notification preferences. |
 | `EVT-ACM-002` | `accreditation.verification_stale` urgency is profile-governed: `low` for dev/standard; `medium` for prod; `high` for fsi/sovereign. |
 
