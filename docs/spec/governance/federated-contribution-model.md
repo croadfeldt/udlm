@@ -17,7 +17,7 @@ A UDLM implementation is a multi-user, multi-contributor system. Platform admins
 
 > **Every UDLM data artifact has a contributor** — an actor or system that authored it — and that contributor's role determines what review is required before the artifact becomes active.
 
-This is not a special model for special cases. It is the same artifact lifecycle (developing → proposed → active → deprecated → retired), and the same domain precedence (system → platform → tenant → resource_type → entity) — applied consistently across all contributor types.
+This is not a special model for special cases. It is the lifecycle every governed record follows (layering-and-versioning §4b.2: drafted, proposed for review, then `active`, `deprecated`, `retired`). It is the same domain precedence (system → platform → tenant → resource_type → entity), applied consistently across all contributor types.
 
 **The core substrate principle:** UDLM defaults to a federated model for data creation, import, usage, and lifecycle. Every authorized actor can contribute within the bounds their role permits. The Governance Matrix governs the boundaries. Profile-bound auto-approval policies determine what needs human review and what does not.
 
@@ -113,7 +113,7 @@ Contributor authors a data artifact
   │ Via a contribution surface offered by the implementation
   │ (GUI, API, source-control PR, message bus, etc.)
   │
-  ▼ Artifact submitted → status: developing (local only)
+  ▼ Contributor drafts the artifact (local only; a draft has no status)
   │
   ▼ Contributor submits for review → status: proposed
   │   For policies: shadow mode activates automatically
@@ -168,7 +168,7 @@ Review requirements are profile-governed. The substrate defaults are:
 
 ### 5.1 Consumer as Policy Author
 
-Consumers are not passive requesters. Tenant admins and designated Tenant members with `policy_author` role can define and maintain their own Tenant-domain policies directly.
+Consumers are not passive requesters. Tenant admins and designated Tenant members with the `policy_owner` role can define and maintain their own Tenant-domain policies directly.
 
 **What this enables:**
 - A Payments team defining their own cost ceiling compliance-class Validation Policy: "Reject any VM request over $500/month"
@@ -281,7 +281,7 @@ POST /api/v1/provider/contribute/service-layer
 {
   "resource_type_fqn": "Machine.VM",
   "layer_handle": "providers/eu-west-prod-1/layers/vm-defaults",
-  "layer_domain": "service",
+  "layer_type": "service",
   "provider_uuid": "<uuid>",
   "version": "2.0.0",
   "fields": {
@@ -423,10 +423,10 @@ fact.
 
 ---
 
-## 10. UDLM System Policies
+## 10. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `FCM-001` | Every UDLM data artifact has a contributor. Its `contributor` block says who may author it and the review it needs; the submission's audit record names who did, and is immutable. |
 | `FCM-002` | Contributor permissions are enforced by the Governance Matrix at submission time. Domain scope violations are hard DENY — they cannot be overridden by the contributor. |
 | `FCM-003` | All contributions flow through the universal pipeline. No contributor can write directly to the authoritative artifact store without review (unless the active profile grants auto-approval for that contributor type and artifact type combination). |

@@ -101,13 +101,12 @@ Accreditation answers: **"Is this component certified to handle this type of dat
 ### 3.3 Accreditation Record Structure (Wire Contract)
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
+# illustrative: shape of the record, not schema-checked (accreditation.schema.json)
 accreditation:
-  # Identity, version and status (layering-and-versioning §4b)
+  # Identity and version (layering-and-versioning §4b)
   uuid: <uuid>
   handle: "accreditations/providers/eu-west-prod-1/fedramp-high"
   version: "1.0.0"
-  status: active
 
   subject_uuid: <provider-uuid>          # what is being accredited
   subject_type: service_provider | external_policy_evaluation |
@@ -134,7 +133,7 @@ accreditation:
   # 1-1 match (§3.3.1) is machine-checkable. `subject_uuid` above names the PROVIDER; the
   # fields here name WHICH of that provider's capabilities and WHICH residency scope it attests.
   scope:
-    # BINDING GRAIN is org/platform-admin policy (profile-governed — §3.3.1). UDLM carries all
+    # An org/platform-admin policy sets the BINDING GRAIN (profile-governed — §3.3.1). UDLM carries all
     # three grains; the platform picks the required strictness and whether a capability change EXPIRES it:
     capability_scope:
       - capability_uuid: <uuid>                 # binds a specific capability (matches capabilities[].capability_uuid).
@@ -162,6 +161,18 @@ accreditation:
   revocation_reason: <string|null>
   revoked_at: <ISO 8601|null>
 
+  # Proof and trust anchor: what gate 1 verifies (§3.7)
+  proof:
+    type: <proof suite>
+    created: <ISO 8601>
+    verification_method: <the accreditor's signing key or DID>
+    proof_purpose: assertionMethod
+    proof_value: <signature over the record>
+  trust_anchor:
+    type: cab | eidas_tsp | did_web | x509_chain | government_registry | internal
+    reference: <string>
+  attested_digests: ["sha256:<hex>"]     # optional: the exact subject revisions this accreditation reviewed
+
   # Automated verification
   verification:
     tier: external_registry | document_currency | contract_webhook | expiry_only
@@ -182,11 +193,11 @@ For the appraisal, an **active, verified accreditation** must match the claim **
 - **data classification** — `scope.data_classifications` covers the claim (a `sovereign`-data claim is not vouched for by an `internal`-scoped accreditation);
 - **plane** — `scope.plane` covers the claim's `enforcement_plane` (§3.8): data-plane residency and control-plane operator-access are attested separately.
 
-No accreditation matching **all** axes → the claim is `self_asserted` and is **not honored** for sovereign/restricted placement (§3.1, DCM ADR-022). Because `capability_scope` is explicit, a FedRAMP accreditation scoped to `realize_resources/Machine` does **not** silently vouch for the same provider's `realize_resources/Storage` — the two are matched independently. And because the *same* key is checked at every hop, this is what makes §3.3.1's **pipeline propagation** enforceable. Each downstream hop in a capability's implementation pipeline must present its **own** verified, 1-1-matching accreditation for the propagated constraint. Trust is re-verified per hop, never inherited.
+No accreditation matching **all** axes → the claim is `self_asserted` and is **not honored** for sovereign/restricted placement (DCM ADR-022). Because `capability_scope` is explicit, a FedRAMP accreditation scoped to `realize_resources/Machine` does **not** silently vouch for the same provider's `realize_resources/Storage` — the two are matched independently. And because the *same* key is checked at every hop, this is what makes **pipeline propagation** enforceable. Each downstream hop in a capability's implementation pipeline must present its **own** verified, 1-1-matching accreditation for the propagated constraint. Trust is re-verified per hop, never inherited.
 
 **This generalizes beyond sovereignty (§3.7).** The same claim→attestation link governs every `conformance_claim` a subject declares: a declared adherence (ISO 27001, SOC 2, FedRAMP-Moderate, SecNumCloud, …) is `self_asserted` until an accreditation whose `framework` matches attests it for the scope.
 
-**Binding grain + expiry are configurable (platform-admin policy, profile-governed).** How deterministic the capability axis must be is the org's choice, not a fixed rule (§3.3.1): **grain 1** provider-wide, **grain 2** a capability across its versions (`capability_uuid`, no `version`), or **grain 3** an exact `(capability_uuid, version)` — any grain optionally narrowed to a single `category` within the capability. At grain 3, when a provider changes a capability (a new `version`), the accreditation bound to the prior version **no longer matches** and the claim reverts to `self_asserted` until re-attested — the deterministic, drift-proof posture (e.g. sovereign/fsi profiles). Grains 1–2 are looser (e.g. dev/eval). The **`provider.capability_changed`** lifecycle event (`provider-contract.md` §6) fires accreditation re-evaluation. Whether that change **expires** a binding is decided by the grain the platform requires. The same event therefore supports both the strict "expire on any change" and the loose "provider-wide, survives changes" postures.
+**Binding grain + expiry are configurable (a platform-admin policy decides, profile-governed).** How deterministic the capability axis must be is the org's choice, not a fixed rule: **grain 1** provider-wide, **grain 2** a capability across its versions (`capability_uuid`, no `version`), or **grain 3** an exact `(capability_uuid, version)` — any grain optionally narrowed to a single `category` within the capability. At grain 3, when a provider changes a capability (a new `version`), the accreditation bound to the prior version **no longer matches** and the claim reverts to `self_asserted` until re-attested — the deterministic, drift-proof posture (e.g. sovereign/fsi profiles). Grains 1–2 are looser (e.g. dev/eval). The **`provider.capability_changed`** lifecycle event (`provider-contract.md` §6) fires accreditation re-evaluation. Whether that change **expires** a binding is decided by the grain the platform requires. The same event therefore supports both the strict "expire on any change" and the loose "provider-wide, survives changes" postures.
 
 ### 3.4 Accreditation Lifecycle
 
@@ -205,7 +216,7 @@ Accreditation submitted
   │
   ▼ Expiry monitoring:
   │   At expires_at - renewal_warning_before:
-  │     notification.accreditation_expiring → Compliance Team, Platform Admin
+  │     accreditation.expiry_approaching → Compliance Team, Platform Admin
   │   At expires_at:
   │     status → expired
   │     Providers relying on this accreditation flagged: ACCREDITATION_GAP
@@ -260,7 +271,7 @@ An accreditation is a **Verifiable Credential**, not merely a registered row. Th
 
 Trust is therefore a **two-gate decision**, and the gates are kept separate:
 1. **Verification** (cryptographic, exact) — the `proof` signature validates, `verification_method` chains to a recognized `trust_anchor`, the record is within validity, and `status` is `active` (not revoked/suspended, §3.4). Fails ⇒ not trusted, full stop.
-2. **Appraisal** (policy) — the verified accreditation's **scope** is matched 1-1 against the claim (§3.3.1), and profile / Governance-Matrix policy decides whether to honor it.
+2. **Appraisal** (a policy decides) — the verified accreditation's **scope** is matched 1-1 against the claim (§3.3.1), and profile / Governance-Matrix policy decides whether to honor it.
 
 This mirrors W3C VC's **verification-vs-validation** ("verifiability does not imply truth") and RATS's split between the Verifier's Evidence appraisal and the Relying Party's Result appraisal. **An accreditation with no `proof` is `self_asserted`** — usable at dev/eval, never honored for sovereign/fsi.
 
@@ -518,7 +529,7 @@ Zero trust requires that credentials are scoped to the minimum necessary operati
 
 ### 5.4 Zero Trust Posture as a Policy Group Concern Type
 
-`zero_trust_posture` is the sixth Policy Group concern type. Four posture levels (closed substrate vocabulary):
+`zero_trust_posture` is a Policy Group concern type. Four posture levels (closed substrate vocabulary):
 
 | Posture | Description | Profile Default |
 |---------|-------------|----------------|
@@ -658,10 +669,10 @@ The `sovereign` profile enforces the hardest constraint: **sovereign-classified 
 
 ---
 
-## 8. UDLM System Policies
+## 8. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `ZT-001` | Network position grants zero trust. Every interaction is subject to the five-check model regardless of the caller's network location. |
 | `ZT-002` | All substrate-managed interaction credentials are scoped, short-lived, and non-transferable. Credential lifetime is profile-governed. |
 | `ZT-003` | Data classified as `sovereign` or `classified` never crosses any interaction boundary (provider dispatch, federation tunnel, notification delivery). This is a hard constraint enforced by the Data/Capability Matrix, not a configurable policy. |
