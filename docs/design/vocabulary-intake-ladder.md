@@ -53,9 +53,11 @@ governance is worth it.
 ## What this asks of the model (the ruling surface)
 
 The element store, scoped visibility, and promotion already belong to the class implementation.
-Genuinely new and needing a ruling: the `proposed | canonical` status on SharedDataElements with
+Genuinely new when this note was written: the `proposed | canonical` status on SharedDataElements with
 minted-from provenance; the intake-mode policy vocabulary (mint-on-write / mint-with-review /
 match-only / canonical-only); the exact-only auto-bind rule with candidate-surfacing semantics;
-and promotion-time dedup with reference re-binding. The control-plane half (where in admission
+and promotion-time dedup with reference re-binding. ADR-039 has since ruled the status ladder. It
+is `curation_state` in `registry/common-elements.schema.json`, with the values `proposed`,
+`under_review`, `canonical` and `deprecated`. The control-plane half (where in admission
 the match/mint runs, and how enrichment records the binding) follows the existing
 validation/transformation policy split.

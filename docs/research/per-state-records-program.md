@@ -1,6 +1,9 @@
 # The per-state records program: the series of changes that lands ruling 071
 
-**What this is:** the ordered series of pull requests that takes the registry from one folded
+**Status: complete.** All four changes have landed, and this page is the record of the plan.
+`realized-entity.schema.json` is now `registry/entity-view.schema.json`.
+
+**What this is:** the ordered series of pull requests that took the registry from one folded
 instance record to one record per lifecycle state, as ruling 071 decided and
 [the brief](per-state-records.md) argued. Each entry is one reviewable change with its content,
 size, gates, and what it depends on. The brief is the evidence; this is the plan.

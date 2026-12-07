@@ -52,3 +52,9 @@ the DAV instance ingests them from here (or from the mirrored dcm set) for gap a
   ceremony for breaking changes, freezes with queued debt, break-glass expedites (evidence
   gates never waived), policy-composed staged rollout across estates, and dependency-ordered
   propagation within one.
+
+The list above describes eleven of the thirty folders. The other nineteen are named for the domain
+they test and carry no note yet: `access/`, `architecture/`, `audit/`, `automation/`, `compute/`,
+`cross-domain/`, `governance/`, `integration/`, `knowledge/`, `network/`, `observability/`,
+`observed/`, `osac/`, `oversight/`, `platform/`, `scoped-class/`, `security/`, `software/` and
+`storage/`.

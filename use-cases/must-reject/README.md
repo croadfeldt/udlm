@@ -17,6 +17,6 @@ in their own homes: `XTA-006`/`XTA-007` (cross-tenant), `GMX-011` (sovereignty e
 `GMX-012`/`GMX-013` (disclosed reduction and read/write scope symmetry), `CPX-013`/`CPX-014`
 (credential material at intake), `CMP-009` (request-time binding re-resolution), and `PRV-011`
 (the dispatch-boundary eligibility check). Two of these surfaced architectural questions rather
-than gaps, drafted for ruling as ADR-049 (credential material at intent intake — the rejecting
-path must not be where the secret lands) and ADR-050 (the absolute provider pin — whether a pin
-may confer eligibility or only express preference).
+than gaps, and both are now ruled. ADR-049 covers credential material at intent intake: the
+rejecting path must not be where the secret lands. ADR-050 covers the absolute provider pin: a pin
+expresses preference among eligible providers and never confers eligibility.

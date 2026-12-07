@@ -20,7 +20,7 @@ against the source. Result:
 
 - **`Compute.VM@0.6.4`** — 9 properties, 9 attributes, 4 edge targets, and the version all
   round-trip with **0 loss, 0 invention**.
-- **48 / 48 shipped type specs** round-trip **CLEAN** on the type + topology layer — the emitter is faithful
+- **71 / 71 shipped type specs** (48 when first run) round-trip **CLEAN** on the type + topology layer — the emitter is faithful
   across the *entire* registry, not one hand-picked type.
 
 So Q1 (does the contract round-trip to a standard node type?) is answered **by tooling, not assertion**:
@@ -132,8 +132,9 @@ defect. This is positive evidence for [`../guides/implementing-a-resource-type.m
 ## Limits (honest scope)
 
 The mapping began as **one** type by hand; `tosca_emit.py` has since round-tripped every shipped type spec
-on the type + topology layer. Still not done: a run through an orchestrator, and the composite, Process and
-Knowledge families. The clean rows are high-confidence (grammar is close). The "awkward/absent" rows are
+on the type + topology layer. Still not done: a run through an orchestrator, and
+composition records (the emitter reads type specs only). The Process and Knowledge specs now
+round-trip clean. The clean rows are high-confidence (grammar is close). The "awkward/absent" rows are
 the defensible core, but the *exact* extension shape (metadata vs `policy_type` vs a TOSCA profile
 namespace) is unsettled and is itself part of task #54. No claim survives for TOSCA **workflows**
 modelling the full convergence loop; that is untested here.

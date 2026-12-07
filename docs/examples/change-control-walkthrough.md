@@ -6,22 +6,25 @@ reaches an organization's estate and its downstream records. ADR-045 settled the
 (pins, debt, atomic recompilation) and ADR-046 the evidence (blue/green promotion); this
 walkthrough adds the temporal layer: change windows, ceremonies, freezes, and orchestration,
 varied across three estates that share one registry. Every section is backed by a corpus case
-(`use-cases/change-control/`), and those cases ride every normal analysis run. ADR-053 (change
-control is a `schedule` clause family on the existing policy object; a clause governs *when*, never
-*whether*) records the ruling; this document and its use cases were the corpus-first input to it.
+(`use-cases/change-control/`), and those cases ride every normal analysis run. ADR-053 records
+the ruling: change control is a `schedule` clause family on a policy configuration, and a clause
+governs *when*, never *whether*. A policy configuration is the record that holds one deployment's
+values for a policy (register row 184). This document and its use cases were the corpus-first
+input to that ruling.
 
 The running example: the maintainer adds a new optional element — say `memory.hugepages` — to
-the Machine Base Class. Upstream this is one atomic change: descendants regenerate, gates
+the Machine Base Class. (`memory.hugepages` is already in the class; the example imagines it
+being added, for illustration.) Upstream this is one atomic change: descendants regenerate, gates
 re-prove them, and the change record carries the classification (**additive**) and the
 computed blast radius. Then it meets three very different estates.
 
 ## The principle: policy decides the calendar, evidence decides the outcome
 
-An estate's change-management policy is a declared artifact (a Policy object, same machinery
-as every other policy), not a wiki page. It branches on the **change class** the upstream
-record already carries — additive or breaking — and declares, per class: the adoption mode
-(automatic, windowed, full ceremony), the gates (evidence, approval, verification), and the
-schedule (windows, freezes, expedite paths). Two rules hold everywhere:
+An estate's change management is two declared artifacts, not a wiki page: a policy, which holds
+the logic, and a policy configuration, which holds this estate's windows, freezes and expedite
+paths. The policy branches on the **change class** the upstream record already carries —
+additive or breaking — and declares, per class, the adoption mode (automatic, windowed, full
+ceremony) and the gates (evidence, approval, verification). Two rules hold everywhere:
 
 - **Scheduling gates control *when*; evidence gates control *whether*.** An expedite clause
   can compress the calendar; nothing can waive the blue/green evidence for a breaking change.
@@ -72,11 +75,12 @@ at staging halts production automatically, because the chain is declared topolog
 runbook someone remembers to follow. The full rollout reads end-to-end from three linked
 adoption trails.
 
-## The mechanisms this asks of the model (the candidate ADR surface)
+## The mechanisms this asks of the model (what ADR-053 ruled on)
 
 Each is an extension of something that already exists, not a new subsystem. The
 change-management policy is a Policy object branching on the upstream change record's
-classification. Window/freeze/expedite are dated policy clauses the orchestration evaluates.
+classification. Window, freeze and expedite are dated clauses in the policy configuration, which
+the orchestration evaluates.
 Adoption runs are Process-family jobs (change management is itself automation intent — the same
 class system it serves). Queued/windowed/frozen are typed debt states extending ADR-045's debt
 list. Soak/adoption evidence is typed records ADR-046's promotion evidence already shapes. The

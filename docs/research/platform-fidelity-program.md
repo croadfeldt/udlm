@@ -15,7 +15,11 @@ its own (`registry/classes/resource/power/ups/`). And
 dotted names in the table (`Storage.Pool`, `Facility.PowerFeed`, `Security.DirectoryService`,
 `Hardware.NetworkInterface`, and the rest) are now single names (`StoragePool`, `PowerFeed`,
 `DirectoryService`, `NetworkInterface`) filed under usage groups. The table keeps the names as they
-stood.
+stood. Two proposals below have since landed. `observed_run_state` is an output of the `Machine`
+Base, so every Machine Type has it (row 111: one run state for every Machine). The peer, pool,
+host, UPS and realizer edges now exist (`DirectoryService.replication_peer`, `Volume.ZFS.pool`,
+`Container` `contained_by` its host, `PowerFeed.supplied_by`, `AddressService.served_by`). The BMC
+is `contained_by` its host, not a dependency of it.
 
 ## The finding
 
@@ -36,8 +40,8 @@ things came out of it.
    feed. A directory server's replication peers. A job's playbook and kind. None of these is exotic.
    They are what the platforms report first.
 
-The reason is structural. **No platform in the stack has a Provider Class.** The registry has three
-provider-tier classes in total, two of them a worked example. The Machine, Container, Storage,
+The reason is structural. **No platform in the stack has a Provider Class.** The registry had three
+provider-tier classes in total when this was written (four now), two of them a worked example. The Machine, Container, Storage,
 Network and Security classes stop at the Type tier, so anything libvirt-specific, Podman-specific,
 ZFS-specific or FreeIPA-specific has nowhere to go but a free-form `properties` bag or the estate's
 own extra keys. And most of the missing facts are **observed, not declared**: a link is up, a

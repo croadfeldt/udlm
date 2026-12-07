@@ -93,8 +93,8 @@ the previous Realized state and the new topology.
 |----------------|-------------------|-------------|
 | CALM `composed-of` / LikeC4 nesting | `contained_by` (recorded on the component) | `constituent` |
 | CALM `deployed-in` | `contained_by` (recorded on the component) | `operational` |
-| CALM `interacts` / LikeC4 `->` | `depends_on` (+ `direction: inbound` record on the target) | `operational` |
-| CALM `connects` (interface-to-interface) | `depends_on` (+ `direction: inbound` record on the target) | `operational` |
+| CALM `interacts` / LikeC4 `->` | `depends_on`, declared on the dependent (the reverse is derived) | `operational` |
+| CALM `connects` (interface-to-interface) | `depends_on`, declared on the dependent (the reverse is derived) | `operational` |
 
 ### Interfaces → Provider capability extensions
 

@@ -12,6 +12,11 @@ missing and the adoption tests in
 Swordfish `RAIDType`); `Hardware.StorageDevice` already owns drives and has `device_class: partition` +
 `parent_device` (Redfish `Drive`).
 
+**Names.** This page uses class names that have since been retired (`registry/renames.yaml` lists
+each one). Read `Storage.Pool` as `StoragePool`, `Hardware.StorageDevice` as `StorageDevice`,
+`Storage.Dataset` as `Volume.ZFS` and `Storage.Volume` as `Volume`. The dataset's edge to its pool
+is now `pool`, `contained_by` a `StoragePool` (1..1), not `depends_on`.
+
 ## Short answer
 
 **No.** There is no cross-vendor standard for describing a host's storage layout in JSON. The landscape
@@ -204,8 +209,8 @@ same fields from lsblk/zpool JSON. One vocabulary, three duties, which was the r
 1. **Anchor point:** partition/filesystem fields on `Hardware.StorageDevice` + a relaxed `Storage.Dataset`
    edge (as recommended), or a first-class `Storage.Layout` type referenced from
    `Compute.BareMetalHost` (now `Machine.BareMetalHost`), the "named reference anchor" from the earlier
-   discussion? Row 112 has since answered the disk-set half: the disk list lives on `Machine`. DCM ADR-013
-   (components are host rollups, not records) pushes against layout-as-separate-record for *hardware*, but
+   discussion? Row 112 has since answered the disk-set half: the disk list lives on `Machine`. Register row 013
+   (a control plane, not a hardware inventory: components are host rollups, not records) pushes against layout-as-separate-record for *hardware*, but
    partitions are arguably storage, not hardware components.
 2. **`Storage.Dataset` edge relaxation** vs a new `Storage.Filesystem` type — the OpenZFS anchoring of
    Dataset is the thing at stake.
