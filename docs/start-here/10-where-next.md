@@ -16,8 +16,8 @@ is left is depth, and it depends on what you came to do.
 
 ## The three documents to keep open
 
-- **The decisions register**, [`docs/adr/README.md`](../adr/README.md). Every ruling is a dated
-  row, newest on top. When you wonder why something is the way it is, the answer is a row.
+- **The decisions register**, [`docs/adr/README.md`](../adr/README.md). Every ruling is a row,
+  newest on top; git holds its date. When you wonder why something is the way it is, the answer is a row.
 - **The road to 1.0**, [`registry/UDLM-1.0-LOCKDOWN.md`](../../registry/UDLM-1.0-LOCKDOWN.md).
   What 1.0 will promise, what is frozen, what waits for 1.x, and the exit criteria.
 - **What a version means**, [`registry/VERSIONING.md`](../../registry/VERSIONING.md). The spec and
@@ -25,9 +25,9 @@ is left is depth, and it depends on what you came to do.
 
 ## What this course left out
 
-Policies (what to do about a value), profiles (a named set of policies), rehydration (rebuilding an
-estate from its records), composition (many things requested as one) and federation (records
-across organizations). Each has its own spec document under `docs/spec/`, and
+Policies (what to do about a value), profiles (a named posture: the governed artifacts a
+deployment turns on or off), rehydration (rebuilding an estate from its records), composition
+(many things requested as one) and federation (records across organizations). Each is specified under `docs/spec/`, and
 [`docs/guides/working-with-udlm.md`](../guides/working-with-udlm.md) is the map.
 
 ## One ask

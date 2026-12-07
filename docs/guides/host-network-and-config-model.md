@@ -56,7 +56,8 @@ is the escalation path *if* permanent-vs-assigned or multi-MAC is ever needed.
 
 ### 2. IP → `IPAddress` as a **dependent record**
 `IPAddress` carries `address`, `ip_family` and `allocation`. Model each address as its own
-record with a `depends_on` (or `references … relation: attaches_to`) edge to its `NetworkInterface`.
+record with a `references` edge named `attaches_to` to its `NetworkInterface` (adopted from TOSCA
+AttachesTo).
 Field shape follows the RFC 8344/NMstate convergent form (`address` CIDR + `allocation` as the `origin`
 discriminator). **A static DHCP reservation is just `allocation: static`** bound to an interface — not a
 new type. This matches RFC 8344 `origin=static`, NetBox `status=reserved`, Redfish `AddressOrigin=Static`.
@@ -97,7 +98,7 @@ provider (e.g. Kea) realizing `AddressService` renders its reservations from tha
 1. `host-a` — a `Machine.BareMetalHost` record (workstation role).
 2. `host-a-eth0` — a `NetworkInterface`, `contained_by: host-a`, `mac_address: <new MAC>`.
 3. `host-a-ip` — a `IPAddress`, `allocation: static`, `address: 192.0.2.91/24`,
-   `depends_on: host-a-eth0`. **This record is the reservation.**
+   `attaches_to: host-a-eth0`. **This record is the reservation.**
 4. (optional now) `host-a-eth0-profile` — a `ConnectionProfile` (NMstate body) `configures: host-a-eth0`.
 5. The DHCP provider renders `{mac: <new>, ip: 192.0.2.91, hostname: host-a}` from #2–#3; the old MAC
    disappears when the record changes. Same edit reassigns the IP on any future motherboard swap.

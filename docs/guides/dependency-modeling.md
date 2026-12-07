@@ -8,19 +8,21 @@ implementation here; see its dependency-resolution architecture.
 
 ## The primitive: typed dependency edges
 
-Every resource carries `dependencies[]`; each entry is a directed edge to another resource with an
-`edge_type`, an optional named `relation`, and an optional `strength` (hard/soft). The four edge types
+Every resource carries `dependencies[]`. Each entry is a directed edge to another resource, with an
+`edge_type` and an optional named `relation`. A `depends_on` edge may also carry a `strength`: `hard`
+(needs it to function, so it waits) or `soft` (would like it, never waits). The four edge types
 are aligned to OASIS TOSCA root relationship types:
 
 | edge_type | TOSCA | meaning |
 |---|---|---|
-| `contained_by` | (containment) | physical/logical containment — a component within its parent |
+| `contained_by` | HostedOn | containment: a thing inside its parent, a VM on its host |
 | `depends_on` | DependsOn | a runtime/functional dependency |
-| `references` | HostedOn / general | placement or a general reference |
-| `binds_to` | BindsTo | a binding to a specific provider (e.g. a database) |
+| `references` | (none) | a pointer; it never orders |
+| `binds_to` | BindsTo | a runtime binding to a value another resource provides (a consumed output) |
 
 A type may **declare** the named relations it allows (`relationships[]`: name → edge_type + target
-type), and the validator enforces that a used relation is declared and edge_type-consistent (REL-001/003). A
+type). An estate validator can enforce that a used relation is declared and matches its edge type
+(REL-001, REL-003); no gate in this repository checks a record's `relation` against its class. A
 relation name is optional — an unnamed edge is valid — so a type need not enumerate every use.
 
 Direction convention: `source → target` means "source depends on target". That single convention is
@@ -40,8 +42,9 @@ difference is *how many* edges an implementor authors and *where* they sit.
 2. **Component chain** — where a dependency routes through a *managed* component, model it on the
    component, not the whole resource. Canonically **network fabric**: a `NetworkInterface`
    `contained_by` a host `connects_to` a switch port, and a consumer follows `host → NIC → port`
-   transitively. This applies only to components the control plane actually manages or configures (DCM
-   ADR-013 — DCM is not a hardware system-of-record). Inert inventory like a PSU is *not* modeled, so
+   transitively. This applies only to components the control plane actually manages or configures
+   (register row 013: a control plane is the system of record only for lifecycles it owns, not a
+   hardware inventory). Inert inventory like a PSU is *not* modeled, so
    **power** is a direct host dependency instead — see pattern 1, the multi-edge redundancy case.
 3. **Bundling (via a node)** — to share a set of dependencies across resources, declare them on a
    node and have each resource `depends_on` that node. The dependents inherit the set as **secondary

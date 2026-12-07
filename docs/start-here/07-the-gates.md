@@ -12,7 +12,7 @@ rule and the file.
 python3 scripts/ci-steps.py | cut -f1
 ```
 
-   About eighty lines. Each is one step of `.github/workflows/validate.yml`; the list is read from
+   About ninety-five lines. Each is one step of `.github/workflows/validate.yml`; the list is read from
    that file, never retyped, so it cannot drift.
 2. Run a few. The validator you used in step 2 is one gate. Pick two more by name:
 

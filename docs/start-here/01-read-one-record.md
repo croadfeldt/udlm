@@ -36,7 +36,7 @@ key beside it. Nothing to type yet.
 | `provenance` | which actor or policy set each field, and when |
 | `requested_ref`, `requested_ref_head` | the request this fulfils, and a hash so the link can be checked |
 | `supersedes` | the record this one replaces: records are never edited |
-| `integrity` | a seal over the record (a Merkle tree hash, RFC 9162), so tampering shows |
+| `integrity` | a seal over the record: a SHA-256 over its canonical form and the head of the record it replaced, so tampering shows |
 
 ## Done when
 
