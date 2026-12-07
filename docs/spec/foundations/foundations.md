@@ -79,8 +79,8 @@ flowchart TD
     DS["Discovered State"]
     IS -.-> IR["intent_records (append-only)"]
     RS -.-> RR["requested_records (append-only)"]
-    RLS -.-> RE["realized_entities (versioned snapshots)"]
-    DS -.-> DR["discovered_records (ephemeral)"]
+    RLS -.-> RE["realized_records (written once; superseded, never edited)"]
+    DS -.-> DR["discovered_records (snapshot stream and durable inventory)"]
     CI -->|raw consumer declaration| IS
     IS -->|layer assembly + policy evaluation| RS
     RS -->|provider execution| RLS
@@ -123,10 +123,10 @@ does internally.
 The single interface every Provider implements — the base contract, and the capability declaration that
 distinguishes one Provider type from another — is defined in [provider-contract.md](../contracts/provider-contract.md).
 
-**The Provider taxonomy** is the enumerated Provider types (Service Provider, Information Provider, data
-store, External Policy Evaluator, credential management service, Auth Provider, notification service, event
-routing service, Resource Type Registry, Peer implementation, ITSM integration, …) and their capability
-declarations. They are defined canonically in the **[Provider Contract](../contracts/provider-contract.md)**. This
+**The Provider taxonomy** is a set of capability declarations, not a fixed list of provider types
+(ADR-PROV-002: a provider declares capabilities, and its categories follow from them). A provider that
+realizes resources, one that supplies information and one that authenticates differ only in what they
+declare. The capabilities are defined canonically in the **[Provider Contract](../contracts/provider-contract.md)**. This
 document defines the Provider *abstraction* and its universal properties; the member list lives in one place
 there, not restated here.
 
@@ -144,7 +144,8 @@ separate "federation abstraction" — federation is the Provider abstraction app
 
 **Definition:** A Policy is a rule artifact that fires when Data matches declared conditions, produces a
 typed output (decision, mutation, action, or directive), and is enforced according to a declared level.
-Policies govern every transition, transformation, and constraint over Data.
+Policies govern every transition, transformation, and constraint over Data. A policy holds the logic. A
+policy configuration holds one deployment's values for it (policy-contract §9).
 
 **The universal properties of all Policies:**
 
@@ -152,11 +153,11 @@ Policies govern every transition, transformation, and constraint over Data.
 
 - **Typed output schema** — every Policy produces one of eight output types ([policy-contract.md](../contracts/policy-contract.md) §10–§17); the output type determines how the result is applied
 
-- **Enforcement level** — hard (cannot be overridden) or soft (can be tightened by more-specific policies)
+- **Enforcement level** — set by the policy configuration: `hard` (cannot be relaxed) or `soft` (a default a more specific rule can tighten). The same logic can be hard in one deployment and soft in another
 
-- **Domain precedence** — policies at more-specific domains win within their concern type; system > platform > tenant > resource_type > entity
+- **Domain precedence** — also set by the policy configuration. Within a concern type the more specific domain wins for a value: `entity` over `resource_type` over `tenant` over `platform` over `system`. A higher domain can lock a value (policy-contract §4)
 
-- **Lifecycle** — every Policy follows the standard artifact lifecycle (developing → proposed → active → deprecated → retired)
+- **Lifecycle** — a policy and a policy configuration are each `proposed`, `active`, `deprecated` or `retired` (policy-contract §6). An unpublished draft is not a record
 
 - **Shadow mode** — proposed Policies execute against real traffic without applying results; safe validation before activation
 
@@ -231,8 +232,8 @@ abstractions:
 typed extensions of the Data abstraction. Register them in the Resource Type Registry or grouping registry.
 
 **Extending Providers:** New provider types (a Billing Provider, a CMDB Provider, an AI/ML Provider) —
-implement the unified Provider base contract with a new capability declaration extension. Register in the
-Provider Type Registry.
+implement the unified Provider base contract with a new capability declaration extension. Register the
+capability in the Capability & Category Registry (provider-contract §9).
 
 **Extending Policies:** New policy types, new governance matrix rules, new orchestration flows — implement
 the unified Policy base contract with a new output schema. Register in the Policy Store via GitOps.
@@ -264,21 +265,11 @@ type by defining an output schema; a new data type by defining a schema. No core
 
 ---
 
-*Part of the UDLM specification. For questions or contributions see [GitHub](https://github.com/dcm-project).*
-
----
-
 ## Design Priority Order
 
-The priority order that governs every design decision is **security → ease of use → extensibility → fit-for-purpose** (higher wins on conflict; all apply where none conflicts). It is defined once, with its decision procedure, profile scaling table, and `DPO-001–007` policies, in [Design Priorities](../principles/design-priorities.md). It is not restated here.
+The priority order that governs every design decision is **security → ease of use → extensibility → fit-for-purpose** (higher wins on conflict; all apply where none conflicts). It is defined once, with its decision procedure, profile scaling table, and `DPO-001` to `DPO-007` rules, in [Design Priorities](../principles/design-priorities.md). It is not restated here.
 
 ---
-
-**The implication for profiles:** The `homelab` profile is "security with minimal operational overhead" — not
-"minimal security." The security architecture is present and correct in every profile. What varies is how
-much automation, how strict the thresholds, and how much manual intervention is acceptable. This is the
-principle that makes the platform trustworthy in a homelab and in a sovereign government deployment using
-the same model.
 
 **Profile scope (current vs. future).** In this version a profile is **deployment-scoped** — one active
 profile applies **platform-wide** (a homelab or a single sovereign deployment selects one). The model is
@@ -290,3 +281,7 @@ tolerance per ADR-005, provenance policy group, credential assurance floor, vers
 for group-scoped override once the scoping mechanism lands. See [ADR-007 — Profile model](../../adr/ADR-007-profile-model.md)
 for the full model: profiles are composed **sets** (policies + operational config + required mechanics), not
 levels; they set floors; and modifying a built-in forks a new custom profile.
+
+---
+
+*Part of the UDLM specification. For questions or contributions see [GitHub](https://github.com/dcm-project).*

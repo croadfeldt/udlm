@@ -180,11 +180,14 @@ This constraint is what makes the following capabilities trustworthy:
 ## 5a. Record identity and accountability
 
 Every governed record says what it is (`uuid`, `handle`), which version it is (`version`), whether it
-is in force (`status`: `active`, `deprecated` or `retired`), and who may author it (`contributor`). Who
+is in force (`status`: `active`, `deprecated` or `retired`, plus `proposed` on a policy and a policy
+configuration), and who may author it (`contributor`). Who
 did what is the audit record of each submission; what changed is version control; who set each value
 of an entity is field-level `provenance`. There is no `artifact_metadata` block.
 
-Drafting and review are stages of a change before it becomes a record, not record states. An
+Drafting and review are stages of a change before it becomes a record, not record states. The
+exception is a policy or a policy configuration, which is stored as `proposed` and runs in shadow
+mode (policy-contract §6). An
 accountable owner and their contact have no schema field yet; reaching them is a control-plane
 obligation (#632).
 

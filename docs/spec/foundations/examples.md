@@ -114,7 +114,7 @@ policies/
 
 A developer on the AppTeam Tenant requests a standard Linux VM. This example traces the complete lifecycle through all four states.
 
-> The YAML below is a narrative sketch. The normative record shapes are `registry/state-record.schema.json` (one record per state, [four-states.md](four-states.md) §2.7); the same VM as validated records is `registry/examples/example-vm-app01-{intent,requested,realized,discovered}-record.yaml`.
+> The YAML below is a narrative sketch. The normative record shapes are `registry/state-record.schema.json` (one record per state, [four-states.md](four-states.md) §2.7). A different VM, in the validated record shape, is `registry/examples/example-vm-app01-{intent,requested,realized,discovered}-record.yaml`.
 
 ### 3.1 Consumer Submits Intent (Intent State)
 
@@ -166,13 +166,13 @@ After intent is accepted, the Request Payload Processor performs assembly:
 
 ```yaml
 # illustrative: shape of the record, not schema-checked
-# Layer chain assembled (in precedence order, highest to lowest):
+# Layer chain assembled (in precedence order, lowest to highest):
 # 1. system/core/datacenter-layer.yaml        (system domain)
 # 2. system/core/environment-layer.yaml        (system domain)
 # 3. system/compliance/eu-west-layer.yaml      (system domain)
 # 4. org/appteam-defaults-layer.yaml           (tenant domain)
-# 5. providers/openstack/vm-defaults-layer.yaml (provider domain — pre-selected by policy)
-# 6. Consumer intent                            (request domain)
+# 5. providers/openstack/vm-defaults-layer.yaml (service layer, contributed by the provider — pre-selected by a policy)
+# 6. Consumer intent                            (request layer)
 
 # Resulting merged fields before policy evaluation:
 cpu_count:
@@ -485,7 +485,7 @@ escalation:
     - ACCEPT: "Accept the change; add to next review cycle"
 ```
 
-The consumer reviews and chooses UPDATE_DEFINITION — the memory was legitimately increased by the infrastructure team for a critical workload. They submit an UPDATE_DEFINITION resolution, which creates a new Requested State reflecting 16Gi memory and updates the Realized State record. Future drift detection will compare against 16Gi.
+The consumer reviews and chooses UPDATE_DEFINITION — the memory was legitimately increased by the infrastructure team for a critical workload. They submit an UPDATE_DEFINITION resolution, which creates a new Requested record for 16Gi. The provider then writes a new Realized record that supersedes the old one. Future drift detection will compare against 16Gi.
 
 ---
 

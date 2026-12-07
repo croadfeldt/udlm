@@ -6,13 +6,13 @@
 > assembly diagram, the scale illustration, the layer-gap analysis (Q21–Q24),
 > and the resolved open-questions log that were extracted from the layering
 > specification to keep the normative core implementable on its own. Nothing
-> here adds a requirement; the binding rules (merge precedence, artifact
-> metadata, and the `LAY-00x` system policies) live in the
+> here adds a requirement; the binding rules (merge precedence, record identity
+> and status, and the `LAY` rules) live in the
 > [normative core](layering-and-versioning.md).
 
 ---
 
-## 4d. Complete Layer Definition Structure
+## 4d. Shipped example layers
 
 The complete layer structure, field by field and with an example that validates against
 `registry/layer.schema.json`, is in the normative document (§4.3). Shipped example layers, each
@@ -98,14 +98,14 @@ flowchart TD
     OSV --> R7["RHEL 7"]
     OSV --> R8["RHEL 8"]
     OSV --> R9["RHEL 9"]
-    OSV --> RE["Realized Entity — one per VM (40,000 total)<br/>Each realized entity carries FK references to its<br/>full layer chain (Base UUID + Layer UUIDs)<br/>and is stored in the CMDB"]
+    OSV --> RE["Realized Entity — one per VM (40,000 total)<br/>Each realized entity carries FK references to its<br/>full layer chain (Base UUID + Layer UUIDs)<br/>in its realized record"]
 ```
 
 **Result:** 3 × 3 × 4 = **36 layer definitions** govern **40,000 VM configurations**. Each VM's realized entity is a lightweight reference to its layer chain — not a copy of all the configuration data.
 
 This also means:
 
-- Updating the CIS Benchmark base layer creates one new layer version that cascades to all 40,000 VMs at their next implementation
+- Updating the CIS Benchmark base layer creates one new layer version. Each child layer picks it up when it is republished against that version (core §9), and each VM at its next realization
 
 - Drift detection compares each VM's discovered state against its realized entity's layer chain
 
@@ -224,8 +224,8 @@ request:
 
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
-| 1 | How are conflicting Service Layers at the same precedence level resolved? | Assembly determinism | ✅ Resolved — priority schema + conflict detection at ingestion |
-| 2 | Should Core Layers be ordered within their precedence level? | Merge determinism | ✅ Resolved — priority schema provides deterministic ordering |
+| 1 | How are conflicting Service Layers at the same precedence level resolved? | Assembly determinism | ✅ Resolved — `precedence_class` and `precedence_order` (core §4.5) + conflict detection at ingestion (core §4c) |
+| 2 | Should Core Layers be ordered within their precedence level? | Merge determinism | ✅ Resolved — `precedence_order` orders layers within a class (core §4.5) |
 | 3 | Can a consumer explicitly exclude a layer from their request? | Consumer control vs. standardization | ✅ Resolved — layer_exclusions with mandatory reason; compliance-class Validation Policy can lock layers as non-excludable (LAY-001) |
 | 4 | How are Service Layers registered and versioned relative to Service Provider registration? | Provider contract | ✅ Resolved — independently versioned; provider declares semver compatibility; cache invalidation on version change (LAY-002) |
 | 5 | Should assembly support conditional layer inclusion? | Assembly flexibility | ✅ Resolved — no `activation_condition`; a layer applies where `covers` and `applies_on` say it does (§13.3, LAY-003) |
@@ -234,7 +234,7 @@ request:
 | 8 | When `override_preference: immutable` is set — can a higher-priority policy still override it? | Override control precedence | ✅ Resolved — immutable prevents lower-authority overrides only; higher-domain layers always win; compliance-class Validation Policy can additionally lock (LAY-005) |
 | 9 | Should the `constraint_schema` on a constrained field be visible to consumers in the Service Catalog UI? | Consumer experience | ✅ Resolved — full/summary/hidden disclosure levels; profile-governed defaults; API endpoint returns schema at declared visibility (LAY-006) |
 | 10 | Should the background validation job for detecting post-ingestion conflicts run on a schedule or be event-triggered? | Operational | ✅ Resolved — event-triggered primary (on layer ingestion/update) + weekly scheduled sweep safety net; async non-blocking; both produce same conflict record format |
-| 11 | What is the minimum validation review period for a proposed policy before it can be activated? | Policy governance | ✅ Resolved — Validation Policy (compliance-class)=14d, Validation Policy (operational-class)=7d, Transformation=3d × profile multiplier (homelab=0×, dev=0.5×, standard=1×, prod=1.5×, fsi/sovereign=2×); the control plane enforces; emergency bypass requires dual-approval audit |
+| 11 | What is the minimum validation review period for a proposed policy before it can be activated? | Policy governance | ✅ Resolved — Validation Policy (compliance-class)=14d, Validation Policy (structural-class)=7d, Transformation=3d × profile multiplier (homelab=0×, dev=0.5×, standard=1×, prod=1.5×, fsi/sovereign=2×); the control plane enforces; emergency bypass requires dual-approval audit |
 
 ---
 

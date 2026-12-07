@@ -87,8 +87,8 @@ Families name the domain a set of definitions was organized under; usage is open
 | Family | Domain (organizing context) | Example implementation (non-normative) | Entity-type definitions | Lifecycle archetype |
 |--------|------------------------------|-------------|-------------------------|---------------------|
 | **Resource** | Maintained-state resources (provisioned, reconciled) | The control plane | shape (derived, `has_constituents`): Atomic \| Composite (+ ownership sub-types) — [Entity Types](entity-types.md) | Provisioning: REQUESTED → PENDING → PROVISIONING → REALIZED → OPERATIONAL … |
-| **Process** | Bounded executions (automation runs) | The control plane | shape (derived, `has_constituents`): Atomic \| Composite — [Entity Types](entity-types.md) §2.3 | Provisioning (terminal): REQUESTED → INITIATED → EXECUTING → COMPLETED / FAILED / CANCELLED |
-| **Knowledge** | Architecture / capability knowledge (curated) | DAV | members defined in [Knowledge Family](knowledge-family.md) §4 (the one home for that list) | Curation: PROPOSED → UNDER_REVIEW → CANONICAL (+ OBSERVED, DEPRECATED) |
+| **Process** | Bounded executions (automation runs) | The control plane | shape (derived, `has_constituents`): Atomic \| Composite — [Entity Types](entity-types.md) §2.3 | Provisioning (terminal). Run states (`execution_state`): REQUESTED → INITIATED → EXECUTING → COMPLETED / FAILED / CANCELLED |
+| **Knowledge** | Architecture / capability knowledge (curated) | DAV | members defined in [Knowledge Family](knowledge-family.md) §4 (the one home for that list) | Curation: proposed → under_review → canonical (+ observed, deprecated) |
 | **Access** | Identity and authorization — who/what a request acts as, and what it may do | The control plane | `Identity` (with `Identity.Person`, `Identity.ServiceAccount`, `IdentityGroup`) — [Auth Providers & Identity Contract](../governance/auth-providers.md); `Escrow` (`IdentityEscrow`) — identity state surviving host re-realization, [Identity Escrow](identity-escrow.md); `Grouping` (`Grouping.Tenant`, `Grouping.Authorization`) — [Universal Group Model](universal-groups.md) | Contract: identity is resolved/verified by the control plane, never held as a maintained state; groupings are declared records |
 
 The **Resource** family is the founding set (UDLM's original definitions, retroactively
@@ -131,8 +131,8 @@ domains.
 Mechanics:
 - The same term string may have **multiple definitions, one per family**, each tagged with
   its family. Disambiguation is "**term + family**", not "term" alone.
-- A definition normally carries **one** family tag (the home of its meaning). The tag set
-  permits more where a definition is genuinely shared verbatim across families.
+- A definition carries exactly **one** family tag, the home of its meaning (`family` on the class,
+  one value).
 - Consistent with **grouping ≠ boundary**: the family tag is a *namespace for meaning* — a
   disambiguator. It does **not** restrict who may use the definition. Instance scope is a
   separate axis.
