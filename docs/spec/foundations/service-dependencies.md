@@ -193,6 +193,12 @@ Strength answers one question: does the dependent need the target to function, o
 Strength decides nothing else. Order comes from the edge type, and what a walk brings in comes from
 the walk (§6.4).
 
+**"Attempted" is defined.** When the dependent is dispatched, the control plane tries to start each
+`soft` target. The outcome — success or failure — is recorded against the edge, and the walk and the
+dependent's processing continue either way. A rebuild never includes a `soft` target: if the request
+needs it, the relationship was mis-characterized and must be declared `hard`. The model does not
+repair a mis-characterization at runtime (§12, open question 6).
+
 **Conditional dependencies are a construction predicate, not a third strength.** A catalog item
 declares them in `conditional_dependencies[]` with a `condition` block (§9); the Policy Engine
 evaluates the condition against the request payload at graph construction. A satisfied condition
@@ -376,7 +382,7 @@ The dependency graph determines resolution order. Resources with no unsatisfied 
 
 - A resource node can only be dispatched when all its `hard` dependencies are in SATISFIED state
 
-- `soft` dependencies do not block dispatch — they are attempted but failure does not block
+- `soft` dependencies do not block dispatch — they are attempted (§4) but failure does not block
 
 - `conditional` dependencies are evaluated by the Policy Engine before the graph is constructed — if conditions are not met, the conditional dependency node is not added to the graph
 
@@ -607,6 +613,7 @@ composite_service_registration:
 | 3 | How are cross-tenant dependencies handled? | Multi-tenancy | ✅ Resolved — governed by GRP-INV-002 + REL-011/012 and ERL-D01/D02/D03; see Entity Relationships doc |
 | 4 | Should there be a maximum dependency graph depth? | Operational complexity | ✅ Resolved — **no**, not in UDLM. A depth ceiling is a governance choice and belongs to policy (§11c); the model makes depth computable and refuses only cycles, which are unorderable rather than merely deep. |
 | 5 | How does the dependency graph interact with the composite service definition model? | Provider model | ✅ Resolved — composition_visibility (opaque/transparent/selective); transparent/selective registers sub-resources as control-plane entities (DEP-016) |
+| 6 | Can the model help detect a mis-characterized relationship — a `soft` whose absence always fails its dependent, or a `hard` that never mattered? Should an attempt carry a sync/async qualifier, and should further relationship types contextualize strength? | Expressiveness | 🔴 Open — the operator fixes the declaration; the model never repairs it at runtime. Candidates: derive drift between declared strength and observed behavior (ADR-048 style); qualify how an attempt executes — never a third strength. |
 
 ---
 
