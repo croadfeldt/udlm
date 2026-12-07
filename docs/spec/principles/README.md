@@ -1,6 +1,6 @@
 # UDLM Design Principles
 
-This directory holds UDLM's normative principles. They are split into seven files by **kind of statement**, not by topic — each file answers a different question and owns a distinct ID namespace, so a rule lives in exactly one place. Read this index first to know which file a given principle or policy ID belongs to.
+This directory holds UDLM's normative principles. They are split into seven files by **kind of statement**, not by topic — each file answers a different question and owns a distinct ID namespace, so a rule lives in exactly one place. Read this index first to know which file a given principle or rule ID belongs to.
 
 | File | Answers | ID namespace | Read it when you need… |
 |------|---------|--------------|------------------------|

@@ -1,13 +1,13 @@
 # UDLM — Consumer Request Dependency Graph
 
-**Related Documents:** [Service Dependencies](../foundations/service-dependencies.md) | [Scheduled Requests](scheduled-requests.md) | [Composite Service Model](../foundations/template-composition-model.md) | [Operational Models](operational-models.md)
+**Related Documents:** [Service Dependencies](../foundations/service-dependencies.md) | [Scheduled Requests](scheduled-requests.md) | [Template Composition Model](../foundations/template-composition-model.md) | [Operational Models](operational-models.md)
 
-> **Events:** Dependency resolution events (`request.dependencies_resolved`, `dependency.state_changed`) are defined in the [Event Catalog](../contracts/event-catalog.md).
+> **Events:** `request.pending_dependency`, `request.failed` and `request.cancelled` are defined in the [Event Catalog](../contracts/event-catalog.md).
 
 >
 > **Distinction from existing dependency models:**
 > - Service Dependencies: *type-level* dependencies — the substrate knows that a VM *type* requires an IP type. Resolved automatically during layer assembly.
-> - Composite Service Model: *composite service* dependencies — a composite service definition declares its own constituents and the implementation sequences them. Consumer does not manage this.
+> - Template Composition Model: *template* dependencies — a Template declares its own constituents and the implementation sequences them. Consumer does not manage this.
 > - **This document**: *consumer-declared cross-request ordering* — a consumer submitting multiple independent requests says "Request B may not dispatch until Request A is realized." These are requests for different resource types that have no type-level dependency; the consumer is expressing an ordering constraint for their specific deployment.
 
 ---
@@ -158,10 +158,10 @@ When a standard composite service exists as a composite service definition, cons
 
 ---
 
-## 7. UDLM System Policies
+## 7. Rules
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `RDG-001` | Circular dependencies within a request group MUST be rejected at submission time (422 Unprocessable Entity). The implementation MUST validate the dependency graph is a DAG before acknowledging the group. |
 | `RDG-002` | A profile sets the maximum request-group size; UDLM sets none (#490). A group over the limit uses a composite service definition or is split. |
 | `RDG-003` | Field injection (`inject_fields`) is subject to all active Transformation policies. Injected values are NOT exempt from policy evaluation. |

@@ -29,12 +29,12 @@ UDLM tracks every resource through four lifecycle domains. The domains themselve
 
 ### 2.2 Substrate Invariants for the Four Domains
 
-These are the invariants the substrate places on the domains, **stated once here** and enforced by the `DSC-*` policies in §4. They hold regardless of storage technology:
+These are the invariants the substrate places on the domains, **stated once here** and enforced by the `DSC-*` rules in §4. They hold regardless of storage technology:
 
 - **Distinct domain identity:** Intent, Requested, Realized, and Discovered are addressable separately. Implementations MAY co-locate them in one store; physical separation is not required.
 - **Append-only for Intent, Requested, and Audit:** once written, records in these domains are never updated or deleted. Supersession is a new record that supersedes the prior one.
 - **Versioned snapshots for Realized:** each state change produces a new snapshot; the current one is identifiable.
-- **Ephemeral snapshots for Discovered:** each discovery run produces a fresh snapshot; retention is a declared implementation policy.
+- **Ephemeral snapshots for Discovered:** each discovery run produces a fresh snapshot; retention is a declared implementation policy. The durable per-UUID inventory record is exempt: it persists until claim or retirement (four-states §2.4).
 - **Tamper-evidence on Audit:** audit records carry tamper-evidence per the RFC 9162 Merkle model ([D2]/AUD-006) so any modification is detectable.
 - **Tenant isolation:** cross-tenant data access is enforced at the storage interface.
 
@@ -50,12 +50,12 @@ These are the invariants the substrate places on the domains, **stated once here
 
 ---
 
-## 4. System Policies (the enforceable form of §1–§3)
+## 4. Rules (the enforceable form of §1–§3)
 
-The `DSC-*` policies below are the **normative, enforceable encoding** of the principle (§1) and invariants (§2.2). They read as a restatement by design — a reviewer or a conformance test cites the policy ID, not the prose. The prose explains; the policy IDs gate.
+The `DSC-*` rules below are the **normative, enforceable encoding** of the principle (§1) and invariants (§2.2). They read as a restatement by design — a reviewer or a conformance test cites the rule ID, not the prose. The prose explains; the rule IDs gate.
 
-| Policy | Rule |
-|--------|------|
+| Rule | Statement |
+|------|-----------|
 | `DSC-001` | A UDLM-conformant implementation MUST provide persistent, queryable storage for the four data domains (Intent, Requested, Realized, Discovered) and the Audit chain. Storage technology is an implementation decision; the §2.2 contracts are substrate-required. |
 | `DSC-002` | The substrate prescribes data contracts, not infrastructure products. Implementations MUST NOT introduce abstraction layers between UDLM data contracts and the chosen storage technology that obscure or weaken those contracts. |
 | `DSC-003` | Intent, Requested, and Audit records MUST be append-only — never modified or deleted after write; supersession is a new record. |

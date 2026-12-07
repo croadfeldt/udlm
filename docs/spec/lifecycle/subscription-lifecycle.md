@@ -8,7 +8,7 @@
 
 A **Subscription** is a first-class Data artifact representing an ongoing, managed relationship between a Tenant and a set of capabilities delivered by one or more Providers. Unlike a one-time request that produces a resource and completes, a subscription persists — it has terms, renewal cycles, tier levels, and ongoing obligations that both the platform and the Provider must honor.
 
-A subscription manages the lifecycle of the **binding** — what the consumer is entitled to receive, under what terms, for how long. The **resources** that the subscription produces and maintains are standard entities (resource, process, composite) with their own lifecycles. The subscription governs them; it is not them.
+A subscription manages the lifecycle of the **binding** — what the consumer is entitled to receive, under what terms, for how long. The **resources** that the subscription produces and maintains are standard entities (resources and processes) with their own lifecycles. The subscription governs them; it is not them.
 
 **Examples of subscriptions:**
 - A managed database service — ongoing provisioning, patching, backup, scaling within subscription tier
@@ -108,7 +108,7 @@ Subscription (binding — terms, entitlements, renewal)
     └── manages → Entity D (process — monthly patching job)
 ```
 
-The `manages` relationship uses the standard Entity Relationship model (`docs/spec/foundations/entity-relationships.md`), authored as `edge_type: depends_on` refined by the declared relation `subscription_binding` (ADR-026: `edge_type` is the closed vocabulary; nature is derived, not stored):
+The `manages` relationship uses the standard Entity Relationship model (`docs/spec/foundations/entity-relationships.md`), authored as `edge_type: depends_on` refined by the declared relation `subscription_binding` (register row 026 names the field `edge_type`; under the ADR-027 addendum, nature is derived, never stored):
 
 ```yaml
 relationship:
@@ -386,11 +386,11 @@ specified in control-plane architecture docs.
 
 ---
 
-## 12. Open Questions
+## 12. Resolved Questions
 
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
-| 1 | Should subscription-to-subscription dependencies be supported (e.g., a monitoring subscription that depends on a compute subscription)? | Dependency model complexity | ✅ Resolved — use standard Entity Relationship model with `subscription_binding` nature; subscriptions can reference other subscriptions via relationship |
+| 1 | Should subscription-to-subscription dependencies be supported (e.g., a monitoring subscription that depends on a compute subscription)? | Dependency model complexity | ✅ Resolved — use standard Entity Relationship model with the `subscription_binding` relation; subscriptions can reference other subscriptions via relationship |
 | 2 | How does subscription interact with the composite service definition model — can a composite service definition compose subscriptions from multiple child providers? | Compound subscription complexity | ✅ Resolved — yes, a composite service definition subscription creates child subscriptions on constituent providers; parent subscription lifecycle governs children per standard composite service definition composition model ([template-composition-model.md](../foundations/template-composition-model.md)) |
 | 3 | Should subscription cost be pre-computed or dynamic? | Cost attribution accuracy | ✅ Resolved — both; pre-computed estimate at request time (displayed in catalog), actual cost tracked via ongoing cost attribution (Transformation Policy injects cost records on each billing period) |
 
