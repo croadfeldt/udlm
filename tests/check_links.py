@@ -115,7 +115,7 @@ def main() -> int:
         print(f"DEAD-SPAN {f}: `{p}` names no file — a path in prose is a pointer, and a pointer "
               f"that resolves to nothing is worse than no pointer")
     for m in st:
-        print(f"FAIL [{m}")
+        print(f"FAIL {m}")
     print(f"{len(files)} files scanned, {len(broken)} broken link(s), "
           f"{len(dead_new)} new dead code-span path(s) ({dead_known} baselined)")
     return 1 if (broken or dead_new or st) else 0

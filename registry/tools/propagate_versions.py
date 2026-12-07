@@ -9,9 +9,12 @@ one version of every ancestor, which the compiled spec records in `compilation_p
 
 Usage:
   propagate_versions.py [base-ref]           write the bumps into the class files, and move the examples
-                                             that pinned the old version (base-ref defaults to origin/main)
+                                             that pinned the old version (base-ref defaults to
+                                             $UDLM_BASE_REF, then origin/main)
   propagate_versions.py --check [base-ref]   fail if any descendant is behind; write nothing
-  propagate_versions.py --self-test          prove the level arithmetic
+  propagate_versions.py --self-test          prove the level arithmetic and the plan
+
+Exit 0 = nothing behind; 1 = a descendant is behind (--check); 2 = the base ref does not resolve.
 
 A class that is new against the base ref has no earlier version to advance from and is left alone.
 Classes are matched to the base ref by uuid, so a moved file is still the same class.

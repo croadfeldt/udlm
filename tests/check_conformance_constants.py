@@ -112,7 +112,7 @@ def main():
 
     print(f"conformance constants: {rows} rule row(s) checked; {len(hits)} coined quantit(y/ies)")
     for m in selftest:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for lineno, rule, q, body in hits:
         print(f"  ✗ CNF-001 {rule} (CONFORMANCE.md:{lineno}) certifies {q!r}, a value UDLM does not "
               f"set — NDF-001 ships no defaults and T5 adopts by reference")

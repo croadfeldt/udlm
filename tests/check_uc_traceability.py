@@ -6,7 +6,7 @@ Three registers describe the same use cases and had drifted completely apart:
 
   registry/UDLM-0.1-SCOPE.md   the 21 RELEASE-scope use cases (the committed 0.1 surface)
   docs/flows/uc-NN-*.md        one rendered flow per release UC, each ending `UC source: <handle>`
-  use-cases/**/*.yaml          the CORPUS — 149 authored scenarios, the authoritative records
+  use-cases/**/*.yaml          the CORPUS — the authored scenarios, the authoritative records
 
 The corpus is the broader register and CONTAINS the 21; the release register selects from it. But
 nothing checked that, and by 2026-08 **all 23 flow citations and all 21 register handles dangled** —
@@ -16,10 +16,8 @@ wanting the authoritative scenario (success criteria, actors, refusal cases) has
   UCT-001  every `UC source: <handle>` in docs/flows/ resolves to a corpus `handle`.
   UCT-002  every handle in the release register's table resolves to a corpus `handle`.
 
-Both rules carry a BASELINE (tests/uc_traceability_baseline.txt) because the debt is real and being
-burned down deliberately — see docs/uc-scope-corpus-reconciliation.md for the row-by-row mapping.
-The baseline only SHRINKS: a citation that starts resolving is removed from it, and the gate refuses
-to re-add one. New flows and new register rows get no grace.
+The BASELINE (tests/uc_traceability_baseline.txt) is empty and only shrinks. New flows and new
+register rows get no grace.
 
 Exit 0 = every non-baselined citation resolves; 1 = at least one does not.
 """

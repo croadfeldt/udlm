@@ -2,7 +2,7 @@
 """Liskov gate for scoped-Class artifacts (ADR-038): a child Class extends its parent by ADD or
 REFINE, never CONTRADICT — a Provider Class *is-a* Type Class *is-a* Base Class.
 
-Each Class (registry/classes/*.yaml) with a `parent` is checked against the merged element set of
+Each Class (registry/classes/**/*.yaml) with a `parent` is checked against the merged element set of
 its ancestors. An element the child REDECLARES (same `element` name as an ancestor) MUST refine
 (narrow) the ancestor's shape; a NEW element name is always an allowed add. Contradiction — a type
 change, an enum that adds values the parent didn't allow, a numeric bound looser than the parent's,
@@ -11,7 +11,7 @@ owning Class's `resource_type` (the scope IS the portability position, ADR-038 �
 
 A precise JSON-Schema subtype check is undecidable in general; this enforces the common, decidable
 refinement rules that catch real contradictions. Exit 0 = every child refines-or-adds; 1 = at least
-one contradiction. Wire into CI + signoff.
+one contradiction.
 """
 import glob
 import re

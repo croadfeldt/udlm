@@ -10,7 +10,7 @@ entity's uuid, in the shape entity-view.schema.json describes.
 
 Every gate that used to read `record["states"]["realized"]["fields"]` off a stored document reads
 the same path off a view. A document already in the folded shape (a must-reject fixture, a
-self-test probe) passes through unchanged, so one loader serves both while the corpus converts.
+self-test probe) passes through unchanged, so a caller can hand it either.
 
   load_records(roots)         -> the documents under those roots, each with `_path`
   build_views(docs)           -> {uuid: view} — state records grouped by entity_uuid, folded docs as-is

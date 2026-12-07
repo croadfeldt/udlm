@@ -107,7 +107,7 @@ def main():
 
     print(f"duplicate yaml keys: {scanned} file(s) scanned")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for rel, key, first, second in hits:
         print(f"  \u2717 DUP-001 {rel}:{second} declares `{key}` again (first at line {first}) — YAML "
               f"keeps the LAST silently, so the earlier value is gone with no error")

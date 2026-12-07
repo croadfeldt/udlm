@@ -2,8 +2,7 @@
 """WIR-030 — every schema declares JSON Schema Draft 2020-12.
 
 `CONFORMANCE.md` §6 requires it of a conformant implementation, and it is the one wire requirement
-that is checkable here without a peer to talk to: the schemas ARE the artifact. All 20 comply today;
-nothing has ever verified that, so nothing would notice a new schema arriving on an older dialect.
+that is checkable here without a peer to talk to: the schemas ARE the artifact.
 
 The failure is quiet rather than loud, which is why it wants a gate. A Draft-07 schema mostly works:
 it parses, it validates the easy cases, and it silently ignores `$defs`, `unevaluatedProperties`, and

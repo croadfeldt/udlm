@@ -4,8 +4,8 @@ baseline ratchet: violations listed in tests/type-standard-baseline.yaml are the
 burn-down set (reported as WARN); any violation NOT in the baseline is a regression and
 fails CI. Shrink the baseline with every fix-wave PR; never grow it.
 
-  G1 outputs-nonempty   realizable type (family Resource|Process) declares >=1 output OR an
-                        explicit exclusion note ("outputs-exempt:" token in the spec description)
+  G1 outputs-nonempty   realizable type (family Resource|Process) declares >=1 output OR sets
+                        `outputs_exempt` with a reason (row 136: outputs are declared or exempt)
   G2 target-exists      every relationships[].target resolves to a registered resource_type
   G3 reference-lint     *_ref spec properties, at any depth, are URF references (format:
                         udlm-ref-url or udlm-filter-url) or a declared location (format: uri or
@@ -21,8 +21,11 @@ G9 enum-casing: an enum value UDLM mints is snake_case; a value copied from an a
 keeps its casing only under an `x-standard: "<standard>:<where>"` naming a standard the class adopts
 (naming-conventions §4, row 103).
 
-G7 context-present (rule 36(l)) rides the same ratchet. G4 (worked-example currency) is deferred pending the D8 example-bar ruling; the exists-half is
-reported informationally, never failing.
+G7 context-present (rule 36(l)) rides the same ratchet. G4 (every spec carries a valid worked
+example) is enforced by tests/check_spec_examples.py.
+
+G8 no-absolute-ref: a spec holds no absolute `$ref` (http or https), only relative sibling refs.
+Validation must never depend on the network.
 """
 import glob
 import json

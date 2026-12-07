@@ -123,7 +123,7 @@ def main():
     print(f"seal facets: {len(found)} facet(s) checked; admission anchor "
           f"{'required' if not any(f.startswith('SEAL-002') for f in fails) else 'NOT required'}")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  ✗ {m}")
     if fails or st:

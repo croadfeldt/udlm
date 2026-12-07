@@ -13,8 +13,8 @@ that sits in a doc the profile-settings index (registry/profile-settings-index.m
 setting owner. The index is the allowlist: a profile table in an un-indexed doc is either a new setting
 to add to the index, or a duplicate to collapse to a reference.
 
-Report-only (exit 0) while the dedup PRs land and remove the existing duplicates; promote to a gate once
-the surface is clean.
+Exit 0 = every profile table sits in an indexed home; 1 = a table in a document the index does not
+list, a missing index, or a detector that fails its own probe.
 """
 import os
 import re
@@ -116,7 +116,7 @@ def main():
     if count_profile_tables(["| setting | value |", "|---|---|"]):
         st.append("PROF-SELF the detector fires on a table that is not profile-shaped")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
 
     if unindexed:
         print("\nProfile tables in docs the index does not list as owners — for each: add it to "

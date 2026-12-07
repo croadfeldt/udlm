@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
 """Portable-value discipline — a selectable value is not a free string (PVD-001).
 
-ADR-037 has said since it was written that this check was *planned*, and two documents cite
-`tests/check_portable_values.py` as though it existed. It did not, which is why ADR-037 was one of
-four records still unrealized after the corpus audit.
-
 **The rule.** A value chosen from a SET — provider-advertised, standardized, or
 requirement-satisfiable — must be one of three things: a `data_reference` to a governed vocabulary,
 a bounded codelist (`enum`, or an adopted-standard codelist), or a requirements descriptor a
@@ -26,10 +22,10 @@ values already constrained to an adopted format (FQDN, CIDR, RFC 3339, PURL, CWE
 by name, which is a heuristic and says so — it is why the baseline below is a TRIAGE list rather
 than an exemption list.
 
-**Ratchet.** The 62 existing candidates are baselined and reported; a new one fails. That is
-ADR-037's own staging — it says PVD-001 hard-fails and PVD-002 runs as a review flag "until its
-overlap catalogue is tuned" — and a gate that failed 62 pre-existing fields on day one would be
-turned off rather than fixed.
+**Ratchet.** Any candidate that predates the gate is listed in tests/portable-values-baseline.yaml
+and reported; a new one fails. That is ADR-037's own staging — it says PVD-001 hard-fails and
+PVD-002 runs as a review flag "until its overlap catalogue is tuned" — and a gate that failed
+every pre-existing field on day one would be turned off rather than fixed.
 
 **PVD-002 is not implemented here.** Detecting that a field restates an adopted standard's body
 inline needs the overlap catalogue ADR-037 defers; claiming to check it would be worse than saying
@@ -121,7 +117,7 @@ def main():
     print(f"portable values: {len(found)} bare-string selectable value(s) among {SCANNED} element(s) "
           f"on the class surface ({len(known)} baselined, {len(new)} new)")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for rt, n in new:
         print(f"  ✗ PVD-001 {rt}.{n} is an unconstrained string for a selectable value. Make it a "
               f"`values.reference_data_type` (governed vocabulary), an `enum` (codelist), or a "

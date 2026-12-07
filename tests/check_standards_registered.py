@@ -5,8 +5,9 @@
 adopted in *prose* — "the error envelope adopts RFC 9457" — with no `adopts[]` entry, so it escapes
 that gate. That is exactly how RFC 9457 went unregistered until the 2026-07 standards-change audit.
 
-This check scans the spec prose for standard citations (RFC / AEP identifiers) and lists any that the
-register (`registry/standards-adoption-register.md`) does not mention. It is **report-only** (exit 0):
+This check scans the spec prose for standard citations (RFC / AEP identifiers) and lists any that
+neither the register (`registry/standards-adoption-register.md`) nor the catalog
+(`registry/standards-catalog.md`) mentions. It is **report-only** (exit 0):
 plenty of RFCs are cited informatively, not adopted, so this is a review aid, not a hard gate — the human
 decides which listed items are real gaps to register (per adopted-standards.md §8, the change runbook).
 

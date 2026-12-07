@@ -37,7 +37,7 @@ ruling 2026-08-11: *UDLM focuses on the mechanisms, not the correctness of the d
         declares the categories its providers actually offer. Requiring coverage would make UDLM
         assert what an implementation must provide, which is the defect the depth caps and the
         shipped profiles were removed for.
-  NOT   whether an actor may perform an action. That is policy's call and the implementation's.
+  NOT   whether an actor may perform an action. A policy decides that, with the implementation.
 
 The direction matters: this checks that what UDLM SHIPS is coherent — every standard term reaches
 the other two axes — never that an estate's data is complete.

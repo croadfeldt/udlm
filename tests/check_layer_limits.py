@@ -200,7 +200,7 @@ def main():
 
     print(f"layer limits: {len(layers)} layer(s), {n_ext} extension(s), {n_lim} bounded field(s)")
     for m in st:
-        print(f"  FAIL [{m}")
+        print(f"  FAIL {m}")
     for m in fails:
         print(f"  ✗ {m}")
     if fails or st:

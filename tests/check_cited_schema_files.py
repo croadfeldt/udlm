@@ -25,9 +25,9 @@ until it was ignored. Tracked as a follow-up rather than approximated.
 
 Two forms are NOT checked, each for a reason:
 
-  - **a bare basename in prose** (`entity.schema.json` in a Proposed ADR). Every ADR here is
-    Proposed, and naming the schema a decision *would* create is legitimate authorship, not a
-    dangling pointer. Failing those would train the reader to ignore this gate.
+  - **a bare basename in prose** (`entity.schema.json` in a decision record). A decision may name
+    the schema it *would* create, which is legitimate authorship, not a dangling pointer. Failing
+    those would train the reader to ignore this gate.
   - **a bare basename in a YAML comment** — prose, judged the same way as prose in markdown.
 
 Authored class `$ref`s ARE checked. They were excluded while ~20 of them pointed one directory
