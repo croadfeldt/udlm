@@ -450,11 +450,12 @@ At **field** granularity, both are populated. Full forensic detail.
 The audit tree's root of trust is a signed Merkle root, recomputed and signed periodically (the interval is profile-governed; the computing component is an implementation concern):
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 signed_tree_head:
   tree_size: <int>                          # number of leaves in the tree
   timestamp: <RFC 3339 UTC 'Z'>
   sha256_root_hash: <sha-256>               # Merkle root
-  signature: <Ed25519>                      # signed by the control plane's audit signing key
+  signature: <Ed25519 or ECDSA-P256>        # signed by the control plane's audit signing key
 ```
 
 Signed Tree Heads are computed every N leaves or every T seconds (configurable). They are the root of trust for all verification. External auditors verify records against the signed tree head — they don't need access to the database, only the tree head and the inclusion proof.
