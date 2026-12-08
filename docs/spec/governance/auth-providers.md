@@ -460,6 +460,7 @@ Git PR ingress does NOT grant different permissions than any other ingress surfa
 SCIM 2.0 (RFC 7643 / RFC 7644) is an optional Auth Provider capability for enterprise deployments. SCIM automates actor lifecycle management — provisioning, attribute updates, and deprovisioning — from enterprise IdPs (Okta, Azure AD, Ping Identity, JumpCloud).
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 scim_provider_config:
   enabled: true
   scim_version: "2.0"
@@ -473,7 +474,7 @@ scim_provider_config:
   provisioned_resources:
     actors: true                 # create/update/deactivate actor records
     group_memberships: true      # manage group memberships from IdP groups
-    role_assignments: false      # roles managed by policy — not SCIM
+    role_assignments: false      # a policy decides roles — not SCIM
 
   attribute_mapping:
     idp_userName: actor.username

@@ -186,6 +186,7 @@ When the authority tier registry is modified, a UDLM-conformant implementation M
 Before activating a tier registry change, the implementation computes a **tier impact diff** by comparing the proposed ordered list to the current ordered list.
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 tier_impact_diff:
   registry_change_uuid: <uuid>
   proposed_at: <ISO 8601>
@@ -193,17 +194,17 @@ tier_impact_diff:
 
   tier_changes:
     - tier_name: verified
-      change_type: POSITION_CHANGED    # NEW | REMOVED | POSITION_CHANGED | GRAVITY_CHANGED | UNCHANGED
+      change_type: UNCHANGED           # NEW | REMOVED | POSITION_CHANGED | GRAVITY_CHANGED | UNCHANGED
       old_position: 3
-      new_position: 4                  # something inserted before it
+      new_position: 3                  # the new tier is inserted after it
       old_gravity: elevated
       new_gravity: elevated            # gravity unchanged
-      net_effect: UPGRADED             # higher position = more weight = more scrutiny required
+      net_effect: UNCHANGED
 
     - tier_name: compliance_reviewed   # newly inserted
       change_type: NEW
       old_position: null
-      new_position: 3
+      new_position: 4
       old_gravity: null
       new_gravity: elevated
       net_effect: NEW
@@ -214,7 +215,7 @@ tier_impact_diff:
       new_position: 5
       old_gravity: critical
       new_gravity: critical
-      net_effect: UPGRADED
+      net_effect: UPGRADED             # higher position = more weight = more scrutiny required
 
   security_degradations: []           # list of DEGRADED tier changes
   profile_gaps: []                    # profiles whose threshold list is incomplete after change
@@ -306,6 +307,7 @@ Broken references cannot be accepted — they must be resolved. The implementati
 Whether or not the change requires a degradation review gate, the implementation MUST generate a tier registry impact report at proposed time and again at activation time:
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 tier_registry_impact_report:
   registry_change_uuid: <uuid>
   report_generated_at: <ISO 8601>
@@ -324,11 +326,11 @@ tier_registry_impact_report:
   upgrades:
     - affected_item_uuid: <provider_registration_requirement_uuid>
       affected_item_type: provider_registration_requirement
-      tier_name: verified
-      old_weight: 3
-      new_weight: 4
-      old_gravity: elevated
-      new_gravity: elevated
+      tier_name: authorized
+      old_weight: 4
+      new_weight: 5
+      old_gravity: critical
+      new_gravity: critical
       impact: "Effective authority requirement is higher — more scrutiny now required"
 
   profile_gaps:

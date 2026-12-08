@@ -564,6 +564,7 @@ A federation tunnel between peer implementations is a **mutually authenticated, 
 ### 6.2 Federation Tunnel Structure (Wire Contract)
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 federation_tunnel:
   uuid: <uuid>
   local_peer_uuid: <uuid>
@@ -609,7 +610,7 @@ federation_tunnel:
     max_outbound_classification: restricted  # never send sovereign/classified
     max_inbound_classification: restricted
     # sovereign profile: max_*_classification: internal
-    # classified profile: no federation permitted
+    # classified data: never federated (ZT-003)
 
   # Sovereignty scope
   sovereignty_scope:

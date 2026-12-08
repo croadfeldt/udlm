@@ -146,12 +146,10 @@ docs/spec/foundations/universal-groups.md 0825409057ca607c
 docs/spec/foundations/universal-groups.md 3cab359974586e4d
 docs/spec/foundations/universal-groups.md df7fe5e27e4b5840
 docs/spec/governance/accreditation-and-authorization-matrix.md 5e1c767d7f397af8
-docs/spec/governance/accreditation-and-authorization-matrix.md 5f13d42096e9fcca
 docs/spec/governance/accreditation-and-authorization-matrix.md 6e1a30fa93fc49f1
 docs/spec/governance/accreditation-and-authorization-matrix.md cec7d66a855f7d2a
 docs/spec/governance/accreditation-and-authorization-matrix.md fcc8e5bf29b5d7d8
 docs/spec/governance/auth-providers.md 23c8d6604fb87f32
-docs/spec/governance/auth-providers.md 2ce5cd9baf3ae901
 docs/spec/governance/auth-providers.md 31cc7032c1c608f0
 docs/spec/governance/auth-providers.md 5534efc1529cdff9
 docs/spec/governance/auth-providers.md 5c903396e66097d4
@@ -160,16 +158,12 @@ docs/spec/governance/auth-providers.md 732d1cd84ef8e127
 docs/spec/governance/auth-providers.md 74ead48f489cd858
 docs/spec/governance/auth-providers.md 87f82e88bf44c116
 docs/spec/governance/authority-tier-model.md 258b4cc4c9da2f76
-docs/spec/governance/authority-tier-model.md 45852ed577fad256
-docs/spec/governance/authority-tier-model.md 771b7f8129f77346
 docs/spec/governance/authority-tier-model.md e9ed5aae4a43785a
 docs/spec/governance/credentials.md 07421a5f905475a6
 docs/spec/governance/credentials.md 392aaa6107cca830
 docs/spec/governance/credentials.md 552aeb45b9f1f831
 docs/spec/governance/credentials.md 968a181b44f7ed64
 docs/spec/governance/credentials.md ae4701657f16d88c
-docs/spec/governance/credentials.md c8d07dd8c3439ee6
-docs/spec/governance/credentials.md f9095adbf779ffb5
 docs/spec/governance/federated-contribution-model.md 3b1fe666d1bbb38f
 docs/spec/governance/federated-contribution-model.md 4cf5e6efed56022f
 docs/spec/governance/federated-contribution-model.md 8aec736ff1b0dc29
@@ -181,7 +175,6 @@ docs/spec/governance/governance-matrix.md 752a9352872bcb08
 docs/spec/governance/governance-matrix.md 774e3fc6ed3da880
 docs/spec/governance/governance-matrix.md 7b0d23d7645ef229
 docs/spec/governance/governance-matrix.md af6baeddf985ab4e
-docs/spec/governance/governance-matrix.md df4b9b2aa5d4a10c
 docs/spec/governance/registry-governance.md 14877ebed9b24ee1
 docs/spec/governance/registry-governance.md 2bf94719c4bdd830
 docs/spec/governance/registry-governance.md 3651207b611f4dfc
