@@ -31,7 +31,7 @@ Each node is realized by request-realization; this UC is the edges between them.
 
 ## Success criteria (from the UC)
 
-- The ordering edge types `contained_by` and `depends_on` are declared, typed UDLM data with defined meaning.
+- The ordering edge types `contained_by`, `depends_on` and `binds_to` are declared, typed UDLM data with defined meaning.
 - Shared-fault-domain exposure is derived from co-reference to fault-domain anchors, not declared as an edge.
 - The graph answers a convergence-order query: a topological order over `depends_on` and containment.
 - The graph answers a blast-radius query: the set of records that fall with a given node, and the set that survives.

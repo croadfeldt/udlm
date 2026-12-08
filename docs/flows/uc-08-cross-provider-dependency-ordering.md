@@ -31,7 +31,7 @@ Each node's own build is request-realization; this UC is the *ordering* between 
 - A VM declares `depends_on` edges to resources owned by other providers, each carrying the prerequisite's identity.
 - The control plane converges in topological order across providers: the prerequisite is realized by its owning provider before the dependent is dispatched.
 - Teardown runs in reverse order: dependents first, prerequisites last.
-- A prerequisite that is not yet realized blocks the dependent with a pending state; the dependent is not skipped and not built.
+- A hard prerequisite that is not yet realized holds the dependent under the `blocked_transient` condition; the dependent is not skipped and not built.
 - Each provider implements only its own resource; the ordering between them belongs to the control plane, not to either provider.
 
 ## Data · Policy · Provider

@@ -3,13 +3,13 @@ handle: storage/provision-volume-bound-to-pool
 version: 1.0.0
 scenario:
   description: 'A platform engineer requests a persistent Volume — the PVC-like unit an
-    application consumes — declaring its size, access mode, and retain policy. The volume binds to
+    application consumes — declaring its size, access mode, and reclaim policy. The volume binds to
     capacity from an existing StoragePool by a contained_by edge to that pool (relation pool); the pool is the
     single capacity source the volume draws from. The storage provider carves the requested size
-    from the pool, honors the declared access mode and retain policy, and the volume reaches
+    from the pool, honors the declared access mode and reclaim policy, and the volume reaches
     Realized with those properties published on its outputs (bound pool, provisioned size, access
-    mode, retain policy). This stresses that a Volume is intent bound to a Pool, not a free-floating
-    allocation: the binding edge is first-class, the declared properties are what realize, and the
+    mode, reclaim policy). This stresses that a Volume is intent bound to a Pool, not a free-floating
+    allocation: the pool edge is first-class, the declared properties are what realize, and the
     volume rehydrates by replaying the same request against the same pool.'
   actor:
     persona: platform-engineer
@@ -19,12 +19,12 @@ scenario:
     - platform-operator
     - sre
   intent: Request a persistent Volume bound to a Pool's capacity and have it realize with its
-    declared size, access mode, and retain policy
+    declared size, access mode, and reclaim policy
   success_criteria:
   - The volume declares a contained_by edge to the pool it is carved from; the pool is its single capacity
     source
   - The provider carves the requested size from the bound pool and the volume reaches Realized
-  - The declared access mode and retain policy are the realized properties, published on the volume's
+  - The declared access mode and reclaim policy are the realized properties, published on the volume's
     outputs
   - The bound-pool identity and provisioned size are readable from the volume's declared outputs, not
     inferred client-side
@@ -44,7 +44,7 @@ scenario:
     interaction: validation confirms the pool has capacity for the requested size before dispatch
   - domain: provider
     interaction: the storage provider carves the size from the bound pool and honors access mode and
-      retain policy
+      reclaim policy
   - domain: audit
     interaction: the binding, the provisioned size, and the realized properties are recorded
 generated_by:

@@ -26,7 +26,7 @@ Everything else (assemble, place, enrich, reserve, commit, converge) is request-
 ## Success criteria (from the UC)
 - The volume declares a `contained_by` edge to the pool it is carved from; the pool is its single capacity source.
 - The provider carves the requested size from the bound pool and the volume reaches Realized.
-- The declared access mode and retain policy are the realized properties, published on the volume's outputs.
+- The declared access mode and reclaim policy are the realized properties, published on the volume's outputs.
 - The bound-pool identity and provisioned size are readable from the volume's declared outputs, not inferred client-side.
 - The volume rehydrates by replaying the same request against the same pool.
 
