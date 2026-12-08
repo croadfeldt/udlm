@@ -4,10 +4,10 @@ version: 1.0.0
 scenario:
   description: 'A platform engineer requests a IPAddress by intent alone — an allocation carved from
     a named IPAddressPool — without naming the specific address, a lease record, or any
-    provider-native handle. The IPAddress references the pool it is drawn from as a first-class edge; the
+    provider-native handle. The IPAddress `depends_on` the pool it is drawn from (`allocated_from`), a first-class edge; the
     provider selects a free address within the pool''s range, realizes the allocation, and it reaches
-    Realized with the assigned address and its origin published on its outputs (address, allocation origin,
-    owning pool). This stresses that an IPAddress is a first-class record whose allocation is OWNED by an
+    Realized with the assigned address published on its `address` output; its origin is the `allocation` field
+    and its pool is the edge. This stresses that an IPAddress is a first-class record whose allocation is OWNED by an
     addressable IPAddressPool — the assigned address is readable from the record rather than inferred from a
     lease table — and that the allocation rehydrates by replaying the same intent against the same pool,
     with ownership provable from the edge rather than reconstructed from provider state.'
@@ -19,14 +19,14 @@ scenario:
     - platform-operator
     - sre
   intent: Request an IPAddress carved from a named IPAddressPool, and have it realize with the assigned
-    address and origin published on its outputs
+    address published on its outputs
   success_criteria:
-  - The request declares the allocation's edge as first-class — the IPAddress references the IPAddressPool
-    it is carved from; no specific address is named in the intent
+  - The request declares the allocation's edge as first-class — the IPAddress `depends_on` the IPAddressPool
+    it is carved from (`allocated_from`); no specific address is named in the intent
   - The provider selects a free address within the pool's range and realizes the allocation; the IPAddress
     reaches Realized
-  - The assigned address, its allocation origin, and the owning pool are readable from the IPAddress's
-    declared outputs, not inferred from a lease table
+  - The assigned address is readable from the IPAddress's `address` output, its origin from the `allocation`
+    field, and the owning pool from the `allocated_from` edge, not inferred from a lease table
   - A downstream resource binds on the IPAddress's published address output, rather than reading provider
     lease state
   - The allocation rehydrates by replaying the same intent against the same pool
@@ -40,7 +40,7 @@ scenario:
   profile: standard
   expected_domain_interactions:
   - domain: data
-    interaction: the IPAddress's reference to the IPAddressPool is the ownership edge the allocation cites
+    interaction: the IPAddress's `allocated_from` edge to the IPAddressPool is the ownership edge the allocation cites
   - domain: policy
     interaction: validation confirms the pool is Realized and has free capacity before the allocation dispatches
   - domain: provider
