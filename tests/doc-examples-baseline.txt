@@ -95,14 +95,12 @@ docs/spec/contracts/universal-audit.md 9f9bc075b42a13a9
 docs/spec/contracts/universal-audit.md c487387cbb9cc26c
 docs/spec/contracts/universal-audit.md d5b5c9adeb54269b
 docs/spec/foundations/entity-relationships.md 52148eb508dabe0d
-docs/spec/foundations/entity-types.md d96b567b42a7093a
 docs/spec/foundations/examples.md 24d56ce6dee8ab99
 docs/spec/foundations/examples.md 28529f754a27817e
 docs/spec/foundations/examples.md 3a463737ea380580
 docs/spec/foundations/examples.md 4d7232d494be41d8
 docs/spec/foundations/examples.md 6bd3c1766572355e
 docs/spec/foundations/examples.md ecba3746ce5d3f69
-docs/spec/foundations/examples.md fd1539a448c25b85
 docs/spec/foundations/four-states.md 02d563a4b43fb633
 docs/spec/foundations/layering-and-versioning-annex.md 6d78d5dce09866e1
 docs/spec/foundations/layering-and-versioning-annex.md 89198526dbd87020
@@ -114,7 +112,6 @@ docs/spec/foundations/layering-and-versioning.md 90324e825b0ed228
 docs/spec/foundations/layering-and-versioning.md d03382b494249973
 docs/spec/foundations/layering-and-versioning.md d4069f682ad86b53
 docs/spec/foundations/layering-and-versioning.md d985c5bb1e2f9880
-docs/spec/foundations/layering-and-versioning.md e6f51ecc84e0e670
 docs/spec/foundations/layering-and-versioning.md ea0fdb17c23b0358
 docs/spec/foundations/location-topology-layers.md 1d76f5c0c3a3f35d
 docs/spec/foundations/ownership-sharing-allocation.md 0043787a982bdfe1

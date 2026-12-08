@@ -1669,8 +1669,9 @@ VM Size — CPU Count
 
 A policy may override the profile default per field or resource type:
 ```yaml
+# illustrative: not schema-checked; `constraint_visibility` has no schema field
 policy:
-  type: transformation
+  policy_type: transformation
   rule: >
     If resource_type == Machine.VM
     AND field.name == cpu_count

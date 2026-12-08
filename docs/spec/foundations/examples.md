@@ -447,21 +447,22 @@ After promotion, the entity is a full lifecycle-managed entity. Drift detection 
 
 ## 7. Example 5 — Drift Detection and Remediation
 
-Six hours after the VM from Example 1 was realized, discovery finds a discrepancy:
+Two days after the VM from Example 1 was realized, discovery finds a discrepancy:
 
 ```yaml
+# illustrative: a narrative sketch, not schema-checked
 # Discovery finds:
 cpu_count: 4       # matches
-memory: { size: 16Gi }      # DRIFT — realized says 8, discovered says 16
+memory: { size: 16Gi }      # DRIFT — realized says 8Gi, discovered says 16Gi
 
 # Drift record created:
 drift_record:
   entity_uuid: f5e6d7c8-entity-uuid
-  detected_at: 2026-03-15T15:00:00Z
+  discovery_timestamp: 2026-03-17T09:00:00Z
   drifted_fields:
     - field_path: memory.size
-      realized_value: 8
-      discovered_value: 16
+      realized_value: 8Gi
+      discovered_value: 16Gi
   drift_severity: significant      # memory doubling is significant
   unsanctioned: true               # no Requested State explains this change
 ```
