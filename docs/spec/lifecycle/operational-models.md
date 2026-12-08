@@ -239,12 +239,13 @@ Discovery scheduling is distinct from drift detection. Discovery scheduling trig
 Discovery schedules are declared in the Resource Type Specification and in provider registrations. The implementation runs these on the declared cadence.
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 resource_type_spec:
   fqn: Machine.VM
   discovery_schedule:
     default_interval: PT15M      # discover VMs every 15 minutes
     profile_overrides:
-      minimal: PT4H              # less frequent in home lab
+      homelab: PT4H              # less frequent in a home lab
       fsi: PT5M                  # more frequent in regulated environments
       sovereign: PT5M
 
@@ -271,6 +272,7 @@ capability_profiles:
 Specific events automatically schedule an out-of-cycle discovery pass. The trigger taxonomy is a closed substrate vocabulary:
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 event_triggered_discovery:
   triggers:
     - event: entity.realized
@@ -293,7 +295,7 @@ event_triggered_discovery:
       scope: all_entities_on_provider
       reason: "Assess impact of provider degradation"
 
-    - event: TIMEOUT_PENDING          # recovery trigger
+    - event: DISPATCH_TIMEOUT         # recovery trigger
       discovery_delay: PT5M
       scope: this_entity
       reason: "Orphan detection after timeout"
@@ -681,8 +683,9 @@ also `required`, and `loadbalancer` is `partial` (`compensation_on_failure: skip
 Compensation MUST always run in reverse dependency order — last-provisioned is first-decommissioned:
 
 ```
+# illustrative: a trace of one run, not a record
 Successful so far: vm ✓, ip ✓
-Failed: dns ✗ (atomic)
+Failed: dns ✗ (required)
 Compensation triggered:
   Step 1: decommission vm (compensation_order: 3 → runs first in reverse)
   Step 2: release ip allocation (compensation_order: 1 → runs second in reverse)
