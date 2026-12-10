@@ -7,7 +7,7 @@ scenario:
     quota, and a FileShare exports that dataset. The three resources form a dependency chain —
     Pool -> Dataset -> FileShare — and must realize in that order: the dataset cannot bind until the
     pool is Realized, and the share cannot export until the dataset is Realized and mounted. The
-    dependency edges are first-class (the dataset references the pool, the share references the dataset),
+    dependency edges are first-class (the dataset is `contained_by` the pool, the share `depends_on` the dataset),
     so realization ordering is computed from the graph, not scripted by hand, and a failure at any tier
     bounds the blast radius to itself and its dependents rather than half-building the stack. This
     stresses that a multi-resource storage service is one composite whose ordering and reach derive from
@@ -22,8 +22,8 @@ scenario:
   intent: Request a file share composed over a dataset carved from a pool, and have the Pool -> Dataset
     -> FileShare chain realize in dependency order
   success_criteria:
-  - The composite declares the chain as first-class edges — the dataset references the pool, the share
-    references the dataset
+  - The composite declares the chain as first-class edges — the dataset is `contained_by` the pool, the share
+    `depends_on` the dataset
   - Realization ordering (pool, then dataset, then share) is computed from the graph, not scripted
   - The dataset does not bind until the pool is Realized; the share does not export until the dataset is
     Realized and mounted

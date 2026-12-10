@@ -200,24 +200,24 @@ Within the **Resource** and **Process** families the **shape** — **Atomic** (o
 **Constituent relationship:** The composite lists each constituent in its `constituents[]` (`component_id`, `resource_type`, `instance_uuid`, `provided_by`, `lifecycle_state` — `registry/state-record.schema.json`). The constituent carries no stored back-reference; the inverse reading is derived (data-model-core §4). The composite UUID is the correlation key across all constituent audit records.
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 composite_entity:
   uuid: <uuid>
   resource_type: <fqn>                  # e.g., Template.Application.WebApp
-  lifecycle_state: <same as Infrastructure>
+  lifecycle_state: <same as a Resource>
   owned_by_tenant_uuid: <uuid>
-  composition_visibility: <opaque|transparent|selective>
-  # opaque:      consumers see composite only; constituents hidden
-  # transparent: consumers see composite and all constituents
-  # selective:   policy declares which constituents are visible
+  # composition_visibility (opaque | transparent | selective) is declared on the class,
+  # not on the entity (registry/class.schema.json)
 
-  constituents:
-    - constituent_entity_uuid: <uuid>
-      role: <primary|supporting|optional>
-      required_for_composite_operational: <bool>
+  constituents:                         # registry/state-record.schema.json, $defs/constituents
+    - component_id: <id>
+      resource_type: <fqn>
+      instance_uuid: <uuid>
+      provided_by: <self|external>
+      lifecycle_state: <mirrors the constituent entity>
       # If a required constituent fails, composite_health becomes degraded/failed —
       # a health-axis condition (data-model-core §3), NOT a lifecycle_state value
-      constituent_lifecycle_state: <mirrors constituent entity>
-  composite_health: <healthy|degraded|failed>   # health axis (status overlay) — separate from lifecycle_state
+  composite_health: <healthy|degraded|failed>   # health axis, separate from lifecycle_state (no schema field yet)
 ```
 
 ### 2.3 Process — a bounded execution (family: Process)

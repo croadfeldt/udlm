@@ -5,8 +5,8 @@ scenario:
   description: 'A platform operator requests a VM that declares a depends_on edge to a host bridge owned
     by a different provider. The control plane converges the two in topological order across the provider
     boundary: the bridge is realized by its owning provider first, and only then is the VM dispatched
-    to the compute provider. Teardown runs in reverse, dependents first. If the prerequisite is not yet
-    realized, the dependent VM is held in place with a typed pending state; it is never skipped and never
+    to the compute provider. Teardown runs in reverse, dependents first. If a hard prerequisite is not yet
+    realized, the dependent VM is held in place under the blocked_transient condition; it is never skipped and never
     built against a missing prerequisite.'
   actor:
     persona: platform-operator
@@ -22,8 +22,8 @@ scenario:
     - 'The control plane converges in topological order across providers: the prerequisite is realized
       by its owning provider before the dependent is dispatched'
     - 'Teardown runs in reverse order: dependents first, prerequisites last'
-    - A prerequisite that is not yet realized blocks the dependent with a pending state; the dependent
-      is not skipped and not built
+    - A hard prerequisite that is not yet realized holds the dependent under the blocked_transient condition;
+      the dependent is not skipped and not built
     - Each provider implements only its own resource; the ordering between them belongs to the control
       plane, not to either provider
   dimensions:

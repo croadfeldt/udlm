@@ -54,6 +54,7 @@ The implementation maintains its own operational secrets — provider authentica
 Consumers request credential resources (API keys, certificates, SSH keys, secrets), and realized resources require credentials (kubeconfigs, database passwords, service account tokens). In both cases the substrate requires that the credentials are issued by a provider that declares the **credential capability**. That capability is `CredentialRef` in `supported_resource_types` (with the `credential_type` values it issues) plus a `credential_capability` block. Any provider that declares this capability handles such requests through the standard provider dispatch pipeline; there is no separate provider *kind*. The capability declaration is what the implementation **selects against** (declare-and-select). It states which credential types the provider can issue, the assurance it can reach, and the secret-engine/attestation backing. The implementation can therefore pick a provider that satisfies the active profile's trust floor.
 
 ```yaml
+# illustrative: shape of the record, not schema-checked
 provider:
   # No special provider_type — credential issuance is a declared capability, not a kind.
   supported_resource_types:
@@ -63,10 +64,10 @@ provider:
     max_assurance: aal3            # highest AAL this provider can satisfy (NIST 800-63B; §12.2)
     attestation:                   # what the provider can attest about how values are protected
       level: hardware_attested     # self_asserted | vendor_attested | independently_verified | accredited | hardware_attested
-      secret_engine: local_hsm     # vault | aws_secrets_manager | azure_key_vault | gcp_secret_manager | local_hsm
       fips_140_level: 3
-    hsm_support: true
-    rotation_protocol: automatic
+    secret_engines: [local_hsm]    # vault | aws_secrets_manager | azure_key_vault | gcp_secret_manager | local_hsm
+    hsm_backed: true
+    rotation_support: true
     dynamic_secrets: true
     max_secret_size_bytes: 65536
     supported_algorithms: [rsa-2048, rsa-4096, ecdsa-p256, ecdsa-p384, ed25519]
@@ -492,7 +493,8 @@ The value itself is served by the Credential Provider that holds it, at the reco
 `value_retrieval_endpoint`, never by the implementation (§3.1, `CPX-001`):
 
 ```
-GET /api/v1/credentials/{credential_uuid}/value
+# illustrative: a protocol message, not schema-checked
+GET {value_retrieval_endpoint}
 Authorization: Bearer <session-token>
 X-StepUp-Token: <completed-challenge>  # if auth_required: step_up_mfa
 

@@ -54,8 +54,8 @@ The conformance suite judges a tree of state records against the registry:
 python3 tests/conformance.py path/to/your/records --report conformance-report.json
 ```
 
-Exit 0 means every rule held. The report names the suite version, the UDLM commit, and the
-classes it judged with a count per class. Keep the report: it is the evidence a part needs to be
+Exit 0 means every rule held. The report names the suite version, the UDLM commit, the
+records and heads it read, and a count per rule. Keep the report: it is the evidence a part needs to be
 promoted ([`graduation.md`](../spec/governance/graduation.md) §2), and it is what your conformance
 declaration cites. Pin the UDLM commit you validate against; move the pin on purpose.
 

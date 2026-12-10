@@ -79,11 +79,12 @@ subject:
 The data axis declares what is being accessed, sent, or operated on. This is where field-level granularity lives.
 
 ```yaml
+# illustrative: the match grammar of a rule's data clause, not schema-checked
 data:
   # Broad controls — classification level
   classification:
     match: <exact> | in: [<list>] | minimum: <level> | maximum: <level>
-    # minimum: restricted means restricted and above (phi, sovereign, classified)
+    # minimum: restricted means restricted and above (phi, pci, sovereign, classified)
     # maximum: internal means internal and below (public, internal)
 
   # Resource-type scoping

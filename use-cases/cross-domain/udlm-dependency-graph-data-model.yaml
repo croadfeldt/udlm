@@ -3,9 +3,9 @@ handle: cross-domain/udlm-dependency-graph-data-model
 version: 1.0.0
 scenario:
   description: 'A platform operator relies on the dependency graph being modeled data in UDLM, not something
-    the control plane infers at runtime. Two ordering edge types are declared between records: contained_by
-    (parent/child containment) and depends_on (requirement). Shared-fault-domain exposure is not a third
-    edge; it is derived from co-reference to fault-domain anchors. The graph is queryable for convergence
+    the control plane infers at runtime. Three ordering edge types are declared between records: contained_by
+    (parent/child containment), depends_on (requirement) and binds_to (one borrowed output). Shared-fault-domain
+    exposure is not a further edge; it is derived from co-reference to fault-domain anchors. The graph is queryable for convergence
     order (topological over depends_on plus containment) and for blast radius (what falls with a node,
     what survives). The control plane derives safe operation ordering and impact from the graph; nothing
     keeps a separate ordering table or a hand-maintained impact list.'
@@ -17,7 +17,8 @@ scenario:
     - solution-architect
   intent: Declare dependency edges as typed data and derive convergence order and blast radius from them
   success_criteria:
-    - The ordering edge types contained_by and depends_on are declared, typed UDLM data with defined meaning
+    - The ordering edge types contained_by, depends_on and binds_to are declared, typed UDLM data with defined
+      meaning
     - Shared-fault-domain exposure is derived from co-reference to fault-domain anchors, not declared
       as an edge
     - 'The graph answers a convergence-order query: a topological order over depends_on and containment'
