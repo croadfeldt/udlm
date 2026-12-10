@@ -806,18 +806,27 @@ def check_provider_registration(doc):
 
 
 _PUBLISHED = None
+_PUBLISHED_ERROR = None
+PIN_MANIFEST = ROOT / "pin-manifest.json"
 
 
 def _published_versions():
-    """class name -> the set of versions the registry has published, from the pin manifest."""
-    global _PUBLISHED
+    """class name -> the set of versions the registry has published, from the pin manifest.
+    A manifest that is missing, unreadable or lists no class is an error, never an empty answer:
+    read as empty it would skip the version check for every provider binding."""
+    global _PUBLISHED, _PUBLISHED_ERROR
     if _PUBLISHED is None:
+        _PUBLISHED, _PUBLISHED_ERROR = {}, None
         try:
-            manifest = json.load(open(ROOT / "pin-manifest.json", encoding="utf-8"))
-        except Exception:
-            manifest = {}
-        _PUBLISHED = {k[len("type:"):]: set(v.get("versions") or {})
-                      for k, v in manifest.items() if k.startswith("type:")}
+            manifest = json.load(open(PIN_MANIFEST, encoding="utf-8"))
+            _PUBLISHED = {k[len("type:"):]: set(v.get("versions") or {})
+                          for k, v in manifest.items() if k.startswith("type:")}
+            if not _PUBLISHED:
+                _PUBLISHED_ERROR = "lists no class"
+        except FileNotFoundError:
+            _PUBLISHED_ERROR = "is missing"
+        except Exception as exc:
+            _PUBLISHED_ERROR = f"cannot be read ({type(exc).__name__})"
     return _PUBLISHED
 
 
@@ -825,13 +834,17 @@ def check_class_bindings(doc):
     """REG-014 at the provider's edge. A binding's version is the provider's statement of support
     (VERSIONING.md, "Versions carry down the class tree"), so it has to name a version the registry
     published. A version that is behind is legal. One that was never published says nothing a consumer
-    can check, and is refused."""
+    can check, and is refused. So is every binding when the pin manifest cannot answer."""
     published, errors = _published_versions(), []
     profile = (doc.get("capability_profiles") or {}).get("realize_resources") or {}
-    for i, binding in enumerate(profile.get("resource_types") or []):
+    bindings = profile.get("resource_types") or []
+    if bindings and _PUBLISHED_ERROR:
+        return [f"REG-014 capability_profiles.realize_resources.resource_types: the pin manifest "
+                f"({PIN_MANIFEST.name}) {_PUBLISHED_ERROR}, so no binding's version can be checked"]
+    for i, binding in enumerate(bindings):
         fqn, version = binding.get("fqn"), binding.get("version")
         where = f"capability_profiles.realize_resources.resource_types[{i}]"
-        if not published or fqn is None or version is None:
+        if fqn is None or version is None:
             continue
         if fqn not in published:
             errors.append(f"REG-014 {where}: {fqn!r} is not a class this registry publishes")
