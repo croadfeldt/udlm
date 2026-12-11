@@ -7,11 +7,12 @@ that gate. That is exactly how RFC 9457 went unregistered until the 2026-07 stan
 
 This check scans the spec prose for standard citations (RFC / AEP identifiers) and lists any that
 neither the register (`registry/standards-adoption-register.md`) nor the catalog
-(`registry/standards-catalog.md`) mentions. It is **report-only** (exit 0):
-plenty of RFCs are cited informatively, not adopted, so this is a review aid, not a hard gate — the human
-decides which listed items are real gaps to register (per adopted-standards.md §8, the change runbook).
+(`registry/standards-catalog.md`) mentions. It fails (exit 1) on any citation in neither home.
+A citation that is a real adoption is registered (adopted-standards.md §8, the change runbook); one that
+is only informative goes in INFORMATIVE_OK with its reason.
 
-Promote to a gate later by curating INFORMATIVE_OK (citations known not to need a register row).
+It is a hard gate since #761: the list reached zero, and the monthly cleanliness run that used to
+report it retired.
 """
 import os
 import re
@@ -87,8 +88,8 @@ def main():
             shown = ", ".join(files[:4]) + (f" (+{len(files) - 4} more)" if len(files) > 4 else "")
             print(f"  ? {tok:10s} — {shown}")
         print("\nTo register a real adoption, follow adopted-standards.md §8 (the change runbook).")
-    else:
-        print("OK — every cited standard is in the register or catalog.")
+        return 1
+    print("OK — every cited standard is in the register or catalog.")
     return 0
 
 

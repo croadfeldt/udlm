@@ -192,7 +192,9 @@ loses nothing by waiting:
 - #194 and #198 (is every stored field derivable? is it used?): the field sweep (rows 100–119,
   #664) asked both of every element; row 108 is the standing rule. Close.
 - #567 and #623 (monthly cleanliness reviews): the checks run on every change; the freeze makes
-  the review redundant. Close.
+  the review redundant. Close. The monthly workflow that opened them retired with #761: every check it ran now runs on every
+  change, two of them tightened to match (`check_standards_registered.py` hard, `check_type_standard.py`
+  with an empty baseline). The semantic sweep runs on demand, not on a timer.
 - #327 (edges have no state): row 078 put observed edges on the discovered record; comparing
   declared with observed edges is the drift check. Close with a pointer.
 

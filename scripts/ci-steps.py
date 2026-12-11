@@ -72,7 +72,7 @@ NAMES = {
     "python3 tests/check_urf.py": "URF grammar (identifier-scheme 9)",
     "python3 tests/check_urf_conformance.py": "URF conformance (dereference + portability)",
     "python3 registry/tools/fuzz_urf.py": "URF grammar fuzz (combinatorial)",
-    "python3 tests/check_type_standard.py": "type base standard (rule 36)",
+    "python3 tests/check_type_standard.py --require-empty-baseline": "type base standard (rule 36)",
     "python3 tests/check_identity_integrity.py": "identity integrity (ADR-051)",
     "python3 tests/check_class_liskov.py": "class Liskov (refine, never contradict)",
     "python3 tests/check_class_short_names.py": "class short names (unique, never stored) + instantiable on Base only",
