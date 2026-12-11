@@ -60,9 +60,9 @@ CROSS_REFERENCED = {
                                 "which retry-semantics.md owns and WIR-021 numbers.",
 }
 # Two documents name their own conformance list differently: most use "Validation rules
-# (conformance checks)", event-catalog.md uses "System Policies". Matching only the first left
+# (conformance checks)", event-catalog.md uses "Rules" (row 192; "System Policies" before). Matching only the first left
 # Events unchecked, and §6 was carrying 3 of that document's 7 rules when nothing was watching.
-_SECTION = re.compile(r"^#+\s*[\d.]*\s*(Validation rules \(conformance checks\)|System Policies)\s*$", re.M)
+_SECTION = re.compile(r"^#+\s*[\d.]*\s*(Validation rules \(conformance checks\)|Rules)\s*$", re.M)
 _ROW = re.compile(r"^\| `(WIR-[\d.]+)` \|")
 
 

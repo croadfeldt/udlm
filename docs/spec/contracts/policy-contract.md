@@ -2,7 +2,7 @@
 
 **What this settles.** The one base contract every policy implements — match conditions,
 enforcement level, domain precedence, artifact structure, lifecycle — the evaluation model,
-the eight typed output schemas, the override model, and the `POL-*` system policies. It also
+the eight typed output schemas, the override model, and the `POL-*` rules. It also
 settles where a policy's values live: a **policy** holds logic, and a **policy configuration**
 holds the values one deployment gives it (§9).
 
@@ -1280,9 +1280,9 @@ For a single request, all active matching policies at all domain levels evaluate
 
 ---
 
-## 20. System Policies (`POL-*`)
+## 20. Rules (`POL-*`)
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `POL-001` | All control-plane policy types implement the unified base contract. The output schema is the only thing that varies. |
 | `POL-002` | Every policy evaluation produces an audit record. No evaluation is silent. |

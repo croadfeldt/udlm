@@ -226,7 +226,7 @@ rule, which is where not-found and not-authorized are separated for the whole mo
 tenants, so the refusal record names both — today's denial records carry a single
 `tenant_uuid`, which leaves the owning tenant unable to see that their resource was reached for.
 
-### 6.3 System Policies for Cross-Tenant Relationships
+### 6.3 Rules for Cross-Tenant Relationships
 
 Three relationship rules govern this surface and are not restated here. `GRP-INV-002` (a
 constituent relationship may not cross a tenant boundary) is defined in
@@ -235,7 +235,7 @@ needs authorization from the owning *and* the consuming Tenant) and `REL-012` (a
 `deny_all` participates in no cross-tenant relationship in either direction) are defined in §13.1.
 The cross-tenant authorization rules below are defined here.
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `XTA-001` | Cross-tenant information sharing is closed by default — explicit authorization required for all cross-tenant relationships of any nature (the authorization lifecycle is [universal-groups](universal-groups.md) §13) |
 | `XTA-002` | Cross-tenant authorizations must specify who, what, when, and where |
@@ -688,9 +688,9 @@ The relationship graph exists across all four states:
 
 ## 13. Relationship Integrity
 
-### 13.1 System Policies for Relationships
+### 13.1 Rules for Relationships
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `ERL-001` | Every edge at rest identifies its target by uuid (`target_uuid`, resolved from `target_handle` at reserve — AEP-124) |
 | `ERL-002` | An edge is declared on exactly one entity; its inverse reading is derived, never stored (GRAPH-003) |
@@ -722,7 +722,7 @@ Class default
     → Consumer declaration at request time
       → Transformation Policy (may set override: constrained)
         → Validation Policy (checks — no modification; compliance-class may set override: immutable)
-            → System Policies REL-008, REL-009 (non-overridable)
+            → Rules REL-008, REL-009 (non-overridable)
 ```
 
 **Within the Policy Engine**, the priority schema governs conflicts between policies at the same tier. Highest numeric priority value within a tier runs first. The first policy to set `override: immutable` on a lifecycle policy field locks it — all subsequent policies in that execution find it locked and cannot modify it.
@@ -758,9 +758,9 @@ lifecycle_policy:
       modifications: []
 ```
 
-### 13.2a Cross-Tenant Dependency System Policies
+### 13.2a Cross-Tenant Dependency Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `ERL-D01` | Cross-tenant constituent dependencies are prohibited — a dependency that would produce a constituent cross-tenant relationship is rejected at dependency graph construction time |
 | `ERL-D02` | A cross-tenant operational dependency states its target's tenant and names the grant that allows it (CTX-010). A missing or mismatched grant returns `CROSS_TENANT_DEPENDENCY_UNAVAILABLE`. |
@@ -824,9 +824,9 @@ Walking the graph from a changed entity and dispatching the notifications — th
 is implementation concern (foundations §5 lists notification routing as implementation machinery);
 it consumes these declarations.
 
-### 14.4 Notification Traversal Policies
+### 14.4 Notification Traversal Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `REL-022` | Notification traversal follows relationship edges from the changed entity. Traversal depth per event type is declared by platform-domain policy — **UDLM declares no default and fixes no depth for any event type**, including security events. How far a notice travels is a posture choice, and a shipped default would apply in every estate with no record of who chose it (NDF-001). Stake strength is derived from the edge declaration (§14.1), never stored. |
 | `REL-023` | Notification traversal respects sovereignty boundaries. Cross-tenant notifications carry only content authorized for the receiving Tenant. |

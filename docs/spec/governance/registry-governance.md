@@ -508,9 +508,9 @@ registry gates emit, so that the recording story is uniform rather than per-gate
 
 ---
 
-## 7. UDLM System Policies
+## 7. UDLM Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `REG-001` | Resource Type proposals follow an artifact-based workflow with automated validation gates (schema, FQN conflict, dependency resolution, breaking change detection) that must all pass before review begins. |
 | `REG-002` | All registry changes require a minimum review period by change type and a mandatory shadow validation period in `proposed` status before promotion to `active`. |

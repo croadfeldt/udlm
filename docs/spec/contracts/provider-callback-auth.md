@@ -355,7 +355,7 @@ The revocation cache MUST ensure revocation propagates within the profile-govern
 
 ## 10. Rules (`PCA-*`)
 
-| ID | Rule |
+| Rule | Statement |
 |--------|------|
 | `PCA-001` | All provider-to-implementation calls MUST present both a valid Layer 1 identity attestation factor and a valid Layer 2 callback credential. Neither layer alone is sufficient. |
 | `PCA-002` | Callback credentials are scoped to the `provider_uuid` and MUST NOT be used to act on entities hosted at other providers. |

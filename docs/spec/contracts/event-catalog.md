@@ -857,7 +857,7 @@ once, with what fires each and its urgency, in [subscription-lifecycle.md](../li
 under "Changes and policy triggers". They use the standard envelope above. This catalog lists them so the
 index is complete; it does not restate them.
 
-## 18. System Policies
+## 18. Rules
 
 | Rule | Statement |
 |------|-----------|

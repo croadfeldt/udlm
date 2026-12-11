@@ -167,9 +167,9 @@ The substrate compares observed dependencies against the declared graph attached
 
 The substrate stores both edge natures side-by-side; the implementation decides whether drift triggers automated remediation, opens a review, or merely accrues to audit.
 
-### 3a.5 UDLM System Policies
+### 3a.5 UDLM Rules
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `OBS-001` | Observed-dependency edges MUST be recorded with `edge_nature: observed`. They MUST NOT overwrite or be silently merged with declared edges. The Entity Relationship Graph supports the two natures as peers. |
 | `OBS-002` | Observed-dependency edges MUST carry `reported_by_provider_uuid`, `observed_at`, and `observation_method`. Edges missing any of these fields MUST be rejected at ingestion. |
@@ -573,9 +573,9 @@ catalog_item:
 
 ---
 
-## 11. System Policies for Dependencies
+## 11. Rules for Dependencies
 
-| Policy | Rule | Enforcement |
+| Rule | Statement | Enforcement |
 |--------|------|-------------|
 | `DEP-001` | All dependencies must be declared before a catalog item is active | Enforced at catalog item registration |
 | `DEP-002` | Circular dependencies are invalid | Enforced at dependency graph construction |
@@ -700,9 +700,9 @@ composite_service_registration:
 
 ---
 
-## 13. System Policies — Dependency Gaps
+## 13. Rules — Dependency Gaps
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `DEP-013` | Dependency graphs are versioned as properties of their parent catalog item. New required dependency or removed dependency is a major (breaking) version bump. The dependency graph version used in an implementation is captured in assembly provenance. |
 | `DEP-014` | The declared dependency graph is embedded in the Resource Type Specification. The resolved dependency graph is embedded in the Requested State assembly provenance (placement.yaml). No separate dependency graph entity is required. |

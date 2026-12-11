@@ -107,7 +107,7 @@ state stream, and says nothing about what changed between states; a reference pr
 transition consumed. Only provenance says who changed what. The integrity chain does not cross states
 (`previous` links versions within one state's stream; the map between states is the references).
 
-| ID | Rule |
+| Rule | Statement |
 |---|---|
 | `TRN-001` | **Every difference between a record and the record it references is attributed.** For a requested record, every leaf of `fields` that differs from the referenced intent record's `fields` (added, changed, or removed) has a `provenance` entry at that path or an ancestor or descendant of it. Where the entry carries `previous_value`, it equals the referenced record's value. For a realized record, the same against the referenced requested record's `fields`, and additionally every leaf of `outputs` has an entry at `outputs.<path>`. Leaf paths are dot paths; an array of objects is indexed (`networks[0].network_ref`); an array of scalars is one leaf. Gate: `tests/check_transition_provenance.py`. |
 | `TRN-002` | **A reference to a sealed record carries its head.** When the referenced record carries `integrity`, the referencing record carries `intent_ref_head` (requested) or `requested_ref_head` (realized) equal to the referenced record's `integrity.head`, so the transition is bound to bytes and verifiable with no other record in hand. When the referenced record is unsealed the head field is absent. |
