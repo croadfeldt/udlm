@@ -57,6 +57,14 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 **Covers:** `RSQL` · **Body:** de-facto (jirutka/Spring lineage; FIQL expired-IETF-draft ancestor, draft-nottingham-atompub-fiql) · **Since:** 2026-08-05 · **Where:** the query axis of the reference/filter URL (`identifier-scheme.md` §9.2) — the accepted subset is pinned there exactly.
 **Why:** URF's defining requirement is URL-safety by construction — filters ARE URLs, unencoded; RSQL's comparators and connectives are built from URL-legal characters, and the FIQL ancestor defines the in-value `*` wildcard URF adopts. Pedigree is de-facto, stated plainly. *Alternatives:* AEP-160, rejected **on URL-safety only**: its space/quote syntax percent-encodes into illegibility. The AEP line remains adopted for resource references (AEP-124) and errors (AEP-193); this entry records the deliberate departure. SCIM RFC 7644 §3.4.2 and OData `$filter` have the same space-syntax defect. Pure-HTTP `__op` key suffixes were rejected: an expressiveness ceiling and a coined convention. **License:** MIT-ecosystem parsers / IETF Trust draft — compatible_reference.
 
+### RFC 3986 (URI generic syntax) — CANONICAL
+**Covers:** `RFC 3986` · **Body:** IETF · **Since:** 2026-08-05 (a9418b8d) · **Where:** the URF canonical form (`identifier-scheme.md` §9.5): canonicalization applies RFC 3986 syntax normalization before URF's own steps, and identity, comparison and digests are computed only over the result (URF-002).
+**Why:** a URF is a URL, so its normalization is the URL standard's, not a new one. **License:** IETF Trust — compatible_reference.
+
+### AEP-132 (List) and AEP-158 (Pagination) — CANONICAL (vocabulary)
+**Covers:** `AEP-132` `AEP-158` · **Body:** aep.dev · **Since:** 2026-08-05 (a9418b8d) · **Where:** the URF operational layer (`identifier-scheme.md` §9.3): the reserved names `page_size`, `page_token`, `order_by`, `fields` and `view`, legal only at a live dereference.
+**Why:** list and pagination parameters every API client already knows, absorbed by name rather than reinvented. **License:** CC-BY-4.0 (aep.dev) — compatible_reference.
+
 ### RFC 9485 (I-Regexp) with RFC 9535's `match()` semantics — CANONICAL
 **Covers:** `RFC 9485` `RFC 9535` · **Body:** IETF · **Since:** 2026-10-14T00:00:00Z · **Where:** the `=match=` comparator of the URF query axis (`identifier-scheme.md` §9.2, URF-012); the pattern is matched against the whole field value, as JSONPath's `match()` (RFC 9535) defines.
 **Why:** a criterion is evaluated by whichever engine a provider runs, so a pattern must mean the same thing in all of them. I-Regexp is the IETF's subset that ECMAScript, PCRE, RE2, Go and XML Schema agree on, and it has no backreferences or lookaround, so matching stays linear-time on criteria other people author. *Alternatives:* ECMAScript or PCRE syntax (each engine reads the extras differently — a portable criterion would not be portable); POSIX ERE (no Unicode categories; anchors and `.` differ across engines). **License:** IETF Trust — compatible_reference.
@@ -159,6 +167,26 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 ### NMstate + IETF ietf-ip (RFC 8344) — host addressing & network config — CANONICAL
 **Covers:** `NMstate` `RFC-8344` · **Body:** nmstate.io (Red Hat) / IETF · **Since:** 2026-07-15 · **Where:** IPAddress (`address` + `allocation`-as-`origin`, RFC 8344 `origin` = NMstate `ipv4/ipv6.address`), ConnectionProfile (the NMstate interface schema by reference — state/ipv4/ipv6/vlan/link-aggregation/bridge/mac-vlan/routes/dns-resolver). Grounds the host-networking-as-data model (DCM ADR-023).
 **Why:** the open standards converge on `{address, prefix, origin}` + parent-by-reference (RFC 8343/8344, NMstate, NetBox, Redfish) — the strongest adopt signal. NMstate is NetworkManager's **declarative** desired-state API — **Apache-2.0, a Red Hat project** (RHEL `network`-role backend, OpenShift Kubernetes-NMState operator) — and maps 1:1 to `NodeNetworkConfigurationPolicy.spec.desiredState`. Tier-2 adopt-by-reference: UDLM owns identity + the conformance pointer, NMstate owns the config body. **License:** NMstate Apache-2.0 — compatible_reference; RFC 8344 IETF Trust — compatible_reference.
+
+### RFC 4632 (CIDR) — CANONICAL
+**Covers:** `RFC 4632` · **Body:** IETF · **Since:** 2026-08-11 (48c99600) · **Where:** `Subnet`: the prefix notation and aggregation semantics of a subnet's address range, and the common `cidr` element.
+**Why:** the prefix form every network tool already reads, adopted by reference and never re-expressed. **License:** IETF Trust — compatible_reference.
+
+### Network virtualization overlays — RFC 7364 (NVO3), RFC 8926 (Geneve) — CANONICAL
+**Covers:** `RFC 7364 / RFC 8926` · **Body:** IETF · **Since:** 2026-08-11 (48c99600) · **Where:** `VLAN` `encapsulation`: a VNI under VXLAN or Geneve is the overlay form of the segment identity 802.1Q gives on-prem.
+**Why:** the class is a segment, and a VLAN is one encapsulation of it; naming the overlay standards keeps that honest. **License:** IETF Trust — compatible_reference.
+
+### Public-cloud subnet model (AWS VPC, Azure VNet, GCP VPC) — PATTERN
+**Covers:** `Public-cloud subnet` `Public-cloud VPC subnet` · **Body:** none (de-facto) · **Since:** 2026-08-11 (48c99600) · **Where:** `Subnet` and `VLAN`, the cloud form of an L3 network and of segment identity. The three clouds reached this model independently. A cloud provider fits these classes, not a cloud-only branch. The VPC that contains a subnet has no class (#500, #501).
+**Why:** re-expressing a shape three clouds share would invent a fourth. **License:** vendor documentation — reference_only.
+
+### SCIM 2.0 core schema — RFC 7643 — CANONICAL (vocabulary)
+**Covers:** `SCIM` · **Body:** IETF · **Since:** 2026-09-29 (9539dd8a, row 089) · **Where:** `Identity` and `IdentityGroup`: the User and Group vocabulary (`userName`, `displayName`, `active`, `userType`; a person and a service account are both Users). The protocol, RFC 7644, is in the standards catalog as optional provisioning; UDLM adopts the vocabulary only.
+**Why:** enterprise identity providers already speak it. **License:** IETF Trust (BCP 78) — compatible_reference.
+
+### OpenSSH `authorized_keys` format — CANONICAL
+**Covers:** `OpenSSH` · **Body:** OpenBSD project · **Since:** 2026-11-12 (5602c6d6, row 169) · **Where:** `Machine`: the `authorized_keys` element name and the `public_key` line format (key type, base64 key, comment).
+**Why:** the format every SSH server reads; a machine's accepted keys are stated in it, not in a new one. **License:** BSD-2-Clause — compatible_reference.
 
 ### OAuth 2.0 Rich Authorization Requests — RFC 9396 — PATTERN
 **Covers:** `RFC 9396` `RFC-9396` · **Body:** IETF · **Since:** registered 2026-07-15. **Where:** the capability-admission model, `provider-contract.md` §9: RAR is the structured `verb × domain` request shape behind `effective_capabilities` (SPEC-DESIGN adopt-by-ref §22–23).
@@ -299,7 +327,7 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 **Why:** Gaia-X is the closest existing system to what this model is — federated, self-described, trust-anchored sovereignty attestation for cloud providers — and validated the architecture (three-party spine, self-description-then-verify, no central byte enforcement). **Pattern:** conceptual alignment; we don't consume the Gaia-X ontology or credential-event service. *Related:* EUCS assurance levels (PRIOR-ART, informed the plane/level axes). **License:** Gaia-X (open) — compatible_reference.
 
 ### in-toto Attestation Framework — CANONICAL
-**Covers:** `in-toto` `in-toto Statement` `DSSE` · **Body:** CNCF (in-toto) · **Since:** pattern 2026-07-14; adopted 2026-09-13 (row 074, #558) · **Where:** the signed projection of a UDLM record. `TestEvidence` `adopts[]` the in-toto Statement with the `test-result/v0.1` predicate: the statement's subject is the realized record's `integrity.head` (ADR-059 canonical bytes), the envelope is DSSE, and the join runs one way, statement to record (row 071 brief, decision 4). Per-hop re-attestation down the fulfillment graph (accreditation-and-authorization-matrix.md §3.3.1) is in-toto's layout-step MATCH at each link, as before. `SoftwareBillOfMaterials.attestation` (row 170) points at a Statement with the SPDX or CycloneDX predicate, whose subject is the thing the document describes; the record never asserts that the signature verified.
+**Covers:** `in-toto` `in-toto Statement` `in-toto Attestation Framework` `DSSE` · **Body:** CNCF (in-toto) · **Since:** pattern 2026-07-14; adopted 2026-09-13 (row 074, #558) · **Where:** the signed projection of a UDLM record. `TestEvidence` `adopts[]` the in-toto Statement with the `test-result/v0.1` predicate: the statement's subject is the realized record's `integrity.head` (ADR-059 canonical bytes), the envelope is DSSE, and the join runs one way, statement to record (row 071 brief, decision 4). Per-hop re-attestation down the fulfillment graph (accreditation-and-authorization-matrix.md §3.3.1) is in-toto's layout-step MATCH at each link, as before. `SoftwareBillOfMaterials.attestation` (row 170) points at a Statement with the SPDX or CycloneDX predicate, whose subject is the thing the document describes; the record never asserts that the signature verified.
 **Why:** adopt, not invent. UDLM records carry provenance per field and a tamper-evident head per record; what they lacked was a signed, verifiable projection a supply-chain consumer already understands. The in-toto Statement is that projection, produced from the record rather than beside it, so a verifier checks the envelope signature, compares the subject to the record's head, and walks `supersedes`. **License:** Apache-2.0 — compatible_reference.
 
 ### SLSA — CANONICAL
