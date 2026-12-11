@@ -8,7 +8,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: SovereigntyZone
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0.json
 handle: us-mn-sovereign
 at: '2026-10-25T10:00:00Z'
 time_source: authored example — no clock claim
@@ -28,7 +28,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: SovereigntyZone
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0.json
 handle: us-mn-sovereign
 at: '2026-10-25T10:00:00Z'
 time_source: authored example — no clock claim
@@ -58,7 +58,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: SovereigntyZone
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/SovereigntyZone/0.1.0.json
 handle: us-mn-sovereign
 at: '2026-10-25T10:00:00Z'
 time_source: authored example — no clock claim

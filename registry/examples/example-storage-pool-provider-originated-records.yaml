@@ -8,13 +8,13 @@
 ---
 record_type: intent_record
 state: Intent
-record_uuid: 01a1a8c2-7a98-7022-8022-000000000022
+record_uuid: 01a26686-8b8b-7003-8003-000000000003
 entity_uuid: 6c27ea00-65ee-4045-b31b-ae08ad34c80d
 tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: StoragePool
 type_version: 0.5.0
-type_ref: https://udlm.dev/registry/udlm/1.0/StoragePool/0.5.0
+type_ref: https://udlm.dev/registry/udlm/1.0/StoragePool/0.5.0.json
 handle: platform/storage/pool/app-tier-02
 generation: 1
 origin: declared
@@ -42,25 +42,25 @@ provenance:
       sequence: 1
       timestamp: '2026-09-28T10:15:00Z'
 supersedes:
-  - 01a178b9-b980-7000-8000-000000000000
+  - 01a1a8c2-7a98-7022-8022-000000000022
 integrity:
-  head: sha256:79d6bea741dc72af2b782eee5c3bde70dacc1941c6a4387e55939994331511f5
-  previous: sha256:ddc6ee1441767cc37a0a3d66ca838fda283e7765c0040cdbc717672d279afe0a
+  head: sha256:bf6347adbe04c9048ad314b713ac6d2a22242f6b4cb35261290075f4b317041a
+  previous: sha256:79d6bea741dc72af2b782eee5c3bde70dacc1941c6a4387e55939994331511f5
   algorithm: sha256_jcs
 ---
 record_type: requested_record
 state: Requested
-record_uuid: 01a1a8c2-7a9c-7023-8023-000000000023
-intent_ref: 01a1a8c2-7a98-7022-8022-000000000022
-intent_ref_head: sha256:79d6bea741dc72af2b782eee5c3bde70dacc1941c6a4387e55939994331511f5
-root_request_uuid: 01a1a8c2-7a9c-7023-8023-000000000023
+record_uuid: 01a26686-8b8c-7004-8004-000000000004
+intent_ref: 01a26686-8b8b-7003-8003-000000000003
+intent_ref_head: sha256:bf6347adbe04c9048ad314b713ac6d2a22242f6b4cb35261290075f4b317041a
+root_request_uuid: 01a26686-8b8c-7004-8004-000000000004
 caused_by_request: 01a0eb4f-c492-70e3-a61a-c7a8b1822dbf
 entity_uuid: 6c27ea00-65ee-4045-b31b-ae08ad34c80d
 tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: StoragePool
 type_version: 0.5.0
-type_ref: https://udlm.dev/registry/udlm/1.0/StoragePool/0.5.0
+type_ref: https://udlm.dev/registry/udlm/1.0/StoragePool/0.5.0.json
 handle: platform/storage/pool/app-tier-02
 generation: 1
 origin: declared
@@ -93,8 +93,8 @@ metadata:
         provider receives, which is this record''s execution slice and placement requirements. The triggering request
         waits blocked_transient on this one (DEP-017).'
 supersedes:
-  - 01a178b9-c920-7004-8004-000000000004
+  - 01a1a8c2-7a9c-7023-8023-000000000023
 integrity:
-  head: sha256:5934a4fc13ca2674c4540dab3815c8eeb33f2afcb3f986f9d0d92687e38f555e
-  previous: sha256:9715b0f54a0f8e4c8f87ec930310586ff30af8da0e1fc2f242d0fd02900f88c9
+  head: sha256:a973b776750dc0137076e0247b0029cd6b706f9869f958879504c5783209ff2f
+  previous: sha256:5934a4fc13ca2674c4540dab3815c8eeb33f2afcb3f986f9d0d92687e38f555e
   algorithm: sha256_jcs

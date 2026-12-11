@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/PowerFeed/0.10.1",
+  "$id": "https://udlm.dev/registry/udlm/1.0/PowerFeed/0.10.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "e1cdf697-ec3d-4208-8e62-ef1c88ba7a31",
   "resource_type": "PowerFeed",

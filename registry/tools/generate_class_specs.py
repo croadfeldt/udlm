@@ -29,6 +29,9 @@ import sys
 from jsonschema import Draft202012Validator, RefResolver
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import served_url  # noqa: E402  the served-URL form, written once (row 190)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import refstore
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -117,7 +120,7 @@ def compile_spec(cls, by_name):
                 adopts_seen.add(key)
                 adopts.append(dict(a))
     spec = {
-        "$id": f"https://udlm.dev/registry/udlm/{cls['conforms_to'].split('/')[1]}/{cls['resource_type']}/{cls['version']}",
+        "$id": served_url.served_spec(served_url.spec_segment(cls["conforms_to"]), cls["resource_type"], cls["version"]),
         "conforms_to": cls["conforms_to"],
         "uuid": cls["uuid"],
         "resource_type": cls["resource_type"],

@@ -4,14 +4,14 @@
 record_type: discovered_record
 state: Discovered
 entity_uuid: 6f2d8a1e-4b3c-4d5e-9f6a-7b8c9d0e1f2a
-record_uuid: 01a1a8c2-7a85-701b-801b-00000000001b
+record_uuid: 01a26686-8b8a-7002-8002-000000000002
 supersedes:
-  - 01a178b9-e090-700a-800a-00000000000a
+  - 01a1a8c2-7a85-701b-801b-00000000001b
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: SoftwarePackage
 type_version: 0.2.1
-type_ref: https://udlm.dev/registry/udlm/1.0/SoftwarePackage/0.2.1
+type_ref: https://udlm.dev/registry/udlm/1.0/SoftwarePackage/0.2.1.json
 handle: cexample/knowledge/software-package/python-jose-3-4-0
 at: '2026-09-13T13:00:00Z'
 time_source: example clock, NTP-synced
@@ -31,6 +31,6 @@ provenance:
     sequence: 1
     timestamp: '2026-09-13T13:00:00Z'
 integrity:
-  head: sha256:a2f3d5938935df6d3f36266d775482a9b572ae3963f68070ad0bb130b59531f3
-  previous: sha256:bb70104b28aac543648f4435d5f08d24b370cb148247b9daaf26f56797397c93
+  head: sha256:60af1c88c710ab9b35158c85fc92195241d7a96a277374b239e4cb3978b66f34
+  previous: sha256:a2f3d5938935df6d3f36266d775482a9b572ae3963f68070ad0bb130b59531f3
   algorithm: sha256_jcs

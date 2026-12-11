@@ -248,6 +248,25 @@ moved or whose version did not; a republished (identity, version) with different
 edited or deleted immutable record; a changed nested provider/capability identity.
 `registry/tools/generate_pin_manifest.py --check` holds the manifest current and append-only.
 
+### The one re-baseline: row 190
+
+Row 190 gave every served URL its file extension (`…/Machine.VM/2.9.0` became `…/Machine.VM/2.9.0.json`)
+and moved six meta-schema `$id`s under the spec segment. A `$id` is part of a document's bytes, so the
+rewrite changed the digest of every class and of every record that carries a `type_ref`. It was done
+once, before udlm.dev served anything, as a **re-baseline**, not as hundreds of version bumps:
+
+- **Unsealed documents keep their identity and version.** The identity gate and the pin manifest accept
+  a changed digest only where undoing the row-190 rewrite on the new bytes reproduces the recorded
+  digest (`registry/tools/served_url.py`, `before_row_190`). Any other change in the same document
+  still needs its bump. Each re-baselined manifest row keeps the old digest in `rebaselined_from`.
+- **Sealed records are re-issued, not re-baselined.** A seal is a promise about bytes, so a sealed
+  record the rewrite touched got a new id, `supersedes` naming the old one, and a new seal whose
+  `previous` is the old head, exactly as a spec cut re-issues records.
+
+This is not a precedent. Every later change to the URL form, or to anything else inside the bytes,
+follows the publish law above. The exemption is inert once the base carries the new form: undoing the
+rewrite on a document that already has it cannot reproduce a digest the base recorded.
+
 ## Pre-1.0 versioning discipline
 
 While the spec is `0.x` the surface is still being **defined**, so changes are *expansion of the v0.x

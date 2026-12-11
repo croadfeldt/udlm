@@ -76,7 +76,7 @@
     },
     "type_ref": {
       "type": "string",
-      "description": "Where the pinned class is served: the `$id` of its served spec (`https://udlm.dev/registry/udlm/<spec>/<Class>/<version>`), the file a consumer fetches and validates against. A Provider class has no served spec, so its records give the class `$id` (`…/class/<Class>/<version>`). One correct form per record, so a resolver never guesses (row 105). The version matches `type_version`."
+      "description": "Where the pinned class is served: the `$id` of its served spec (`https://udlm.dev/registry/udlm/<spec>/<Class>/<version>.json`), the file a consumer fetches and validates against. A Provider class has no served spec, so its records give the class `$id` (`…/class/<Class>/<version>.json`). One correct form per record, so a resolver never guesses (row 105). The version matches `type_version`."
     },
     "handle": {
       "$ref": "#/$defs/handle",
@@ -447,7 +447,7 @@
       "conforms_to": "udlm/1.0",
       "resource_type": "Machine.VM",
       "type_version": "2.0.0",
-      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0",
+      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0.json",
       "handle": "lab/vm/app-01",
       "generation": 1,
       "origin": "declared",
@@ -592,7 +592,7 @@
       "conforms_to": "udlm/1.0",
       "resource_type": "Machine.VM",
       "type_version": "2.0.0",
-      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0",
+      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0.json",
       "handle": "lab/vm/app-01",
       "generation": 1,
       "origin": "declared",
@@ -765,7 +765,7 @@
       "conforms_to": "udlm/1.0",
       "resource_type": "Machine.VM",
       "type_version": "2.0.0",
-      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0",
+      "type_ref": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0.json",
       "handle": "lab/vm/app-01",
       "generation": 1,
       "origin": "discovered_derived",

@@ -76,7 +76,7 @@ metadata:
     A grouping earns a record only when it is referenced by identity or carries bindings or obligations (row 063).'
   maintainer: UDLM project
   origination_timestamp: '2026-08-05T00:00:00Z'
-$id: https://udlm.dev/registry/udlm/1.0/class/Grouping/0.3.4
+$id: https://udlm.dev/registry/udlm/1.0/class/Grouping/0.3.4.json
 context:
   purpose: 'Declares a grouping — the native anchor other things bind to: a membership criterion, the obligations
     members inherit, and the opaque subject bindings an authorization engine evaluates.'

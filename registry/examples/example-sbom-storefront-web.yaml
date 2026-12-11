@@ -3,13 +3,15 @@
 ---
 record_type: discovered_record
 state: Discovered
-record_uuid: 01a1c9d4-5e10-7041-8041-000000000041
+record_uuid: 01a26686-8b89-7001-8001-000000000001
+supersedes:
+  - 01a1c9d4-5e10-7041-8041-000000000041
 entity_uuid: c8d24c2b-a3e6-4328-85a3-433159b45670
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: SoftwareBillOfMaterials
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/SoftwareBillOfMaterials/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/SoftwareBillOfMaterials/0.1.0.json
 handle: cexample/knowledge/sbom/storefront-web-1-4-2
 generation: 1
 origin: discovered_derived
@@ -43,6 +45,6 @@ dependencies:
     value: pkg:pypi/python-jose@3.3.0
   resolved_at: '2026-11-12T04:12:00Z'
 integrity:
-  head: sha256:448133ff44535b73850219faf686a7085d165b2296fa5c736df54c363c813976
-  previous: null
+  head: sha256:770eaeb1a9e0948e0395ca3d2adcf9b8f7614c3c4317844b0f4225e51b4d5a47
+  previous: sha256:448133ff44535b73850219faf686a7085d165b2296fa5c736df54c363c813976
   algorithm: sha256_jcs

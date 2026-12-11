@@ -13,7 +13,7 @@ record:
   conforms_to: udlm/1.0
   resource_type: Machine
   type_version: 2.10.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Machine/2.10.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Machine/2.10.0.json
   handle: lab/machine/host-01
   generation: 1
   origin: declared

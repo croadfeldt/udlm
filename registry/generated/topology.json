@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Topology/0.6.2",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Topology/0.6.2.json",
   "conforms_to": "udlm/1.0",
   "uuid": "34b1a133-4377-4bd6-b089-2345e8e80aab",
   "resource_type": "Topology",

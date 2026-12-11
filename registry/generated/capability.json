@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Capability/0.5.2",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Capability/0.5.2.json",
   "conforms_to": "udlm/1.0",
   "uuid": "1d8e581f-71a1-4023-aaba-2d581a02da0e",
   "resource_type": "Capability",

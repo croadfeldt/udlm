@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://udlm.dev/registry/composition-record.schema.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/composition-record.schema.json",
   "title": "UDLM Composition Record — a composition nobody is offering (yet)",
   "description": "A composition nobody stands behind: ingested (LikeC4), converted (CALM), or consumer-authored. A class's composition shape (composition.schema.json), no class machinery: ordering must never mint shared vocabulary. GOVERNANCE, NOT STRUCTURE, separates it from a class: no `supports`, no parent check; `additionalProperties: false` makes that structural. Its author may realize it; nobody else is offered it (ING-016). It reaches canonical by PROMOTION into a class (ING-017) and survives as that class's provenance (ING-018). Rules are ING, not a new family (T7).",
   "type": "object",

@@ -52,6 +52,7 @@ _spec = importlib.util.spec_from_file_location(
     "generate_pin_manifest", os.path.join(ROOT, "registry", "tools", "generate_pin_manifest.py"))
 _pin = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_pin)
+_url = _pin.served_url          # the served-URL form; undoes row 190 for the one-time re-baseline
 
 IMMUTABLE_RECORD_TYPES = {
     "decision_record", "layer", "audit_record", "audit_leaf", "commit_log_entry",
@@ -147,6 +148,9 @@ def check_pair(rel, old_doc, new_doc, fails, warns):
     """Family rules for one (base, working) document pair from the same file."""
     if _identity_view(old_doc) == _identity_view(new_doc):
         return
+    if _identity_view(old_doc) == _identity_view(_url.before_row_190(new_doc)):
+        return  # row 190: the only change is the served-URL rewrite, a one-time re-baseline, not an
+                # edit (docs/adr/register/190.md). Inert once the base carries the new form.
     family = classify(new_doc, warns, rel)
     old_uuid, new_uuid = _identity_uuid(old_doc), _identity_uuid(new_doc)
     if (new_doc.get("record_type") in STATE_RECORD_TYPES and old_doc.get("record_type") is None
@@ -214,12 +218,12 @@ def check_provider(rel, old_doc, new_doc, fails):
 def check_base_manifest(base_manifest, rows, fails):
     """R2: a (handle, version) the base manifest already recorded must resolve to the same
     digest in the working tree — republication with different bytes is refused."""
-    for handle, version, dig, rel in rows:
+    for handle, version, dig, rel, before in rows:
         entry = base_manifest.get(handle)
         if not entry:
             continue
         recorded = (entry.get("versions") or {}).get(version)
-        if recorded is not None and recorded != dig:
+        if recorded is not None and recorded != dig and recorded != before:   # row 190 re-baseline
             fails.append(f"{rel}: R2 {handle}@{version} republished with different bytes "
                          f"(recorded {recorded}, working tree {dig}) — a published "
                          f"(identity, version) is immutable; bump the version")
@@ -312,6 +316,8 @@ def check_id_version_agreement(doc, rel, fails):
     if not isinstance(sid, str) or not isinstance(ver, str):
         return
     tail = sid.rsplit("/", 1)[-1]
+    if tail.endswith(".json"):
+        tail = tail[:-len(".json")]  # the served form (row 190): the version, then the extension
     if not _semver(tail):
         return                      # a $id that does not end in a version encodes nothing to disagree
     if tail != ver:
@@ -432,12 +438,12 @@ def self_test():
     # checked here on a bare document rather than a pair.
     _f = []
     check_id_version_agreement(
-        {"$id": "https://udlm.dev/registry/udlm/0.1/class/Probe.Type/0.3.0", "version": "0.3.1"},
+        {"$id": "https://udlm.dev/registry/udlm/0.1/class/Probe.Type/0.3.0.json", "version": "0.3.1"},
         "probe", _f)
     case("R7 $id version disagrees with the version field", _f, "R7")
     _f = []
     check_id_version_agreement(
-        {"$id": "https://udlm.dev/registry/udlm/0.1/class/Probe.Type/0.3.1", "version": "0.3.1"},
+        {"$id": "https://udlm.dev/registry/udlm/0.1/class/Probe.Type/0.3.1.json", "version": "0.3.1"},
         "probe", _f)
     clean("R7 agreeing $id and version pass", _f)
     _f = []
@@ -468,12 +474,22 @@ def self_test():
     f = []
     check_base_manifest(
         {"type:Example.Thing": {"versions": {"1.0.0": "sha256:" + "a" * 64}}},
-        [("type:Example.Thing", "1.0.0", "sha256:" + "b" * 64, "x.yaml")], f)
+        [("type:Example.Thing", "1.0.0", "sha256:" + "b" * 64, "x.yaml", None)], f)
     case("R2 republication with different bytes refused", f, "R2")
     f = []
     check_base_manifest(
         {"type:Example.Thing": {"versions": {"1.0.0": "sha256:" + "a" * 64}}},
-        [("type:Example.Thing", "1.0.1", "sha256:" + "b" * 64, "x.yaml")], f)
+        [("type:Example.Thing", "1.0.0", "sha256:" + "b" * 64, "x.yaml", "sha256:" + "a" * 64)], f)
+    clean("R2 row 190: new bytes whose undone rewrite reproduces the recorded digest pass", f)
+    f = []
+    check_base_manifest(
+        {"type:Example.Thing": {"versions": {"1.0.0": "sha256:" + "a" * 64}}},
+        [("type:Example.Thing", "1.0.0", "sha256:" + "b" * 64, "x.yaml", "sha256:" + "c" * 64)], f)
+    case("R2 row 190: a rewrite that does not reproduce the recorded digest is refused", f, "R2")
+    f = []
+    check_base_manifest(
+        {"type:Example.Thing": {"versions": {"1.0.0": "sha256:" + "a" * 64}}},
+        [("type:Example.Thing", "1.0.1", "sha256:" + "b" * 64, "x.yaml", None)], f)
     clean("R2 new version beside a recorded row passes", f)
 
     # R3 — duplicated identity uuid (the seen-set logic, exercised directly)
@@ -485,6 +501,25 @@ def self_test():
                 f.append(f"{where}: R3 uuid {u[:13]}… duplicates {seen[u]}")
             seen[u] = where
     case("R3 shared identity refused (incl. nested provider uuid)", f, "R3")
+
+    # Row 190 — a document whose only change is the served-URL rewrite is a re-baseline, not an edit.
+    old_url = "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0"
+    f, w = [], []
+    check_pair("x.yaml", {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url},
+               {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url + ".json"}, f, w)
+    clean("row 190: only the .json rewrite, on an immutable record, is not an edit", f)
+    f, w = [], []
+    check_pair("x.yaml", {"uuid": U1, "version": "1.0.0", "$id": old_url},
+               {"uuid": U1, "version": "1.0.0", "$id": old_url + ".json"}, f, w)
+    clean("row 190: only the .json rewrite, on a class, needs no bump", f)
+    f, w = [], []
+    check_pair("x.yaml", {"uuid": U1, "version": "1.0.0", "$id": old_url, "a": 1},
+               {"uuid": U1, "version": "1.0.0", "$id": old_url + ".json", "a": 2}, f, w)
+    case("row 190: the rewrite plus any other change still needs a bump", f, "R1b")
+    f, w = [], []
+    check_pair("x.yaml", {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url + ".json"},
+               {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url}, f, w)
+    case("row 190: undoing the rewrite later is an edit like any other", f, "R4a")
 
     # R4a — immutable edited in place / replaced without supersede
     f, w = [], []

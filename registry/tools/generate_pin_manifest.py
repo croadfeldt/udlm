@@ -35,6 +35,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import served_url  # noqa: E402  the served-URL form and its row-190 re-baseline
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MANIFEST = os.path.join(ROOT, "registry", "pin-manifest.json")
 BASE = os.environ.get("PIN_MANIFEST_BASE", "origin/main")
@@ -162,6 +165,14 @@ def digest(doc):
     return "sha256:" + hashlib.sha256(jcs_bytes(_strip_nonnormative(doc))).hexdigest()
 
 
+def predecessor_digest(doc):
+    """The digest this document had before row 190 rewrote its served URLs, or None if row 190
+    changed nothing in it. Row 190 re-baselined every digest it touched once (docs/adr/register/190.md);
+    a row may carry a new digest only where this reproduces the old one from the new bytes."""
+    before = served_url.before_row_190(doc)
+    return None if before == doc else digest(before)
+
+
 def qualified_handle(doc):
     """Kind-qualified stable name, or None if the document is not manifest-tracked.
     Tracked = an identity-bearing registry document with a handle-ish name AND a version."""
@@ -185,7 +196,7 @@ def qualified_handle(doc):
 
 
 def tree_rows():
-    """(qualified_handle, version, digest, rel_path) for every tracked doc in the tree."""
+    """(qualified_handle, version, digest, rel_path, predecessor_digest) for every tracked doc."""
     rows = []
     paths = sorted(glob.glob(os.path.join(ROOT, "registry", "**", "*.json"), recursive=True) +
                    glob.glob(os.path.join(ROOT, "registry", "**", "*.yaml"), recursive=True))
@@ -201,7 +212,7 @@ def tree_rows():
         for doc in parse_documents(open(p, encoding="utf-8").read(), p):
             qh = qualified_handle(doc)
             if qh:
-                rows.append((qh[0], qh[1], digest(doc), rel))
+                rows.append((qh[0], qh[1], digest(doc), rel, predecessor_digest(doc)))
     return rows
 
 
@@ -220,16 +231,29 @@ def build(existing):
     the file is gone, so the recorded path names nothing. Those rows are marked `stranded: true`
     rather than left looking current, because a stale path that reads as current is the version of
     this that misleads. The mark is derived on every regeneration, never authored."""
-    manifest = {k: {"current": v["current"], "path": v["path"], "versions": dict(v["versions"])}
-                for k, v in (existing or {}).items()}   # `stranded` is derived below, not carried
+    manifest = {}
+    for k, v in (existing or {}).items():                # `stranded` is derived below, not carried
+        manifest[k] = {"current": v["current"], "path": v["path"], "versions": dict(v["versions"])}
+        if v.get("rebaselined_from"):
+            manifest[k]["rebaselined_from"] = dict(v["rebaselined_from"])
     violations = []
-    for handle, version, dig, rel in tree_rows():
+    for handle, version, dig, rel, before in tree_rows():
         entry = manifest.setdefault(handle, {"current": version, "path": rel, "versions": {}})
         recorded = entry["versions"].get(version)
         if recorded is not None and recorded != dig:
+            if before != recorded:
+                violations.append(
+                    f"{handle}@{version}: recorded digest {recorded} != recomputed {dig} — a "
+                    f"published (identity, version) is immutable; bump the version (publish law)")
+                continue
+            # Row 190's one-time re-baseline: the only change is the served-URL rewrite, proven by
+            # reproducing the recorded digest from the new bytes. The old digest is kept on the row.
+            entry.setdefault("rebaselined_from", {})[version] = recorded
+        claim = (entry.get("rebaselined_from") or {}).get(version)
+        if claim is not None and claim != before:
             violations.append(
-                f"{handle}@{version}: recorded digest {recorded} != recomputed {dig} — a "
-                f"published (identity, version) is immutable; bump the version (publish law)")
+                f"{handle}@{version}: rebaselined_from {claim} is not reproduced by undoing row 190 "
+                f"on the tree's bytes — a re-baseline is proven, never asserted")
             continue
         entry["versions"][version] = dig
         if _semver_key(version) >= _semver_key(entry["current"]):
@@ -280,7 +304,8 @@ def main():
                              f"append-only (a handle leaving the tree keeps its rows)")
                 continue
             for version, dig in entry["versions"].items():
-                if cur["versions"].get(version) != dig:
+                if cur["versions"].get(version) != dig and \
+                        (cur.get("rebaselined_from") or {}).get(version) != dig:
                     fails.append(f"{handle}@{version}: base row {dig} rewritten or removed — "
                                  f"the manifest is append-only (publish law)")
         for f in fails:
@@ -349,6 +374,14 @@ def self_test():
     rebuilt, violations = build(existing)
     ok("append-only: absent-from-tree rows survive regeneration",
        not violations and rebuilt["type:Example.Thing"]["versions"]["1.0.0"] == "sha256:" + "0" * 64)
+
+    # row 190's re-baseline: proven by reproducing the old digest from the new bytes, never asserted
+    old_doc = {"$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0", "uuid": "u", "version": "2.9.0"}
+    new_doc = dict(old_doc, **{"$id": old_doc["$id"] + ".json"})
+    ok("row 190: the undone rewrite reproduces the old digest", predecessor_digest(new_doc) == digest(old_doc))
+    ok("row 190: a document the rewrite did not touch has no predecessor", predecessor_digest(old_doc) is None)
+    ok("row 190: any other change breaks the proof",
+       predecessor_digest(dict(new_doc, extra=1)) != digest(old_doc))
 
     print(f"\npin-manifest self-test: {len(fails)} failure(s)")
     return 1 if fails else 0

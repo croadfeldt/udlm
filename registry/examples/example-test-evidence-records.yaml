@@ -6,7 +6,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-10-22T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -57,7 +57,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-10-22T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -124,12 +124,12 @@ supersedes:
 record_type: realized_record
 state: Realized
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a1a8c2-7ab3-7029-8029-000000000029
+record_uuid: 01a26686-8b8d-7005-8005-000000000005
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
 type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-10-22T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -204,8 +204,8 @@ outputs:
   bumps_survived: 0
   regressions_caught: 0
 supersedes:
-  - 01a178b9-d4d8-7007-8007-000000000007
+  - 01a1a8c2-7ab3-7029-8029-000000000029
 integrity:
-  head: sha256:9d58d40a07f24c2074b0d2057a8eb61fa717cfb4e38210242cd671c8c64f5777
-  previous: sha256:4c36b4f5b6e4b8643b365f5c9e66510937306363bf5fa0624f69f49493c5eb75
+  head: sha256:4f3334f597de0ef9ea8eb96bea39869bcaef81eb064684b09166bdf4d3553760
+  previous: sha256:9d58d40a07f24c2074b0d2057a8eb61fa717cfb4e38210242cd671c8c64f5777
   algorithm: sha256_jcs

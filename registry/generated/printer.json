@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Printer/0.1.0",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Printer/0.1.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "472b09ae-2918-4a32-9922-7101b5b77b9d",
   "resource_type": "Printer",
