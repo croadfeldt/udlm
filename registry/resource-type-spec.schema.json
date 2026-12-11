@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://udlm.dev/registry/resource-type-spec.schema.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/resource-type-spec.schema.json",
   "title": "UDLM Resource Type Specification",
   "description": "Meta-schema that every Resource Type Specification in the UDLM Resource Type Registry MUST validate against. JSON Schema 2020-12 is the normative wire format for entity-type definitions (docs/spec/contracts/schema-sharing.md). A Resource Type Specification is the versioned, formal definition of a Resource Type: field schema, constraints, lifecycle rules, portability classification, typed realized outputs, and allowed relationship types (docs/spec/foundations/class-tiers.md). This meta-schema is itself part of the UDLM spec and is versioned on the SPEC axis.",
   "type": "object",
@@ -20,8 +20,8 @@
   "properties": {
     "$id": {
       "type": "string",
-      "pattern": "^https://udlm\\.dev/registry/udlm/[0-9]+\\.[0-9]+/[A-Z][A-Za-z0-9]+(\\.[A-Z][A-Za-z0-9]+)?/[0-9]+\\.[0-9]+\\.[0-9]+$",
-      "description": "Canonical, project-controlled identifier on udlm.dev (HTTPS-enforced via the .dev HSTS preload). Encodes BOTH version axes and mirrors `conforms_to`: https://udlm.dev/registry/udlm/<spec>/<TypeName>/<version>. TypeName is `Category.Type` for the Resource family (Machine.VM) or single-segment for the Knowledge family (Capability). Relationships reference a target by its `$id`. A new MAJOR mints a new `$id`."
+      "pattern": "^https://udlm\\.dev/registry/udlm/[0-9]+\\.[0-9]+/[A-Z][A-Za-z0-9]+(\\.[A-Z][A-Za-z0-9]+)?/[0-9]+\\.[0-9]+\\.[0-9]+\\.json$",
+      "description": "Canonical, project-controlled identifier on udlm.dev (HTTPS-enforced via the .dev HSTS preload). Encodes BOTH version axes and mirrors `conforms_to`: https://udlm.dev/registry/udlm/<spec>/<TypeName>/<version>.json, ending in its extension so a static host serves it as JSON (row 190). TypeName is `Category.Type` for the Resource family (Machine.VM) or single-segment for the Knowledge family (Capability). Relationships reference a target by its `$id`. A new MAJOR mints a new `$id`."
     },
     "conforms_to": {
       "type": "string",

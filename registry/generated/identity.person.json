@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Identity.Person/0.7.1",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Identity.Person/0.7.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "679b14ef-f169-441e-968d-dacafffe1966",
   "resource_type": "Identity.Person",

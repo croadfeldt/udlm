@@ -2,9 +2,9 @@
 """A record's type_ref has one correct form (row 105).
 
 `type_ref` names where the pinned class is served: the `$id` of its served spec,
-`https://udlm.dev/registry/udlm/<spec>/<Class>/<version>`, the file a consumer fetches and
+`https://udlm.dev/registry/udlm/<spec>/<Class>/<version>.json`, the file a consumer fetches and
 validates against. A Provider class has no served spec, so its records give the class `$id`,
-`https://udlm.dev/registry/udlm/<spec>/class/<Class>/<version>`. Before row 105 a record could use
+`https://udlm.dev/registry/udlm/<spec>/class/<Class>/<version>.json`. Before row 105 a record could use
 either form, so a resolver had to guess.
 
 This gate checks every state record under registry/examples: the form follows from whether the
@@ -38,9 +38,9 @@ def parse(ref, spec):
     rest = ref[len(prefix):]
     served_form = not rest.startswith("class/")
     parts = (rest if served_form else rest[len("class/"):]).split("/")
-    if len(parts) != 2:
-        return None
-    return parts[0], parts[1], served_form
+    if len(parts) != 2 or not parts[1].endswith(".json"):
+        return None                       # the served form ends in its extension (row 190)
+    return parts[0], parts[1][:-len(".json")], served_form
 
 
 def check(rec, served):
@@ -52,14 +52,14 @@ def check(rec, served):
     spec, rt = rec.get("conforms_to", ""), rec.get("resource_type", "")
     got = parse(ref, spec)
     if got is None:
-        return f"type_ref {ref!r} is neither {BASE}{spec}/<Class>/<version> nor .../class/<Class>/<version>"
+        return f"type_ref {ref!r} is neither {BASE}{spec}/<Class>/<version>.json nor .../class/<Class>/<version>.json"
     cls, ver, served_form = got
     if cls != rt and not cls.startswith(rt + "."):
         return f"type_ref names {cls}, which is not {rt} or a class beneath it"
     if ver != rec.get("type_version"):
         return f"type_ref version {ver} is not type_version {rec.get('type_version')}"
     if served_form != (cls in served):
-        want = f"{BASE}{spec}/{cls}/{ver}" if cls in served else f"{BASE}{spec}/class/{cls}/{ver}"
+        want = f"{BASE}{spec}/{cls}/{ver}.json" if cls in served else f"{BASE}{spec}/class/{cls}/{ver}.json"
         kind = "served spec" if cls in served else "class (a Provider class is not served)"
         return f"type_ref {ref!r} should be the {kind}: {want!r}"
     return None
@@ -68,13 +68,14 @@ def check(rec, served):
 def self_test():
     served = {"Machine.VM"}
     base = {"conforms_to": "udlm/0.1", "resource_type": "Machine.VM", "type_version": "2.0.0"}
-    assert check(dict(base, type_ref=BASE + "udlm/0.1/Machine.VM/2.0.0"), served) is None
-    assert check(dict(base, type_ref=BASE + "udlm/0.1/class/Machine.VM/2.0.0"), served)
-    assert check(dict(base, type_ref=BASE + "udlm/0.1/Machine.VM/2.1.0"), served)
+    assert check(dict(base, type_ref=BASE + "udlm/0.1/Machine.VM/2.0.0.json"), served) is None
+    assert check(dict(base, type_ref=BASE + "udlm/0.1/class/Machine.VM/2.0.0.json"), served)
+    assert check(dict(base, type_ref=BASE + "udlm/0.1/Machine.VM/2.1.0.json"), served)
+    assert check(dict(base, type_ref=BASE + "udlm/0.1/Machine.VM/2.0.0"), served), "no extension is not served"
     placed = dict(base, type_version="1.0.0")
-    assert check(dict(placed, type_ref=BASE + "udlm/0.1/class/Machine.VM.X/1.0.0"), served) is None
-    assert check(dict(placed, type_ref=BASE + "udlm/0.1/Machine.VM.X/1.0.0"), served)
-    assert check(dict(placed, type_ref=BASE + "udlm/0.1/class/Volume.X/1.0.0"), served)
+    assert check(dict(placed, type_ref=BASE + "udlm/0.1/class/Machine.VM.X/1.0.0.json"), served) is None
+    assert check(dict(placed, type_ref=BASE + "udlm/0.1/Machine.VM.X/1.0.0.json"), served)
+    assert check(dict(placed, type_ref=BASE + "udlm/0.1/class/Volume.X/1.0.0.json"), served)
 
 
 def main():

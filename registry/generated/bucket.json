@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Bucket/0.1.1",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Bucket/0.1.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "14e37a32-1ed6-401c-a447-ddb8594ae3d1",
   "resource_type": "Bucket",

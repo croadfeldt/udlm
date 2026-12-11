@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://udlm.dev/registry/walk-registry.schema.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/walk-registry.schema.json",
   "title": "UDLM Named-Walk Registry",
   "description": "The shape of registry/walks.yaml: the named walks and the steps each one follows (service-dependencies.md §6.5, DEP-019). This schema checks the shape only. tests/check_walks.py proves every class, relationship and field a step names against the classes.",
   "type": "object",

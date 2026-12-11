@@ -6,7 +6,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/ai-test-harness-run-76a3fa863e76
 at: '2026-09-13T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -53,12 +53,12 @@ supersedes:
 record_type: realized_record
 state: Realized
 entity_uuid: 9c4e2b7a-1d3f-4a5b-8c6d-0e1f2a3b4c5d
-record_uuid: 01a1a8c2-7a18-700d-800d-00000000000d
+record_uuid: 01a26686-8b88-7000-8000-000000000000
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/ai-test-harness-run-76a3fa863e76
 at: '2026-09-13T13:17:27Z'
 time_source: example clock, NTP-synced
@@ -114,7 +114,7 @@ process:
       effect_type: read
       effect_description: downloaded and ran the package in a sealed sandbox on two versions
 supersedes:
-  - 01a19cfd-2fe8-7001-8001-000000000001
+  - 01a1a8c2-7a18-700d-800d-00000000000d
 provenance:
   outputs.started_at:
     - source:
@@ -250,8 +250,8 @@ provenance:
       sequence: 1
       timestamp: '2026-09-13T13:17:27Z'
 integrity:
-  head: sha256:1e56214a996fe3265c4a1fecfde43e6aba145f980771405b1e8670dbfb0cc779
-  previous: sha256:fbe1c3057813e6167604e464b3e04b29a1bb7c817803114062668187e394c366
+  head: sha256:92b817c59a0918db435afe93f6104a0e365ca7c0e90a66a2f27554dd8266181c
+  previous: sha256:1e56214a996fe3265c4a1fecfde43e6aba145f980771405b1e8670dbfb0cc779
   algorithm: sha256_jcs
 ---
 record_type: intent_record
@@ -264,7 +264,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/ai-test-harness-run-76a3fa863e76
 at: '2026-09-13T12:00:00Z'
 time_source: example clock, NTP-synced

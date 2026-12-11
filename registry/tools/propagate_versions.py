@@ -135,7 +135,7 @@ def rewrite_class(path, old, new):
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
     text, n_version = re.subn(rf"(?m)^version: {re.escape(old)}$", f"version: {new}", text, count=1)
-    text, n_id = re.subn(rf"(?m)^(\$id: \S+/){re.escape(old)}$", rf"\g<1>{new}", text, count=1)
+    text, n_id = re.subn(rf"(?m)^(\$id: \S+/){re.escape(old)}\.json$", rf"\g<1>{new}.json", text, count=1)
     if n_version != 1 or n_id != 1:
         sys.exit(f"ERROR: {os.path.relpath(path, ROOT)}: expected one `version:` and one `$id:` line at {old}")
     with open(path, "w", encoding="utf-8") as fh:
@@ -146,7 +146,7 @@ def repin_examples(name, old, new):
     """Move example records that pinned `name` at `old` to `new`. A record pinned to a version that is
     no longer current is not judged by the example gates, so an example left behind stops proving anything."""
     moved = []
-    ref = re.compile(rf"(?m)^(\s*type_ref: \S+/){re.escape(name)}/{re.escape(old)}$")
+    ref = re.compile(rf"(?m)^(\s*type_ref: \S+/){re.escape(name)}/{re.escape(old)}\.json$")
     pin = re.compile(rf"(?m)^(\s*type_version: ){re.escape(old)}$")
     kind = re.compile(r"(?m)^\s*resource_type: (\S+)$")
     for path in sorted(glob.glob(os.path.join(EXAMPLES, "**", "*.yaml"), recursive=True)):
@@ -157,7 +157,7 @@ def repin_examples(name, old, new):
         if set(kind.findall(text)) != {name}:
             print(f"  NOTE {os.path.relpath(path, ROOT)}: holds more than one resource_type; repin it by hand")
             continue
-        text = ref.sub(rf"\g<1>{name}/{new}", text)
+        text = ref.sub(rf"\g<1>{name}/{new}.json", text)
         text = pin.sub(rf"\g<1>{new}", text)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(text)

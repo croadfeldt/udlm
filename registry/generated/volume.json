@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Volume/0.20.0",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Volume/0.20.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "aff9e319-cfb9-44da-8c35-fa47f3ea6270",
   "resource_type": "Volume",

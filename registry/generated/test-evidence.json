@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/TestEvidence/0.5.3",
+  "$id": "https://udlm.dev/registry/udlm/1.0/TestEvidence/0.5.3.json",
   "conforms_to": "udlm/1.0",
   "uuid": "3b7e1c52-6a4d-4f9e-8b2a-9d5c0e7f1a63",
   "resource_type": "TestEvidence",

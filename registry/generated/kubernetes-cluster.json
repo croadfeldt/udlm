@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/2.1.0",
+  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/2.1.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "3909934c-4b06-48ae-9431-a19083e59a6c",
   "resource_type": "KubernetesCluster",

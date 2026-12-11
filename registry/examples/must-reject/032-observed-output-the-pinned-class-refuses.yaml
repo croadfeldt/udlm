@@ -13,7 +13,7 @@ record:
   conforms_to: udlm/1.0
   resource_type: NetworkInterface
   type_version: 0.17.3
-  type_ref: https://udlm.dev/registry/udlm/1.0/NetworkInterface/0.17.3
+  type_ref: https://udlm.dev/registry/udlm/1.0/NetworkInterface/0.17.3.json
   handle: cexample/knowledge/vulnerability/cve-2024-33664
   at: '2026-09-13T13:00:00Z'
   time_source: example clock, NTP-synced

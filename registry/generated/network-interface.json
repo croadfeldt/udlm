@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/NetworkInterface/0.17.3",
+  "$id": "https://udlm.dev/registry/udlm/1.0/NetworkInterface/0.17.3.json",
   "conforms_to": "udlm/1.0",
   "uuid": "04f5c089-85b3-4a89-9b2e-d0c8d172ad23",
   "resource_type": "NetworkInterface",

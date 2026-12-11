@@ -57,7 +57,7 @@ def main() -> int:
 
         # $id must encode both version axes and agree with the body (meta-schema checks the
         # pattern, not the cross-field agreement).
-        m = re.match(r"^https://udlm\.dev/registry/(udlm/[0-9.]+)/[^/]+/([0-9.]+)$", doc.get("$id", ""))
+        m = re.match(r"^https://udlm\.dev/registry/(udlm/[0-9.]+)/[^/]+/([0-9.]+)\.json$", doc.get("$id", ""))
         if not m:
             failures += 1
             print(f"FAIL {rel}: $id does not parse: {doc.get('$id')}")

@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/IPAddressPool/0.10.3",
+  "$id": "https://udlm.dev/registry/udlm/1.0/IPAddressPool/0.10.3.json",
   "conforms_to": "udlm/1.0",
   "uuid": "00257168-ae65-475c-bf34-f14f2e39f855",
   "resource_type": "IPAddressPool",

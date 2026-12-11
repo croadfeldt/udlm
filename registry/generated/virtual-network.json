@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/VirtualNetwork/0.9.5",
+  "$id": "https://udlm.dev/registry/udlm/1.0/VirtualNetwork/0.9.5.json",
   "conforms_to": "udlm/1.0",
   "uuid": "fddc45aa-8643-4a8d-8a6b-72ecf9315c1e",
   "resource_type": "VirtualNetwork",

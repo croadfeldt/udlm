@@ -6,7 +6,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: VLAN
 type_version: 0.7.0
-type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0
+type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0.json
 handle: platform/vlan-1042
 at: '2026-10-23T09:00:00Z'
 time_source: authored example — no clock claim
@@ -28,7 +28,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: VLAN
 type_version: 0.7.0
-type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0
+type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0.json
 handle: platform/vlan-1042
 at: '2026-10-23T09:00:00Z'
 time_source: authored example — no clock claim
@@ -58,7 +58,7 @@ tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
 conforms_to: udlm/1.0
 resource_type: VLAN
 type_version: 0.7.0
-type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0
+type_ref: https://udlm.dev/registry/udlm/1.0/VLAN/0.7.0.json
 handle: platform/vlan-1042
 at: '2026-10-23T09:00:00Z'
 time_source: authored example — no clock claim

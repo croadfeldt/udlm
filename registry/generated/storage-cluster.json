@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/StorageCluster/0.9.2",
+  "$id": "https://udlm.dev/registry/udlm/1.0/StorageCluster/0.9.2.json",
   "conforms_to": "udlm/1.0",
   "uuid": "b3db807c-91a9-4ad3-bd28-b5a1042f740a",
   "resource_type": "StorageCluster",

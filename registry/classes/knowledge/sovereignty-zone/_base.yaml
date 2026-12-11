@@ -22,7 +22,7 @@
 # Knowledge family on the Vulnerability precedent: a curated record with structured attributes,
 # declared by the party that holds the truth, never realized by a provider. Its lifecycle is curation
 # — established at setup, then governed — not provisioning.
-$id: https://udlm.dev/registry/udlm/1.0/class/SovereigntyZone/0.2.1
+$id: https://udlm.dev/registry/udlm/1.0/class/SovereigntyZone/0.2.1.json
 conforms_to: udlm/1.0
 uuid: e44193cc-a41f-4bf6-bfcf-aa70029dc10e
 record_type: class
