@@ -475,7 +475,7 @@ Substrate invariants:
 
 ## 9. Rules (`INF-*`)
 
-| ID | Rule |
+| Rule | Statement |
 |--------|------|
 | `INF-001` | Information Providers declare `authority_level` (primary, secondary, advisory) and `authority_scope` (resource types and fields). Conflicting authority scope declarations are detected at registration time. Conflicting field values from different providers at ingestion time are resolved per declared strategy. All conflicts produce audit records. |
 | `INF-003` | Information Provider extended schemas are versioned using semver. Removing a field or changing a field type is a major (breaking) version bump requiring a declared migration plan. Adding an optional field is a minor bump. A conformant implementation validates incoming push data against the declared schema version. |

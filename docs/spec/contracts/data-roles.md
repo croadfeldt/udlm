@@ -34,7 +34,7 @@ The enum is extensible. It is defined once, in `registry/common-elements.schema.
 
 A provider gets nothing by default. Data crosses for two reasons only: the provider needs it to build the order, or a policy granted it. Both are declared, and both are recorded.
 
-| ID | Rule |
+| Rule | Statement |
 |---|---|
 | `DSP-001` | **Deny by default.** The payload to a provider starts empty. Nothing crosses because of where it sits on the record, what role it has, or what the provider wants. Control-plane data (`assembly`, `policies`, `provenance`, `metadata`, `dispatch`, `integrity`, `audit`, and any element declared non-execution) never crosses. |
 | `DSP-002` | **The bound class defines required.** The elements of the class the provider binds, at the version it binds, are the order. They are admitted. A class element with a non-execution `role`, a record's `roles` override, and a provider's `accepts_roles` each remove elements. None can add. |

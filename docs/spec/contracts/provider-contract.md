@@ -268,7 +268,7 @@ capabilities (A4 landed 2026-07-23: these moved here from storage-providers.md b
 registration obligations, not storage behavior). How an implementation *executes* the responses
 (pause, migrate, quarantine) is control-plane, owned by control-plane architecture docs.
 
-| ID | Rule |
+| Rule | Statement |
 |----|--------|
 | `SOV-001` | All provider registrations must include a `sovereignty_declaration` covering operating jurisdictions, legal frameworks, data-residency guarantees, external dependencies, certifications with validity periods, and government-access risk. |
 | `SOV-002` | Providers must notify the platform when any declared sovereignty data changes; a sovereignty change is treated as discovered drift and triggers policy re-evaluation. The notification SLA is declared at registration. |
@@ -1001,7 +1001,7 @@ The substrate requires the following invariants on capability discovery interact
 
 ### 10.4 Discovery rules (`DISC-*`)
 
-| ID | Rule |
+| Rule | Statement |
 |----|--------|
 | `DISC-001` | Capability advertisement is read-only and requires authentication. No anonymous capability queries. |
 | `DISC-002` | Webhook subscriptions MUST be tenant-scoped. A provider's subscription only receives events for entities in its authorized scope. |
@@ -1013,7 +1013,7 @@ The substrate requires the following invariants on capability discovery interact
 
 ## 11. Rules (`PRV-*`)
 
-| ID | Rule |
+| Rule | Statement |
 |--------|------|
 | `PRV-001` | All providers implement the base contract. No provider is exempt from registration, health check, sovereignty declaration, governance matrix enforcement, or zero trust authentication. |
 | `PRV-002` | Governance Matrix evaluation occurs before every provider interaction. It is not configurable per provider and cannot be bypassed. |

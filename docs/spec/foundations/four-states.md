@@ -407,7 +407,7 @@ In both cases lineage rides the general provenance model: `rehydration` is a pro
 
 Everything genuinely data-model about rehydration reduces to two rules:
 
-| Policy | Rule |
+| Rule | Statement |
 |--------|------|
 | `RHY-001` | Tenancy, sovereignty, and cross-tenant authorizations always use **current** policies during rehydration — they cannot be pinned to a historical version (only resource-configuration policy may be pinned). |
 | `RHY-005` | On a **restore in place** (Faithful mode) the entity **UUID is preserved** and only the provider-side identifier changes (recorded in `provider_entity_id_history`). A **rebuild** (Provider-Portable mode — the original is gone) is a **new entity with a new UUID**, kept traceable to its source by lineage (§5.2). Rehydration is transactional either way — a failed target leaves the pre-rehydration state intact. |

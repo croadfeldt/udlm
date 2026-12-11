@@ -148,7 +148,7 @@ migrate, quarantine) is control-plane, owned by control-plane architecture docs.
 These profile-governed rules are UDLM data (a profile tightens them); the *mechanism* by which a
 implementation enforces them is the control plane.
 
-| ID | Rule |
+| Rule | Statement |
 |----|--------|
 | `STO-001` | Storage Providers must declare replication capabilities. The active profile determines the minimum replication requirement; a provider below the profile minimum cannot be activated for that profile's stores. |
 | `STO-002` | Storage Provider failure behavior is declared per store sub-profile and governed by the active profile. Writes are queued, never silently dropped; a quorum loss on a strongly-consistent store aborts the triggering operation; audit unavailability accumulates rather than loses; a search-index outage degrades queries without impacting writes. The concrete per-store handling is implementation architecture (the control plane). |
