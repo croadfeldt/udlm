@@ -1545,7 +1545,7 @@
   }
  },
  "type:Machine.VM": {
-  "current": "2.8.0",
+  "current": "2.9.0",
   "path": "registry/classes/resource/compute/machine/vm.yaml",
   "rebaselined_from": {
    "2.8.0": "sha256:9ba53cac3d5040baf3b1add32838f0c501293e649cea6e82744d94d8f29af29a"
@@ -1567,7 +1567,8 @@
    "2.5.0": "sha256:f17d8dfad8bdc1dfb9bb10e790522d57115c6a432dd3ea1e37e2179aebac3f8b",
    "2.6.0": "sha256:55f787e20979ea4cf9239010e2fa2cc818fd242057cc8852599e3e2644bdcc6a",
    "2.7.0": "sha256:7ccb881c300a84166e819d4355644f2918a72b9e1e1d33b3ff8ddff83349dbaa",
-   "2.8.0": "sha256:2122befdadf30891da579a508b3dce4e62a2ae8236ed3032b9cacb5fbf1fa6a3"
+   "2.8.0": "sha256:2122befdadf30891da579a508b3dce4e62a2ae8236ed3032b9cacb5fbf1fa6a3",
+   "2.9.0": "sha256:97f065ccf289972d44e570e5655ae1605318a9238e42e95c5dc256a3886da8e8"
   }
  },
  "type:Machine.VM.CExampleCloud": {

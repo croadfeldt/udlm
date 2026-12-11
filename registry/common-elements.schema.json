@@ -143,6 +143,12 @@
       "pattern": "^(([0-9]{1,3}\\.){3}[0-9]{1,3}|[0-9a-fA-F:]+:[0-9a-fA-F:]*)$",
       "description": "A single IP address — IPv4 or IPv6 (typically an outputs value)."
     },
+    "mac_address": {
+      "$comment": "common-elements.md §2.4",
+      "type": "string",
+      "pattern": "^(([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{12})$",
+      "description": "A single 48-bit MAC address, as six colon-separated pairs or twelve bare hex digits, in any case. Hyphens and dots are refused. Two spellings name one address; it is compared, and used as a natural key, only in its canonical form: lowercase with colons (RHY-009)."
+    },
     "Reference": {
       "$comment": "common-elements.md §2.5 (docs/spec/contracts/identifier-scheme.md); resolution model in DCM ADR-025",
       "type": "string",

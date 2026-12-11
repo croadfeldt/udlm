@@ -1,0 +1,43 @@
+# asserts: RHY-009
+# proves: a VM's address outputs are checked entry by entry (Machine.VM 2.9.0). The provider reported one MAC in upper case with colons and one as twelve bare hex digits; both are accepted as read. The same two addresses as natural keys are written once each, in canonical form (lowercase, with colons), so a second source that reads them in another spelling still matches this entity.
+record_type: discovered_record
+state: Discovered
+record_uuid: 01a2f191-0000-7000-8000-000000000001
+entity_uuid: 1fdd8d00-7f31-4c95-b6ba-90ce541b59d8
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: Machine.VM
+type_version: 2.9.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json
+handle: lab/vm/app-02
+generation: 1
+origin: discovered_derived
+at: '2026-12-11T18:00:00Z'
+time_source: discovery-sweep
+provider: lab/providers/libvirt-host-a
+fields:
+  cpu:
+    count: 2
+    sockets: 1
+    cores_per_socket: 2
+  memory:
+    size: 4Gi
+  run_state:
+    desired_state: running
+outputs:
+  ip_addresses:
+    - 192.0.2.56
+    - 2001:db8::56
+  mac_addresses:
+    - 52:54:00:AB:12:35
+    - 525400ab1236
+  observed_run_state: running
+correlation_ids:
+  - scheme: libvirt_domain_uuid
+    value: 9c3e5a71-2b4d-4e6f-8a1c-3d5e7f9a1b24
+  - scheme: mac
+    value: 52:54:00:ab:12:35
+  - scheme: mac
+    value: 52:54:00:ab:12:36
+matched_by:
+  - libvirt_domain_uuid

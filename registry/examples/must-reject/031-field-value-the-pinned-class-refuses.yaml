@@ -11,8 +11,8 @@ record:
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
   resource_type: Machine.VM
-  type_version: 2.8.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.8.0.json
+  type_version: 2.9.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json
   handle: lab/vm/app-01
   generation: 1
   origin: declared

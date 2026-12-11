@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.8.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -25,7 +25,7 @@
         },
         {
           "class": "Machine.VM",
-          "version": "2.8.0",
+          "version": "2.9.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -569,11 +569,17 @@
     },
     "ip_addresses": {
       "type": "array",
+      "items": {
+        "$ref": "../common-elements.schema.json#/$defs/ip_address"
+      },
       "description": "Assigned guest IP addresses (all interfaces), IPv4-first ordering. The canonical binding surface for LB backend pools, DNS records, and monitoring targets."
     },
     "mac_addresses": {
       "type": "array",
-      "description": "Realized MAC per interface, ordered as spec.networks[]. Binding surface for DHCP reservation and switch-port records."
+      "items": {
+        "$ref": "../common-elements.schema.json#/$defs/mac_address"
+      },
+      "description": "Realized MAC per interface, ordered as spec.networks[], in the form the provider read (six colon-separated pairs or twelve hex digits, any case). Compared in canonical form, lowercase with colons (RHY-009). Binding surface for DHCP reservation and switch-port records."
     },
     "target_segment": {
       "type": "string",
