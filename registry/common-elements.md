@@ -63,6 +63,7 @@ portably, without UDLM prescribing a fixed resource math.
 - `disk` (`common-elements.schema.json#/$defs/disk`): one disk as portable intent — `name`, `size`, optional `storage_tier` and `role`. Declared once; Machine `disks` and KubernetesNodePool `node_disks` are lists of it (rows 112, 117).
 - `ip_family`: enum `{ ipv4, ipv6 }`, the one family of an address, pool, subnet or DHCP scope. `ip_families`: enum `{ ipv4, ipv6, dual }`, for a thing that may carry both, such as a gateway (row 102).
 - `ip_address` (`common-elements.schema.json#/$defs/ip_address`): one IPv4 or IPv6 address as a string.
+- `mac_address` (`common-elements.schema.json#/$defs/mac_address`): one 48-bit MAC address as a string: six colon-separated pairs or twelve bare hex digits, in any case. Hyphens and dots are refused. A provider reports the form it read. Comparison and natural keys use the canonical form, lowercase with colons (RHY-009).
 
 ### 2.5 `Reference`
 A typed cross-entity pointer to another **resource**, written as a **URF reference**

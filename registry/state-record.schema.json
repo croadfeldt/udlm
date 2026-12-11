@@ -1133,6 +1133,27 @@
           "value": {
             "type": "string"
           }
+        },
+        "if": {
+          "required": [
+            "scheme"
+          ],
+          "properties": {
+            "scheme": {
+              "enum": [
+                "mac",
+                "gateway_mac"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "value": {
+              "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
+              "description": "A MAC natural key in canonical form, lowercase with colons (RHY-009): two spellings of one address must match."
+            }
+          }
         }
       }
     },

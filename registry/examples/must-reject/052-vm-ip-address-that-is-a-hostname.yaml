@@ -1,0 +1,35 @@
+must_reject:
+  rule: payload.outputs
+  gate: conformance
+  because: Discovery reports a Machine.VM 2.9.0 whose address list holds a hostname. `ip_addresses` is what load
+    balancers, DNS records and monitoring bind to; each entry must be an IPv4 or IPv6 address (#767). The hostname
+    has its own output, `hostname`.
+record:
+  record_type: discovered_record
+  state: Discovered
+  record_uuid: 01a2f191-0000-7000-8000-000000000052
+  entity_uuid: 4d11762d-35b8-4f4c-aa9c-297b021f8d50
+  tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+  conforms_to: udlm/1.0
+  resource_type: Machine.VM
+  type_version: 2.9.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json
+  handle: lab/vm/app-03
+  generation: 1
+  origin: discovered_derived
+  at: '2026-12-11T18:00:00Z'
+  time_source: discovery-sweep
+  provider: lab/providers/libvirt-host-a
+  fields:
+    cpu:
+      count: 2
+      sockets: 1
+      cores_per_socket: 2
+    memory:
+      size: 4Gi
+    run_state:
+      desired_state: running
+  outputs:
+    ip_addresses:
+      - 192.0.2.57
+      - app-03.lab.example
