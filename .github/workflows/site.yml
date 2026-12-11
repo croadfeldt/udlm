@@ -1,0 +1,52 @@
+# udlm.dev — every published UDLM document at its $id (site/build.py), deployed to GitHub Pages.
+# A pull request builds the site and runs the publishing rules, so a change that would republish a
+# version with different bytes fails before merge. A push to main builds and deploys.
+# Pages must be set to "GitHub Actions" as its source, with the custom domain udlm.dev.
+name: site
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth: 0 — the build publishes every version since row 190 from git history; a shallow
+      # checkout would silently drop every version the tree has moved past.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: python3 site/build.py --self-test
+      - run: python3 site/build.py --out _site
+      - if: github.event_name != 'pull_request' && github.repository == 'dcm-project/udlm'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    # Only the upstream repository publishes udlm.dev; forks build and check, never deploy.
+    if: github.event_name != 'pull_request' && github.repository == 'dcm-project/udlm'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
