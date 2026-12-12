@@ -84,7 +84,7 @@ cat <<'EOF'
   [ ] Document the why: rationale in the repo (design note / tenet / ADR), not just the diff
   [ ] Git hygiene: rebased on freshly-fetched origin/main
   [ ] Cleanliness Q1-Q7 semantic residues (single-source prose, vocab drift in prose,
-      boundary/ADR-008, provider-neutrality, doc scoping) — the nine-question brief:
+      boundary/ADR-008, provider-neutrality, doc scoping) — the review brief:
       croadfeldt/dav docs/repo-cleanliness-review.md
 EOF
 echo ""
