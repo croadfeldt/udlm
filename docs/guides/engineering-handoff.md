@@ -8,7 +8,7 @@ at the normative documents and does not restate them.
 
 | You are | Open |
 |---|---|
-| new to the model | [`docs/start-here/`](../start-here/README.md), eleven short steps, each ending with a command that proves it |
+| new to the model | [`docs/start-here/`](../start-here/README.md), ten short steps, each ending with a command that proves it |
 | in a hurry | [`quickstart.md`](quickstart.md), one VM through its four records in ten minutes |
 | about to write something | the "copy this file" table in [`co-engineering.md`](co-engineering.md): a record, a Provider Class, a layer |
 | building a control plane, a provider or a tool | [`consuming.md`](consuming.md) |
@@ -58,20 +58,21 @@ The spec is the source of truth; every derived file is regenerated from it and g
 - **Decisions** [`docs/adr/README.md`](../adr/README.md): every ruling is a dated row, newest on
   top. When you wonder why, the answer is a row.
 - **Versions** [`registry/VERSIONING.md`](../../registry/VERSIONING.md): the spec and each class
-  have their own version, and a record pins both. Before 1.0 a breaking change is a minor bump.
+  have their own version, and a record pins both. It also says which bump a change needs.
 
 ## 4. What is experimental
 
 Everything. [`registry/stability.yaml`](../../registry/stability.yaml) has a row for every class,
-schema and document: 153 are `experimental`, 7 are `reference` (documents that state no rule), none
-is `candidate` or `stable`. That is by ruling, not neglect: a part earns a stage by being used and
+schema and document. Each is `experimental`, or `reference` for a document that states no rule;
+none is `candidate` or `stable`. That is by ruling, not neglect: a part earns a stage by being used and
 validated, and your implementation is how it gets there. The ladder is
 [`graduation.md`](../spec/governance/graduation.md). Candidate needs a worked record, a must-reject
 case per rule and readable text. Stable needs 90 days as a candidate and a conformance report from
 a running implementation that judged at least ten of its records.
 
 What that means for you: pin the spec version and each class version you build against, and move
-the pins on purpose. Within 0.x a minor version may change a part you use. The 1.0 tag covers
+the pins on purpose. While a part is experimental, a minor version may change it without a
+deprecation window. The 1.0 tag covers
 whatever is stable when the maintainer calls it; the road there is
 [`UDLM-1.0-LOCKDOWN.md`](../../registry/UDLM-1.0-LOCKDOWN.md).
 
@@ -79,12 +80,11 @@ whatever is stable when the maintainer calls it; the road there is
 
 Nothing here blocks building; each is a place where you may hit an edge and should know it is known.
 
-- **Rulings in flight.** #723 settled eight places where a schema and the spec disagreed: policy
-  statuses and operations, layer precedence, group membership, the policy trigger for relationship
-  events. The PRs that apply them follow. #724: rule ids cited with no definition. #725: two
-  decision records point at a renamed schema file. #726: small leftovers from the documentation sweep.
-- **Coverage backlog.** 59 of 71 classes have no `coverage:` block yet; the gate was silent until
-  #722. The backlog is `registry/spec-coverage-backlog.yaml` and it only shrinks.
+- **Rulings waiting.** Where a page and a schema disagree and the repository cannot say which is
+  right, the question goes to the maintainer as an open issue. A ruling lands as a register row, and
+  the change that applies it follows.
+- **Coverage backlog.** Most classes have no `coverage:` block yet. The backlog is
+  `registry/spec-coverage-backlog.yaml`, and it only shrinks.
 - **Layers are designed, not exercised.** Seven layer types, precedence, bounds and lineage are
   specified and gated, and no assembly run has used them. Yours would be the first.
 - **Profiles are mechanism only.** The six postures live in a separate repository; this one says
@@ -149,8 +149,8 @@ python3 tests/conformance.py path/to/your/records --report conformance-report.js
 ## 9. Estate evidence
 
 The authors' own homelab is the first implementation, and its estate is the evidence so far. It holds
-about 2,500 state records for real hosts, VMs, storage, network and power, written by a discovery
-pipeline and governed through the four states.
+state records for real hosts, VMs, storage, network and power, written by a discovery pipeline and
+governed through the four states.
 
 - **Every run keeps a report.** A CI job in the estate repository, `conformance-report`, runs the suite
   on every merge request and every commit to main. It keeps `conformance-report.json` as an artifact

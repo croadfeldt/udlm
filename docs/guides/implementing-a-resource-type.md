@@ -39,8 +39,9 @@ policy has passed do you **build** the VM. This is the *only* phase that mutates
 
 **5 · Denaturalize + report (the load-bearing step)** — provider-contract §1a.5, §1b. Translate the built VM back
 to UDLM and report realized/discovered state **per resource** with the **identity correlation** (UDLM `uuid` ↔ your
-native `vm_id`). **DCM writes Realized and authors the Realized relationships from your correlation** — you supply
-the correlation, DCM sets the edge (§1b.2). Skip this read-back and DCM is blind to reality (§1a.5).
+native `vm_id`). **You write the Realized record; the control plane authors the Realized relationships from your
+correlation** — you supply the correlation, it sets the edge (§1b.2; four-states §2.7). Skip this
+read-back and the control plane is blind to reality (§1a.5).
 
 **6 · Observe continuously** — P2 (observability); four-states §2.4. Emit **Discovered** with `correlation_ids`
 each cycle; DCM compares it against Realized to detect drift. You never write Realized from a discovery — discovery

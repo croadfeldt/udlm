@@ -3,14 +3,14 @@
 #
 # What an implementation publishes at /.well-known/udlm/conformance. This is UDLM's own worked
 # example, not a claim about any implementation: `conformance_test_suite_version` is stated because
-# §4.2 requires it, and the suite it names does not exist yet (#417). That honesty is the point —
-# the field is required, so a declaration cannot quietly omit the fact that nothing was run.
+# §4.2 requires it, and it names the suite in tests/conformance.py. The field is required, so a
+# declaration cannot quietly omit which suite, if any, was run.
 record_type: conformance_declaration
 implementation:
   name: example-implementation
   vendor: example-org
   version: 1.4.2
-udlm_version: 0.1.0
+udlm_version: 1.0.0
 profile: standard
 level: full
 exclusions: []

@@ -6,7 +6,7 @@ types, Classes, policies, and providers, plus the corpus of use cases and flows 
 meant to behave. Whatever your role, the same promise holds: **the gates handle the bookkeeping so people
 can spend their attention on judgment.**
 
-**New to UDLM?** Read **[quickstart.md](quickstart.md)** first: one VM followed through its four records.
+**New to UDLM?** Start with the course, **[`docs/start-here/`](../start-here/README.md)**: ten short steps, each proved by a command. In a hurry, **[quickstart.md](quickstart.md)** follows one VM through its four records.
 
 ## What are you here to do?
 

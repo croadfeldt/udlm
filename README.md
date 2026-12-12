@@ -1,10 +1,14 @@
 # UDLM — Universal Data Lifecycle Model
 
-UDLM is a wire-compatible substrate for systems that manage data through its
-lifecycle from intent to realization. Any system conformant to UDLM produces
-data that any other conformant system can read, interpret, and exchange.
+UDLM is a data model for infrastructure. It gives every resource one identity and four records:
+what was asked for, what was approved and sent to a provider, what the provider built, and what is
+observed to exist. Systems that write those records the UDLM way can read and exchange each
+other's data without adapters, which is what "wire-compatible substrate" means in the rest of this
+repository.
 
 ## Start here
+
+Read the first item first; the rest go by what you need next.
 
 1. **[`docs/start-here/`](docs/start-here/README.md)** — the slow walk: one short step at a time,
    each ending with a command that proves it worked. Start here if the model is new to you.
@@ -19,7 +23,7 @@ data that any other conformant system can read, interpret, and exchange.
 6. **[`docs/guides/co-engineering.md`](docs/guides/co-engineering.md)** — joining from another
    organization: what to read, how to check your own records, how to change the spec, how decisions
    are made.
-7. **[`docs/guides/udlm-0.1-engineering-handoff.md`](docs/guides/udlm-0.1-engineering-handoff.md)** — the
+7. **[`docs/guides/engineering-handoff.md`](docs/guides/engineering-handoff.md)** — the
    engineering handoff: what is experimental, what is known open, how to check your work.
 
 ## Layers
@@ -38,6 +42,7 @@ on none of them. Term definitions: [`GLOSSARY.md`](GLOSSARY.md).
 udlm/
 ├── CONFORMANCE.md           What a conformant implementation must provide
 ├── docs/
+│   ├── start-here/          The newcomer course: ten short steps, each proved by a command
 │   ├── spec/                THE normative tier — what ratification covers
 │   │   ├── foundations/       Core model: four states, entity types/families,
 │   │   │                      entities, layering, ownership, groups, topology

@@ -135,7 +135,7 @@ following shape:
     "vendor": "example-org",
     "version": "1.4.2"
   },
-  "udlm_version": "0.1.0",
+  "udlm_version": "1.0.0",
   "profile": "standard",
   "level": "full",
   "exclusions": [],
@@ -474,10 +474,10 @@ verifier. Independent verification:
 - Produces a verification report linked from the conformance declaration.
 - Carries more weight for peers evaluating whether to federate.
 
-**Certification progression.** Self-certification is the **v0 baseline** — a
-implementation runs the suite and records the suite version and results in its
-declaration. Independent verification is **optional at 0.x** but **carries more
-weight** for peers deciding whether to federate. A **required run of the shared
+**Certification progression.** Self-certification is the **baseline until the
+`udlm/1.0` tag**: an implementation runs the suite and records the suite version
+and results in its declaration. Independent verification is **optional until
+then** but **carries more weight** for peers deciding whether to federate. A **required run of the shared
 certified suite** is the **1.0 conformance bar**: at 1.0, self-certification
 alone no longer suffices for a full conformance claim. This is a deliberate
 escalation, not "self-signed forever."
@@ -534,9 +534,10 @@ An implementation claiming conformance follows this process:
 6. **Re-run** the test suite after any change affecting interop surfaces. Update
    the `self_certified_at` timestamp.
 
-Self-certification is the v0 baseline. Independent verification
-([§8](#8-test-suite)) is stronger but optional at 0.x, and a required certified-
-suite run becomes the 1.0 bar (see the certification progression in §8).
+Self-certification is the baseline until the `udlm/1.0` tag. Independent
+verification ([§8](#8-test-suite)) is stronger but optional until then, and a
+required certified-suite run becomes the 1.0 bar (see the certification
+progression in §8).
 
 ---
 
