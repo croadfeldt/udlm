@@ -24,9 +24,10 @@ recoverable state, never an outage discovered by users.
 
 ## The stage — what this composes (by contract)
 
-- **The array:** a `StorageCluster` / `StoragePool` whose `FileShare`s are the
-  producers ten applications bind to (`depends_on` edges; consumption via the shares'
-  declared typed outputs — the [D8.3] binding surface).
+- **The array:** a `StorageCluster` / `StoragePool` whose `FileShare`s ten applications
+  mount. Each client's `mounts` is a `references` edge (entity-relationships §2.1 uses it
+  as its own example), so the clients are found by reading `mounts` in reverse, a named
+  walk (service-dependencies §6.5), not by the dependents walk, which stops at a reference.
 - **The clients:** ten applications (`Container` / `Machine.VM`
   workloads), each carrying its **own availability policy** — the per-client tolerance class
   (window-tolerant or continuity-required) is policy data, not an operator's recollection.
@@ -40,7 +41,7 @@ recoverable state, never an outage discovered by users.
 
 ```mermaid
 flowchart TD
-    A[Change record: breaking change\non StoragePool class] --> B[Impact set DERIVED:\n10 clients via depends_on edges]
+    A[Change record: breaking change\non StoragePool class] --> B[Impact set DERIVED:\n10 clients via mounts, read in reverse]
     B --> C{Each client's availability policy}
     C -->|window-tolerant: 7| D[Scheduled for ordered quiesce\ninside the window]
     C -->|continuity-required: 3| E[DR cutover path]
@@ -93,7 +94,7 @@ role** column separates policies that *decide* (gate, refuse, select) from polic
 
 | Decision / step | Model surface read | Status | Policy role — decides or enriches what |
 |---|---|---|---|
-| Impact set (the ten clients) | the entities' `dependencies[]` edges (state records) targeting the shares | **EXISTS**: the estate's edge surface, the same one shutdown order reads | Enriches: none needed; structure supplies the set. A policy may only widen review, never shrink the set |
+| Impact set (the ten clients) | the entities' `dependencies[]` edges (state records) targeting the shares | **PARTIAL**: the edges exist; the reverse-`mounts` walk is not in `registry/walks.yaml` yet | Enriches: none needed; structure supplies the set. A policy may only widen review, never shrink the set |
 | Tolerance split (7 window / 3 continuity) | each client's availability policy (a Policy object `match`ed to the client) | Policy object and `match` **EXIST** (`registry/policy.schema.json`); the tolerance-class vocabulary has no schema home yet | Enriches (`transformation`): stamps each client's class; then decides which path each takes |
 | DR gate (replica healthy, current, sized) | the replica pool's declared outputs (`usable_capacity`, `redundancy_status`, `fault_tolerance_remaining`, `spares_available`) **and the DR-pairing edge naming which pool is the replica** | Health outputs **EXIST** (StoragePool 0.7.2); the DR-pairing relationship is **MISSING** (issue #250; `Volume.ZFS` has `replica_of`, a pool has nothing) | Decides (`validation`): maintenance may not be scheduled until the gate passes |
 | Cutover re-bind | the replica shares' declared outputs (the [D8.3] binding surface) | Mechanism **EXISTS**; FileShare's surface is **THIN**: `mount_uri` only (issue #251), so a re-bind is possible but share-side verification is not | Decides (`validation`): cutover verified or rolled back |
@@ -113,8 +114,8 @@ case analyzable. When the gaps close, the analysis run flips, and the scoreboard
 
 ## The invariants
 
-- **The impact set is derived, never asserted.** The same edges that derive shutdown order
-  derive who is affected; ten clients is a graph query result.
+- **The impact set is derived, never asserted.** Reading the clients' `mounts` edges in
+  reverse gives who is affected; ten clients is a graph query result, not a list.
 - **Per-client tolerance is policy data.** The split into window-tolerant and
   continuity-required comes from each application's declared availability policy — the plan
   reads it, no one remembers it.

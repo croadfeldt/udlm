@@ -814,7 +814,7 @@ The request for a slice of a big partitioned server: how much processor capacity
 - Volume — the disks served through virtual I/O.
 - VirtualNetwork — the network a virtual adapter attaches to.
 
-### Machine.VM (3.0.0)
+### Machine.VM (4.0.0)
 
 **Purpose:** Declares a virtual machine — sizing, guest OS, storage requirements, network attachments, placement — as portable intent any virtualization provider can realize.
 
@@ -992,7 +992,7 @@ One bill of materials about one subject: a container image, a machine whose pack
 
 ## SoftwareImage
 
-### SoftwareImage (0.4.0)
+### SoftwareImage (0.4.1)
 
 **Purpose:** Records an OCI image as a digest-identified fact — the thing a container runs or a machine boots, and the subject its software bill of materials describes.
 
@@ -1340,11 +1340,11 @@ One statement per (vulnerability, package version, party). It names the party an
 
 ## VirtualNetwork
 
-### VirtualNetwork (0.9.5)
+### VirtualNetwork (0.9.6)
 
 **Purpose:** Models the attachment point workloads plug into — the host- or cluster-scoped network a guest names when it says attach me here.
 
-The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes NetworkAttachmentDefinition, an OVN logical switch — whichever; the mechanism is the provider. It declares how traffic leaves — `forward_mode`, in libvirt's vocabulary: `bridge` (straight onto a host bridge), `nat`, `routed`, or `isolated` — and references downward: the VLAN segment it rides and the host bridge or uplink interface supporting it. That downward reference completes the walkable path guest → virtual network → bridge → bond → NIC → switch.
+The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes NetworkAttachmentDefinition, an OVN logical switch — whichever; the mechanism is the provider. It declares how traffic leaves — `forward_mode`, in libvirt's vocabulary: `bridge` (straight onto a host bridge), `nat`, `routed`, or `isolated` — and references downward: the VLAN segment it rides and the host bridge or uplink interface supporting it. Following those references one at a time reads the path guest → virtual network → bridge → bond → NIC → switch; no walk follows them.
 
 **Use when:**
 - You need VMs or pods to attach to networks by selecting an existing named network rather than describing L2 details inline.
@@ -1472,7 +1472,7 @@ One physical access point: chassis identity keyed by its chassis MAC, its manage
 
 ## Workload
 
-### Workload (0.12.0)
+### Workload (0.13.0)
 
 **Purpose:** Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.
 

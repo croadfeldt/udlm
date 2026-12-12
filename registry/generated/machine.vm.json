@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/3.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -25,7 +25,7 @@
         },
         {
           "class": "Machine.VM",
-          "version": "3.0.0",
+          "version": "4.0.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -647,11 +647,11 @@
       "description": "Placed in an existing Location (selected, policy-governed) — see spec.placement.location_ref."
     },
     {
-      "edge_type": "references",
+      "edge_type": "depends_on",
       "target": "VirtualNetwork",
       "name": "network_attachment",
       "cardinality": "0..n",
-      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref."
+      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref. A guest stops working without its network, so it depends on it (register row 195). Absent strength reads as hard."
     },
     {
       "edge_type": "depends_on",

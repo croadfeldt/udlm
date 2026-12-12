@@ -17,8 +17,9 @@ target, ordering in `edge_type`, names only where they add information).
 ## The edges
 
 ```yaml
-# hub-prod — hosted on cluster-mgmt
-- edge_type: contained_by      # ordering: cluster-mgmt must outlive hub-prod
+# hub-prod — runs on cluster-mgmt; it can be moved, so it depends on the cluster and is not inside it
+- edge_type: depends_on        # ordering: cluster-mgmt must outlive hub-prod (absent strength = hard)
+  relation: runs_on
   target_handle: cluster-mgmt
 
 # cluster-hcp-a — hub-provisioned, control plane hosted in the hub
@@ -32,7 +33,7 @@ target, ordering in `edge_type`, names only where they add information).
 
 # cluster-mgmt — ALSO managed by the hub it hosts (the self-managed pattern)
 - edge_type: references        # NON-ordering by rule: an ordering edge here would close a
-  target_handle: hub-prod      # cycle with hub-prod's contained_by — the CYCLE gate rejects it.
+  target_handle: hub-prod      # cycle with hub-prod's runs_on — the CYCLE gate rejects it.   
                                # This edge is what the derived roles: [hub] marker reads from.
 ```
 

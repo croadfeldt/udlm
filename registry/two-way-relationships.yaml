@@ -13,7 +13,7 @@
 # Machine.
 
 record_type: two_way_relationship_registry
-version: 1.1.0
+version: 1.2.0
 
 pairs:
   - between: [FileShare, Machine]
@@ -38,7 +38,7 @@ pairs:
     relationships:
       - {declared_on: KubernetesCluster, edge_type: contained_by, target: Workload}
       - {declared_on: KubernetesCluster, edge_type: depends_on, target: Workload}
-      - {declared_on: Workload, edge_type: references, relation: runs_on, target: KubernetesCluster}
+      - {declared_on: Workload, edge_type: depends_on, relation: runs_on, target: KubernetesCluster}
     verdict: different_facts
     reason: >-
       The cluster states the fleet manager that provisions or imports it (ADR-043: the typed target

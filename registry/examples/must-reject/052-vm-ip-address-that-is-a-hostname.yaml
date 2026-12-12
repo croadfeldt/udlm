@@ -1,7 +1,7 @@
 must_reject:
   rule: payload.outputs
   gate: conformance
-  because: Discovery reports a Machine.VM 3.0.0 whose address list holds a hostname. `ip_addresses` is what load
+  because: Discovery reports a Machine.VM 4.0.0 whose address list holds a hostname. `ip_addresses` is what load
     balancers, DNS records and monitoring bind to; each entry must be an IPv4 or IPv6 address (#767). The hostname
     has its own output, `hostname`.
 record:
@@ -12,8 +12,8 @@ record:
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
   resource_type: Machine.VM
-  type_version: 3.0.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/3.0.0.json
+  type_version: 4.0.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
   handle: lab/vm/app-03
   generation: 1
   origin: discovered_derived

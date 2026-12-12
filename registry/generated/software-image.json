@@ -1,14 +1,14 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/SoftwareImage/0.4.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/SoftwareImage/0.4.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "d9635416-81f7-431f-b3b7-dca3919a1f16",
   "resource_type": "SoftwareImage",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "family": "Knowledge",
   "status": "active",
   "metadata": {
     "display_name": "Software Image",
-    "description": "An OCI image as a fact about the estate: the digest-identified artifact a Container runs, or a Machine boots when its operating system is delivered as an image. A Knowledge class: discovered by a scanner sweep, never provider-realized. The OCI image spec is adopted by reference; the digest is the identity. A Container or Machine that states this digest runs this image: the join is derived and no edge is stored. A SoftwareBillOfMaterials describes the image and lists its packages.",
+    "description": "An OCI image as a fact about the estate: the digest-identified artifact a Container runs, or a Machine boots when its operating system is delivered as an image. A Knowledge class: discovered by a scanner sweep, never provider-realized. The OCI image spec is adopted by reference; the digest is the identity. A Container that states this digest runs this image: the join is derived and no edge is stored. A SoftwareBillOfMaterials describes the image and lists its packages.",
     "maintainer": "udlm-registry",
     "origination_timestamp": "2026-07-22T00:00:00Z",
     "generated": true,
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "SoftwareImage",
-          "version": "0.4.0",
+          "version": "0.4.1",
           "uuid": "d9635416-81f7-431f-b3b7-dca3919a1f16"
         }
       ]

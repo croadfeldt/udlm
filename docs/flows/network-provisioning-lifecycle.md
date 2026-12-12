@@ -13,10 +13,10 @@ provisioning adds: the **subnet-overlap** gate and the segment → services → 
 
 **In one breath.** A `Subnet` declares the virtual network it is inside (`network`) and the VLAN that carries
 it (`segment`). UDLM refuses it if the subnet overlaps
-an existing segment, naming the conflict rather than silently co-existing. A gateway, a DHCP scope over an
-IP pool, and a DNS zone attach as operational dependents; IP addresses then allocate from the pool. The
-chain realizes top-down. Each service is an operational dependency on the segment, and exhaustion or
-overlap is surfaced at its root.
+an existing segment, naming the conflict rather than silently co-existing. An address `depends_on` its pool,
+and a pool is inside its subnet. A gateway, a DHCP scope and a DNS zone only point at the segment
+(`references`), so no walk orders them after it: a policy does. Exhaustion or overlap is surfaced at its
+root.
 
 ## The flow
 
@@ -36,9 +36,9 @@ flowchart TD
 
 - **The overlap gate** — a subnet is a shared, exclusive resource; a new segment whose subnet overlaps an
   existing one is refused at declaration, naming the conflict. This is a must-reject, not a warning.
-- **A segment→services→allocation chain** — gateway, DHCP scope (over an IP pool), and DNS zone are
-  operational dependents of the segment; IP addresses allocate from the pool. A failure at any link
-  surfaces at its root (ADR-052), never a half-configured segment.
+- **A segment→services→allocation chain** — IP addresses `depends_on` their pool, and the pool is
+  inside its subnet. A gateway, a DHCP scope and a DNS zone reference the segment, and a policy orders
+  them after it. A failure at any link surfaces at its root (ADR-052), never a half-configured segment.
 - **Pool exhaustion is a named refusal** — an allocation against an exhausted pool is refused naming the
   pool, not left indefinitely pending.
 
