@@ -176,24 +176,20 @@ The relationship **nature** determines whether a cross-tenant relationship is pe
 |--------|------------------------|---------------|
 | `constituent` | ❌ Never | `GRP-INV-002` — a non-overridable structural invariant |
 | `operational` | ✅ With explicit dual authorization | REL-011 — both Tenants must authorize |
-| `informational` | ✅ Unless denied by hard tenancy | REL-012 — blocked only by `deny_all` |
+| `informational` | ✅ With the owning Tenant's named grant | CTX-010; a policy may forbid it (REL-012) |
 
-### 6.2 Hard Tenancy Declaration
+### 6.2 A Tenant that takes part in nothing
 
-Tenants declare their cross-tenant relationship policy. This is enforced by the Validation Policy Engine at request time:
+No cross-tenant relationship is open by default. Every cross-tenant edge names the owning Tenant's grant
+(CTX-010), so a Tenant that grants nothing takes part in no cross-tenant relationship. Whether a Tenant may take
+part at all, and in which natures, is a policy's decision (REL-012); no field on the Tenant carries it.
 
 ```yaml
-tenant:
-  uuid: <uuid>
-  hard_tenancy:
-    cross_tenant_relationships: explicit_only
-    # deny_all:            no relationships of any nature may cross this boundary
-    # explicit_only:       ALL cross-tenant must be explicitly authorized (DEFAULT)
-    # operational_permitted: operational cross-tenant permitted; informational requires explicit auth
-    # allow_all:           all cross-tenant permitted — requires justification
+# illustrative: the stances a policy may enforce for a Tenant
+# deny_all:              no relationship of any nature crosses this Tenant's boundary
+# explicit_only:         every crossing names its grant (CTX-010); the model's own default
+# operational_permitted: operational crossings permitted; informational ones need a grant
 ```
-
-**Default is `explicit_only` — informational sharing is not open by default.** Every cross-tenant relationship of any nature requires an explicit `cross_tenant_authorization` record. This closes the model — cross-tenant access must be deliberately granted, not passively permitted.
 
 ### 6.2a What the refusal looks like
 
@@ -231,8 +227,8 @@ tenants, so the refusal record names both — today's denial records carry a sin
 Three relationship rules govern this surface and are not restated here. `GRP-INV-002` (a
 constituent relationship may not cross a tenant boundary) is defined in
 [universal-groups](universal-groups.md) §2.3. `REL-011` (a cross-tenant operational relationship
-needs authorization from the owning *and* the consuming Tenant) and `REL-012` (a Tenant set to
-`deny_all` participates in no cross-tenant relationship in either direction) are defined in §13.1.
+needs authorization from the owning *and* the consuming Tenant) and `REL-012` (a policy decides
+whether a Tenant takes part in cross-tenant relationships) are defined in §13.1.
 The cross-tenant authorization rules below are defined here.
 
 | Rule | Statement |
@@ -339,7 +335,7 @@ Consuming Tenant A submits a claim request naming the parent and the grant
 Policy Engine evaluates:
   │  Does the named grant exist, come from the parent's Tenant to Tenant A, and cover the parent? (CTX-010)
   │  Is the slice still free in the advertised capacity?
-  │  Does Tenant A's hard_tenancy setting permit the crossing? (REL-012)
+  │  Does a policy permit Tenant A to take part in the crossing? (REL-012)
   ▼
 The control plane creates:
   │  The allocated entity, owned by Tenant A
@@ -453,13 +449,14 @@ This is the same-tenant counterpart to the cross-tenant Allocated Resource model
 
 ### 9.2 Declaring that a class is shareable
 
-A class declares whether its instances can be shared, with `ownership_model`. An instance of an `exclusive` class
-takes one constituent or operational relationship; a `shareable` one takes many. Sharing across Tenants is never
+A class declares whether its instances can be shared, with `ownership_model`. An instance of a class whose
+`ownership_model` is not `shareable` takes one constituent or operational relationship; a `shareable` one takes
+many. Sharing across Tenants is never
 implied by `shareable`. It needs `publicly_stakeable` on the class (CTX-008) or a grant each edge names (CTX-010).
 
 ```yaml
 # schema: class.schema.json
-ownership_model: shareable        # exclusive | shareable | allocation (ADR-027)
+ownership_model: shareable        # whole_allocation | allocation | shareable (ADR-027)
 publicly_stakeable: false         # true would let any Tenant stake it without a per-edge grant
 ```
 
@@ -468,8 +465,8 @@ for a decision) is a lifecycle policy (§8). The count of active relationships i
 instance; it is not stored.
 
 **A non-shareable class** means the Policy Engine rejects a second active constituent or operational relationship
-to an instance. Boot disks, primary network interfaces and similar exclusively-owned resources are `exclusive`
-by class (REL-017).
+to an instance. Boot disks, primary network interfaces and similar exclusively-owned resources are `whole_allocation`
+or `allocation` by class (REL-017).
 
 ### 9.3 Reference Count Lifecycle
 
@@ -704,11 +701,11 @@ The relationship graph exists across all four states:
 | `REL-008` | A constituent relationship lifecycle policy may not be set to `ignore` for `on_related_destroy` |
 | `REL-009` | Lifecycle policy conflicts between policies are resolved by the standard Policy Engine authority hierarchy — no special case |
 | `REL-011` | A cross-tenant operational relationship needs the owning Tenant's grant, named on the edge (CTX-010), and the consuming Tenant's policy must permit it |
-| `REL-012` | A Tenant with `hard_tenancy.cross_tenant_relationships: deny_all` may not participate in any cross-tenant relationship in any direction |
+| `REL-012` | A policy decides whether a Tenant takes part in cross-tenant relationships, and in which natures. A Tenant that grants nothing takes part in none, because every cross-tenant edge names the owning Tenant's grant (CTX-010) |
 | `REL-014` | An allocated resource claim names a grant from the parent's Tenant (CTX-010) and binds to a slice the parent's provider advertises (§7.2) |
 | `REL-015` | A destructive lifecycle action on a shared resource entity (`ownership_model: shareable`, [Ownership, Sharing, and Allocation](ownership-sharing-allocation.md)) is deferred until the count of active edges naming it reaches the minimum its lifecycle policy (§8) sets; with no policy, until it reaches zero |
 | `REL-016` | Informational edges never contribute to the derived active-edge count on shared resource entities |
-| `REL-017` | A class whose `ownership_model` is `exclusive` must reject any attempt to create more than one active constituent or operational relationship to an instance of that class |
+| `REL-017` | A class whose `ownership_model` is not `shareable` must reject any attempt to create more than one active constituent or operational relationship to an instance of that class |
 | `REL-018` | When a lifecycle event produces multiple action recommendations on a shared resource, the most conservative action wins per the hierarchy: `retain > notify > suspend > detach > cascade > destroy` (save_overrides_destroy) |
 | `REL-019` | When lifecycle action recommendations conflict, a `lifecycle_conflict_record` is created. Conflicts at `warning` or `critical` severity trigger notifications to the entity owner and affected policy owners |
 

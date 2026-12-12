@@ -1506,7 +1506,7 @@
   }
  },
  "type:Machine.BareMetalHost": {
-  "current": "0.20.1",
+  "current": "0.21.0",
   "path": "registry/classes/resource/compute/machine/bare-metal-host.yaml",
   "rebaselined_from": {
    "0.20.0": "sha256:58365bc64fd7c5d12c52e893f4e129e361633b96fd22c4f96fd951ddab1469a0"
@@ -1529,7 +1529,8 @@
    "0.18.1": "sha256:df3885d36f36df47339a73f9f110825ddcd0595a3e05eb1b130b6c2c7ea1050b",
    "0.19.0": "sha256:d9a4d456b56d98195d470a80020dd9ee0bf7f01b004094ba6f377898bd964709",
    "0.20.0": "sha256:ea528586b09e660781c350492442136621b2e02232d431b84f56b2bb84ef8f80",
-   "0.20.1": "sha256:e207d55a5c72c169b31fd3c6179134a5b7290888db3cbcdd4bf219635ca4ddbe"
+   "0.20.1": "sha256:e207d55a5c72c169b31fd3c6179134a5b7290888db3cbcdd4bf219635ca4ddbe",
+   "0.21.0": "sha256:684acb63379ab5b4b28a93a2ae71ca95f41b0c3c83b1309dba34ff85273ce046"
   }
  },
  "type:Machine.LPAR": {

@@ -59,7 +59,8 @@ Each hard constraint cites the UDLM contract it derives from.
 ### Portability & provider-neutrality
 15. The spec is the contract **any** provider of the type MUST satisfy; providers
     naturalize → realize → denaturalize (`docs/spec/contracts/provider-contract.md`).
-16. **Any deviation from full portability MUST be explicitly declared** via `portability`. **[enforced: enum]**
+16. **Portability is read off the class tree, never self-declared** (class-tiers §7): an element's tier is
+    its classification, and a record carrying a provider-specific element is computed `portability_breaking`.
 17. **No provider_specific (vendor-exclusive) data in the universal spec** — those ride declared
     extension points (a Provider Class and its `SharedDataElement`s, §34; ADR-038). **This binds adoption
     too:** a type MUST NOT pull a standard's *vendor-exclusive* elements into its portable spec. A
@@ -127,7 +128,7 @@ Each hard constraint cites the UDLM contract it derives from.
     auditable + provenanced.
     Two further controls bound it: **(d) per-field opt-in** — a field is a valid CEL target only if its
     definition declares **`cel_permitted: true`** (default **false**; a declarative field marker alongside
-    `createOnly`/`immutable`/`sensitive`). Producers of types/layers/catalog items decide which fields
+    `createOnly`/`immutable`/`sensitive`, carried on a class element by `class.schema.json`). Producers of types/layers/catalog items decide which fields
     accept computed bindings — computation is opt-in (the *simple-common-case* principle); the policy
     engine rejects a CEL op targeting a non-permitted field. **(e) Uncovered-computed-field notification.**
     If a CEL op sets a field that **no policy reads or constrains**, the result is *ungoverned*

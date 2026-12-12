@@ -97,8 +97,7 @@ tenant:
     max_residency_days: 90          # configurable per deployment
     on_max_residency: escalate      # escalate | block | alert
     escalation_endpoint: <notification endpoint — platform admin>
-  hard_tenancy:
-    cross_tenant_relationships: operational_only
+  # cross-tenant participation is a policy's decision (REL-012)
   status: active
 ```
 

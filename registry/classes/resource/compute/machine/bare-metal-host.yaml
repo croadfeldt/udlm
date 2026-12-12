@@ -1,4 +1,4 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine.BareMetalHost/0.20.1.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine.BareMetalHost/0.21.0.json
 conforms_to: udlm/1.0
 uuid: 7196d55a-d584-40e5-8b47-5247dad7d421
 record_type: class
@@ -6,9 +6,10 @@ class: type
 resource_type: Machine.BareMetalHost
 short_name: Machine.BMH
 parent: Machine
-version: 0.20.1
+version: 0.21.0
 family: Resource
 status: active
+ownership_model: whole_allocation
 metadata:
   display_name: Bare Metal Host
   description: 'A physical machine as a managed asset: the box itself, one of Machine''s three forms (CLS-004, by
