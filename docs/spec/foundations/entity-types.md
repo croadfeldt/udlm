@@ -348,7 +348,7 @@ conformant implementation guarantees, not runtime governance policy.
 | Invariant | Rule |
 |--------|------|
 | `ENT-001` | Every Resource must be owned by exactly one Tenant at all times |
-| `ENT-002` | Processes must declare max_execution_time — this field has no default and is not optional |
+| `ENT-002` | A process record carries the bound on its run: a `Job` declares `max_execution_time`, and an `Automation` may declare `timeout`. UDLM records the bound so it can be enforced; enforcing it is the implementation's job, and a policy may require an Automation to declare one |
 | `ENT-003` | Processes must record all affected entity UUIDs if any infrastructure modifications are made during execution |
 | `ENT-004` | Composite aggregate constituent health is carried on the `composite_health` axis (a status/conditions overlay — data-model-core §3): healthy only when all required constituents are operational. DEGRADED/degraded is a health-axis value, never a lifecycle_state — the lifecycle enum is unchanged for composites |
 | `ENT-005` | PENDING_REVIEW is a valid Resource **condition** (`status.conditions`, data-model-core §3 — not a `lifecycle_state`) requiring human resolution — it is never an error state and never automatically resolved |

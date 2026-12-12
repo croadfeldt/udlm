@@ -772,7 +772,7 @@ The most portable way to ask for a machine: how big, what image, which disks, wh
 - CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.
 - KubernetesNodePool — the node pool a worker machine joined (`node_pool`).
 
-### Machine.BareMetalHost (0.20.1)
+### Machine.BareMetalHost (0.21.0)
 
 **Purpose:** Models a physical machine as a managed asset — the box itself, whether or not anything is running on it yet.
 

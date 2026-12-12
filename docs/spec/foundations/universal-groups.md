@@ -190,8 +190,7 @@ grouping:
 
   # Tenant-specific fields
   tenant_config:
-    hard_tenancy:
-      cross_tenant_relationships: explicit_only
+    # whether this Tenant takes part in cross-tenant relationships is a policy's decision (REL-012)
     active_profile: system/profile/standard
     minimum_child_profile: null
 ```
