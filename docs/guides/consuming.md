@@ -168,7 +168,7 @@ The load-bearing rule: **you wrap a native backend and populate the realized pla
 implementation mechanism into the portable model.** UDLM is the portable intent plus the estate graph; a
 implementation (DCM, or any independent peer) is the engine that makes intent real. The line is the ADR-008
 peer test — *anything a conformant peer could do differently is implementation, and stays out of the
-substrate*. The tenet form is T8 in [`CONTRIBUTING.md`](../../CONTRIBUTING.md) (*adopt tools by reference —
+substrate*. The tenet form is T8 in [`core-tenets.md`](../spec/principles/core-tenets.md) (*adopt tools by reference —
 wrap the mature tool as a Provider, don't have the control plane reimplement it*). Concretely, a
 provider MUST report realized/discovered state back per resource with an identity correlation (your
 native id ↔ the UDLM `uuid`) — without that read-back the control plane is blind to reality and cannot

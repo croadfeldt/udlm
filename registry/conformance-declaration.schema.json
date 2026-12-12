@@ -168,7 +168,7 @@
         "vendor": "example-org",
         "version": "1.4.2"
       },
-      "udlm_version": "0.1.0",
+      "udlm_version": "1.0.0",
       "profile": "standard",
       "level": "full",
       "exclusions": [],
