@@ -123,12 +123,12 @@ flowchart LR
 
 ## What UDLM decides, and what it hands to the control plane
 
-- **UDLM (the stage):** the three tiers, the edges (`contained_by` for the Composite, `binds_to` for the bound processes), and the invariant that a System is a Template Realized — nothing more, nothing less than its intent plus the provider's output.
+- **UDLM (the stage):** the three tiers, the `contained_by` edge for the Composite, and the invariant that a System is a Template Realized: its intent plus the provider's output, nothing more or less. Bound processes attach through the subscription binding.
 - **The implementation (the actors):** *how* a Pattern refines into a Template (profile + placement + enrichment — the resolution policy), and *how* a Template converges into a System (the provider mechanism). Both are implementation; a conformant peer may do either differently.
 
 ## Data · Policy · Provider
 - **Data** — Pattern and Template are both definitions (Knowledge and a catalog definition respectively); a System is a realized composite + bound-activity records, and the only one of the three with state records.
-- **Policy** — a policy resolves a Pattern into a Template; each binding's `lifecycle_policy` governs suspend/cancel propagation across the System.
+- **Policy** — a policy resolves a Pattern into a Template; a policy that fires on a relationship event decides how a suspend or cancel reaches each constituent (entity-relationships §8).
 - **Provider** — constituents are fulfilled by their ordinary providers; bound processes by process/automation providers; a *composable-infrastructure* provider may assemble constituents from pools (a capability, ADR-PROV-002 — not a tier).
 
 ## Where each piece is specified
@@ -137,7 +137,7 @@ flowchart LR
 | The tiers + the decision (Blueprint→Template, standards anchors, interop on-ramp) | **ADR-033** |
 | Intent / Requested / Realized, Converge, adoption | ADR-030 · [lifecycle-convergence](lifecycle-convergence.md) |
 | The shared pipeline (assemble → place → enrich → reserve → converge) | [request-realization](request-realization.md) |
-| Consumables, binding, `lifecycle_policy` triggers | `docs/spec/lifecycle/subscription-lifecycle.md`; ADR-006 |
+| Consumables, binding, relationship-event policies | `docs/spec/lifecycle/subscription-lifecycle.md`; ADR-006 |
 | `Composite` (structural constituents) | ADR-027 |
 
 ## The whole story in one line

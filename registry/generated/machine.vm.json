@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/3.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -20,12 +20,12 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "2.10.0",
+          "version": "2.10.1",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         },
         {
           "class": "Machine.VM",
-          "version": "2.9.0",
+          "version": "3.0.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -549,7 +549,7 @@
   "outputs": {
     "realized_volumes": {
       "type": "array",
-      "description": "DERIVED: per-disk realization map, items {entry, volume, storage_backing}. For each `disks[].name`, the Volume realizing it (by the volume's `realizes_disk` edge and `disk_entry` join key) and the native storage class the provider chose, the ADR-036 realized fact behind the entry's `storage_tier`. Computed from the Volume records, never stored (compute-never-store); the lineage surface from declared disk to realized volume."
+      "description": "DERIVED: per-disk realization map, items {entry, volume, storage_backing}. For each `disks[].name`, the Volume realizing it (the Volume the VM's `disk` edge names, joined on its `disk_entry`) and the native storage class the provider chose, the ADR-036 realized fact behind the entry's `storage_tier`. Computed from the Volume records, never stored (compute-never-store); the lineage surface from declared disk to realized volume."
     },
     "observed_run_state": {
       "type": "string",
@@ -633,11 +633,11 @@
       "description": "Declared on the machine: a local account accepts the SSH key this CredentialRef carries (spec.authorized_keys[].credential_ref). The machine declares the edge, so a key never lists the machines that accept it."
     },
     {
-      "edge_type": "depends_on",
+      "edge_type": "binds_to",
       "target": "IPAddress",
       "target_field": "address",
       "cardinality": "0..n",
-      "description": "May consume zero or more pre-allocated IPAddress addresses (optional dependency)."
+      "description": "May take the address of zero or more pre-allocated IPAddress records. An edge that takes one named output is a binds_to (register row 194)."
     },
     {
       "edge_type": "references",

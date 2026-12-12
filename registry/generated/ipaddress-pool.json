@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/IPAddressPool/0.10.3.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/IPAddressPool/0.11.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "00257168-ae65-475c-bf34-f14f2e39f855",
   "resource_type": "IPAddressPool",
-  "version": "0.10.3",
+  "version": "0.11.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "IPAddressPool",
-          "version": "0.10.3",
+          "version": "0.11.0",
           "uuid": "00257168-ae65-475c-bf34-f14f2e39f855"
         }
       ]
@@ -112,15 +112,8 @@
       "edge_type": "contained_by",
       "name": "subnet",
       "target": "Subnet",
-      "cardinality": "0..1",
-      "description": "The L3 network these ranges carve up. Added 2026-08-10 with Subnet: a pool is an ALLOCATION surface (which addresses may be handed out), never the network itself (what the network is, where its gateway is). Before the subnet class existed this pool's own `prefix` was standing in for both, which conflated the two."
-    },
-    {
-      "edge_type": "contained_by",
-      "name": "network",
-      "target": "VirtualNetwork",
-      "cardinality": "0..1",
-      "description": "The network segment this pool serves. A pool is scoped to one L2/L3 segment (VirtualNetwork/VLAN); addresses carved from it are reachable on that segment."
+      "cardinality": "1..1",
+      "description": "The L3 network these ranges carve up. Added 2026-08-10 with Subnet: a pool is an ALLOCATION surface (which addresses may be handed out), never the network itself (what the network is, where its gateway is). Before the subnet class existed this pool's own `prefix` was standing in for both, which conflated the two. Every pool carves from one subnet, and its network is read through that subnet, never stated again here (register row 193)."
     }
   ],
   "adopts": [
@@ -161,7 +154,7 @@
     ],
     "works_with": [
       "IPAddress — the records carved from the pool (allocated_from).",
-      "VirtualNetwork — the segment the pool serves.",
+      "VirtualNetwork — the segment the pool serves, read through its subnet.",
       "DHCPScope — the service-side projection of the same subnet."
     ]
   },

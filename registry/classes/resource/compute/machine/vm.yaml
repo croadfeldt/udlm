@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine.VM/2.9.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine.VM/3.0.0.json
 conforms_to: udlm/1.0
 uuid: 5ad96ff6-2582-4d82-8943-496c8dbe3295
 record_type: class
 class: type
 resource_type: Machine.VM
 parent: Machine
-version: 2.9.0
+version: 3.0.0
 family: Resource
 status: active
 ownership_model: whole_allocation
@@ -299,11 +299,12 @@ outputs:
       request''s segment_ref). It is a shared-reference fact, NOT the vNIC/MAC/host-networking (those are the VM
       provider''s own internal facts, never cross-provider criteria).'
 relationships:
-  - edge_type: depends_on
+  - edge_type: binds_to
     target: IPAddress
     target_field: address
     cardinality: 0..n
-    description: May consume zero or more pre-allocated IPAddress addresses (optional dependency).
+    description: May take the address of zero or more pre-allocated IPAddress records. An edge that takes one named
+      output is a binds_to (register row 194).
   - edge_type: references
     target: Location
     name: placement

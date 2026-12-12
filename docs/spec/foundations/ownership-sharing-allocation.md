@@ -158,24 +158,21 @@ A lifecycle policy sets the minimum count of active edges at which decommission 
 
 **Stake relationship:**
 ```yaml
-relationship:
-  relationship_uuid: <uuid>
-  type: attached_to          # or: depends_on, references, uses
-  source_entity_uuid: <uuid>   # VM-A (consumer's entity)
-  target_entity_uuid: <uuid>   # VLAN-100 (shared resource)
-  source_tenant_uuid: <uuid>   # AppTeam Tenant
-  target_tenant_uuid: <uuid>   # NetworkOps Tenant
-  stake:
-    is_active: true
-    staked_at: <ISO 8601>
-    staked_by_actor_uuid: <uuid>
-    stake_strength: <required|preferred|optional>
-    # required: VM cannot function without VLAN attachment (blocks VLAN decommission)
-    # preferred: VM prefers attachment but can function without it
-    # optional: informational stake only
+# schema: state-record.schema.json — a dependencies entry on VM-A's record, owned by the AppTeam Tenant
+dependencies:
+  - edge_type: binds_to                                # VM-A takes the VLAN's attachment output
+    target_uuid: <VLAN-100 uuid>
+    target_field: attachment_ready
+    target_tenant_uuid: <NetworkOps Tenant uuid>       # stated, never looked up
+    authorization_ref: <Grouping.Authorization uuid>   # the grant that allows the stake (CTX-010)
 ```
 
-**Decommission behavior:** VLAN-100 cannot be decommissioned while any `stake_strength: required` stakes exist. The decommission attempt is deferred — not rejected — and a `DECOMMISSION_DEFERRED` event is generated. The control plane notifies the resource owner of all active required stakes. The owner can request that stakeholders release their stakes (by decommissioning their VMs or migrating to a different VLAN) before decommission proceeds.
+A stake is the edge the consumer declares; nothing else records it. Its strength is derived from the edge,
+never stored (entity-relationships §14.1): a `binds_to` or hard `depends_on` is a `required` stake, a soft
+`depends_on` is `preferred`, and a `references` is `optional`. When and by whom the stake was made is the
+record's own provenance.
+
+**Decommission behavior:** VLAN-100 cannot be decommissioned while any required stakes exist. The decommission attempt is deferred — not rejected — and a `DECOMMISSION_DEFERRED` event is generated. The control plane notifies the resource owner of all active required stakes. The owner can request that stakeholders release their stakes (by decommissioning their VMs or migrating to a different VLAN) before decommission proceeds.
 
 **Cross-tenant visibility:** The consumer's VM can reference VLAN-100 (read access for attachment purposes). The consumer cannot modify VLAN-100 or see its owner's configuration details unless an explicit cross-tenant authorization grants that. The resource owner (NetworkOps) can see all active stakes on their resource — this is how they know which consumers are affected by a planned decommission.
 
@@ -198,7 +195,7 @@ NetworkOps Tenant owns: SupernetPool 203.0.113.0/24 (allocatable pool)
               └── stake: attached to 203.0.113.128/25 (shareable — NetworkOps)
 ```
 
-The consumer-facing 203.0.113.128/26 is an allocation — AppTeam owns it. The parent 203.0.113.128/25 is shareable — NetworkOps owns it, AppTeam and DevTeam both have stakes. The 203.0.113.128/26 has both an `allocated_from` relationship (to the /25 pool that produced it) and an `attached_to` relationship (stake in the parent /25).
+The consumer-facing 203.0.113.128/26 is an allocation — AppTeam owns it. The parent 203.0.113.128/25 is shareable — NetworkOps owns it, AppTeam and DevTeam both have stakes. The 203.0.113.128/26 declares one edge to the /25 pool that produced it, `allocated_from` (a `depends_on`), and that edge is also its stake in the parent. A second edge would restate the same fact (entity-relationships §5).
 
 ---
 

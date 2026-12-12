@@ -132,7 +132,7 @@ not a new noun set.
 
 While this research was in flight, the Compute reconciliation (PR #322) birthed a `Storage.Layout`
 type. That type has since dissolved: register row 112 moved the disk list onto `Machine` itself as its
-`disks` element, and a Volume joins a machine's disk through `disk_entry` and the `realizes_disk` edge.
+`disks` element, and a Volume joins a machine's disk through `disk_entry`, named by the VM's `disk` edge (register row 193).
 The distinction below still holds. **Naming disambiguation:** that type was **disk-set layout**, *which
 disks a consumer has* (named, sized entries with role/boot designation), while this document's subject
 is **intra-disk arrangement** (partition tables, filesystems, LUKS). Complementary altitudes, one word.

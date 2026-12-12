@@ -10,8 +10,8 @@
     }
   },
   "discrimination": {
-    "mutations_attempted": 6653,
-    "mutations_rejected": 6653,
+    "mutations_attempted": 6648,
+    "mutations_rejected": 6648,
     "density": 1.0,
     "findings": 0,
     "per_type": {
@@ -252,8 +252,8 @@
         "rejected": 96
       },
       "TestEvidence.VulnerabilityCheck": {
-        "attempted": 124,
-        "rejected": 124
+        "attempted": 119,
+        "rejected": 119
       },
       "Topology": {
         "attempted": 171,
@@ -434,12 +434,13 @@
     "missing": []
   },
   "relationships": {
-    "with_relationships": 56,
+    "with_relationships": 55,
     "total": 71,
     "missing": [
       "Automation",
       "Automation.OSPatch",
       "BucketClass",
+      "CredentialRef",
       "FirmwareRelease",
       "Grouping",
       "Grouping.Authorization",

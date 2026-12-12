@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/IPAddress/0.14.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/IPAddress/0.14.3.json
 conforms_to: udlm/1.0
 uuid: 6b7a4336-da9c-4b42-883d-44c96940f45a
 record_type: class
 class: base
 resource_type: IPAddress
-version: 0.14.2
+version: 0.14.3
 family: Resource
 status: active
 filed_under:
@@ -76,8 +76,8 @@ relationships:
     name: allocated_from
     target: IPAddressPool
     cardinality: 0..1
-    description: The pool this address was carved from (mirrors Volume.ZFS.pool → StoragePool). Present when the
-      address is allocated from a IPAddressPool rather than statically authored; a realized fact the provider populates,
+    description: The pool this address was carved from. An allocation depends on its pool, not inside it,
+      because a pool may serve another tenant (register row 194). Present when the address is allocated from a IPAddressPool rather than statically authored; a realized fact the provider populates,
       completing allocation-ownership.
 adopts:
   - standard: OASIS TOSCA

@@ -812,7 +812,7 @@
   }
  },
  "type:Container": {
-  "current": "1.3.2",
+  "current": "2.0.0",
   "path": "registry/classes/resource/compute/container/_base.yaml",
   "rebaselined_from": {
    "1.3.2": "sha256:1311838ea854adb8ca9ad0fd64b404e22a5b9379f95126aa5114c988c4be0bf0"
@@ -830,16 +830,18 @@
    "1.2.0": "sha256:719add64755a7c289f16b2705e8f661e7abb64ae4eb3a9ef5bdca1d1dd7177ed",
    "1.3.0": "sha256:58e4448d519d33f790823cc3707b071c5fc2d1138972ad369698555f6c075ef0",
    "1.3.1": "sha256:1fa88c0ed438ab6ebe72b405fba933efe28a016a119e033abb28fc9fff631d1e",
-   "1.3.2": "sha256:178aab87c1c8a4490f68498b6b605fc7294dec6730a9c70a92dcf09c33d73af0"
+   "1.3.2": "sha256:178aab87c1c8a4490f68498b6b605fc7294dec6730a9c70a92dcf09c33d73af0",
+   "2.0.0": "sha256:bc94ccb70f25bb9a5f8966a5e6df9cce65f809e13685b30c4139ab9cf44d0f09"
   }
  },
  "type:CredentialRef": {
-  "current": "0.9.0",
+  "current": "0.10.0",
   "path": "registry/classes/resource/security/credential-ref/_base.yaml",
   "rebaselined_from": {
    "0.9.0": "sha256:e98db04091fe14fe3b450ca03560674ffceb5f69bdf60967ba0daf538d95f4b0"
   },
   "versions": {
+   "0.10.0": "sha256:d731405ab26d31f76c4de94c36bb9cc2ce6d8a09e74eea283cb2a571ed583f1b",
    "0.7.0": "sha256:e1b32e251fca9506d1026027483a413a738ee695e4b635760e9c0719bcc1cfbf",
    "0.7.1": "sha256:be386c096a1b5fd8df9a5692c7ec3ead62d3072c512cc08fce440c862a5a26f1",
    "0.8.0": "sha256:ec783b706c34b5abe73ad9949c94bac8dc07b560c26a82309fa3bb41e9de0e27",
@@ -1168,7 +1170,7 @@
   }
  },
  "type:IPAddress": {
-  "current": "0.14.2",
+  "current": "0.14.3",
   "path": "registry/classes/resource/network/ipaddress/_base.yaml",
   "rebaselined_from": {
    "0.14.2": "sha256:a283327110d71b958fc392d792e8c40649f7123081e8c6093500028cc045b3b7"
@@ -1180,11 +1182,12 @@
    "0.13.0": "sha256:8fe7f89e585ec7e63278ca949ee7c885d969b1ec8359449412860b42106f4e93",
    "0.14.0": "sha256:a4babed7db72895ab22c7209104a1457a4ea4b879579e3897dbbcaaf985aeaf2",
    "0.14.1": "sha256:2876eb7b2108375cdc3b9aebdde04b777e9baa16afa4726d2ef665d7d76e4217",
-   "0.14.2": "sha256:10e8df39a62aca7305080d2e1c4a9ae373bdaa3b9275ee93ea706aaf5840c67c"
+   "0.14.2": "sha256:10e8df39a62aca7305080d2e1c4a9ae373bdaa3b9275ee93ea706aaf5840c67c",
+   "0.14.3": "sha256:257efe636b786009da56d12ddd98dc3493e44869cd0f555b8adb8453178c5c6a"
   }
  },
  "type:IPAddressPool": {
-  "current": "0.10.3",
+  "current": "0.11.0",
   "path": "registry/classes/resource/network/ipaddress-pool/_base.yaml",
   "rebaselined_from": {
    "0.10.3": "sha256:540dddf60c252842c0ab7421bff05c4d612adc66a9d35c9a123d569f2c879543"
@@ -1194,6 +1197,7 @@
    "0.10.1": "sha256:dbe456f4598367ab53b79419d523b3227c70cf340ef3a016f83de59384fc00b3",
    "0.10.2": "sha256:a00321cc17ef9261feeaa5befa7b621075bac507b95dd54addcb7996720aa55b",
    "0.10.3": "sha256:050e9bffbd4ce0faf0f8031eaddba6feddd4b6db75d63b2f6f865ed67f879902",
+   "0.11.0": "sha256:edac938ada641855b7a3204932aa89c50ddb4d5a693e7876a6d91291be74ad7b",
    "0.8.0": "sha256:227ed10b3ef25dec0a8d6630c2ced814c4cdd44812ce0991aaf0f67ee292e2da",
    "0.8.1": "sha256:4d00bebf3850049ebd8c8778dad18c047a463febabd1da73ed025f6c62c264dd",
    "0.9.0": "sha256:7f8a23ef65742f61a45dc0bb53f271545b393a43029758b147de960ac4ee4b69"
@@ -1234,7 +1238,7 @@
   }
  },
  "type:Identity.Person": {
-  "current": "0.7.1",
+  "current": "0.8.0",
   "path": "registry/classes/access/identity/identity/person.yaml",
   "rebaselined_from": {
    "0.7.1": "sha256:8a755ffaef3dbde70a097c8a23f68db495f66537e58789d56bcf4431e5bea0d3"
@@ -1255,11 +1259,12 @@
    "0.6.6": "sha256:521e50abdfa137295c8a561afce25ba938eb0739362e3c30418f2cbaa18cf4f4",
    "0.6.7": "sha256:df534f2ca13e1af55fd9024b8f54c79820bedc57208e058446b36bc0274eb1f4",
    "0.7.0": "sha256:07b04d7e4f80e90086304785c96d4c721dad3860b8934835363f73b697fe17de",
-   "0.7.1": "sha256:f39a033d369ae5ae963711579ef62f203a9640dce83bb52052ad03ff32884205"
+   "0.7.1": "sha256:f39a033d369ae5ae963711579ef62f203a9640dce83bb52052ad03ff32884205",
+   "0.8.0": "sha256:e7f3ba6c8060ac739f6e492acf1fcba2dd02dfe6f802c43945cb7f904f68309f"
   }
  },
  "type:Identity.ServiceAccount": {
-  "current": "0.7.1",
+  "current": "0.8.0",
   "path": "registry/classes/access/identity/identity/service-account.yaml",
   "rebaselined_from": {
    "0.7.1": "sha256:633c3f37f2da3e4a97de55c0a00d61dbcf8b564ce33ec6cb95e067c281bc393e"
@@ -1280,7 +1285,8 @@
    "0.6.6": "sha256:e2cd0af9aa44773e978d0860a3d45f320c1a3fe74a9c02a46faa076386c6c541",
    "0.6.7": "sha256:3d9b1dd5a2b0e69b21a09ae9d80e6694e97ad46bdda2aad5ead2661d43f0c00a",
    "0.7.0": "sha256:6392e210fdeee48df16c6f36502607aae19449d2ca64649c43e86804293c8eea",
-   "0.7.1": "sha256:7e87e9700806b72a7491645da03e13eaa17580f764d44acb108e273b3538142e"
+   "0.7.1": "sha256:7e87e9700806b72a7491645da03e13eaa17580f764d44acb108e273b3538142e",
+   "0.8.0": "sha256:3781f378d10975ee9dbab7a44243421683f42ec0cedd96c2fd9a15b435034041"
   }
  },
  "type:IdentityEscrow": {
@@ -1470,7 +1476,7 @@
   }
  },
  "type:Machine": {
-  "current": "2.10.0",
+  "current": "2.10.1",
   "path": "registry/classes/resource/compute/machine/_base.yaml",
   "rebaselined_from": {
    "2.10.0": "sha256:5748979895326c5dd13e300aa5bb00ab456d9857812d49401ccf2dcb56083edd"
@@ -1483,6 +1489,7 @@
    "2.1.3": "sha256:19b8aa6a712997dcab98aa6ecfa3d003ef18cdbc561f6b2d04a6225c2fb3a9bf",
    "2.1.4": "sha256:1f966ba2f309c50ca66489ca2a7910f90062b02b86ebfad014f0eded557003b3",
    "2.10.0": "sha256:4ee34393219482600a92c39f03b0cc2854bf8871af964ba932f7b44f50b91c38",
+   "2.10.1": "sha256:23133976db73ef9d8582a5df040e9e39d654dd5a456722fb58ddbb2a626f2878",
    "2.2.0": "sha256:0e3e9f7f0c3342aa1f6e7f5be7e2dd50df8dbaf5513c14d1669ce95877818627",
    "2.3.0": "sha256:0801c11065ca36a38cafb710a41446b23acf6f83506b3a6e8d7c82e8fc1d0c0f",
    "2.4.0": "sha256:61633e944fb3b090f9eaba0a3f9318b130f0cee730d4e0111c69d2dd16939afc",
@@ -1499,7 +1506,7 @@
   }
  },
  "type:Machine.BareMetalHost": {
-  "current": "0.20.0",
+  "current": "0.20.1",
   "path": "registry/classes/resource/compute/machine/bare-metal-host.yaml",
   "rebaselined_from": {
    "0.20.0": "sha256:58365bc64fd7c5d12c52e893f4e129e361633b96fd22c4f96fd951ddab1469a0"
@@ -1521,11 +1528,12 @@
    "0.18.0": "sha256:8907e3ac202709bbe5c348cd3a92f77b4a14dc2722fd85544031edadb2ca188b",
    "0.18.1": "sha256:df3885d36f36df47339a73f9f110825ddcd0595a3e05eb1b130b6c2c7ea1050b",
    "0.19.0": "sha256:d9a4d456b56d98195d470a80020dd9ee0bf7f01b004094ba6f377898bd964709",
-   "0.20.0": "sha256:ea528586b09e660781c350492442136621b2e02232d431b84f56b2bb84ef8f80"
+   "0.20.0": "sha256:ea528586b09e660781c350492442136621b2e02232d431b84f56b2bb84ef8f80",
+   "0.20.1": "sha256:e207d55a5c72c169b31fd3c6179134a5b7290888db3cbcdd4bf219635ca4ddbe"
   }
  },
  "type:Machine.LPAR": {
-  "current": "0.4.0",
+  "current": "0.4.1",
   "path": "registry/classes/resource/compute/machine/lpar.yaml",
   "rebaselined_from": {
    "0.4.0": "sha256:a33534e502dcde08da1a23bc8c995b05de9d3800c4b3c07fa5f8a20320524e4f"
@@ -1541,11 +1549,12 @@
    "0.2.2": "sha256:77b9a6601ae190efac520a7d60a4ab0ff35922ce84e346450cd8c438289623fe",
    "0.2.3": "sha256:3dc05ed04ca6af5546f0967e6631297e4cbab21696843d19aa1840ea5bc771fe",
    "0.3.0": "sha256:a14c3824f649872df662d9747ce1c3a4cd4a7c49d4b14062cfa92236319abca4",
-   "0.4.0": "sha256:b72e9f6a742e567c4f77bf3f54942c29b41d6c15629608d29bfd9978acf12391"
+   "0.4.0": "sha256:b72e9f6a742e567c4f77bf3f54942c29b41d6c15629608d29bfd9978acf12391",
+   "0.4.1": "sha256:33cf4d58e2d98589dcbc3798817db12e5914802db30d3a7cb0c7c36a98b7782c"
   }
  },
  "type:Machine.VM": {
-  "current": "2.9.0",
+  "current": "3.0.0",
   "path": "registry/classes/resource/compute/machine/vm.yaml",
   "rebaselined_from": {
    "2.8.0": "sha256:9ba53cac3d5040baf3b1add32838f0c501293e649cea6e82744d94d8f29af29a"
@@ -1568,7 +1577,8 @@
    "2.6.0": "sha256:55f787e20979ea4cf9239010e2fa2cc818fd242057cc8852599e3e2644bdcc6a",
    "2.7.0": "sha256:7ccb881c300a84166e819d4355644f2918a72b9e1e1d33b3ff8ddff83349dbaa",
    "2.8.0": "sha256:2122befdadf30891da579a508b3dce4e62a2ae8236ed3032b9cacb5fbf1fa6a3",
-   "2.9.0": "sha256:97f065ccf289972d44e570e5655ae1605318a9238e42e95c5dc256a3886da8e8"
+   "2.9.0": "sha256:97f065ccf289972d44e570e5655ae1605318a9238e42e95c5dc256a3886da8e8",
+   "3.0.0": "sha256:91114fe044ba2bd0b3ce9f8152284b775913f767df088e19a69fda06db9efc88"
   }
  },
  "type:Machine.VM.CExampleCloud": {
@@ -2261,7 +2271,7 @@
   }
  },
  "type:StorageDevice": {
-  "current": "0.8.4",
+  "current": "0.8.5",
   "path": "registry/classes/resource/hardware/storage-device/_base.yaml",
   "rebaselined_from": {
    "0.8.4": "sha256:f542e115e5a145f1c8f1815301f46c57467ac72f98d3ed04867dd40dcc5a4be1"
@@ -2274,7 +2284,8 @@
    "0.8.1": "sha256:35b834f8f840ce20e133c4f2e52302f0a0a92847844644f6193df6d7e6c6c24b",
    "0.8.2": "sha256:f6bc40b556770577de8d7300634f8bcc91411437138ab2ce7df1be374943d49d",
    "0.8.3": "sha256:de77d808eda2d8d2e598df0e21f4893f7604d48cb1d615dd6fdeedfee2531a3b",
-   "0.8.4": "sha256:65e178b56ed2cc39a0ee42031b79a5777d598ccb0c777201ef197c0fac1af742"
+   "0.8.4": "sha256:65e178b56ed2cc39a0ee42031b79a5777d598ccb0c777201ef197c0fac1af742",
+   "0.8.5": "sha256:a171e8a5a3cbac88ca69db094c89ca100ba19da5585730f3173138ed8a6ba644"
   }
  },
  "type:StorageLayout": {
@@ -2404,7 +2415,7 @@
   }
  },
  "type:TestEvidence.VulnerabilityCheck": {
-  "current": "0.2.2",
+  "current": "0.3.0",
   "path": "registry/classes/knowledge/test-evidence/vulnerability-check/_base.yaml",
   "rebaselined_from": {
    "0.2.2": "sha256:b7ccedcb121f074103fabbefb286affa6cafbee0c11d806266d678a62e2db609"
@@ -2414,11 +2425,12 @@
    "0.1.1": "sha256:4c20b3bae00cfe6fc04f6a29c49ca1d670f6967c4317ba735d495082cddd7542",
    "0.2.0": "sha256:66ff338a19f7a364153d57dc2c71f5ba0924df484ecd37c98cafe88eb5148b0f",
    "0.2.1": "sha256:94618ebaec0d327fdc8991ee3ccf051056d205fb9a91f5f2c89c41f86ddf5b40",
-   "0.2.2": "sha256:f704ef2c0fd73b1ec53464ab50d95ae6a823ae6557a12feae6c0bdf4374e874b"
+   "0.2.2": "sha256:f704ef2c0fd73b1ec53464ab50d95ae6a823ae6557a12feae6c0bdf4374e874b",
+   "0.3.0": "sha256:e0c4d6928f5513165ae8fda86dde407b67e30a2a4578e7470445d198da8dfe88"
   }
  },
  "type:TestEvidence.VulnerabilityCheck.AiTestHarness": {
-  "current": "0.1.2",
+  "current": "0.2.0",
   "path": "registry/classes/knowledge/test-evidence/vulnerability-check/ai-test-harness.yaml",
   "rebaselined_from": {
    "0.1.2": "sha256:9d4db13a2ab3df4e66320937f63cdb659ae00814f2177700ab3e0c29b689093c"
@@ -2426,7 +2438,8 @@
   "versions": {
    "0.1.0": "sha256:6dd8b2dcf60c7ad97691b5c19c8f7dd711eb2698af484223af6c97febff68ea9",
    "0.1.1": "sha256:8ec0d92ae7d4ba02ba92eeae085ab6c4dbd51767e1233f26836759dcd039ee6f",
-   "0.1.2": "sha256:79f629213ae731a6d02c86c5ceb183b647c588f99c28d399433afc84fcd4a144"
+   "0.1.2": "sha256:79f629213ae731a6d02c86c5ceb183b647c588f99c28d399433afc84fcd4a144",
+   "0.2.0": "sha256:6777d36a5b50831678dedad10146cb4c920c9b6120b6a56c9046f42dfafa273e"
   }
  },
  "type:Topology": {
@@ -2514,7 +2527,7 @@
   }
  },
  "type:Volume": {
-  "current": "0.20.0",
+  "current": "0.21.0",
   "path": "registry/classes/resource/storage/volume/_base.yaml",
   "rebaselined_from": {
    "0.20.0": "sha256:fe03d3085a1c3a9a24999e90b69d89d95d60261cf29e858a9fd724ec57184bb3"
@@ -2534,17 +2547,19 @@
    "0.18.1": "sha256:6133184e6afabd81b5b1603b64bf1674fbddaf8f2077fefb1227f1e8bac86742",
    "0.19.0": "sha256:0de38d5e756a94718c4808a8801b76baa93ce9c3cccef416f07eb83d8e53c3de",
    "0.19.1": "sha256:23b71033559049eb8feea5b6fc85813cd59fa267b875d1e1f0be2c78e469932b",
-   "0.20.0": "sha256:82fd1671b0e11ed1dd4c027d80787a0c597bd904525a0d649dc7cd779753d311"
+   "0.20.0": "sha256:82fd1671b0e11ed1dd4c027d80787a0c597bd904525a0d649dc7cd779753d311",
+   "0.21.0": "sha256:e606ec899a98303a3ed39d873ad0a77a26c39ff2dce1dabe1b06a6273d613caa"
   }
  },
  "type:Volume.ZFS": {
-  "current": "0.10.0",
+  "current": "0.11.0",
   "path": "registry/classes/resource/storage/volume/zfs.yaml",
   "rebaselined_from": {
    "0.10.0": "sha256:ec8d4ab66e95e2a80c497d8036736c01f4ebd7d66dfde3093e56948ba942701b"
   },
   "versions": {
    "0.10.0": "sha256:7fde1934264c50188ee968c935d1670763b9274a00aab22c31a80a5a9b9ef3a4",
+   "0.11.0": "sha256:9c2a3b45cbb76e1e1e6545fc802ec118963021f9b7fea5842005edd42ae620fb",
    "0.6.0": "sha256:57a6f528b74a7ae69b5757a16f6420270964d8aedbd5f7ea8cf488c542f33f03",
    "0.6.1": "sha256:b70071f0fb36bdafc012ce0e23d032a75a67ac75d4f8e6c8a3edbe92d95faf46",
    "0.7.0": "sha256:71f3668118597b4bbf729060d602392459ca691a4714dc172f55026f9ed6ed71",

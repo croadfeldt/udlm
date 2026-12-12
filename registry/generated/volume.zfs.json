@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Volume.ZFS/0.10.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Volume.ZFS/0.11.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "90eb6692-1b70-4dc1-b43b-bfedf44c317f",
   "resource_type": "Volume.ZFS",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,12 +17,12 @@
       "sources": [
         {
           "class": "Volume",
-          "version": "0.20.0",
+          "version": "0.21.0",
           "uuid": "aff9e319-cfb9-44da-8c35-fa47f3ea6270"
         },
         {
           "class": "Volume.ZFS",
-          "version": "0.10.0",
+          "version": "0.11.0",
           "uuid": "90eb6692-1b70-4dc1-b43b-bfedf44c317f"
         }
       ]
@@ -70,7 +70,7 @@
       "disk_entry": {
         "type": "string",
         "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
-        "description": "The `disks[].name` on the Machine this volume realizes; set exactly when the `realizes_disk` edge is declared. Reconvergence joins on it to fill the machine's `realized_volumes`."
+        "description": "The `disks[].name` this volume realizes on the Machine.VM whose `disk` edge names it. The VM states the edge; this field says which of its disks. Reconvergence joins on it to fill `realized_volumes`."
       },
       "data_source": {
         "$ref": "../common-elements.schema.json#/$defs/Reference",
@@ -164,13 +164,6 @@
     },
     {
       "edge_type": "references",
-      "target": "Machine",
-      "name": "realizes_disk",
-      "cardinality": "0..1",
-      "description": "Declared on the volume: this volume realizes one named disk of a Machine, joining on the disk name carried in spec.disk_entry (the edge itself carries no qualifier)."
-    },
-    {
-      "edge_type": "references",
       "target": "VolumeSnapshot",
       "name": "restored_from",
       "cardinality": "0..1",
@@ -196,13 +189,6 @@
       "cardinality": "0..1",
       "name": "parent_dataset",
       "description": "The parent dataset in the hierarchy (e.g. aspen/nc/data → aspen/nc), when nested."
-    },
-    {
-      "edge_type": "contained_by",
-      "target": "Machine.BareMetalHost",
-      "cardinality": "0..1",
-      "name": "host",
-      "description": "The host the pool (and thus this dataset) is local to."
     }
   ],
   "adopts": [

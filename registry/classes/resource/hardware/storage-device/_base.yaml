@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/StorageDevice/0.8.4.json
+$id: https://udlm.dev/registry/udlm/1.0/class/StorageDevice/0.8.5.json
 conforms_to: udlm/1.0
 uuid: b9b08521-7927-479c-8671-6d4fdadc9f1b
 record_type: class
 class: base
 resource_type: StorageDevice
-version: 0.8.4
+version: 0.8.5
 family: Resource
 status: active
 filed_under:
@@ -15,8 +15,8 @@ metadata:
   description: 'A storage device: a physical drive (HDD, SSD, NVMe), a whole-drive passthrough, a partition of a
     drive (NVMe namespace, LUN) or a virtual disk presented to a guest. A Base by the Base test: Redfish Drive
     abstracts over all of them, so any host or hypervisor provider inventories or presents a drive of given capacity
-    and media (CLS-002). Form Types (NVMe, SATA) may follow when they carry elements. A virtual disk binds to the
-    volume that backs it.'
+    and media (CLS-002). Form Types (NVMe, SATA) may follow when they carry elements. A virtual disk binds to its
+    storage cluster.'
   maintainer: udlm-registry
   origination_timestamp: '2026-06-27T00:11:51Z'
 elements:
@@ -25,11 +25,11 @@ elements:
     optional: true
     state: canonical
     description: 'Device realization (common-elements.md §7): `physical`, `passthrough` (whole drive to a guest),
-      `partition` (set `parent_device`), or `virtual` (a guest disk that `binds_to` its backing volume).'
+      `partition` (set `parent_device`), or `virtual` (a guest disk that `binds_to` the storage cluster it is provisioned from).'
     schema:
       $ref: ../../../../common-elements.schema.json#/$defs/device_class_unit
       description: 'Device realization (common-elements.md §7): `physical`, `passthrough` (whole drive to a guest),
-        `partition` (set `parent_device`), or `virtual` (a guest disk that `binds_to` its backing volume).'
+        `partition` (set `parent_device`), or `virtual` (a guest disk that `binds_to` the storage cluster it is provisioned from).'
   - element: partition_mechanism
     scope: StorageDevice
     optional: true

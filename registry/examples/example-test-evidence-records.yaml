@@ -1,17 +1,17 @@
 record_type: intent_record
 state: Intent
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a1a8c2-7aa8-7027-8027-000000000027
+record_uuid: 01a2c3d4-1a00-7030-8030-000000000030
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
+type_version: 0.2.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
-at: '2026-10-22T12:00:00Z'
+at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
 supersedes:
-  - 01a1637b-7e00-7a01-8b02-0c03d04e05f6
+  - 01a1a8c2-7aa8-7027-8027-000000000027
 origin: declared
 fields:
   test_id: python-jose::test_ghsa_cjwg_qfpm_7377_fix_pinning::5645aafeb0e8
@@ -28,7 +28,6 @@ fields:
   file_digest: sha256:5645aafeb0e88272a82afa9b176fa8b6c8a528c82948369193daefcb223df966
   vulnerability_ref: estate/cexample/knowledge/vulnerability/cve-2024-33664
   vulnerability_role: fix_pinning
-  vex_statement_ref: estate/cexample/knowledge/vex-statement/cve-2024-33664-python-jose-3-4-0
   version_range: ==3.4.0
   source_version: requirements.txt@cfa8f4a3292b
   call_sites:
@@ -52,14 +51,14 @@ provenance:
 record_type: requested_record
 state: Requested
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a1a8c2-7aad-7028-8028-000000000028
+record_uuid: 01a2c3d4-1a05-7031-8031-000000000031
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
+type_version: 0.2.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
-at: '2026-10-22T12:00:00Z'
+at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
 fields:
   test_id: python-jose::test_ghsa_cjwg_qfpm_7377_fix_pinning::5645aafeb0e8
@@ -76,7 +75,6 @@ fields:
   file_digest: sha256:5645aafeb0e88272a82afa9b176fa8b6c8a528c82948369193daefcb223df966
   vulnerability_ref: estate/cexample/knowledge/vulnerability/cve-2024-33664
   vulnerability_role: fix_pinning
-  vex_statement_ref: estate/cexample/knowledge/vex-statement/cve-2024-33664-python-jose-3-4-0
   version_range: ==3.4.0
   source_version: requirements.txt@cfa8f4a3292b
   call_sites:
@@ -104,7 +102,6 @@ dispatch:
     - file_digest
     - vulnerability_ref
     - vulnerability_role
-    - vex_statement_ref
     - version_range
     - source_version
     - call_sites
@@ -116,22 +113,22 @@ dispatch:
     - validation.differential
   granted: []
   stripped: []
-intent_ref: 01a1a8c2-7aa8-7027-8027-000000000027
+intent_ref: 01a2c3d4-1a00-7030-8030-000000000030
 root_request_uuid: 01a1a8c2-7aad-7028-8028-000000000028
 supersedes:
-  - 01a1637b-81e8-7b11-9c12-1d13e14f1506
+  - 01a1a8c2-7aad-7028-8028-000000000028
 ---
 record_type: realized_record
 state: Realized
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a26686-8b8d-7005-8005-000000000005
+record_uuid: 01a2c3d4-1a0a-7032-8032-000000000032
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.1.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.0.json
+type_version: 0.2.0
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
-at: '2026-10-22T12:00:00Z'
+at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
 origin: declared
 fields:
@@ -149,7 +146,6 @@ fields:
   file_digest: sha256:5645aafeb0e88272a82afa9b176fa8b6c8a528c82948369193daefcb223df966
   vulnerability_ref: estate/cexample/knowledge/vulnerability/cve-2024-33664
   vulnerability_role: fix_pinning
-  vex_statement_ref: estate/cexample/knowledge/vex-statement/cve-2024-33664-python-jose-3-4-0
   version_range: ==3.4.0
   source_version: requirements.txt@cfa8f4a3292b
   call_sites:
@@ -162,7 +158,7 @@ fields:
     flake_runs: 2
     differential: changed
   scope: overlay
-requested_ref: 01a1a8c2-7aad-7028-8028-000000000028
+requested_ref: 01a2c3d4-1a05-7031-8031-000000000031
 provider: cexample/providers/ai-test-harness
 provenance:
   fields.scope:
@@ -204,8 +200,8 @@ outputs:
   bumps_survived: 0
   regressions_caught: 0
 supersedes:
-  - 01a1a8c2-7ab3-7029-8029-000000000029
+  - 01a26686-8b8d-7005-8005-000000000005
 integrity:
-  head: sha256:4f3334f597de0ef9ea8eb96bea39869bcaef81eb064684b09166bdf4d3553760
-  previous: sha256:9d58d40a07f24c2074b0d2057a8eb61fa717cfb4e38210242cd671c8c64f5777
+  head: sha256:d7bd40b0a9cb694afe2a5d2562acd898a133e1dadc5675543a0855cd4ecf2391
+  previous: sha256:4f3334f597de0ef9ea8eb96bea39869bcaef81eb064684b09166bdf4d3553760
   algorithm: sha256_jcs

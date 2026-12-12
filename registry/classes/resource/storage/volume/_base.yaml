@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Volume/0.20.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Volume/0.21.0.json
 conforms_to: udlm/1.0
 uuid: aff9e319-cfb9-44da-8c35-fa47f3ea6270
 record_type: class
 class: base
 resource_type: Volume
-version: 0.20.0
+version: 0.21.0
 family: Resource
 status: active
 filed_under:
@@ -82,13 +82,13 @@ elements:
     scope: Volume
     optional: true
     state: canonical
-    description: The `disks[].name` on the Machine this volume realizes; set exactly when the `realizes_disk` edge is
-      declared. Reconvergence joins on it to fill the machine's `realized_volumes`.
+    description: The `disks[].name` this volume realizes on the Machine.VM whose `disk` edge names it. The VM states
+      the edge; this field says which of its disks. Reconvergence joins on it to fill `realized_volumes`.
     schema:
       type: string
       pattern: ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$
-      description: The `disks[].name` on the Machine this volume realizes; set exactly when the `realizes_disk` edge is
-        declared. Reconvergence joins on it to fill the machine's `realized_volumes`.
+      description: The `disks[].name` this volume realizes on the Machine.VM whose `disk` edge names it. The VM states
+        the edge; this field says which of its disks. Reconvergence joins on it to fill `realized_volumes`.
   - element: data_source
     scope: Volume
     optional: true
@@ -166,12 +166,6 @@ relationships:
       output) when no pool is named. A volume that names a pool derives its cluster from it instead; naming both,
       and disagreeing, is a finding. A volume cannot outlive its provisioning cluster.
   - edge_type: references
-    target: Machine
-    name: realizes_disk
-    cardinality: 0..1
-    description: 'Declared on the volume: this volume realizes one named disk of a Machine, joining on the disk name carried
-      in spec.disk_entry (the edge itself carries no qualifier).'
-  - edge_type: references
     target: VolumeSnapshot
     name: restored_from
     cardinality: 0..1
@@ -226,7 +220,7 @@ context:
   works_with:
     - StorageClass — the class declaring what kind of storage the volume gets.
     - StorageCluster — the platform provisioning it.
-    - Machine — the machine whose named disk it realizes (`realizes_disk`).
+    - Machine.VM — the VM whose `disk` edge names this volume; `disk_entry` says which disk.
     - VolumeSnapshot — a point-in-time copy it can be restored from (`data_source`).
     - Volume — the volume it replicates (`replica_of`), or the replicas that follow it.
     - Database — databases whose data directory it backs.

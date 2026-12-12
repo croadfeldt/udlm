@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/CredentialRef/0.9.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/CredentialRef/0.10.0.json
 conforms_to: udlm/1.0
 uuid: 942b6cc9-a0d5-4f91-8c5c-ade4ecdf5b50
 record_type: class
 class: base
 resource_type: CredentialRef
-version: 0.9.0
+version: 0.10.0
 family: Resource
 status: active
 filed_under:
@@ -142,18 +142,6 @@ outputs:
       retrieval — AUD hook). Never the value.
 immutable:
   - credential_type
-relationships:
-  - edge_type: references
-    name: authenticates
-    target: Identity.ServiceAccount
-    cardinality: 0..1
-    description: The workload/service-account identity this credential authenticates, when it is a service-account
-      token or workload credential.
-  - edge_type: references
-    name: authenticates
-    target: Identity.Person
-    cardinality: 0..1
-    description: Or the person identity, for a human-held credential.
 context:
   purpose: Points at a credential held by an issuing provider — which credential, held where, at what assurance
     — without the value ever entering the model.
@@ -173,6 +161,7 @@ context:
       references its credentials, this is the credential side.
     - Storing an actual password, key, or token anywhere — no type is for that; the value lives only with the issuer.
   works_with:
-    - Identity.Person / Identity.ServiceAccount — whose credential this is.
+    - Identity.Person / Identity.ServiceAccount — whose credential this is. The identity states it; the
+      credential never names its holder (register row 193).
     - Container / Workload / FileShare — consumers that reference it from env, mounts, or config.
     - Machine — local accounts that accept an `ssh_key` credential's `public_key` (`authorized_keys`).
