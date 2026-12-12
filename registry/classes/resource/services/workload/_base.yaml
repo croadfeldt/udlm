@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Workload/0.12.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Workload/0.13.0.json
 conforms_to: udlm/1.0
 uuid: 905fef1c-3384-4a49-9c44-71420d07eedd
 record_type: class
 class: base
 resource_type: Workload
-version: 0.12.0
+version: 0.13.0
 family: Resource
 status: active
 filed_under:
@@ -178,26 +178,30 @@ outputs:
           description: Reach as observed at the boundary, the same codelist as `exposure.visibility`. Absent when the
             collector could not see it.
 relationships:
-  - edge_type: references
+  - edge_type: depends_on
     name: runs_on
     target: KubernetesCluster
     cardinality: 0..1
-    description: Runs on a cluster (its container constituents are scheduled there). TOSCA HostedOn.
-  - edge_type: references
+    description: Runs on a cluster (its container constituents are scheduled there). The workload stops without
+      its platform but can be placed again elsewhere, so it depends on the cluster and is not inside it (register
+      row 195). Absent strength reads as hard. TOSCA HostedOn.
+  - edge_type: depends_on
     name: runs_on
     target: Machine.BareMetalHost
     cardinality: 0..1
     description: Or runs directly on a host (native systemd units / rootless containers).
-  - edge_type: references
+  - edge_type: depends_on
     name: runs_on
     target: Machine.VM
     cardinality: 0..1
     description: Or runs inside a VM.
-  - edge_type: references
+  - edge_type: depends_on
     name: uses_storage
     target: Volume
     cardinality: 0..n
-    description: External storage the service uses (also StorageCluster / FileShare). TOSCA DependsOn.
+    description: 'Declared on the workload: a Volume it uses. The record states the strength each use warrants:
+      hard for its data, soft for a backup target it can run without. The workload''s own fields carry the mount
+      detail. TOSCA DependsOn.'
   - edge_type: depends_on
     name: requires
     target: Workload

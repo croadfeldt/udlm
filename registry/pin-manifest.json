@@ -1554,7 +1554,7 @@
   }
  },
  "type:Machine.VM": {
-  "current": "3.0.0",
+  "current": "4.0.0",
   "path": "registry/classes/resource/compute/machine/vm.yaml",
   "rebaselined_from": {
    "2.8.0": "sha256:9ba53cac3d5040baf3b1add32838f0c501293e649cea6e82744d94d8f29af29a"
@@ -1578,7 +1578,8 @@
    "2.7.0": "sha256:7ccb881c300a84166e819d4355644f2918a72b9e1e1d33b3ff8ddff83349dbaa",
    "2.8.0": "sha256:2122befdadf30891da579a508b3dce4e62a2ae8236ed3032b9cacb5fbf1fa6a3",
    "2.9.0": "sha256:97f065ccf289972d44e570e5655ae1605318a9238e42e95c5dc256a3886da8e8",
-   "3.0.0": "sha256:91114fe044ba2bd0b3ce9f8152284b775913f767df088e19a69fda06db9efc88"
+   "3.0.0": "sha256:91114fe044ba2bd0b3ce9f8152284b775913f767df088e19a69fda06db9efc88",
+   "4.0.0": "sha256:4be593090aebda29578d97e8ff809520051f804553fa67abbbb72998bfe01cd7"
   }
  },
  "type:Machine.VM.CExampleCloud": {
@@ -2084,7 +2085,7 @@
   }
  },
  "type:SoftwareImage": {
-  "current": "0.4.0",
+  "current": "0.4.1",
   "path": "registry/classes/knowledge/software-image/_base.yaml",
   "rebaselined_from": {
    "0.4.0": "sha256:d887a026933f4d5307df1b1e46b8e9a65002432535d2b61e21402a9595bcd73a"
@@ -2098,7 +2099,8 @@
    "0.3.1": "sha256:dfd83818bad30b8492cadc2a3a106e0497f2b93e0d6b3c0b212c793862984c68",
    "0.3.2": "sha256:a63e3e80c217dc38b49a00267ec3afc50a0f64182bfd246a276b2f3c1a6f49c5",
    "0.3.3": "sha256:e2c0f38a0dbd26affd02abfe1969d1c2e6b13fae35d0500f3b0c53c38788fbb1",
-   "0.4.0": "sha256:27631e72b5bfc0ed3368ce56df230df83ca47db03cd35a2fd3ee6465a9c469df"
+   "0.4.0": "sha256:27631e72b5bfc0ed3368ce56df230df83ca47db03cd35a2fd3ee6465a9c469df",
+   "0.4.1": "sha256:ebd0889b72876a105f23078c50f70c3206a6d5d73d45aa2f7661860ed5e89e0d"
   }
  },
  "type:SoftwarePackage": {
@@ -2512,7 +2514,7 @@
   }
  },
  "type:VirtualNetwork": {
-  "current": "0.9.5",
+  "current": "0.9.6",
   "path": "registry/classes/resource/network/virtual-network/_base.yaml",
   "rebaselined_from": {
    "0.9.5": "sha256:4fa880093d27869ef0c13c221ab36eb0decb7059410d86991ceddfd449f9d643"
@@ -2523,7 +2525,8 @@
    "0.9.2": "sha256:b4787f4c8f5fe36c79aa305da5b12ae50d435c10a7d00df11c71612de7b522ec",
    "0.9.3": "sha256:0a2a3f63481d5e5b6cbe56c38291228dc3d957bb66b81088eea787ed49a14b48",
    "0.9.4": "sha256:0778f92193b50093451324d69bff8aa747a471b0ce8d6b079bf30b85e6d55f99",
-   "0.9.5": "sha256:da9fb5445da5f7c74bbb97c6ac24fd849a2f88d2d16b32f350c8998a8d1a7bfb"
+   "0.9.5": "sha256:da9fb5445da5f7c74bbb97c6ac24fd849a2f88d2d16b32f350c8998a8d1a7bfb",
+   "0.9.6": "sha256:295d4edcc5e39b56a45b73fc3395529c15de990729fb31905027a55bb75b1866"
   }
  },
  "type:Volume": {
@@ -2611,7 +2614,7 @@
   }
  },
  "type:Workload": {
-  "current": "0.12.0",
+  "current": "0.13.0",
   "path": "registry/classes/resource/services/workload/_base.yaml",
   "rebaselined_from": {
    "0.12.0": "sha256:f8901a6c3bb094c0e42170590512a4b4ffda8bf383f18c07d6f2e7f7bf02a1f4"
@@ -2623,6 +2626,7 @@
    "0.11.2": "sha256:23ce8d0c575974b5154d2daa14cb084586b0fe9de8a3355d75e144bfdbc25969",
    "0.11.3": "sha256:e7a7f0ae1f50f9e8e5348b536a2fcb932196c2a3b7e2c244cd76f9483bd3b43b",
    "0.12.0": "sha256:4a6f85489cbbd261bf2de9c39cc1b5fd1c03714e1967629aa1538d569ed2ee91",
+   "0.13.0": "sha256:b28dd92501b6c0a7817a1d1d52dbb9075882e99441e05220b374ff456417ce44",
    "0.9.0": "sha256:53db3b1d7919ebd239a6efbac8b41ee84e624ac3b2ca0196f07bb73c1802dec8",
    "0.9.1": "sha256:b87d2e3c0d39204102da7f627b31f0c7ea3ca645db93a3f165eaa7bda0bb9042",
    "0.9.2": "sha256:31e84c328a30dae1a78cafd172f08086eb02e640e97e661aff585b6a121d4cbc"

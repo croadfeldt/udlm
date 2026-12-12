@@ -47,12 +47,12 @@ Intent carries **no** IP, vNIC, host, or volume — none exist yet. It carries *
 
 | handle | type | key relationships |
 |---|---|---|
-| `vm-app` | `Machine.VM` | `contained_by host-a` · `references fac-rack3` (placement) · `references net-dmz` (attachment) · `disk vol-app` (`depends_on`) |
-| `vnic-app-eth0` | **`NetworkInterface` `device_class: virtual`**, vlan_membership→`net-vlan-20` | `contained_by vm-app` · `references net-dmz` · `parent_device br0@host-a` (rides the host bridge) |
+| `vm-app` | `Machine.VM` | `contained_by host-a` · `references fac-rack3` (placement) · `network_attachment net-dmz` (`depends_on`) · `disk vol-app` (`depends_on`) |
+| `vnic-app-eth0` | **`NetworkInterface` `device_class: virtual`**, vlan_membership→`net-vlan-20` | `contained_by vm-app` · `parent_device br0@host-a` (rides the host bridge); its network is the one the VM attaches to |
 | `ip-app` (192.0.2.55) | `IPAddress` | `attaches_to vnic-app-eth0` — allocated by the network/IPAM provider |
 | `vol-app` (100Gi) | `Volume` | `pool pool-fast` (`contained_by`); `disk_entry: root` names which of the VM's disks it is |
 
-That is the **entire** graph for one VM: 6 foundational + 4 realized resources, and 9 typed edges on the realized four. Every one resolves to an existing resource type.
+That is the **entire** graph for one VM: 6 foundational + 4 realized resources, and 8 typed edges on the realized four. Every one resolves to an existing resource type.
 
 **Realized outputs (the E2 binding surface).** At Realized, `vm-app` publishes its typed outputs:
 

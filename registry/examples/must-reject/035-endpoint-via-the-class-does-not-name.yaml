@@ -12,8 +12,8 @@ record:
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
   resource_type: Workload
-  type_version: 0.12.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Workload/0.12.0.json
+  type_version: 0.13.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Workload/0.13.0.json
   handle: cexample/services/shop-web
   at: '2026-11-09T13:00:00Z'
   time_source: example clock, NTP-synced
