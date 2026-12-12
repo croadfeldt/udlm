@@ -80,12 +80,8 @@ subscription:
       - channel: "feature"
         auto_apply: false                # Requires consumer approval
 
-  # ── Managed Entities ───────────────────────────────────────────
-  managed_entities:                       # Entities produced/maintained by this subscription
-    - entity_uuid: <uuid>
-      role: "primary"
-    - entity_uuid: <uuid>
-      role: "replica"
+  # The entities it manages are not listed here: each managed entity
+  # declares one edge to this subscription (§2.2).
 
   # ── What the consumer wants (Section 4) ────────────────────────
   desired_state: active                  # active | suspended | cancelled
@@ -100,28 +96,22 @@ subscription:
 A Subscription is **not** a new entity type alongside resource, process, and composite. It is a **binding artifact** — a Data object that governs the lifecycle of entities. The entities it manages are standard entities with their own types, states, and lifecycles.
 
 ```
-Subscription (binding — terms, entitlements, renewal)
-    │
-    ├── manages → Entity A (resource — the database primary)
-    ├── manages → Entity B (resource — the database replica)
-    ├── manages → Entity C (process — nightly backup job)
-    └── manages → Entity D (process — monthly patching job)
+Entity A (resource — the database primary) ──subscription_binding──▶ Subscription
+Entity B (resource — the database replica) ──subscription_binding──▶ Subscription
+Entity C (process — nightly backup job)    ──subscription_binding──▶ Subscription
 ```
 
-The `manages` relationship uses the standard Entity Relationship model (`docs/spec/foundations/entity-relationships.md`), authored as `edge_type: depends_on` refined by the declared relation `subscription_binding` (register row 026 names the field `edge_type`; under the ADR-027 addendum, nature is derived, never stored):
+Each managed entity declares the edge, so the subscription is not rewritten when an entity starts or stops being managed under it (entity-relationships §2.1). The subscription's list of what it manages is read from those edges, never stored. The edge is `edge_type: depends_on`, refined by the declared relation `subscription_binding`; nature is derived, never stored (ADR-027 addendum):
 
 ```yaml
-relationship:
-  source_uuid: <subscription_uuid>
-  target_uuid: <entity_uuid>
-  edge_type: depends_on            # closed edge vocabulary (ADR-026)
-  relation: subscription_binding   # declared refinement of the edge
-  role: managed_entity
-  lifecycle_policy:
-    on_source_suspend: suspend           # Suspend entity when subscription suspends
-    on_source_cancel: decommission       # Decommission entity when subscription cancels
-    on_source_expire: notify             # Notify before decommissioning on expiry
+# schema: state-record.schema.json — a dependencies entry on the managed entity's record
+dependencies:
+  - edge_type: depends_on            # closed edge vocabulary (ADR-026)
+    relation: subscription_binding   # declared refinement of the edge
+    target_uuid: <subscription_uuid>
 ```
+
+What happens to an entity when its subscription is suspended, cancelled or expires is a policy's decision, not a field on the edge (entity-relationships §8). A policy that fires on the relationship event decides, for example, to suspend the entity, to decommission it, or to notify first.
 
 ---
 

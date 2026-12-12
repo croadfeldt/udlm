@@ -47,10 +47,10 @@ Intent carries **no** IP, vNIC, host, or volume — none exist yet. It carries *
 
 | handle | type | key relationships |
 |---|---|---|
-| `vm-app` | `Machine.VM` | `contained_by host-a` · `references fac-rack3` (placement) · `references net-dmz` (attachment) |
+| `vm-app` | `Machine.VM` | `contained_by host-a` · `references fac-rack3` (placement) · `references net-dmz` (attachment) · `disk vol-app` (`depends_on`) |
 | `vnic-app-eth0` | **`NetworkInterface` `device_class: virtual`**, vlan_membership→`net-vlan-20` | `contained_by vm-app` · `references net-dmz` · `parent_device br0@host-a` (rides the host bridge) |
 | `ip-app` (192.0.2.55) | `IPAddress` | `attaches_to vnic-app-eth0` — allocated by the network/IPAM provider |
-| `vol-app` (100Gi) | `Volume` | `pool pool-fast` (`contained_by`) · `realizes_disk vm-app` (disk entry `root`) |
+| `vol-app` (100Gi) | `Volume` | `pool pool-fast` (`contained_by`); `disk_entry: root` names which of the VM's disks it is |
 
 That is the **entire** graph for one VM: 6 foundational + 4 realized resources, and 9 typed edges on the realized four. Every one resolves to an existing resource type.
 
@@ -113,7 +113,7 @@ Every shared/foundational resource a VM touches across its whole life, and who o
 | IP address | `IPAddress` | `depends_on` (static, dhcp, link_layer or random) | IPAM | ✔ |
 | DNS record/zone | `DNSZone` | name→IP (operate; remap on rehydrate) | DNS | ✔ |
 | Storage pool | `StoragePool` / `StorageCluster` | volume source | storage | ✔ |
-| Volume | `Volume` | disk: the VM declares `disk` (`depends_on`, the ordering edge); the volume declares `realizes_disk` (which named disk it is) | storage | — (consumable) |
+| Volume | `Volume` | disk: the VM declares `disk` (`depends_on`, the ordering edge); the volume's `disk_entry` field says which named disk it is | storage | — (consumable) |
 | Hypervisor host | `Machine.BareMetalHost` | `contained_by` (placement result) | compute / hypervisor (libvirt, KubeVirt) | ✔ |
 | Realm / identity | `DirectoryService` | auth (scope-derived from `tenant_uuid`) | identity (a directory service) | ✔ |
 | Secret | `CredentialRef` | `references` (never inline) | credential / secrets | ✔ |

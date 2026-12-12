@@ -32,14 +32,14 @@
     },
     {
       "class": "IPAddress",
-      "version": "0.14.2",
+      "version": "0.14.3",
       "instantiable": true,
       "path": "registry/classes/resource/network/ipaddress/_base.yaml",
       "types": []
     },
     {
       "class": "IPAddressPool",
-      "version": "0.10.3",
+      "version": "0.11.0",
       "instantiable": true,
       "path": "registry/classes/resource/network/ipaddress-pool/_base.yaml",
       "types": []

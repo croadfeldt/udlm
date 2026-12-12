@@ -168,7 +168,7 @@ What a host interface's network configuration should be, in NMstate's own schema
 
 ## Container
 
-### Container (1.3.2)
+### Container (2.0.0)
 
 **Purpose:** Declares one container workload — image, resources, environment, mounts, ports — for a provider to run.
 
@@ -191,7 +191,7 @@ A single containerized workload: the `image` it runs, the `resources` it needs (
 
 ## CredentialRef
 
-### CredentialRef (0.9.0)
+### CredentialRef (0.10.0)
 
 **Purpose:** Points at a credential held by an issuing provider — which credential, held where, at what assurance — without the value ever entering the model.
 
@@ -207,7 +207,7 @@ A reference to a secret, never the secret. It names the kind of credential (the 
 - Storing an actual password, key, or token anywhere — no type is for that; the value lives only with the issuer.
 
 **Works with:**
-- Identity.Person / Identity.ServiceAccount — whose credential this is.
+- Identity.Person / Identity.ServiceAccount — whose credential this is. The identity states it; the credential never names its holder (register row 193).
 - Container / Workload / FileShare — consumers that reference it from env, mounts, or config.
 - Machine — local accounts that accept an `ssh_key` credential's `public_key` (`authorized_keys`).
 
@@ -426,7 +426,7 @@ A tenant. A thing belongs to exactly one at a time, and that is a structural loc
 
 ## IPAddress
 
-### IPAddress (0.14.2)
+### IPAddress (0.14.3)
 
 **Purpose:** Makes a single IP address its own record — origin, interface binding, and allocation — so each address fact lives in exactly one place.
 
@@ -448,7 +448,7 @@ One IP address, bound to the interface it is configured on, with how it came to 
 
 ## IPAddressPool
 
-### IPAddressPool (0.10.3)
+### IPAddressPool (0.11.0)
 
 **Purpose:** Makes an allocatable IP range a first-class record so allocation ownership and exhaustion are visible facts.
 
@@ -464,7 +464,7 @@ A range of addresses that individual address records are carved from: the requir
 
 **Works with:**
 - IPAddress — the records carved from the pool (allocated_from).
-- VirtualNetwork — the segment the pool serves.
+- VirtualNetwork — the segment the pool serves, read through its subnet.
 - DHCPScope — the service-side projection of the same subnet.
 
 ## Identity
@@ -490,7 +490,7 @@ Who can act. An identity has a `login`, where it is `authenticated_by`, an optio
 - CredentialRef — the credential that authenticates it.
 - DirectoryService — the directory that authenticates it.
 
-### Identity.Person (0.7.1)
+### Identity.Person (0.8.0)
 
 **Purpose:** Models a human account — the actor that gets authenticated, authorized, and audited.
 
@@ -510,7 +510,7 @@ One human's identity: its `login`, plus email, status, and how they authenticate
 - CredentialRef — the person's credentials, by reference.
 - DirectoryService — the external authenticator when federated.
 
-### Identity.ServiceAccount (0.7.1)
+### Identity.ServiceAccount (0.8.0)
 
 **Purpose:** Models a non-human account — automation, an agent, a provider integration — as an authenticated, auditable actor.
 
@@ -749,7 +749,7 @@ The request for a log store: how many days to keep messages by default, rules th
 
 ## Machine
 
-### Machine (2.10.0)
+### Machine (2.10.1)
 
 **Purpose:** Declares an OS-bearing machine — an image booted onto cpu, memory, disk and network — without saying whether it is a VM, a bare-metal host or a logical partition.
 
@@ -772,7 +772,7 @@ The most portable way to ask for a machine: how big, what image, which disks, wh
 - CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.
 - KubernetesNodePool — the node pool a worker machine joined (`node_pool`).
 
-### Machine.BareMetalHost (0.20.0)
+### Machine.BareMetalHost (0.20.1)
 
 **Purpose:** Models a physical machine as a managed asset — the box itself, whether or not anything is running on it yet.
 
@@ -795,7 +795,7 @@ One physical server: its identity (serial, model, asset tag), its aggregate capa
 - NetworkInterface, StorageDevice, GPU, BMC — the host's components, as contained records.
 - Machine.VM — the guests the host runs.
 
-### Machine.LPAR (0.4.0)
+### Machine.LPAR (0.4.1)
 
 **Purpose:** Declares a logical partition on a partitioned system as one provisionable Machine.
 
@@ -814,7 +814,7 @@ The request for a slice of a big partitioned server: how much processor capacity
 - Volume — the disks served through virtual I/O.
 - VirtualNetwork — the network a virtual adapter attaches to.
 
-### Machine.VM (2.9.0)
+### Machine.VM (3.0.0)
 
 **Purpose:** Declares a virtual machine — sizing, guest OS, storage requirements, network attachments, placement — as portable intent any virtualization provider can realize.
 
@@ -1100,7 +1100,7 @@ A multi-node storage system — Ceph is the reference implementation, but the te
 
 ## StorageDevice
 
-### StorageDevice (0.8.4)
+### StorageDevice (0.8.5)
 
 **Purpose:** Inventories a disk/SSD/NVMe — physical drive or virtual disk — with the identity (WWN, serial, bay) that ties failures and replacements to one device.
 
@@ -1246,7 +1246,7 @@ One test, what it was about, and how it went: the subject it exercised, the kind
 - TestEvidence.VulnerabilityCheck — the Type for CVE checks.
 - VexStatement — cites evidence records.
 
-### TestEvidence.VulnerabilityCheck (0.2.2)
+### TestEvidence.VulnerabilityCheck (0.3.0)
 
 **Purpose:** Records one test that checks one known vulnerability in one package version, so a claim that a vulnerability is fixed or reachable can be traced to a test that ran.
 
@@ -1363,7 +1363,7 @@ The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes Net
 
 ## Volume
 
-### Volume (0.20.0)
+### Volume (0.21.0)
 
 **Purpose:** Declares a consumable persistent volume — the block or file storage a workload attaches — independent of what provisions it.
 
@@ -1382,12 +1382,12 @@ The unit of storage a workload asks for and attaches: requested `capacity`, how 
 **Works with:**
 - StorageClass — the class declaring what kind of storage the volume gets.
 - StorageCluster — the platform provisioning it.
-- Machine — the machine whose named disk it realizes (`realizes_disk`).
+- Machine.VM — the VM whose `disk` edge names this volume; `disk_entry` says which disk.
 - VolumeSnapshot — a point-in-time copy it can be restored from (`data_source`).
 - Volume — the volume it replicates (`replica_of`), or the replicas that follow it.
 - Database — databases whose data directory it backs.
 
-### Volume.ZFS (0.10.0)
+### Volume.ZFS (0.11.0)
 
 **Purpose:** Models a ZFS dataset or zvol carved from a host-local pool — the mounted filesystem or block device host workloads use.
 

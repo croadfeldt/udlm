@@ -263,8 +263,9 @@ The owning Tenant offers allocations through the provider's **resource advertise
 `registry/provider-registration.schema.json#/$defs/resource_advertisement`). Each offered slice is an
 `inventory` entry; `capacity` says how much is free. Who may claim a slice is not a list on the parent: it is a
 `Grouping.Authorization` the owning Tenant grants to each consuming Tenant (CTX-001). Active claims are not
-stored on the parent either. Each claim is a `binds_to` edge from the allocated entity, and listing a parent's
-claims is a query over those edges.
+stored on the parent either. Each claim is a `depends_on` edge (`relation: allocated_from`) from the allocated entity, and listing a
+parent's claims is a query over those edges. It is a dependency, not containment, because the parent belongs
+to another tenant and a containment edge never crosses a tenant (GRP-INV-002).
 
 ```yaml
 # schema: provider-registration.schema.json#/$defs/resource_advertisement
@@ -293,7 +294,8 @@ resource_type: VLAN                          # the allocated class; ownership_mo
 fields:
   vlan_range: "100-199"                      # the slice this Tenant holds
 dependencies:
-  - edge_type: binds_to
+  - edge_type: depends_on
+    relation: allocated_from
     target_uuid: <parent resource uuid>
     target_tenant_uuid: <Infrastructure Tenant uuid>     # stated, never looked up
     authorization_ref: <Grouping.Authorization uuid>     # the grant that allows this claim
@@ -305,7 +307,7 @@ the entity.
 
 ### 7.4 Lifecycle Event Propagation
 
-When the parent resource changes state, the control plane finds every `binds_to` edge that names the parent, and
+When the parent resource changes state, the control plane finds every `allocated_from` edge that names the parent, and
 applies the lifecycle policy (§8) that governs each:
 
 ```
@@ -341,7 +343,7 @@ Policy Engine evaluates:
   ▼
 The control plane creates:
   │  The allocated entity, owned by Tenant A
-  │  A binds_to edge on it that states the parent's Tenant and names the grant
+  │  A depends_on edge (allocated_from) on it that states the parent's Tenant and names the grant
   │  Provenance on the allocated entity; the act audited to both Tenants (CTX-007)
   ▼
 The owning Tenant is notified of the new claim

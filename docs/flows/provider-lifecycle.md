@@ -575,8 +575,12 @@ outputs:
   provider_handle: "k8s-prod-east/tenant-alpha-prod/vm-0042"
 
 relationships_created:
-  # the disk's Volume is not listed here: the volume declares `realizes_disk` to this machine on its
-  # own record (the dependent declares, entity-relationships §2.1), joining on its `disk_entry`
+  # the VM declares its disk: an ordering edge to the Volume. The volume's own `disk_entry` field says
+  # which named disk it realizes; the volume declares no edge back (entity-relationships §2.1)
+  - edge_type: depends_on
+    relation: disk
+    target_type: Volume
+    target_ref: uuid/d1e2f3a4-...        # → the Volume realizing disk `root`
   - edge_type: references
     relation: network_attachment
     target_type: VirtualNetwork

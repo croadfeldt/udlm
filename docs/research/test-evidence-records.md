@@ -63,7 +63,8 @@ predecessor.
    harness calls that code rather than its own.
 3. Walk `supersedes` back through the record's history if the claim depends on it.
 4. Follow `job_ref` for how the test was produced, `subject_ref` for the package it is about,
-   `vulnerability_ref` for the vulnerability, and `vex_statement_ref` for the claim it supports.
+   and `vulnerability_ref` for the vulnerability. The claim it supports is the VexStatement whose
+   `rests_on` edge names the record; the record names no statement (register row 193).
 
 The join runs one way, from the statement to the record. The record carries nothing about the
 statement, because the head it is verified against covers the whole record.

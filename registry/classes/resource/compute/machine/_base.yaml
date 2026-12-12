@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine/2.10.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine/2.10.1.json
 conforms_to: udlm/1.0
 uuid: 4b772ff1-1cd0-4d48-99a9-4bb97067a3b9
 record_type: class
 class: base
 resource_type: Machine
-version: 2.10.0
+version: 2.10.1
 family: Resource
 status: active
 filed_under:
@@ -353,7 +353,7 @@ outputs:
   realized_volumes:
     type: array
     description: 'DERIVED: per-disk realization map, items {entry, volume, storage_backing}. For each `disks[].name`,
-      the Volume realizing it (by the volume''s `realizes_disk` edge and `disk_entry` join key) and the native storage
+      the Volume realizing it (the Volume the VM''s `disk` edge names, joined on its `disk_entry`) and the native storage
       class the provider chose, the ADR-036 realized fact behind the entry''s `storage_tier`. Computed from the Volume
       records, never stored (compute-never-store); the lineage surface from declared disk to realized volume.'
   observed_run_state:

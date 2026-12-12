@@ -46,7 +46,7 @@
     },
     {
       "class": "StorageDevice",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "instantiable": true,
       "path": "registry/classes/resource/hardware/storage-device/_base.yaml",
       "types": []
