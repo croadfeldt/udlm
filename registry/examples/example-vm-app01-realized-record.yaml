@@ -1,17 +1,18 @@
 # asserts: INT-001, ENT-006, TRN-001, TRN-002
 # proves: what the provider built stands alone — a load balancer or a rebuild reads this and nothing else — and it is sealed (head over the record minus `integrity`, previous null = chain root for this state's stream).
 # Supersedes the prior record of this state (named in `supersedes`): re-bound to the requested record that carries the dispatch receipt.
+# Repinned to Machine.VM 4.0.0 (2026-12-13): a successor record names the one it replaces in `supersedes`.
 record_type: realized_record
 state: Realized
-record_uuid: 01a26686-8b8f-7007-8007-000000000007
-requested_ref: 01a26686-8b91-7008-8008-000000000008
-requested_ref_head: sha256:27c7c82cc9bcf0bc3f8f35e7b8969472d6e79f431cabe00d6c99c78be936c7b2
+record_uuid: 01a271b0-9f5c-7276-bc91-60c09bd63b13
+requested_ref: 01a271b0-9f3c-72df-bd3e-079cd529062f
+requested_ref_head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 2.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0.json
+type_version: 4.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
 handle: lab/vm/app-01
 generation: 1
 origin: declared
@@ -64,12 +65,11 @@ dependencies:
     target_handle: lab/storage/vol/app-01-root
     strength: hard
     resolved_at: '2026-09-03T14:03:40Z'
-  - edge_type: depends_on
+  - edge_type: binds_to
     target_uuid: a1c3e5f7-9b0d-4c2e-8f6a-0c2d4e6a8b93
     target_handle: lab/net/ip/192.0.2.55
     target_field: address
     bound_field: outputs.primary_ip
-    strength: hard
     resolved_at: '2026-09-03T14:03:40Z'
 correlation_ids:
   - scheme: libvirt_domain_uuid
@@ -148,8 +148,8 @@ provenance:
       sequence: 1
       timestamp: '2026-09-03T14:03:40Z'
 supersedes:
-  - 01a1a8c2-7acd-702d-802d-00000000002d
+  - 01a26686-8b8f-7007-8007-000000000007
 integrity:
-  head: sha256:fa9f9a9b82f406d67d4051fc9a3bbe6a1c8e91fee4881954718c2d6025c3d40c
-  previous: sha256:246ffb1c83950ec309eb96d66687f9b27184e70e12c22532870ecf9b0ada1f3f
+  head: sha256:72c7669c81de85b45afd4f2f9f6108510c67036a197934075018b1e9ff696d22
+  previous: sha256:fa9f9a9b82f406d67d4051fc9a3bbe6a1c8e91fee4881954718c2d6025c3d40c
   algorithm: sha256_jcs

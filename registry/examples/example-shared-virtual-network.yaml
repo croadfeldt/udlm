@@ -1,0 +1,98 @@
+# A shareable VirtualNetwork the platform tenant owns, riding the shared VLAN 1042. Guests in other tenants
+# depend on it under a grant (example-vm-with-cross-tenant-stake.yaml).
+record_type: intent_record
+state: Intent
+entity_uuid: dc568e16-4156-43ef-8c91-314242a67d7b
+record_uuid: 01a271af-3855-70bb-be59-f52118866614
+tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
+conforms_to: udlm/1.0
+resource_type: VirtualNetwork
+type_version: 0.9.6
+type_ref: https://udlm.dev/registry/udlm/1.0/VirtualNetwork/0.9.6.json
+handle: platform/vnet-fabric-1042
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Shared tenant fabric network on VLAN 1042
+fields:
+  forward_mode: bridge
+  autostart: true
+  identity:
+    location: fabric-1042
+    role: workload
+
+---
+record_type: requested_record
+state: Requested
+entity_uuid: dc568e16-4156-43ef-8c91-314242a67d7b
+record_uuid: 01a271af-3855-70bb-be59-f5228ce78904
+tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
+conforms_to: udlm/1.0
+resource_type: VirtualNetwork
+type_version: 0.9.6
+type_ref: https://udlm.dev/registry/udlm/1.0/VirtualNetwork/0.9.6.json
+handle: platform/vnet-fabric-1042
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Shared tenant fabric network on VLAN 1042
+fields:
+  forward_mode: bridge
+  autostart: true
+  identity:
+    location: fabric-1042
+    role: workload
+dispatch:
+  provider: estate/control-plane
+  admitted:
+  - forward_mode
+  - autostart
+  - identity
+  granted: []
+  stripped: []
+intent_ref: 01a271af-3855-70bb-be59-f52118866614
+root_request_uuid: 01a271af-3855-70bb-be59-f5228ce78904
+
+---
+record_type: realized_record
+state: Realized
+entity_uuid: dc568e16-4156-43ef-8c91-314242a67d7b
+record_uuid: 01a271af-3855-70bb-be59-f5236ab011c7
+tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
+conforms_to: udlm/1.0
+resource_type: VirtualNetwork
+type_version: 0.9.6
+type_ref: https://udlm.dev/registry/udlm/1.0/VirtualNetwork/0.9.6.json
+handle: platform/vnet-fabric-1042
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Shared tenant fabric network on VLAN 1042
+fields:
+  forward_mode: bridge
+  autostart: true
+  identity:
+    location: fabric-1042
+    role: workload
+outputs:
+  attachment_ready: true
+requested_ref: 01a271af-3855-70bb-be59-f5228ce78904
+provider: estate/control-plane
+dependencies:
+- edge_type: references
+  target_uuid: b448b93d-49b8-4c4a-bae5-56bef93edd22
+  target_handle: platform/vlan-1042
+  relation: segment
+  resolved_at: '2026-12-13T00:00:00Z'
+provenance:
+  outputs.attachment_ready:
+  - source:
+      kind: provider
+      id: estate/control-plane
+    operation_type: set
+    sequence: 1
+    timestamp: '2026-12-13T00:00:00Z'
+integrity:
+  head: sha256:4543bbbbd31b409e26419101f76687d13bcfa1fa702765a042bd0ff38f7f818f
+  previous: null
+  algorithm: sha256_jcs

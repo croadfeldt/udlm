@@ -17,8 +17,8 @@ compiled; you will look at both.
    contradicts it; a gate checks that.
 3. Open [`registry/generated/machine.vm.json`](../../registry/generated/machine.vm.json). This is
    the served spec: the parent's elements and the VM's own, compiled into one flat shape. It is
-   what a record's `type_ref` names, at one version. The file you are reading is 2.8.0, the
-   version you pinned in step 2.
+   what a record's `type_ref` names, at one version. Its `version`, at the top, is the one you
+   pinned in step 2.
 4. Find `outputs` in the same file. Those are the fields a provider reports back after it builds a
    VM — the ones step 1 called "what came back".
 
