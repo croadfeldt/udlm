@@ -572,11 +572,11 @@ commit_log_capacity:
 ### 10.3 System-Initiated Audit Records
 
 Audit records for system-initiated changes use the same **nested actor shape as every other
-record** (§3, AUD-005): `actor.immediate.type: system_component` with a `system_actor` detail
-block identifying control-plane component and trigger, and the `authorized_by` chain naming the
-authorizing policy. The §3 nested model with the single §5.1 vocabulary is canonical.
+record** (§3, AUD-005): `actor.immediate.type: system_component`, with the component and its trigger in
+`action_detail`, and the `authorized_by` chain naming the authorizing policy. The §3 nested model with the single §5.1 vocabulary is canonical.
 
 ```yaml
+# illustrative: the actor and action_detail of a system-initiated record (audit-record.schema.json)
 audit_record:
   action: REHYDRATE
   actor:
@@ -586,15 +586,15 @@ audit_record:
                                       # policy | provider | scheduled_job
       uuid: <lifecycle-constraint-enforcer-uuid>
       display_name: "Lifecycle Constraint Enforcer"
-      system_actor:                   # system-initiated detail block
-        component: lifecycle_constraint_enforcer
-        trigger: entity_ttl_expired
-        entity_uuid: <triggering-entity-uuid>
     authorized_by:
       uuid: null                      # no specific human — traceable to the policy
       display_name: "Policy <policy-handle>"
       authorization_method: policy_activation   # or system_policy for System Policies
     policy_uuid: <policy-that-triggered>
+  action_detail:                      # the component and what triggered it
+    component: lifecycle_constraint_enforcer
+    trigger: entity_ttl_expired
+    entity_uuid: <triggering-entity-uuid>
 ```
 
 System actor records are full audit records — they appear in all queries and compliance reports. `actor.immediate.type` enables filtering:
@@ -632,7 +632,7 @@ distributed_audit_trees:
 |------|-----------|
 | `AUD-020` | Merkle-tree integrity verification operates at three levels: continuous (leaf hashed and inserted on every write), scheduled sweep (weekly to every 6 hours per profile), and on-demand (operator-triggered for any time range). Verification failure triggers a security alert and integrity incident. New audit writes continue — halting writes is itself a security risk. |
 | `AUD-021` | The Commit Log has configurable maximum capacity with a declared overflow policy: alert_and_continue (standard/prod) or reject_new_ops (fsi/sovereign). Backpressure alerts fire at 75% and 90% capacity. Records older than P7D trigger escalation regardless of capacity. |
-| `AUD-016` | Audit records for system-initiated changes use the nested actor shape (AUD-005): actor.immediate.type: system_component with a system_actor detail block identifying control-plane component and trigger, and an authorized_by chain naming the authorizing policy. System actor records are full audit records appearing in all queries and compliance reports. actor.immediate.type (single vocabulary: human, service_account, system_component, policy, provider, scheduled_job) enables filtering between human-, service-account-, and system-initiated changes. |
+| `AUD-016` | Audit records for system-initiated changes use the nested actor shape (AUD-005): actor.immediate.type: system_component, with the control-plane component and its trigger in action_detail, and an authorized_by chain naming the authorizing policy. System actor records are full audit records appearing in all queries and compliance reports. actor.immediate.type (single vocabulary: human, service_account, system_component, policy, provider, scheduled_job) enables filtering between human-, service-account-, and system-initiated changes. |
 | `AUD-017` | In distributed control-plane deployments, each instance maintains its own independent Merkle tree scoped to that instance. Federation-level integrity is maintained via daily Merkle root proofs computed from all instance chain tips, stored at the hub instance. Cross-instance audit queries present parallel chains with cross-references via correlation_id. |
 
 ## 11. Audit vs Observability — The Definitive Distinction

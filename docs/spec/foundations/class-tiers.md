@@ -183,19 +183,19 @@ Renaming a short name is a rename and goes through `registry/renames.yaml`. Bare
 
 ## 7. Portability, read off the tree
 
-Every element carries a portability classification, fixed once its class version is published, and
-the tier an element sits at is that classification seen structurally:
+An element's portability classification is read off the tier it sits at. It is never declared on the
+element, and it is fixed once its class version is published:
 
 | Classification | Tier | What it promises |
 |---|---|---|
 | `universal` | Base element | every provider implementing the class supports it |
 | `conditional` | Type element | providers that declare the Type support it |
-| `provider_specific` | Provider Class element | using it binds the request to that provider; marked `portability_breaking` |
+| `provider_specific` | Provider Class element | using it binds the request to that provider; a record carrying it is `portability_breaking` (computed) |
 | `exclusive` | Provider Class element | one provider is the only implementor of the technology; declared, not inferred |
 
 Five requirements hold regardless of tier. A `universal` element MUST be supported by every provider
-implementing the class. A `provider_specific` element MUST be marked `portability_breaking`, and a
-consumer MUST be warned when a request carries one. `exclusive` is the only sanctioned exception to
+implementing the class. A record that carries a `provider_specific` element has the computed
+`portability_breaking: true`, and a consumer MUST be warned when a request carries one. `exclusive` is the only sanctioned exception to
 vendor neutrality, declared in the registry. A class that carries a provider_specific element as
 universal is invalid. The flat-spec schema admits a type-level `portability` classification
 (`portable | partial | provider_specific`, `registry/resource-type-spec.schema.json`). The control

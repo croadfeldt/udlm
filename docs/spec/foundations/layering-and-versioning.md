@@ -8,9 +8,8 @@ diagram at scale, and the resolved-questions log live in the non-normative
 
 **In one breath.** A **layer** is a reusable, independently-owned set of field values —
 platform defaults, org standards, service config, the consumer's request. At request time UDLM
-**merges the layers in a fixed authority order** (lowest first), and each layer declares
-whether lower or higher owners may override its value (`allow` | `constrained` | `immutable`,
-`LAY-005`). The merged result — with **per-field provenance** (`LAY-008`) recording which layer
+**merges the layers in a fixed authority order** (lowest first), and each layer may bound what
+its descendants set (`limits`; `narrow_only` for a layer that may only tighten, `LAY-005`). The merged result — with **per-field provenance** (`LAY-008`) recording which layer
 set each value — becomes the **Requested state** (§12). **Policies apply *over* the merged
 result; they are not layers** (§1b). This is how many small, reusable definitions compose into
 one complete, provider-ready, fully-attributed payload without anyone hand-writing the whole
@@ -32,12 +31,12 @@ are kept so that existing citations hold.
 
 ## 1a. At a glance — one field, end to end
 
-Before the full contract, here is the whole mechanism on a single field. A VM request resolves `backup_retention_days` by merging the ordered layers, lowest authority first; each layer may set the value and declare whether lower or higher authorities can override it (`LAY-005`: `allow` | `constrained` | `immutable`). The final value carries provenance — which layer set it (`LAY-008`).
+Before the full contract, here is the whole mechanism on a single field. A VM request resolves `backup_retention_days` by merging the ordered layers, lowest authority first; each layer may set the value and bound what its descendants may set (`LAY-005`: `limits`, and `narrow_only` for a layer that may only tighten). The final value carries provenance — which layer set it (`LAY-008`).
 
 | # | Layer (rising authority) | Owner | Contributes | Value after |
 |---|---|---|---|---|
-| 1 | Base | platform | `backup_retention_days: 7` (`allow`) | `7` |
-| 2 | Core | platform / standards | raises the floor — `constrained`, min `30` | `30` |
+| 1 | Base | platform | `backup_retention_days: 7` (no limit) | `7` |
+| 2 | Core | platform / standards | raises the floor — `limits`: min `30` | `30` |
 | 3 | Intermediate / Customization | org / tenant | (no change) | `30` |
 | 4 | Service | service provider | (no change) | `30` |
 | 5 | Request | consumer | requests `90` — within the constraint → **wins** | `90` |
@@ -45,9 +44,9 @@ Before the full contract, here is the whole mechanism on a single field. A VM re
 
 Two edges the same rules produce:
 
-- Consumer requests `10` → **rejected** at assembly Step 3: below the Core `constrained` floor of `30` (`LAY-005`).
+- Consumer requests `10` → **rejected** at assembly Step 3: below the floor of `30` the Core layer's `limits` set (`LAY-005`).
 
-- On the `sovereign` profile a compliance-class Validation Policy sets `disk_encryption: true` as `immutable` at runtime → a consumer `false` is **overridden**, not merged — compliance-class policy overrides everything, including consumer input (§3.6, `LAY-005`).
+- On the `sovereign` profile a compliance-class Validation Policy sets `disk_encryption: true` at runtime → a consumer `false` is **overridden**, not merged — compliance-class policy overrides everything, including consumer input (§3.6, `LAY-005`).
 
 **The precedence chain, and the rule that governs each step:**
 
@@ -57,10 +56,10 @@ Two edges the same rules produce:
 | 2 | Core | platform / standards | §3.2 |
 | 3 | Intermediate / Customization | org / tenant | §3.3 |
 | 4 | Service | service provider | §3.4 · `LAY-002` (versioning) · `LAY-003` (where it applies) |
-| 5 | Request | consumer | §3.5 — consumer values override all data layers; exclusions per `LAY-001` |
+| 5 | Request | consumer | §3.5 — consumer values override all data layers; skips per `LAY-001` |
 | over all | Policy layers | policy owners | §3.6 — compliance-class Validation overrides everything, incl. consumer (`LAY-005`) |
 
-Field-level override intent is `LAY-005`; provenance is always reconstructable per `LAY-008`. Everything below is the formal contract for this table — skim by heading and return for the specific layer or rule you need.
+A layer's bound on its descendants is `LAY-005`; provenance is always reconstructable per `LAY-008`. Everything below is the formal contract for this table — skim by heading and return for the specific layer or rule you need.
 
 ---
 
@@ -696,7 +695,7 @@ declares ownership, storage location, and authorization scope.
 | `entity` | Layers scoped to one entity — the narrowest | Entity owner | Nothing: no domain is below entity |
 
 Two rules order domains, and both hold at once. The specific domain wins for a value: an `entity`
-layer's value beats a `tenant` layer's. A higher domain locks a value by declaring it `immutable`
+layer's value beats a `tenant` layer's. A higher domain locks a value with its `limits`
 (`LAY-005`), and then nothing below it changes that value; that is how a `system` or sovereignty
 mandate holds. The service and request positions are not domains: they are the layer's
 `layer_type` and `precedence_class` (§3), and a consumer's request layer always has the lowest
@@ -1628,11 +1627,11 @@ fields:
       constraint_reason: "Platform capacity planning bounds"
 ```
 
-**Authority rule:** `immutable` locks a value against every domain below the one that declared it (§4.1). A `platform` lock cannot be changed by a `tenant`, `resource_type` or `entity` layer, or by a request. Without a lock, the more specific domain wins.
+**Authority rule:** a layer's `limits` lock a value against every domain below the one that declared them (§4.1). A `platform` lock cannot be changed by a `tenant`, `resource_type` or `entity` layer, or by a request. Without a lock, the more specific domain wins.
 
-**Compliance-class Validation Policy escalation:** A compliance-class Validation Policy at a higher authority level may additionally lock a field that a layer marked `allow` — this is the compliance escape hatch for mandates the layer author did not anticipate.
+**Compliance-class Validation Policy escalation:** A compliance-class Validation Policy at a higher authority level may additionally lock a field that no layer's `limits` bound — this is the compliance escape hatch for mandates the layer author did not anticipate.
 
-**Enforcement point:** Step 3 (Layer Merge) — if a lower-priority layer or consumer request sets a field marked `immutable`, assembly halts with a clear error identifying the conflicting layer and the locking layer.
+**Enforcement point:** Step 3 (Layer Merge) — if a lower-priority layer or consumer request sets a field outside a higher layer's `limits`, assembly halts with a clear error identifying the conflicting layer and the locking layer.
 
 ### 13a.2 Constraint Schema Visibility (Q52)
 
@@ -1682,14 +1681,14 @@ policy:
 
 | Rule | Statement |
 |--------|------|
-| `LAY-005` | Layer fields declare override intent as allow, constrained, or immutable. The Request Payload Processor enforces override declarations during assembly Step 3. immutable prevents overrides from lower-authority domains only — higher-domain layers may always override. Compliance-class Validation Policies may additionally lock allow or constrained fields at runtime. |
+| `LAY-005` | A layer bounds its descendants with `limits`, an envelope keyed by field (LAY-009); `narrow_only` marks a layer that may only tighten. The Request Payload Processor enforces both during assembly Step 3. A bound holds against lower-authority domains only; a higher-domain layer may always override. Compliance-class Validation Policies may additionally lock a field at runtime. |
 | `LAY-006` | Constraint schemas on constrained fields are visible to consumers in the Service Catalog UI and Consumer API at a policy-governed disclosure level: full (constraint, bounds, reason, suggestions), summary (bounds only), or hidden (enforced but not displayed). Profile sets the default. Policy may override per field or resource type. |
 
 ## 13b. Rules — layers
 
 | Rule | Statement |
 |--------|------|
-| `LAY-001` | Consumers may declare `layer_exclusions` in their request. Each exclusion must carry a human-readable reason recorded in provenance. Compliance-class Validation Policies may declare specific layers non-excludable. Excluded layers produce no fields in the assembled payload. |
+| `LAY-001` | A request layer may decline layers with `skip`, and every skip states its reason in `skip_reason`. The control plane refuses a skip without a reason, and records the skip and its reason in the audit record. Compliance-class Validation Policies may declare specific layers non-skippable. Skipped layers produce no fields in the assembled payload. |
 | `LAY-002` | Service Layers are independently versioned artifacts. Service Providers declare layer compatibility using semver constraints. Service Layer Cache entries carry the layer version and are invalidated when the registered version changes. |
 | `LAY-003` | A layer applies where `covers` and `applies_on` say it does; both are declared, and the resolution records which layers were considered and which applied. There is no `activation_condition`: a condition on request data is a policy decision, and the policy engine owns its own comparison language (ADR-065; #392). |
 | `LAY-004` | Each service dependency executes its own independent layer chain during assembly. Dependencies inherit the parent's resolved placement and identity fields as declared by the Resource Type Specification. Dependencies do not inherit parent consumer declarations, resource-type-specific layers, or provider_specific layers. Layer exclusions may be declared per-dependency. |
@@ -1712,7 +1711,7 @@ policy:
 
 - **Field Override Control** — the mechanism governing who can change what field, under what conditions, at what policy level
 
-- **Override Preference** — per-field metadata declaring `allow`, `constrained`, or `immutable` — the formalization of the original data model "override preference" subtag
+- **Override Preference** — per-field metadata declaring `allow`, `constrained`, or `immutable`, set by a policy (§5a; no schema field yet, #632). A layer's own bound is `limits`
 
 - **Service Layer Cache** — caches Service Layer data at Service Provider registration time for efficient retrieval during assembly
 

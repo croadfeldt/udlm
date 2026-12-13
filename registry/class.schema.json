@@ -732,6 +732,11 @@
         "role": {
           "$ref": "common-elements.schema.json#/$defs/data_role",
           "description": "The element's data role (data-roles.md). Absent means execution: required by any provider that binds this class. A non-execution role removes it from the required set (DSP-002). A role never adds to what a provider gets; only policy does (DSP-003)."
+        },
+        "cel_permitted": {
+          "type": "boolean",
+          "default": false,
+          "description": "True when the element is a valid target for a CEL expression (SPEC-DESIGN-REQUIREMENTS, CEL safety). Absent or false: no CEL expression may set or test it. Authoring tools and the Request Payload Processor refuse a CEL expression whose target is not marked (register row 196)."
         }
       }
     }

@@ -306,6 +306,22 @@ terms:
       The requesting actor's granted roles. UDLM carries the fact; the access DETERMINATION stays
       external (ADR-008) — a policy may read a role, never adjudicate one.
 
+  - term: actor.auth_provider_uuid
+    root: policy-fact
+    parent: entity-metadata
+    curation_state: canonical
+    definition: >-
+      The auth provider that authenticated the requesting actor, as the audit record's
+      `actor.immediate.authentication` carries it (AUTH-006). A policy may require a given provider.
+
+  - term: actor.mfa_verified
+    root: policy-fact
+    parent: entity-metadata
+    curation_state: canonical
+    definition: >-
+      Whether that provider verified a second factor for the actor's session (AUTH-014). A policy may
+      require it for an action.
+
   - term: lifecycle_state
     root: policy-fact
     parent: entity-metadata

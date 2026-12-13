@@ -683,26 +683,19 @@ Policy injects `billing_state` and `billing_metadata` during state transitions.
 
 ## 9c. Bare Metal Indivisibility
 
-Bare metal Whole Allocation uses the same `shareability.allowed: false` mechanism as any non-shareable resource (REL-017), plus an explicit `allocation_model` declaration:
+A bare-metal class declares `ownership_model: whole_allocation`, as `Machine.BareMetalHost` does: one consumer
+holds the whole server, and a second constituent or operational relationship is refused (REL-017). Physical
+hardware cannot be partitioned, so no policy changes it.
 
 ```yaml
-resource_type_spec:
-  fully_qualified_name: Machine.BareMetalHost
-  allocation_model: whole_unit         # whole_unit | fractional | pooled
-  shareability:
-    allowed: false                     # structural lock — cannot be changed by policy
-    indivisibility_reason: "Physical hardware — cannot be partitioned"
-  capacity:
-    unit: server
-    minimum_allocation: 1
-    maximum_allocation: 1              # whole unit only
-
-# Provider contract obligations for bare metal:
-provider_contract_obligations:
-  - Report full physical identity in realized payload (serial_number, hardware_profile)
-  - Exclusive placement hold during reserve_query — no concurrent holds on same server
-  - Notify immediately if any sharing attempt is detected (drift trigger)
+# schema: class.schema.json
+resource_type: Machine.BareMetalHost
+ownership_model: whole_allocation      # whole_allocation | allocation | shareable (ADR-027)
 ```
+
+A provider of bare metal reports the server's physical identity (`serial_number`, `hardware_profile`) in the
+realized record, holds a server exclusively during `reserve_query`, and reports any sharing attempt at once as
+drift.
 
 ---
 
@@ -756,7 +749,7 @@ policy:
 | Rule | Statement |
 |--------|------|
 | `RSE-014` | Ownership transfer count is unlimited by default. Policy may declare a maximum transfer count per resource type. Each transfer is immutably recorded with a monotonically incrementing transfer_number and mandatory reason field. |
-| `RSE-015` | Bare metal resources declare `allocation_model: whole_unit` and `shareability.allowed: false`. Placement holds are exclusive. Providers must report the server's physical identity in the realized payload and notify of any sharing attempt. |
+| `RSE-015` | A bare-metal class declares `ownership_model: whole_allocation`. Placement holds are exclusive. Providers must report the server's physical identity in the realized payload and notify of any sharing attempt. |
 | `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. LOW confidence triggers a Mode 1 dynamic capacity query by default in standard+ profiles. Profile determines the default action per confidence level. |
 | `RSE-017` | Every Job must declare `max_execution_time` (ENT-002). This field is mandatory. Execution time is enforced by the substrate-required Lifecycle Constraint Enforcer. Profile governs the default `on_max_exceeded` action. |
 | `RSE-018` | Entity `billing_state` (billable, non_billable, or reduced_rate) is a first-class field injected by policy during state transitions. A consuming cost-analysis component reads `billing_state` for cost attribution. The substrate does not decide billing policy — it carries the billing signal. |

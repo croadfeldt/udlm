@@ -270,7 +270,7 @@ registration obligations, not storage behavior). How an implementation *executes
 
 | Rule | Statement |
 |----|--------|
-| `SOV-001` | All provider registrations must include a `sovereignty_declaration` covering operating jurisdictions, legal frameworks, data-residency guarantees, external dependencies, certifications with validity periods, and government-access risk. |
+| `SOV-001` | All provider registrations must include a `sovereignty_declaration` stating `operating_jurisdictions`, `data_residency_zones` and `enforcement_plane`. Its other parts (legal frameworks, the residency guarantee, external dependencies, government-access risk, audit rights) are required where a profile or policy requires them. Certifications are not part of the declaration: they are accreditation records, attested and with their own validity (accreditation-and-authorization-matrix.md §3.7). |
 | `SOV-002` | Providers must notify the platform when any declared sovereignty data changes; a sovereignty change is treated as discovered drift and triggers policy re-evaluation. The notification SLA is declared at registration. |
 | `SOV-003` | When a provider sovereignty change violates a Tenant's sovereignty requirements, affected resources are re-evaluated and the declared action applied: `notify_only`, `pause`, `migrate`, or `emergency_migrate`. |
 | `SOV-004` | Auto-migration triggered by SOV-003 uses provider-portable rehydration; the non-compliant provider is excluded from the placement candidate set, and the migration is a first-class, fully-audited operation. |

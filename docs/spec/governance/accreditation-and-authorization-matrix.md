@@ -37,7 +37,7 @@ Accreditation richness score contributes to:
 
 ## 2. Data Classification
 
-Data classification is a **first-class field-level metadata property** in the UDLM data model. Every field in every payload carries a `data_classification` value. This classification is the primary axis of the authorization matrix and is the key input to sovereignty and compliance enforcement.
+Data classification is a fact a policy reads (`data_classification`, `registry/taxonomies/policy-fact.yaml`). No class or record field carries it per element yet; where it will live is a 1.x question (croadfeldt/udlm#60). It is the primary axis of the authorization matrix and the key input to sovereignty and compliance enforcement.
 
 ### 2.1 Classification Levels (Closed Substrate Vocabulary)
 
@@ -54,9 +54,10 @@ Data classification is a **first-class field-level metadata property** in the UD
 
 ### 2.2 Classification as Field Metadata
 
-Every field in a payload carries data classification as part of its field metadata:
+The shape below is the intended one, not a schema: no field carries it yet (croadfeldt/udlm#60).
 
 ```yaml
+# illustrative: per-field classification has no schema field yet (croadfeldt/udlm#60)
 field_definition:
   field_name: patient_record_id
   value: "PAT-00421"

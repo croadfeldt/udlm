@@ -120,6 +120,11 @@
       "format": "udlm-filter-url",
       "description": "SOURCE scoping (subscribe side; ADR-054): the negative form — ONE URF filter naming layers to EXCLUDE even though their covers matches. Governed: freely skippable for defaults, but narrow_only/compliance layers require authorization to skip (control-plane policy step)."
     },
+    "skip_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why this request declines the layers `skip` names, in the consumer's words. A skip needs a reason: the control plane refuses a skip that states none, at the same step that authorizes it, and records the skip and its reason in the audit record (LAY-001, register row 196)."
+    },
     "precedence_class": {
       "enum": [
         "base",

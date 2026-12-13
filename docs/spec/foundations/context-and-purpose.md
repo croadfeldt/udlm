@@ -96,10 +96,9 @@ The field-level provenance shape has **one home**:
 `$defs/provenance` (the entity view references the same definition) — keyed by dot-path into the
 spec, an ordered modification chain per field, each entry carrying `source.kind` (the canonical
 vocabulary: `layer | policy | actor | provider | discovery | rehydration | override`), the source
-`id`, the timestamp, and optional `operation_type`/`sequence`. Field override control
-(`allow | constrained | immutable` and the actor matrix) is the Layering spec's model —
-[layering-and-versioning.md §5a](layering-and-versioning.md) — set exclusively by policy
-evaluation, never by data layers or request assembly. This document does not restate either
+`id`, the timestamp, and optional `operation_type`/`sequence`. A layer bounds its descendants
+with `limits` (LAY-005), and a policy may lock a value at runtime; both are the Layering spec's
+model ([layering-and-versioning.md](layering-and-versioning.md) §3a.5 and §5a). This document does not restate either
 shape.
 
 > **Citable lineage (ADR-059 — the working record and its provenance chains).** The in-record
