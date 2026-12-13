@@ -17,8 +17,7 @@ graph is the edges.
 2. Look at the third edge. It takes the IP address's `address` (`target_field`) and puts it in
    `outputs.primary_ip` (`bound_field`). That is how an output on one thing becomes an input on
    another: the edge says which field is bound, so a change at the far end is traceable to this
-   record. The record pins Machine.VM 2.0.0, which wrote this edge as `depends_on`. From 3.0.0 an
-   edge that takes one named output is a `binds_to` (register row 194).
+   record. An edge that takes one named output is a `binds_to` (register row 194).
 3. Open the discovered record's `dependencies`. The scan did not know the uuids; it found a host by
    its SMBIOS uuid and a disk by a provider path, and wrote those as `target_key`. Matching a key
    back to an entity is the control plane's job, not the record's.

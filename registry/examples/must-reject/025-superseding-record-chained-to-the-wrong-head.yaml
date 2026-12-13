@@ -8,9 +8,9 @@ record:
   record_type: requested_record
   state: Requested
   record_uuid: 01a2e7d0-0000-7000-8000-000000000025
-  intent_ref: 01a26686-8b8e-7006-8006-000000000006
-  intent_ref_head: sha256:b693a7748df16fcac9ca0b90e4e578d942e49ca5453b34ab7c078280e8d018c5
-  root_request_uuid: 01a26686-8b91-7008-8008-000000000008
+  intent_ref: 01a271b0-9f1f-7461-a80b-a908b53af7c0
+  intent_ref_head: sha256:590f584c413e6366eb40e464d4aa65d4e25a28095591212297acc2bde46905b9
+  root_request_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
   entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
@@ -168,8 +168,8 @@ record:
     granted: []
     stripped: []
   supersedes:
-  - 01a26686-8b91-7008-8008-000000000008
+  - 01a271b0-9f3c-72df-bd3e-079cd529062f
   integrity:
-    head: sha256:3ecd6788513bb89af8b5a4a17b475fa1f99de18aa547d39dd416d0cbb0611308
+    head: sha256:25987395c934b9fd732505e6875b1726de1f956c7f6d1f840a1e0403d899ab55
     previous: sha256:0000000000000000000000000000000000000000000000000000000000000000
     algorithm: sha256_jcs

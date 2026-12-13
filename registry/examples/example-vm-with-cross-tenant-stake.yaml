@@ -137,3 +137,109 @@ integrity:
   head: sha256:f19a21cb45070c54919a6d09d4b0b76bdf32bd7f60c25cadb89da5d1beedc07d
   previous: sha256:f84e0d7f485aa107bc7a5190e6261696e452952496bd5c39415dda3ec0040b1e
   algorithm: sha256_jcs
+
+---
+# The stake reissued against Machine.VM 4.0.0 (2026-12-13). Successor records; the published ones stand.
+record_type: intent_record
+state: Intent
+entity_uuid: 9452b93b-5525-43e9-94ed-0eca2bfa38ca
+record_uuid: 01a271af-385e-76d8-97a4-f3c1d35e4193
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: Machine.VM
+type_version: 4.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+handle: payments/app-01
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Payments application host
+fields:
+  cpu:
+    count: 4
+  memory:
+    size: 16Gi
+supersedes:
+- 01a1a8c2-7ae4-7032-8032-000000000032
+
+---
+record_type: requested_record
+state: Requested
+entity_uuid: 9452b93b-5525-43e9-94ed-0eca2bfa38ca
+record_uuid: 01a271af-385e-76d8-97a4-f3c237cd9227
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: Machine.VM
+type_version: 4.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+handle: payments/app-01
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Payments application host
+fields:
+  cpu:
+    count: 4
+  memory:
+    size: 16Gi
+dispatch:
+  provider: estate/control-plane
+  admitted:
+  - cpu.count
+  - memory.size
+  granted: []
+  stripped: []
+intent_ref: 01a271af-385e-76d8-97a4-f3c1d35e4193
+root_request_uuid: 01a271af-385e-76d8-97a4-f3c237cd9227
+provider_preference:
+  provider: estate/providers/osac-primary
+  strength: soft
+  reason: Co-located with the payments storage estate; avoids a cross-fabric hop.
+  set_by: platform-admin/alice
+supersedes:
+- 01a1a8c2-7ae8-7033-8033-000000000033
+
+---
+record_type: realized_record
+state: Realized
+entity_uuid: 9452b93b-5525-43e9-94ed-0eca2bfa38ca
+record_uuid: 01a271af-385e-76d8-97a4-f3c3e6dee509
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: Machine.VM
+type_version: 4.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+handle: payments/app-01
+at: '2026-12-13T00:00:00Z'
+time_source: authored example — no clock claim
+metadata:
+  display_name: Payments application host
+  notes:
+  - at: '2026-12-13T00:00:00Z'
+    author: udlm fork follow-up to rows 194-195
+    text: 'Reissued against Machine.VM 4.0.0. The VM has no edge to a VLAN: it depends on the network it attaches to
+      (row 195), and a binds_to needs a named output (row 194). The stake is now a hard depends_on on the shared fabric
+      network, so it is a required stake (entity-relationships §14.1).'
+fields:
+  cpu:
+    count: 4
+  memory:
+    size: 16Gi
+outputs: {}
+requested_ref: 01a271af-385e-76d8-97a4-f3c237cd9227
+provider: estate/control-plane
+dependencies:
+- edge_type: depends_on
+  target_uuid: dc568e16-4156-43ef-8c91-314242a67d7b
+  target_handle: platform/vnet-fabric-1042
+  relation: network_attachment
+  resolved_at: '2026-12-13T00:00:00Z'
+  target_tenant_uuid: 0696f0b2-8a2e-4e95-b3aa-f355d058ddfe
+  authorization_ref: 18750c2a-b057-453b-80b2-95e251b1cd49
+supersedes:
+- 01a26686-8b93-700a-800a-00000000000a
+generation: 3
+integrity:
+  head: sha256:8788ec4bb5187bcd6e914bb344df4314ec7636d9428bd6db2bbe57eb0b738311
+  previous: sha256:f19a21cb45070c54919a6d09d4b0b76bdf32bd7f60c25cadb89da5d1beedc07d
+  algorithm: sha256_jcs

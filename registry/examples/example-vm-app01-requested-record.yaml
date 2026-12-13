@@ -1,18 +1,19 @@
 # asserts: ENT-006, TRN-001, TRN-002, DEP-015, DSP-002, DSP-004
 # proves: what policy and layers did to the order is its own record, naming the intent it came from and keeping the entity uuid.
 # Supersedes the prior record of this state (named in `supersedes`): it now carries the dispatch receipt — exactly Machine.VM's elements crossed, nothing granted or stripped (DSP-004).
+# Repinned to Machine.VM 4.0.0 (2026-12-13): a successor record names the one it replaces in `supersedes`.
 record_type: requested_record
 state: Requested
-record_uuid: 01a26686-8b91-7008-8008-000000000008
-intent_ref: 01a26686-8b8e-7006-8006-000000000006
-intent_ref_head: sha256:5c64be7c214b93adc7a57c447cac4b9764e77124c91aace16100ec8293331e49
-root_request_uuid: 01a26686-8b91-7008-8008-000000000008
+record_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
+intent_ref: 01a271b0-9f1f-7461-a80b-a908b53af7c0
+intent_ref_head: sha256:590f584c413e6366eb40e464d4aa65d4e25a28095591212297acc2bde46905b9
+root_request_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 2.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.0.0.json
+type_version: 4.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
 handle: lab/vm/app-01
 generation: 1
 origin: declared
@@ -78,7 +79,7 @@ dependencies:
     target_uuid: 3c5e7a9b-1d2f-4e6a-8b0c-2d4f6a8b0c1e
     target_handle: lab/facility/rack-3
     resolved_at: '2026-09-03T14:02:14Z'
-  - edge_type: references
+  - edge_type: depends_on
     target_uuid: 5d7f9b1c-3e4a-4f6b-9c1d-4e6a8b0c2d3f
     target_handle: lab/net/dmz
     resolved_at: '2026-09-03T14:02:14Z'
@@ -164,8 +165,8 @@ dispatch:
   granted: []
   stripped: []
 supersedes:
-  - 01a1a8c2-7ad8-702e-802e-00000000002e
+  - 01a26686-8b91-7008-8008-000000000008
 integrity:
-  head: sha256:27c7c82cc9bcf0bc3f8f35e7b8969472d6e79f431cabe00d6c99c78be936c7b2
-  previous: sha256:7232bf9fa156c3daffb3ff5456049e1084c6e9cbe90d4720a92b318aec66deff
+  head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
+  previous: sha256:27c7c82cc9bcf0bc3f8f35e7b8969472d6e79f431cabe00d6c99c78be936c7b2
   algorithm: sha256_jcs

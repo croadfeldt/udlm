@@ -11,8 +11,10 @@ copy one and change five things.
    - `handle`: a name of your own, lowercase, such as `lab/vm/mine-01`;
    - `fields.cpu.count`: `2`;
    - `fields.memory.size`: `4Gi`;
-   - `type_version`: `2.8.0`, and the same number at the end of `type_ref`, so your fields are
-     judged against the class version the registry serves;
+   - `type_version`: the `version` at the top of
+     [`registry/generated/machine.vm.json`](../../registry/generated/machine.vm.json), and the same
+     number at the end of `type_ref`, so your fields are judged against the class version the
+     registry serves;
    - delete the `supersedes` and `integrity` blocks at the bottom: they seal the example's bytes,
      not yours.
 3. Give the record its own identities. `entity_uuid` is a random v4 uuid (`python3 -c "import uuid;
