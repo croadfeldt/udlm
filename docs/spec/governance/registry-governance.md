@@ -149,7 +149,7 @@ The submitter becomes the **Resource Type Authority** for the submitted specific
 
 ### 4.1 Version Schema
 
-Resource Type Specifications use the two-axis versioning defined once in [`registry/VERSIONING.md`](../../../registry/VERSIONING.md) (the SPEC `conforms_to` axis + the ENTITY `Major.Minor.Revision` axis, and the semver change classification). This document does not restate that schema — it governs only **registry request-time resolution** (§4.2) and **profile defaults** (§4.3) below.
+Resource Type Specifications use the two-axis versioning defined once in [`registry/VERSIONING.md`](../../../registry/VERSIONING.md) (the SPEC `conforms_to` axis + the ENTITY `Major.Minor.Revision` axis, and the semver change classification). This document does not restate that schema — it governs only **registry request-time resolution** (§4.2) and the **profile-set default** (§4.3) below.
 
 ### 4.2 Version Resolution Policy
 
@@ -168,16 +168,9 @@ resource_type_version_constraint:
 
 **A conformant implementation MUST NEVER automatically upgrade across major versions regardless of `version_policy`.** Moving from v1.x to v2.x always requires explicit consumer action.
 
-### 4.3 Profile-Governed Version Policy Defaults
+### 4.3 Profile-Governed Version Policy
 
-| Profile | Default Version Policy | Rationale |
-|---------|----------------------|-----------|
-| `homelab` | `latest` | Home lab — always current, no pinning overhead |
-| `dev` | `compatible` | Dev — tracks major version, picks up fixes automatically |
-| `standard` | `compatible` | Production — stable within major version |
-| `prod` | `compatible` | Production — explicit major version control |
-| `fsi` | `exact` | Regulatory — version-controlled for auditability |
-| `sovereign` | `exact` | Maximum control — exact versions for reproducibility |
+A profile sets the default `version_policy` (`registry.version_policy`: `latest`, `compatible` or `exact`) that applies when a request names none. UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ---
 
@@ -193,7 +186,7 @@ with its own migration guidance. Retiring a class version requires every provide
 version to re-bind to a current one.
 
 ```yaml
-# Default deprecation lifecycle policies (platform domain — overridable)
+# illustrative: default deprecation lifecycle policies (platform domain, overridable)
 deprecation_lifecycle_policies:
 
   REG-DP-001:
@@ -207,10 +200,7 @@ deprecation_lifecycle_policies:
       tier_1: P12M        # 12 months for Core registry types
       tier_2: P6M         # 6 months for Verified Community types
       tier_3: organization_governed
-    override: allow
-    profile_locks:
-      fsi: immutable      # FSI profile locks sunset periods
-      sovereign: immutable
+    override: allow       # a profile may lock it as immutable
 
   REG-DP-003:
     name: "Default migration window after retirement"
@@ -293,13 +283,13 @@ policy:
 ```
 
 ```yaml
-# FSI profile lock: sunset periods immutable
+# illustrative: a profile lock that makes this profile's sunset periods immutable
 policy:
   domain: system
   priority: 900.0.0
   immutable_ceiling: absolute
   rule: >
-    If active_profile IN [fsi, sovereign]
+    If active_profile == <the regulated profile handle>
     THEN lock: REG-DP-002 as immutable
     rationale: "Regulatory change control requirements"
 ```
@@ -355,7 +345,7 @@ internal_registry_registration:
 
   # Vendor approval list
   vendor_allowlist:
-    enabled: false                   # true in prod/fsi/sovereign
+    enabled: false                   # the active profile may require it
     permitted_vendors: [udlm-project, vmware, redhat, hashicorp]
     # Resource types from non-listed vendors are not activated
 ```
@@ -530,7 +520,7 @@ registry gates emit, so that the recording story is uniform rather than per-gate
 | `REG-017` | A class whose ancestor's version moved advances by at least the same level: revision, minor or major (`registry/VERSIONING.md`, "Versions carry down the class tree"; register row 171). A change that leaves a descendant behind is refused, and the refusal names the descendant, the ancestor and the version it must reach. Gate: `registry/tools/propagate_versions.py --check`. |
 | `REG-018` | A provider registration that changes a class binding moves its own version. Adding a binding or raising its version needs at least a MINOR. Removing one or lowering its version needs a MAJOR, relaxed to a MINOR while the registration is 0.x. Gate: `tests/check_registration_bumps.py`. |
 | `REG-DP-001` | Default deprecation notification period: P30D before deprecation status is applied. Overridable. |
-| `REG-DP-002` | Default sunset period: Tier 1 = P12M, Tier 2 = P6M. Overridable; locked as immutable in fsi and sovereign profiles. |
+| `REG-DP-002` | Default sunset period: Tier 1 = P12M, Tier 2 = P6M. Overridable; a profile may lock it as immutable. |
 | `REG-DP-003` | Default migration window after retirement: P90D. Overridable. |
 | `REG-DP-004` | Deprecation notices must declare a successor type or explicit migration guidance. Overridable. |
 | `REG-DP-005` | Retired resource types reject new requests. Not overridable — structural. |

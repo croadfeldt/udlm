@@ -141,11 +141,7 @@ policy_configuration:
 
 These defaults can be overridden per configuration. Profile-governed minimums prevent downgrading below security requirements:
 
-| Profile | Minimum lifecycle scope |
-|---------|------------------------|
-| `homelab`, `dev` | No minimum — any scope permitted |
-| `standard`, `prod` | Compliance-class Validation Policy and Governance Matrix must be `all` |
-| `fsi`, `sovereign` | Compliance-class Validation Policy, Governance Matrix, and sovereignty-concern policies must be `all` — cannot be scoped to skip any lifecycle operation |
+A profile sets `policy.min_lifecycle_scope`: for each policy kind (for example compliance-class Validation Policy, Governance Matrix Rule, sovereignty-concern policy), the scope below which it may not be narrowed. A minimum of `all` means the policy cannot be scoped to skip any lifecycle operation. UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ### 2.4 Specificity Spectrum
 
@@ -1089,7 +1085,7 @@ dual_approval:
 Dual-approval is automatically required whenever:
 - A Manual Override targets a `hard` enforcement policy
 - An Exception Grant targets a `hard` enforcement policy
-- Profile is `fsi` or `sovereign` and any override mechanism is used
+- The active profile requires dual approval for every override mechanism (`policy.override_dual_approval`, boolean; UDLM sets none)
 
 ### 18.5 Compensating Control Substitution
 

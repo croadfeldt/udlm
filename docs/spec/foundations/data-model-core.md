@@ -147,8 +147,8 @@ document is defect-fixed to defer here. Each section lists the detailed document
   not enforcement); snapshots carry **`time_source`** (required on realized/discovered) and
   **`origin`** (declared | discovered_derived | backfilled). No fabricated precision.
 
-- **E4 field-level provenance holds in every profile** (homelab = derivable-carrier/git;
-  standard/prod = materialized; fsi/sovereign = + audit chain). Provenance `source.kind`
+- **E4 field-level provenance holds in every profile** (the profile picks the carrier:
+  derivable from git, materialized, or materialized plus an audit chain). Provenance `source.kind`
   vocabulary: `layer | policy | actor | provider | discovery | rehydration | override` (`override`
   records a DCM ADR-013 override; `discovery` and `rehydration` record those writes).
   **Home (ADR-059):** the modification history lives in the audit record family (sealed,

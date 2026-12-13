@@ -375,34 +375,38 @@ Substrate invariants: credential values never appear in audit records (only the 
 
 ---
 
-## 7. The Authentication Ladder (Profile Scaling)
+## 7. The Authentication Ladder (Setup Effort)
 
-Every rung is authenticated. The ladder is about setup effort — not whether authentication exists.
+Every rung is authenticated. The ladder is about setup effort, not whether authentication exists.
 
-| Profile | Auth Modes Available | Setup Effort | Notes |
-|---------|---------------------|-------------|-------|
-| `homelab` | Static API key, Local user/password | Seconds to minutes | Generated at bootstrap; zero external config |
-| `dev` | + GitHub/GitLab OAuth, FreeIPA/AD (direct bind) | Minutes | OAuth requires app registration; LDAP requires server config |
-| `standard` | + OIDC via broker (Dex/Keycloak), AD/FreeIPA direct | Tens of minutes | Enterprise directory or IdP integration |
-| `prod` | + OIDC direct, MFA | Hours | Full enterprise IdP; MFA configurable |
-| `fsi` | + mTLS required, MFA required | Hours to days | Certificate infrastructure required |
-| `sovereign` | + Air-gapped OIDC/mTLS | Days | No external auth dependencies |
+| Auth mode | Setup effort | Notes |
+|-----------|-------------|-------|
+| Static API key, local user/password | Seconds to minutes | Generated at bootstrap; zero external config |
+| GitHub/GitLab OAuth, FreeIPA/AD (direct bind) | Minutes | OAuth requires app registration; LDAP requires server config |
+| OIDC via broker (Dex/Keycloak) | Tens of minutes | Enterprise directory or IdP integration |
+| OIDC direct, MFA | Hours | Full enterprise IdP |
+| mTLS | Hours to days | Certificate infrastructure required |
+| Air-gapped OIDC/mTLS | Days | No external auth dependencies |
 
 ---
 
-## 8. Profile-Governed Mode Availability (Substrate Vocabulary)
+## 8. Profile-Governed Mode Availability
 
-| Feature | homelab | dev | standard | prod | fsi | sovereign |
-|---------|---------|-----|---------|------|-----|----------|
-| Static API key | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Local user/password | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
-| GitHub/GitLab OAuth | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
-| LDAP direct bind | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| OIDC (any provider) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| mTLS | ❌ | ❌ | Optional | Recommended | Required | Required |
-| MFA | ❌ | ❌ | Optional | Configurable | Required | Required |
-| Air-gapped OIDC | ❌ | ❌ | ❌ | ❌ | Optional | Required |
-| Anonymous access | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+A profile sets `auth.available_modes`: for each feature below, one of `forbidden`, `optional`, `recommended` or `required`. UDLM sets none, with one exception: anonymous access is forbidden under every profile (AUTH-008). What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
+
+| Feature | Notes |
+|---------|-------|
+| Static API key | served by the built-in provider (§4.1) |
+| Local user/password | served by the built-in provider (§4.1) |
+| GitHub/GitLab OAuth | |
+| LDAP direct bind | |
+| OIDC (any provider) | |
+| mTLS | |
+| MFA | the session tier of AUTH-014 |
+| Air-gapped OIDC | |
+| Anonymous access | always `forbidden` |
+
+The built-in provider stays registered whatever a profile sets (AUTH-001). Where a profile forbids both of its modes, it holds only the bootstrap account and service accounts, and a person signs in through another provider.
 
 ---
 
@@ -417,14 +421,14 @@ Every rung is authenticated. The ladder is about setup effort — not whether au
 | `AUTH-005` | If an Auth Provider becomes unhealthy, existing sessions remain valid until TTL expiry. New authentication attempts route to the configured fallback provider or are rejected. |
 | `AUTH-006` | The Auth Provider that authenticated a request is recorded in the audit record, in `actor.immediate.authentication.auth_provider_uuid`. Policies may act on it through the `actor.auth_provider_uuid` fact. |
 | `AUTH-007` | Auth Provider configuration credentials must reference a registered credential provider. Plaintext credentials are rejected. |
-| `AUTH-008` | There is no anonymous access in any profile. Homelab and dev profiles support lightweight authenticated modes requiring minimal setup. |
+| `AUTH-008` | There is no anonymous access in any profile. A profile may permit the lightweight authenticated modes that need minimal setup (§7). |
 | `AUTH-009` | Webhook and message bus inbound surfaces always require authentication regardless of active profile. Anonymous actors are never permitted on these surfaces. |
 | `AUTH-010` | Rate limiting is enforced per authenticated actor. Limits are declared on the Auth Provider or webhook actor registration. |
 | `AUTH-011` | Git PR actor identity resolution must use the registered Auth Provider. The implementation trusts the Git server's verified identity assertion — not user-declared Git configuration. The resolved actor carries the same role, group, and tenant scope as any other user authenticated via the same Auth Provider. |
 | `AUTH-012` | SCIM 2.0 is supported as an optional Auth Provider capability. SCIM provisions and deprovisions actors and group memberships. Roles are not SCIM-provisioned — they require explicit policy authorization. A role is a governed **access-role** TaxonomyTerm (the RBAC bridge — `Grouping` subject_bindings plus the function-capability matrix). It is assigned by an admin-gated `role_assignment` (`function-capability-matrix.schema.json`; function `access.role.assign`, append-only audited) — never a free string and never SCIM-set. SCIM deprovisioning suspends actors by default; in-flight requests complete before suspension. |
 | `AUTH-013` | In-flight requests authenticated before Auth Provider failure continue using cached session tokens. New requests follow the declared failover chain. Sessions remain valid for their declared TTL during outages. All providers unavailable → new authentication rejected. |
-| `AUTH-014` | MFA enforcement is two-tier: per-session MFA (recorded in the audit record's `actor.immediate.authentication.mfa_verified` and read by policy as the `actor.mfa_verified` fact) and step-up MFA (additional challenge at sensitive operations). Policy declares which operations require step-up regardless of session MFA status. Step-up tokens are short-lived. Profile governs default requirements. |
-| `AUTH-015` | The built-in Auth Provider uses a pluggable storage backend. FSI and sovereign profiles require encryption at rest. The local user store should only contain bootstrap users, service accounts, and API key holders. |
+| `AUTH-014` | MFA enforcement is two-tier: per-session MFA (recorded in the audit record's `actor.immediate.authentication.mfa_verified` and read by policy as the `actor.mfa_verified` fact) and step-up MFA (additional challenge at sensitive operations). Policy declares which operations require step-up regardless of session MFA status. Step-up tokens are short-lived. A profile sets the default MFA requirement (`auth.mfa_default`); UDLM sets none. |
+| `AUTH-015` | The built-in Auth Provider uses a pluggable storage backend. A profile may require that backend to be encrypted at rest; UDLM requires it under no posture. The local user store should only contain bootstrap users, service accounts, and API key holders. |
 
 ---
 

@@ -38,7 +38,7 @@ Every one of these security properties is present in `homelab`; only its enforce
 
 **When security and convenience conflict, security wins** — but the design must find a way to make the secure option easy. A security model that is routinely bypassed because it is too burdensome has failed at both security and usability. The profile system is the mechanism: the right profile makes secure behavior automatic, not effortful.
 
-**Security properties that are non-negotiable in all profiles** — this table is the single normative list. The `homelab`-profile narrative above illustrates it, the Profile Scaling Table shows each property's per-profile posture, and the `DPO-*` rules enforce it — none re-defines it:
+**Security properties that are non-negotiable in all profiles** — this table is the single normative list. The `homelab`-profile narrative above illustrates it, the Profile Scaling Table shows the direction each property scales, and the `DPO-*` rules enforce it — none re-defines it:
 
 | Property | Rule | Reference |
 |----------|------|-----------|
@@ -172,21 +172,21 @@ UDLM defines the following named profiles as the substrate vocabulary. Implement
 
 ### Profile Scaling Table (Reference)
 
-The table below illustrates the **shape** of profile scaling — each profile's posture per dimension. Threshold values are implementation-defined (a peer MAY pick different absolute values). Profiles are **composed sets, not ordered levels** ([ADR-007](../../adr/ADR-007-profile-model.md)): `sovereign` is not "more of" `standard`, and there is **no monotonic total order across profiles**. Read the table *down a column* — one profile's coherent posture — not as a ranking across columns. Each *dimension* has a direction (it runs loose→tight); which point a profile takes on it is that profile's composed choice, and `fsi`/`sovereign` are **overlays** on a base profile, not stricter points on one scale. "Present" means the property is architecturally required — what varies is the configuration.
+The table below shows the **shape** of profile scaling: each dimension and the direction it runs, loose to tight. It assigns no point to any posture. Which point a profile takes is that profile's composed choice; what each standard posture takes is stated by the UDLM Profile Set (row 140: UDLM ships the profile mechanism, not the postures). Profiles are **composed sets, not ordered levels** ([ADR-007](../../adr/ADR-007-profile-model.md)): there is **no monotonic total order across profiles**. "Present" means the property is architecturally required in every profile; what varies is the configuration.
 
-| Security Property | homelab | dev | standard | prod | fsi | sovereign |
-|------------------|---------|-----|----------|------|-----|-----------|
-| Credential rotation | Required; longer interval; manual OK | Required; medium interval; manual OK | Required; automated | Required; strict interval | Required; short interval | Required; hardware-triggered |
-| Idle detection threshold | Loose | Medium | Tight | Tighter | Very tight | Hourly-class |
-| Algorithm baseline | Forbidden list | Forbidden list | Approved list | Approved list | FIPS-only | HSM-generated only |
-| Shadow mode on contribution | Always on | Always on | Always on | Always on | Always on | Always on |
-| First retrieval audit | Always | Always | Always | Always | Always | Always |
-| Revocation cache TTL | Loose | Loose | Tight | Tight | Tighter | Tightest |
-| Auto-approve threshold | Looser | Loose | Moderate | Strict | Stricter | Strictest |
-| Step-up MFA for credentials | Optional | Optional | Sensitive types | All types | Hardware MFA | mTLS |
-| FIPS level | None required | None required | None required | Level 1 | Level 2 | Level 3 |
-| IP binding | Not required | Not required | Not required | Not required | Required | Required |
-| Hub contribution auto-approve | Yes | Yes | Yes | No (human review) | No (verified) | No (authorized) |
+| Security property | Present in every profile? | Loose end → tight end | Setting |
+|------------------|---------------------------|----------------------|---------|
+| Credential rotation | Yes | long interval, manual trigger → short interval, hardware-triggered | `credential.rotation` |
+| Idle detection threshold | Yes | days → hours | `credential.idle_detection_threshold` |
+| Algorithm baseline | Yes (forbidden list always applies) | forbidden list only → approved list → FIPS-only → HSM-generated only | `crypto.allowed_algorithms` |
+| Shadow mode on contribution | Yes, always on | — | — |
+| First retrieval audit | Yes, always | — | — |
+| Revocation cache TTL | Yes | minutes → seconds | `credential.revocation_check_frequency` |
+| Auto-approve threshold | Yes | looser → strictest | `authority.auto_approve_threshold` |
+| Step-up MFA for credentials | Yes (optional at the loose end) | optional → sensitive types → all types → hardware MFA → mTLS | `credential.value_retrieval_auth_required` |
+| FIPS level | Yes (none required at the loose end) | none → Level 1 → Level 2 → Level 3 | `credential.fips_140_level_required` |
+| IP binding | Yes (not required at the loose end) | not required → required | `credential.ip_binding_required` |
+| Hub contribution auto-approve | Yes | auto-approve → human review → verified → authorized | `contribution.auto_approve_from_hub` |
 
 ---
 

@@ -146,7 +146,7 @@ Review requirements are profile-governed. The substrate defaults are:
 
 | Artifact Type | Platform Admin | Consumer/Tenant | Service Provider |
 |--------------|---------------|-----------------|-----------------|
-| Tenant-domain policy | auto | reviewed (standard+) | reviewed |
+| Tenant-domain policy | auto | set by the profile | reviewed |
 | Resource Type Spec (Org tier) | auto | ❌ | reviewed |
 | Resource Type Spec (Community tier) | reviewed | ❌ | verified |
 | Provider Catalog Item | auto | ❌ | reviewed |
@@ -155,12 +155,7 @@ Review requirements are profile-governed. The substrate defaults are:
 | Governance Matrix Rule (platform) | reviewed | ❌ | ❌ |
 | Accreditation | reviewed | ❌ | reviewed |
 
-**Profile override pattern (defaults):**
-- `dev`: most contributions auto-approved; shadow mode optional
-- `standard`: consumer policies require reviewed; provider specs require reviewed
-- `prod`: consumer governance matrix rules require verified; provider specs require verified
-- `fsi`: all contributions require verified; community registry entries require authorized
-- `sovereign`: all contributions require authorized approval
+**Profile override.** A profile may raise any cell above to a stricter review level (`contribution.review_level`, per contributor type and artifact type), and may make shadow mode optional or required (`contribution.shadow_mode`). UDLM sets no override. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ---
 
@@ -310,7 +305,7 @@ Federation contributions inherit the federation trust posture of the contributin
 
 | Peer trust posture | Contribution review requirement | Artifact types permitted |
 |-------------------|--------------------------------|------------------------|
-| `verified` | reviewed (standard+); auto (dev) | Registry entries, policy templates, service layers |
+| `verified` | set by the profile (`auto` or `reviewed`) | Registry entries, policy templates, service layers |
 | `vouched` | reviewed always | Registry entries, service layers only |
 | `provisional` | `authorized` tier approval | Registry entries only (no policies) |
 
@@ -344,16 +339,11 @@ On approval:
 In a Hub-Spoke federation, the Hub peer is the authoritative source for platform-wide policy templates. Regional peers subscribe to the Hub's policy distribution feed:
 
 ```yaml
+# illustrative: shape of a hub distribution feed, not schema-checked
 hub_policy_distribution:
   hub_peer_uuid: <uuid>
   distribution_type: push          # Hub pushes on policy change
-  auto_approve_from_hub:           # profile-governed; security-first: prod+ always requires review
-    homelab: true
-    dev: true
-    standard: true
-    prod: false         # reviewed required even from verified Hub
-    fsi: false          # verified required
-    sovereign: false    # authorized approval required
+  auto_approve_from_hub: false     # the active profile's value; UDLM sets none
   policy_handles_subscribed:
     - "system/compliance/hipaa/*"
     - "system/governance/drift-remediation"
@@ -398,7 +388,7 @@ When a contributor's access is revoked (actor departs, provider deregisters, pee
 - Active artifacts remain active — orphaned artifacts do not automatically deactivate
 - A platform admin is notified: "Artifact tenant/payments/validation/cost-ceiling has no active owner"
 - Platform admin assigns a new owner or explicitly retires the artifact
-- Auto-retire-on-orphan is configurable per profile (enabled in sovereign profile; disabled in standard)
+- Auto-retire-on-orphan is a profile setting (`contribution.auto_retire_orphans`, boolean); UDLM sets none
 
 ---
 
@@ -432,8 +422,8 @@ fact.
 | `FCM-003` | All contributions flow through the universal pipeline. No contributor can write directly to the authoritative artifact store without review (unless the active profile grants auto-approval for that contributor type and artifact type combination). |
 | `FCM-004` | A policy change from any contributor is shadow-run while under review (layering-and-versioning §4b.3). Shadow results must be available before the active profile's shadow review period expires. |
 | `FCM-005` | Platform admins may override any contributor's artifact lifecycle at any time. Override actions are audited. |
-| `FCM-006` | Orphaned artifacts (contributor access revoked) do not automatically deactivate. A platform admin assigns a new owner or explicitly retires them. Exception: sovereign profile auto-retires orphaned artifacts. |
-| `FCM-007` | Federation contributions from peer implementations are scoped by the peer's federation trust posture. Verified peers: reviewed (standard+). Vouched peers: reviewed always. Provisional peers: authorized approval. |
+| `FCM-006` | Orphaned artifacts (contributor access revoked) do not automatically deactivate. A platform admin assigns a new owner or explicitly retires them. Exception: where the active profile sets `contribution.auto_retire_orphans`, orphaned artifacts retire automatically. |
+| `FCM-007` | Federation contributions from peer implementations are scoped by the peer's federation trust posture. Verified peers: the review level the active profile sets. Vouched peers: reviewed always. Provisional peers: authorized approval. |
 | `FCM-008` | Contributor-tier scope limits are absolute. A consumer-authored policy in the tenant domain cannot affect the system or platform domain regardless of the policy's declared match conditions. |
 
 ---

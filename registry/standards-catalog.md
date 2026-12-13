@@ -78,20 +78,20 @@
 
 ## 3. Cryptographic Standards
 
-| Standard | Use in UDLM | Profiles | Obligation |
-|----------|-----------|---------|-----------|
-| **ECDSA P-384** | Internal CA certificates; component mTLS certs; preferred curve for substrate-issued certificates | All profiles | Normative for Internal CA |
-| **ECDSA P-256** | Permitted for performance-constrained contexts where P-384 is not available | homelab, dev | Optional |
-| **RSA ≥ 2048** | Permitted for compatibility with legacy systems; RSA < 2048 prohibited | All profiles | Conditional |
-| **AES-256-GCM** | Credential encryption at rest; audit record encryption (sovereign); data classification-driven | standard+ | Normative |
-| **AES-128-GCM** | Permitted for homelab/dev profiles where performance matters | homelab, dev | Conditional |
-| **SHA-256** | Hash function for audit chain integrity; entity handle generation; minimum acceptable | All profiles | Normative |
-| **SHA-384 / SHA-512** | Preferred hash function for fsi/sovereign profiles | fsi, sovereign | Normative for fsi+ |
-| **FIPS 140-3 Level 1** | Minimum cryptographic module requirement for standard/prod (140-2 module certificates accepted during transition) | standard, prod | Normative |
-| **FIPS 140-3 Level 2** | Cryptographic module requirement for regulated environments (140-2 accepted during transition) | fsi, fedramp_moderate | Normative |
-| **FIPS 140-3 Level 3** | Cryptographic module requirement for sovereign deployments | sovereign, dod_il4 | Normative |
-| **TLS 1.3** | Preferred; mandatory cipher suites; forward secrecy required | All profiles | Normative (preferred) |
-| **TLS 1.2** | Minimum acceptable; TLS 1.0/1.1 strictly prohibited | All profiles | Normative (minimum) |
+| Standard | Use in UDLM | Obligation |
+|----------|-----------|-----------|
+| **ECDSA P-384** | Internal CA certificates; component mTLS certs; preferred curve for substrate-issued certificates | Normative for Internal CA |
+| **ECDSA P-256** | Permitted for performance-constrained contexts where P-384 is not available | Optional |
+| **RSA ≥ 2048** | Permitted for compatibility with legacy systems; RSA < 2048 prohibited | Conditional |
+| **AES-256-GCM** | Credential encryption at rest; audit record encryption; data classification-driven | Normative |
+| **AES-128-GCM** | Permitted where performance matters and the profile allows it | Conditional |
+| **SHA-256** | Hash function for audit chain integrity; entity handle generation; minimum acceptable | Normative |
+| **SHA-384 / SHA-512** | Stronger hash functions a profile may require | Optional |
+| **FIPS 140-3 Levels 1–4** | Cryptographic module validation; a profile sets the level it requires (`fips_140_level_required`, credentials.md §12.1); 140-2 module certificates accepted during transition | Conditional |
+| **TLS 1.3** | Preferred; mandatory cipher suites; forward secrecy required | Normative (preferred) |
+| **TLS 1.2** | Minimum acceptable; TLS 1.0/1.1 strictly prohibited | Normative (minimum) |
+
+Which of the optional and conditional entries a deployment must meet is the active profile's to set (`crypto.ca_algorithms`, `crypto.min_key_size`, `crypto.allowed_algorithms`); UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures). A compliance overlay may tighten these floors further (credentials.md §12.3).
 
 ### 3.1 Forbidden Algorithms
 
@@ -128,27 +128,27 @@ The substrate prohibits the following algorithms in all profiles:
 
 ## 5. Compliance Frameworks
 
-These frameworks drive specific UDLM profiles, overlays, and policy constraints. UDLM does not certify compliance — it provides the substrate primitives that enable compliant implementations.
+These frameworks drive UDLM profiles, overlays, and policy constraints. UDLM does not certify compliance — it provides the substrate primitives that enable compliant implementations.
 
 ### 5.1 US Federal and Defense
 
 | Framework | Full Name | UDLM Profile/Overlay | Key Substrate Requirements |
 |-----------|-----------|-------------------|---------------------|
 | **NIST SP 800-53** | Security and Privacy Controls for Information Systems | `fedramp_moderate`, `fedramp_high` | Policy control families mapped to UDLM policy domains; access control, audit, configuration management |
-| **NIST SP 800-63B** | Digital Identity Guidelines | All profiles (AAL mapping) | AAL1 (homelab/dev), AAL2 (standard/prod), AAL2+ (fsi), AAL3 (sovereign); MFA requirements per level |
-| **NIST SP 800-207** | Zero Trust Architecture | All profiles | Zero-trust posture defaults; five-check boundary model substrate |
+| **NIST SP 800-63B** | Digital Identity Guidelines | All profiles (AAL setting) | A profile sets the level it requires (`auth.assurance_level`, credentials.md §12.2); MFA requirements per level |
+| **NIST SP 800-207** | Zero Trust Architecture | All profiles | Zero-trust posture setting; five-check boundary model substrate |
 | **FedRAMP Moderate** | Federal Risk and Authorization Management Program — Moderate | `fedramp_moderate` overlay | NIST 800-53 Moderate baseline; FIPS 140-3 Level 1+ (140-2 accepted during transition); Federal data handling requirements |
 | **FedRAMP High** | Federal Risk and Authorization Management Program — High | `fedramp_high` overlay | NIST 800-53 High baseline; FIPS 140-3 Level 2+ (140-2 accepted during transition); enhanced audit retention |
 | **DoD IL4** | Department of Defense Impact Level 4 | `dod_il4` overlay | Controlled Unclassified Information; FIPS 140-3 Level 2 (140-2 accepted during transition); hardware attestation; enhanced logging |
-| **FIPS 140-3** (140-2 transitional) | Federal Information Processing Standard — Cryptographic Modules | fsi+ profiles | Cryptographic module validation; forbidden algorithm enforcement; key management requirements |
+| **FIPS 140-3** (140-2 transitional) | Federal Information Processing Standard — Cryptographic Modules | `fips_140_level_required` (credentials.md §12.1) | Cryptographic module validation; forbidden algorithm enforcement; key management requirements |
 
 ### 5.2 Industry Compliance
 
 | Framework | Full Name | UDLM Profile/Overlay | Key Substrate Requirements |
 |-----------|-----------|-------------------|---------------------|
 | **PCI DSS** | Payment Card Industry Data Security Standard | `pci_dss` overlay | Req 8.3.9: P90D maximum credential rotation; network segmentation via sovereignty constraints; cardholder data access logging; 12-month audit retention |
-| **HIPAA** | Health Insurance Portability and Accountability Act | `fsi` profile; `hipaa` overlay | PHI access logging; minimum necessary access (RBAC); audit controls; transmission security (TLS 1.2+); workforce authentication (MFA) |
-| **SOC 2** | Service Organization Control 2 | `standard`+ profiles | Type II audit trail requirements; availability, security, confidentiality trust service criteria; change management via artifact lifecycle |
+| **HIPAA** | Health Insurance Portability and Accountability Act | `hipaa` overlay | PHI access logging; minimum necessary access (RBAC); audit controls; transmission security (TLS 1.2+); workforce authentication (MFA) |
+| **SOC 2** | Service Organization Control 2 | A profile that requires it | Type II audit trail requirements; availability, security, confidentiality trust service criteria; change management via artifact lifecycle |
 | **ISO 27001** | Information Security Management Systems | All profiles | Risk-based approach; asset management; access control; cryptography; operations security; incident management |
 
 ### 5.3 Data Protection / Sovereignty
@@ -156,7 +156,7 @@ These frameworks drive specific UDLM profiles, overlays, and policy constraints.
 | Framework | Full Name | UDLM Feature | Key Substrate Requirements |
 |-----------|-----------|------------|---------------------|
 | **GDPR** | General Data Protection Regulation (EU) | Sovereignty constraints; data classification | Data residency enforcement; right to erasure model (entity decommission + audit retention policy); data minimization via field-level classification; consent/purpose tracking via Governance Matrix |
-| **Schrems II** | CJEU ruling on EU-US data transfers | Sovereignty constraints; federation boundaries | Data transfer restrictions between federation peers; sovereign profile enforcement |
+| **Schrems II** | CJEU ruling on EU-US data transfers | Sovereignty constraints; federation boundaries | Data transfer restrictions between federation peers; sovereignty constraint enforcement |
 
 ---
 
@@ -174,19 +174,6 @@ UDLM is designed for CNCF ecosystem compatibility. The following CNCF projects a
 | **Argo CD / Flux** | Graduated | GitOps delivery for substrate layer definitions and policy artifacts |
 
 ---
-
-## 7. Authentication Assurance Levels (NIST SP 800-63B)
-
-UDLM maps profile security postures to NIST Authentication Assurance Levels:
-
-| Profile | AAL | Requirements |
-|---------|-----|-------------|
-| `homelab` | AAL1 | Single-factor authentication acceptable; password or API key |
-| `dev` | AAL1 | Single-factor authentication acceptable |
-| `standard` | AAL2 | MFA required for all actor sessions; phishing-resistant preferred |
-| `prod` | AAL2 | MFA required; TOTP, FIDO2, or hardware token |
-| `fsi` | AAL2+ | MFA required; phishing-resistant authenticator (FIDO2/hardware token) |
-| `sovereign` | AAL3 | Hardware-based authenticator required; verifier impersonation resistance; physical authenticator possession |
 
 ---
 

@@ -25,32 +25,20 @@ The Recovery Policy Model is the foundational concept. Timeouts, cancellation ou
 
 ### 2.1 Three Timeout Scopes and Two Reservation Bounds (Substrate Contract)
 
-The substrate defines three distinct timeout concerns. Each is independently configurable and independently audited. Specific default durations are implementation-configurable; the contract is that these three scopes exist and each has profile-governed defaults. The block below also declares two bounds on the reserve phase: `reservation_reconcile_grace` and `reservation_reconcile_budget`.
+The substrate defines three distinct timeout concerns. Each is independently configurable and independently audited. The contract is that these three scopes exist and each is a profile setting (`timeout.assembly`, `timeout.dispatch`, `timeout.reserve_query`). A profile sets each value; UDLM sets none (row 140: UDLM ships the profile mechanism, not the postures). The block below also declares two bounds on the reserve phase, `reservation_reconcile_grace` and `reservation_reconcile_budget`, which a profile sets the same way.
 
 ```yaml
-# illustrative: profile value table
+# illustrative: the timeout settings; the values are the active profile's
 timeout_declarations:
   assembly_timeout:
     description: "Maximum time for the Request Payload Processor to complete assembly"
-    profile_defaults:
-      homelab: PT5M
-      dev: PT5M
-      standard: PT3M
-      prod: PT2M
-      fsi: PT2M
-      sovereign: PT2M
+    value: <ISO 8601 duration>        # the active profile's value; UDLM sets none
     on_timeout: trigger ASSEMBLY_TIMEOUT recovery policy
     includes: layer_resolution, policy_evaluation, placement_loop
 
   dispatch_timeout:
     description: "Maximum time to wait for provider implementation after dispatch"
-    profile_defaults:
-      homelab: PT2H
-      dev: PT1H
-      standard: PT1H
-      prod: PT30M
-      fsi: PT30M
-      sovereign: PT30M
+    value: <ISO 8601 duration>        # the active profile's value; UDLM sets none
     resource_type_overrides:
       # Some resource types legitimately take longer to provision
       Machine.BareMetalHost: PT4H
@@ -59,13 +47,7 @@ timeout_declarations:
 
   reserve_query_timeout:
     description: "Maximum time for a single provider to respond to a reserve query"
-    profile_defaults:
-      homelab: PT30S
-      dev: PT30S
-      standard: PT10S
-      prod: PT5S
-      fsi: PT5S
-      sovereign: PT10S
+    value: <ISO 8601 duration>        # the active profile's value; UDLM sets none
     on_timeout: skip this provider; continue placement loop with remaining candidates
     # One provider timing out fires no recovery trigger. RESERVE_QUERY_ALL_EXHAUSTED
     # fires only when every candidate has timed out or refused.
@@ -76,13 +58,7 @@ timeout_declarations:
       The control plane independently tracks expires_at (known from the reserve grant) and arms this grace timer.
       If no reservation.expired arrives within the grace, the control plane emits its OWN reservation.expiry_unconfirmed
       event and fires the RESERVATION_EXPIRY_UNCONFIRMED recovery policy."
-    profile_defaults:
-      homelab: PT60S
-      dev: PT60S
-      standard: PT30S
-      prod: PT15S
-      fsi: PT15S
-      sovereign: PT15S
+    value: <ISO 8601 duration>        # the active profile's value; UDLM sets none
     on_timeout: emit reservation.expiry_unconfirmed (control-plane-authored); trigger RESERVATION_EXPIRY_UNCONFIRMED
 
   reservation_reconcile_budget:
@@ -92,20 +68,8 @@ timeout_declarations:
       it: a maximum number of rounds AND a maximum wall-clock, with backoff. Exceeding it WITHOUT a
       fixed point is a stalemate (mutually unsatisfiable criteria, oscillation, or holds that cannot be
       kept valid long enough to converge) — distinct from RESERVE_QUERY_ALL_EXHAUSTED (no capacity)."
-    max_rounds:
-      homelab: 20
-      dev: 20
-      standard: 12
-      prod: 8
-      fsi: 8
-      sovereign: 8
-    max_duration:
-      homelab: PT10M
-      dev: PT10M
-      standard: PT5M
-      prod: PT3M
-      fsi: PT3M
-      sovereign: PT3M
+    max_rounds: <integer>             # the active profile's value; UDLM sets none
+    max_duration: <ISO 8601 duration> # the active profile's value; UDLM sets none
     on_exhausted: release ALL holds; trigger RESERVATION_RECONCILE_STALEMATE (nothing was built)
 ```
 
@@ -244,10 +208,7 @@ resource_type_spec:
   fqn: Machine.VM
   discovery_schedule:
     default_interval: PT15M      # discover VMs every 15 minutes
-    profile_overrides:
-      homelab: PT4H              # less frequent in a home lab
-      fsi: PT5M                  # more frequent in regulated environments
-      sovereign: PT5M
+    # a profile may override the interval (discovery.interval)
 
   # Per-provider discovery endpoint
   discovery_endpoint_path: /api/v1/provider/discover
@@ -426,9 +387,9 @@ recovery_policy:
 | `ESCALATE` | Notify platform admin immediately; no automatic action |
 | `RETRY` | Retry the failed operation with configured backoff (see [retry-semantics](../contracts/retry-semantics.md)) |
 
-### 5.4 The Four Built-in Recovery Profile Groups (Substrate Defaults)
+### 5.4 The Four Named Recovery Profile Groups
 
-The substrate defines four named recovery posture groups. Any conformant implementation MUST recognize these names and SHOULD ship them as defaults. Specific durations and thresholds within each are implementation-configurable.
+The substrate defines four named recovery posture groups. A conformant implementation MUST recognize the names. Which group a profile binds is the profile's choice; UDLM ships no default. Specific durations and thresholds within each are implementation-configurable.
 
 #### recovery-automated-reconciliation
 
@@ -589,19 +550,14 @@ recovery_policy_group:
       action: ESCALATE
 ```
 
-### 5.5 Profile Binding (Substrate Defaults)
+### 5.5 Profile Binding
 
-Recovery profile groups bind to deployment profiles as defaults, with override at Tenant and resource-type levels:
+A profile binds one recovery profile group (`recovery.profile_group`); UDLM binds none. A Tenant or a resource type may override it:
 
 ```yaml
-# illustrative: profile value table
-profile_recovery_defaults:
-  homelab:    recovery-automated-reconciliation
-  dev:        recovery-automated-reconciliation
-  standard:   recovery-automated-reconciliation
-  prod:       recovery-notify-and-wait
-  fsi:        recovery-notify-and-wait
-  sovereign:  recovery-notify-and-wait
+# illustrative: a profile's recovery binding
+profile_recovery_binding:
+  recovery_profile_group: recovery-notify-and-wait
 
 # Tenant-level override
 tenant_config:

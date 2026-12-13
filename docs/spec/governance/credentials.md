@@ -131,7 +131,7 @@ credential_record:
     resource_types: [Machine.VM]                     # scoped resource types
     tenant_uuid: <uuid | null>                                   # Tenant scope
   non_transferable: true               # always true for substrate-issued credentials
-  bound_to_ip: <IP | null>             # optional; enforced in fsi/sovereign profiles
+  bound_to_ip: <IP | null>             # optional; required where the profile sets ip_binding_required
 
   # Provenance
   credential_provider_uuid: <uuid>
@@ -308,7 +308,7 @@ Bootstrap anchor present (out-of-band; single-purpose; short TTL)
   │   From here, ALL credentials flow through registered Credential Providers
 ```
 
-After the handoff the bootstrap path is closed; there is no standing bootstrap credential. The bootstrap anchor is itself a `trust anchor` in the control plane Trust Model sense (`DCM ADR-022`); its `anchor_type` is selected by profile (homelab may use a TOFU/self-asserted anchor, sovereign demands a hardware-attested one).
+After the handoff the bootstrap path is closed; there is no standing bootstrap credential. The bootstrap anchor is itself a `trust anchor` in the control plane Trust Model sense (`DCM ADR-022`); its `anchor_type` is selected by profile: a profile may accept a TOFU or self-asserted anchor, or demand a hardware-attested one.
 
 ---
 
@@ -733,13 +733,9 @@ The `algorithm`, `key_usage`, and `retrieved_count_threshold` fields are declare
 - **Allowed `algorithm` values:** `Ed25519 | ECDSA-P-384 | RSA-4096 | HS256 | RS256 | random_256bit | …`
 - **`key_usage` enforces algorithm agility and purpose separation** — a credential issued for `authentication` MUST NOT be used for `signing` even if the underlying algorithm supports both. The provider (via its declared credential capability) MUST validate `key_usage` at the validate endpoint.
 
-### 10.2 Profile-Governed Minimums (Substrate Defaults)
+### 10.2 Profile-Governed Minimums
 
-| Profile | Minimum Key Size | Allowed Algorithms |
-|---------|-----------------|-------------------|
-| `homelab`, `dev` | RSA-2048, ECDSA P-256 | RSA, ECDSA, Ed25519 |
-| `standard`, `prod` | RSA-3072, ECDSA P-256 | RSA, ECDSA, Ed25519 |
-| `fsi`, `sovereign` | RSA-4096, ECDSA P-384 | RSA, ECDSA, Ed25519 (no RSA-2048) |
+A profile sets two minimums: the smallest key size per algorithm family (`crypto.min_key_size`, in bits), and the algorithm families it allows (`crypto.allowed_algorithms`, a subset of the §10.1 values). UDLM sets neither. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 Forbidden algorithms in all profiles: MD5, SHA-1, DES, 3DES, RC4, RSA-1024, RSA-512, DSA-1024. The forbidden list is non-negotiable; it applies even to the `homelab` profile.
 
@@ -796,137 +792,30 @@ Substrate invariant: idle detection is required in ALL profiles. The threshold a
 
 ## 12. Profile-Governed Configuration Vocabulary
 
-Every credential security dimension is controlled by the active profile. This is the substrate-defined configuration vocabulary. Specific values within each dimension MAY vary per implementation; the dimensions themselves are normative.
+Every credential security dimension is controlled by the active profile. This section names each dimension and the shape of its value. The dimensions are normative; the values are a profile's, and UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
-### 12.1 Credential Profile Configuration Block
+### 12.1 Credential Profile Settings
 
-```yaml
-# illustrative: a credential profile; no registry schema governs it
-credential_profile:
+| Setting | Value | What it governs |
+|---|---|---|
+| `permitted_credential_types` | list of `credential_type` values | which credential types may be issued |
+| `max_lifetime` | ISO 8601 duration, per `credential_type` | how long a credential is valid before it must be rotated |
+| `max_rotation_interval` | ISO 8601 duration | the longest a credential may go unrotated; a regulated profile may cite PCI DSS 4.0 req 8.3.9 (90 days) |
+| `min_transition_window` | ISO 8601 duration, optionally per `credential_type` | how long the old and new credential overlap at rotation |
+| `value_retrieval_auth_required` | `bearer_token \| step_up_mfa \| mtls` | the authentication a consumer presents to retrieve a value |
+| `step_up_sensitive_types` | list of `credential_type` values | types that need step-up MFA when the profile does not require it for all |
+| `audit_every_retrieval` | boolean | whether retrievals after the first are audited; the first always is (CPX-005) |
+| `idle_detection_threshold` | ISO 8601 duration | how long an issued credential may go unretrieved before the idle alert (CPX-010) |
+| `ip_binding_required` | boolean | whether a credential must carry `bound_to_ip` (CPX-008) |
+| `fips_140_level_required` | integer 0–4 | the FIPS 140-3 level a credential's module must hold; 140-2 certificates are accepted during transition |
+| `revocation_check_frequency` | ISO 8601 duration | how often a component refreshes its revocation cache (CPX-003) |
+| `revocation_sla` | ISO 8601 duration | how quickly the Credential Provider must invalidate a revoked credential (CPX-003) |
 
-  # --- Credential Type Restrictions ---
-  permitted_credential_types:
-    homelab:   [api_key, x509_certificate, ssh_key, service_account_token, database_password]
-    dev:       [api_key, x509_certificate, ssh_key, service_account_token, database_password, kubeconfig]
-    standard:  [api_key, x509_certificate, ssh_key, service_account_token, database_password, kubeconfig]
-    prod:      [api_key, x509_certificate, ssh_key, service_account_token, database_password, kubeconfig]
-    fsi:       [x509_certificate, ssh_key, service_account_token, database_password, kubeconfig, hsm_backed_key]
-    sovereign: [x509_certificate, hsm_backed_key]     # all credentials must be hardware-backed
+Rotation itself is required in every profile, whatever the interval. A profile chooses whether a manual trigger is acceptable.
 
-  # --- Lifetime Limits ---
-  max_lifetime:
-    #               homelab   dev     standard  prod    fsi     sovereign
-    api_key:        [P365D,   P90D,   P90D,     P30D,   —,      —]
-    x509_certificate:[P365D,  P365D,  P365D,    P180D,  P90D,   P90D]
-    ssh_key:        [P365D,   P90D,   P90D,     P30D,   P30D,   P30D]
-    service_account_token: [PT24H, PT24H, PT24H, PT12H, PT4H,  PT1H]
-    database_password: [P365D, P90D,  P90D,     P30D,   P30D,   —]
-    kubeconfig:     [P365D,   P30D,   P30D,     P14D,   P7D,    —]
-    control_plane_interaction:[PT1H,    PT30M,  PT1H,     PT30M,  PT15M,  PT15M]
-    hsm_backed_key: [—,       —,      —,        P365D,  P180D,  P90D]
+### 12.2 Authenticator Assurance Levels (NIST 800-63B)
 
-  # --- Rotation ---
-  max_rotation_interval:        # PCI DSS req 8.3.9: 90-day maximum for regulated profiles
-    standard:   P365D           # no enforcement; provider may choose longer
-    prod:       P90D            # enforced; rotation older than P90D triggers alert
-    fsi:        P90D            # enforced; PCI DSS compliance
-    sovereign:  P90D            # enforced
-  scheduled_rotation_required:
-    # Security-first: rotation is architecturally required in ALL profiles.
-    homelab:    true    # required; manual trigger acceptable; P365D max interval
-    dev:        true    # required; manual trigger acceptable; P180D max interval
-    standard:   true    # required; automated pre-expiry rotation
-    prod:       true    # required; automated; strict interval enforcement
-    fsi:        true    # required; automated; P90D max (PCI DSS)
-    sovereign:  true    # required; automated; hardware-triggered rotation
-  min_transition_window:
-    homelab:    PT0S            # homelab: immediate cutover acceptable
-    dev:        PT1H
-    standard:   P1D
-    prod:       P1D
-    fsi:        P1D             # PT15M for control_plane_interaction
-    sovereign:  P1D             # PT15M for control_plane_interaction
-
-  # --- Value Retrieval Security ---
-  value_retrieval_auth_required:
-    homelab:    bearer_token    # session token sufficient for homelab
-    dev:        bearer_token
-    standard:   bearer_token    # step_up_mfa for sensitive types
-    prod:       step_up_mfa     # all credential types require step-up
-    fsi:        step_up_mfa     # hardware token MFA required
-    sovereign:  mtls            # mutual TLS + hardware attestation
-  step_up_sensitive_types:      # standard profile: step_up_mfa for these types
-    - ssh_key
-    - database_password
-    - kubeconfig
-    - hsm_backed_key
-
-  # --- Retrieval Audit ---
-  audit_every_retrieval:
-    # Security-first: FIRST retrieval is always audited in ALL profiles (CPX-005).
-    # audit_every_retrieval controls whether SUBSEQUENT retrievals are also audited.
-    homelab:    false           # subsequent retrievals silent; first always audited
-    dev:        false           # subsequent retrievals silent; first always audited
-    standard:   true            # every retrieval audited
-    prod:       true
-    fsi:        true
-    sovereign:  true
-  idle_detection_threshold:     # alert if credential not retrieved within N after issuance
-    homelab:    P30D            # generous; homelab credentials may sit unused longer
-    dev:        P14D
-    standard:   P7D
-    prod:       P3D
-    fsi:        P1D
-    sovereign:  PT12H
-
-  # --- Network Binding ---
-  ip_binding_required:
-    homelab:    false
-    dev:        false
-    standard:   false           # optional; recommended for prod
-    prod:       false           # optional; recommended
-    fsi:        true            # mandatory
-    sovereign:  true            # mandatory
-
-  # --- Cryptographic Requirements ---
-  # FIPS 140-3 validation levels (140-2 module certificates accepted during transition)
-  fips_140_level_required:
-    homelab:    0               # no requirement
-    dev:        0
-    standard:   0
-    prod:       1               # Level 1: software-only acceptable
-    fsi:        2               # Level 2: role-based authentication required
-    sovereign:  3               # Level 3: physical tamper evidence + identity-based auth
-
-  # --- Revocation ---
-  revocation_check_frequency:   # how often components must refresh revocation cache
-    homelab:    PT5M
-    dev:        PT5M
-    standard:   PT1M
-    prod:       PT1M
-    fsi:        PT30S
-    sovereign:  PT15S
-  revocation_sla:               # how quickly Credential Provider must invalidate on revocation
-    homelab:    PT10M
-    dev:        PT5M
-    standard:   PT5M
-    prod:       PT2M
-    fsi:        PT1M
-    sovereign:  PT30S
-```
-
-### 12.2 Authenticator Assurance Levels (NIST 800-63B Mapping)
-
-Profile credential requirements map to NIST 800-63B Authenticator Assurance Levels:
-
-| Profile | AAL | What it means |
-|---------|-----|--------------|
-| `homelab` | AAL1 | Single-factor; bearer token sufficient for credential retrieval |
-| `dev` | AAL1 | Same as minimal; shorter lifetimes |
-| `standard` | AAL2 | MFA required for sensitive credential retrieval (ssh_key, database_password, kubeconfig) |
-| `prod` | AAL2 | MFA required for all credential retrieval |
-| `fsi` | AAL2+ | Hardware MFA token required; FIPS 140-3 Level 2 modules (140-2 accepted during transition) |
-| `sovereign` | AAL3 | Hardware-bound authenticator; FIPS 140-3 Level 3 (140-2 accepted during transition); physical tamper evidence |
+A profile states the NIST SP 800-63B Authenticator Assurance Level it requires for credential retrieval (`auth.assurance_level`: `AAL1`, `AAL2` or `AAL3`). UDLM sets none. The level constrains `value_retrieval_auth_required` and `fips_140_level_required` above: AAL2 needs multi-factor authentication, and AAL3 a hardware-bound authenticator. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ### 12.3 Compliance Domain Overlays
 
@@ -952,13 +841,9 @@ compliance_credential_overlays:
 
   fedramp_moderate:
     fips_140_level_required: 1
-    approved_algorithms:
-      inherits: standard
 
   fedramp_high:
     fips_140_level_required: 2
-    approved_algorithms:
-      inherits: fsi
     ip_binding_required: true
 
   dod_il4:
@@ -1037,13 +922,13 @@ credential_provider_registration:
 |------|-----------|
 | `CPX-001` | Credential values are never stored in the implementation's data model, artifact stores, Realized State Store, or Audit Store. Only credential metadata (UUID, type, scope, expiry, status) is stored. |
 | `CPX-002` | Every interaction with a provider must present a scoped, short-lived `control_plane_interaction` credential. A provider that receives an interaction without a valid scoped credential MUST reject it with `403 Forbidden`. |
-| `CPX-003` | Credential revocation must propagate within the declared `revocation_sla`, and a revoked credential must be detectable at each use. Components must refresh their revocation cache no less frequently than the profile-governed cache TTL (PT1M standard; PT30S fsi/sovereign). |
+| `CPX-003` | Credential revocation must propagate within the declared `revocation_sla`, and a revoked credential must be detectable at each use. Components must refresh their revocation cache no less often than the `revocation_check_frequency` the active profile sets; UDLM sets none. |
 | `CPX-004` | Emergency rotation (security_event trigger) has no transition window. The old credential is revoked immediately. The new credential is delivered via the fastest available notification channel. |
-| `CPX-005` | The first credential value retrieval is audited in ALL profiles (credential_uuid, actor_uuid, retrieved_at, retrieval_uuid). Subsequent retrievals are audited in standard+ profiles. Emergency retrievals (rotation, security event) are always audited regardless of profile. |
+| `CPX-005` | The first credential value retrieval is audited in ALL profiles (credential_uuid, actor_uuid, retrieved_at, retrieval_uuid). Whether subsequent retrievals are audited is the active profile's `audit_every_retrieval`. Emergency retrievals (rotation, security event) are always audited regardless of profile. |
 | `CPX-006` | Actor deprovisioning triggers immediate revocation of all credentials issued to that actor. Revocation events are published to the implementation's event bus before the deprovisioning event is acknowledged. |
 | `CPX-007` | Entity decommissioning triggers revocation of all credentials scoped to that entity before the decommission is confirmed. A decommission that cannot revoke all credentials enters `COMPENSATION_IN_PROGRESS` state. |
-| `CPX-008` | Credentials issued for `fsi` and `sovereign` profiles must be IP-bound (`bound_to_ip`) or hardware-attested (`hsm_backed_key`). Unbound credentials are rejected by the Governance Matrix for these profiles. |
-| `CPX-009` | `algorithm` and `key_usage` must be declared on every credential record at issuance (standard+ profiles). The Credential Provider must validate `key_usage` at the validate endpoint — a credential issued for `authentication` cannot be used for `signing`. |
+| `CPX-008` | Where the active profile sets `ip_binding_required`, a credential must be IP-bound (`bound_to_ip`) or hardware-attested (`hsm_backed_key`). The Governance Matrix rejects an unbound credential under such a profile. UDLM requires binding under no posture. |
+| `CPX-009` | `algorithm` and `key_usage` must be declared on every credential record at issuance. The Credential Provider must validate `key_usage` at the validate endpoint — a credential issued for `authentication` cannot be used for `signing`. |
 | `CPX-010` | Idle credential detection fires at the profile-governed threshold. Idle credentials are NOT automatically revoked — they trigger notification only. Auto-revocation after 2× threshold is profile-configurable. |
 | `CPX-011` | Profile credential requirements are additive when compliance domains are active (HIPAA, PCI DSS, FedRAMP, DoD IL4). Compliance overlay requirements always tighten, never relax, the base profile. |
 | `CPX-012` | CPX-001 (values never in the implementation's stores) applies in ALL profiles including `homelab`. There is no profile that permits credential values to be stored by the implementation. |

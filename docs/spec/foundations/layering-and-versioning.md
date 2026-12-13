@@ -46,7 +46,7 @@ Two edges the same rules produce:
 
 - Consumer requests `10` → **rejected** at assembly Step 3: below the floor of `30` the Core layer's `limits` set (`LAY-005`).
 
-- On the `sovereign` profile a compliance-class Validation Policy sets `disk_encryption: true` at runtime → a consumer `false` is **overridden**, not merged — compliance-class policy overrides everything, including consumer input (§3.6, `LAY-005`).
+- Under a profile whose compliance-class Validation Policy sets `disk_encryption: true` at runtime, a consumer `false` is **overridden**, not merged — compliance-class policy overrides everything, including consumer input (§3.6, `LAY-005`).
 
 **The precedence chain, and the rule that governs each step:**
 
@@ -169,7 +169,7 @@ Every layer type has a declared contributor type. The contributor determines wha
 | Base Layer | Platform Admin | system | auto |
 | Core Layer | Platform Admin | platform | auto |
 | Intermediate / Customization Layer | Platform Admin, Consumer/Tenant | platform, tenant | per profile |
-| Service Layer | Platform Admin, Service Provider | provider | reviewed (standard+) |
+| Service Layer | Platform Admin, Service Provider | provider | set by the profile |
 | Request Layer | Consumer/Tenant | tenant | none (a direct declaration; no PR review) |
 | Policy Layer | All contributor types | per contributor role | per profile + contributor type |
 
@@ -553,7 +553,7 @@ All provenance stored explicitly on every entity record. Every field carries its
 | Write performance | Lowest — every field change requires provenance write |
 | Audit clarity | Highest — regulators see everything in one record |
 | Tooling required | Minimal |
-| Best for | Small deployments; FSI/sovereign (regulatory clarity); home lab |
+| Best for | Small deployments; regulated estates (regulatory clarity) |
 
 **Model B — Deduplicated (Content-Addressed) ← RECOMMENDED**
 Classical content-addressed deduplication applied to provenance. The layer chain is the deduplication key — every entity sharing the same configuration references the same chain rather than storing a copy. Only fields deviating from the chain store unique delta records.
@@ -629,14 +629,14 @@ provenance_config:
 
 ### 3a.3 Profile-Appropriate Provenance Policy Groups
 
-The control plane ships four provenance Policy Groups. The active Profile activates the appropriate group by default. Organizations override by swapping the active group.
+The control plane ships four provenance Policy Groups. A profile names which group is active (`provenance.group`); UDLM sets none. Organizations override by swapping the active group. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
-| Group Handle | Model | Profile Default | Concern Type |
-|-------------|-------|----------------|-------------|
-| `system/group/provenance-full-inline` | A — Full Inline | homelab, dev, fsi, sovereign | implementation_posture |
-| `system/group/provenance-deduplicated` | B — Deduplicated | standard, prod | implementation_posture |
-| `system/group/provenance-tiered-archive` | C — Tiered | (available — not default) | implementation_posture |
-| `system/group/provenance-deduplicated-tiered` | B+C — Combined | (available for large-scale) | implementation_posture |
+| Group Handle | Model | Concern Type |
+|-------------|-------|-------------|
+| `system/group/provenance-full-inline` | A — Full Inline | implementation_posture |
+| `system/group/provenance-deduplicated` | B — Deduplicated | implementation_posture |
+| `system/group/provenance-tiered-archive` | C — Tiered | implementation_posture |
+| `system/group/provenance-deduplicated-tiered` | B+C — Combined | implementation_posture |
 
 **To change provenance model:**
 ```yaml
@@ -669,7 +669,7 @@ For Model A: entity record alone is sufficient
 
 | Rule | Statement |
 |--------|------|
-| `LAY-007` | Field-level provenance model is configurable: full_inline, layer_chain_ref (deduplicated), tiered, or layer_chain_ref_tiered. Profile activates the appropriate Policy Group as default. Organizations override by replacing the active provenance group. Model B (layer_chain_ref) is the recommended default for standard+ profiles. |
+| `LAY-007` | Field-level provenance model is configurable: full_inline, layer_chain_ref (deduplicated), tiered, or layer_chain_ref_tiered. A profile names the active Policy Group (`provenance.group`); UDLM sets none. Organizations override by replacing the active provenance group. Model B (layer_chain_ref) is the recommended model. |
 | `LAY-008` | Regardless of provenance model, full provenance must always be reconstructable from the combination of entity record, layer chain store, and Audit Store. The provenance model governs storage location and access pattern — not data availability. |
 | `LAY-009` | **A layer may declare `limits`** — an envelope, keyed by field, that its descendants must stay inside. Clauses use the shared constraint grammar (`common-elements.schema.json#/$defs/constraint_clause`), so containment is the same decidable question the class tier asks of `supports`. **Absent limits mean unbounded, never empty** (NDF-001): a layer constrains only what it names. Where a layer `extends` several parents, every applicable ancestor envelope binds at once — **limits INTERSECT while values OVERRIDE**, so extending one more parent can only tighten. A bound has no override: declining the layer via `skip` is the audited route, and it is visible as a skip, where accepting a layer and ignoring what it said would be visible as nothing. UDLM carries the envelope as data; a `validation` policy enforces it, because a layer holds an estate's configuration and what is permitted there is the estate's call. Assembly computes which envelopes applied and where a value fell, and publishes that as facts of the pass — `limits.violations`, `limits.binding_layers`, `limits.skipped_layers` (`registry/taxonomies/policy-fact.yaml`, evaluation-context). A policy reads those; the worked example is `registry/examples/example-policy-layer-limit.yaml`. An envelope is preferred to a bare 'tighten only' direction because a direction can be judged only against whatever happened to merge beneath it, leaving a layer's legality unanswerable without assembling everything under it. |
 | `LAY-010` | **An assembly denial must be attributable.** Where a layer's `limits` refuse a request, the assembly capability MUST surface the following in the refusal. The **layer** that bound it (uuid + handle + version) and its **owner** (`tenant_uuid` and `contributor`). The **field path** and the **value** that was rejected. The **binding clause** — the specific clause, including its `reason` where declared. Where several ancestors bound the field, **each** contributing layer rather than only the tightest. Refusal code `validation.layer_limit_exceeded`. This is not a nicety: extension chains here are deep and multi-parent by design, so at any real depth an unattributed *"value not permitted"* is unactionable. The reader cannot tell which of a dozen ancestors objected, who owns it, or what to ask for. Provenance (`LAY-008`) answers *which layer set a value*; this is the matching obligation for *which layer forbade one*. The refusal names paths, rule identities and the submitted value; the **audit** record of it follows the value-exclusion discipline in `error-model.md` §6a. |
@@ -1645,16 +1645,7 @@ constraint_visibility:
   # hidden:  Field appears free-form; constraint silently enforced at submission
 ```
 
-**Profile defaults:**
-
-| Profile | Default Level | Rationale |
-|---------|--------------|-----------|
-| `homelab` | `full` | All context helpful |
-| `dev` | `full` | Developers benefit from full schema |
-| `standard` | `full` | Good developer experience |
-| `prod` | `summary` | Bounds visible; reasons may be sensitive |
-| `fsi` | `summary` | Regulatory constraints may not need full exposure |
-| `sovereign` | `hidden` | Constraint details may be operationally sensitive |
+**Profile setting.** A profile sets the level (`constraint.visibility`); UDLM sets none. `full` helps developers most. `summary` suits an estate whose constraint reasons may be sensitive. `hidden` suits one where the constraint details themselves are operationally sensitive. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 **UI rendering (full mode):**
 ```

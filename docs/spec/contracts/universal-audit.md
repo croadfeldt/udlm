@@ -298,15 +298,14 @@ Audit record created
 
 ### 6.2 Post-Lifecycle Retention Options
 
-| Policy Setting | Meaning | Default Profile |
-|---------------|---------|----------------|
-| `destroy_immediately` | Destroy when last entity retires | (not available in standard+) |
-| `retain_for: P90D` | 90 days post-retirement | dev profile |
-| `retain_for: P3Y` | 3 years post-retirement | standard profile |
-| `retain_for: P7Y` | 7 years post-retirement | prod, fsi profiles (DEFAULT) |
-| `retain_for: P10Y` | 10 years post-retirement | sovereign profile |
-| `retain_indefinitely` | Never destroy | optional — maximum compliance |
-| `archive_after: P1Y` | Move to cold storage 1 year post-retirement | configurable |
+| Policy Setting | Meaning |
+|---------------|---------|
+| `destroy_immediately` | Destroy when last entity retires |
+| `retain_for: <duration>` | Keep for the ISO 8601 duration after retirement, e.g. `P90D`, `P3Y`, `P7Y` |
+| `retain_indefinitely` | Never destroy |
+| `archive_after: <duration>` | Move to cold storage the given duration after retirement |
+
+A profile sets the retention (`audit.retention`) and may forbid `destroy_immediately`; UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ### 6.3 Retention Shorter Than Referenced Entity Lifetime
 
@@ -363,25 +362,17 @@ Administrators configure how granular the audit trail is. Higher granularity pro
 
 | Level | Leaves per request | What is tracked | Use case |
 |-------|-------------------|----------------|----------|
-| **stage** | ~5–6 | One leaf per pipeline stage (intent, assembly, policy, placement, dispatch, callback). Each leaf includes before/after payload hash for the entire stage. | Homelab, dev, demo — proves the pipeline executed correctly. |
+| **stage** | ~5–6 | One leaf per pipeline stage (intent, assembly, policy, placement, dispatch, callback). Each leaf includes before/after payload hash for the entire stage. | Small or disposable estates and demos — proves the pipeline executed correctly. |
 | **mutation** | ~15–30 | One leaf per individual change — each layer merge, each policy evaluation, each constraint resolution, each placement decision. Before/after payload hash per mutation. | Production — full chain of custody. Shows exactly which policy or layer caused each change. |
-| **field** | ~15–30 (same leaf count, richer content) | Mutation-level plus per-field old/new value hashes on every mutation. For overrides, records both old and new value hashes. | FedRAMP, sovereign, FSI — maximum auditability. An auditor can verify not just that a field changed, but what it changed from and to. |
+| **field** | ~15–30 (same leaf count, richer content) | Mutation-level plus per-field old/new value hashes on every mutation. For overrides, records both old and new value hashes. | Regulated estates (FedRAMP, financial services, sovereignty-bound) — maximum auditability. An auditor can verify not just that a field changed, but what it changed from and to. |
 
-**Profile defaults:**
-
-| Profile | Default granularity | Override permitted? |
-|---------|-------------------|-------------------|
-| `homelab` | stage | Yes — can increase |
-| `dev` | stage | Yes |
-| `standard` | mutation | Yes — can increase to field |
-| `prod` | mutation | Yes |
-| `fsi` | field | No — field is minimum for FSI |
-| `sovereign` | field | No — field is minimum for sovereign |
+**Profile setting.** A profile sets the granularity (`audit.granularity`) and whether an estate may lower it; an estate may always raise it. UDLM sets none.
 
 **Configuration:**
 ```yaml
+# illustrative: audit settings; no registry schema governs them
 audit:
-  granularity: stage | mutation | field      # default per profile
+  granularity: stage | mutation | field      # the active profile's value
   signed_tree_head_interval: 100             # compute STH every N leaves (default)
   signed_tree_head_max_delay: PT60S          # or every T seconds, whichever comes first
   verification_mode: synchronous | asynchronous | disabled
@@ -389,9 +380,11 @@ audit:
 ```
 
 `verification_mode` controls whether the next pipeline stage verifies the previous stage's signature before processing:
-- `synchronous` — next stage blocks until verification passes (required for fsi/sovereign)
+- `synchronous` — next stage blocks until verification passes
 - `asynchronous` — verification runs in background; pipeline proceeds optimistically
-- `disabled` — no inter-stage verification (homelab only)
+- `disabled` — no inter-stage verification
+
+A profile sets the mode (`audit.verification_mode`) and may forbid the weaker ones; UDLM sets none.
 
 ### 8.2 Leaf Structure
 
@@ -509,8 +502,8 @@ them; how it exposes them (the API surface) is implementation control-plane, not
 | `AUD-011` | On restart, an implementation must replay all `status: pending_forward` commit-log entries before accepting new operations. |
 | `AUD-012` | Signed Tree Heads must be computed at the interval configured by the deployment profile. The STH signing key is held by a **Credential Provider** ([docs/spec/governance/credentials.md](../governance/credentials.md) — a capability-declaring provider selected against the profile's assurance/attestation floor); key values are NEVER stored in implementation stores (CPX-001). The substrate carries only the key reference and signature. |
 | `AUD-013` | The Stage 1 timestamp in the Commit Log is the authoritative audit timestamp. Stage 2 enrichment timestamps record when the full audit record became queryable — not when the change occurred. |
-| `AUD-014` | Audit granularity level is configured per deployment profile. `fsi` and `sovereign` profiles require `field` granularity — this cannot be downgraded. |
-| `AUD-015` | Inter-stage verification mode is configured per deployment profile. `fsi` and `sovereign` profiles require `synchronous` verification — the pipeline halts if any signature verification fails. |
+| `AUD-014` | Audit granularity level is set by the active profile, which may forbid lowering it; UDLM sets none. |
+| `AUD-015` | Inter-stage verification mode is set by the active profile; UDLM sets none. Under `synchronous` verification the pipeline halts if any signature verification fails. |
 | `AUD-023` | A refusal is recorded under the `REFUSE` action, not inferred from an `EVALUATE` record whose outcome was negative. The record names the **refusing rule** (`policy_uuid`, `rule_uuid`, or the rule ID for a substrate rule). It names the **enforcement point** that ran it (intent intake, registry validation, estate validation, request validation, modification validation, dispatch, promotion). It names the **problem `type`** the actor received ([`docs/spec/contracts/error-model.md`](error-model.md) §3 — the closed error-code vocabulary). Together these let an operator join what the actor saw to what the substrate decided. A refusal produced with no `REFUSE` record is an unaudited denial. |
 | `AUD-024` | A refusal record names **every subject of the crossing it refused**, not only the requesting one. A cross-tenant refusal carries both tenant identities and the attempted target identifier; a boundary-egress refusal carries the source and the declared boundary; a dispatch refusal carries the intended provider. Values that the refusal existed to protect are excluded — the record carries field paths, identifiers, and rule identities, never the protected content (the §8.2 hash-only leaf discipline, applied to the refusal record). |
 
@@ -523,16 +516,13 @@ them; how it exposes them (the API surface) is implementation control-plane, not
 Merkle-tree integrity verification operates at three independent levels:
 
 ```yaml
+# illustrative: integrity verification settings; no registry schema governs them
 integrity_verification:
   continuous_write: true              # always — leaf hashed and inserted on every write (tree append)
 
   scheduled_sweep:
     enabled: true
-    schedule:
-      standard: "0 2 * * 0"          # weekly
-      prod: "0 2 * * *"              # daily
-      fsi: "0 */6 * * *"            # every 6 hours
-      sovereign: "0 */6 * * *"
+    schedule: "0 2 * * *"            # cron; the active profile's value (audit.sweep_schedule)
 
   on_demand:
     enabled: true                     # always available to platform admin
@@ -552,22 +542,16 @@ Continuous verification is part of tree append (not a separate process). Schedul
 The Commit Log has a configurable maximum capacity with a declared overflow policy — different profiles have different trade-offs between availability and audit completeness.
 
 ```yaml
+# illustrative: commit-log capacity settings; no registry schema governs them
 commit_log_capacity:
   max_size: 10Gi                      # configurable; profile-governed
   max_age: P7D                        # records older than 7d escalate regardless
-  on_capacity_exceeded:
-    profile_defaults:
-      homelab: alert_and_continue     # availability priority
-      dev: alert_and_continue
-      standard: alert_and_continue
-      prod: alert_and_continue
-      fsi: reject_new_ops             # audit completeness priority
-      sovereign: reject_new_ops
+  on_capacity_exceeded: reject_new_ops   # alert_and_continue | reject_new_ops; the active profile's value
   warn_at_percent: 75                 # alert at 75% capacity
   urgent_at_percent: 90              # urgent alert at 90%
 ```
 
-**`reject_new_ops` for fsi/sovereign:** Operating without a functional audit trail is a compliance violation in regulated environments. Stopping operations is preferable to operating unaudited — same principle as Commit Log quorum unavailability → abort operation (STO-002).
+**Why a profile picks `reject_new_ops`:** Operating without a functional audit trail is a compliance violation in regulated environments. Stopping operations is preferable to operating unaudited — same principle as Commit Log quorum unavailability → abort operation (STO-002).
 
 ### 10.3 System-Initiated Audit Records
 
@@ -631,7 +615,7 @@ distributed_audit_trees:
 | Rule | Statement |
 |------|-----------|
 | `AUD-020` | Merkle-tree integrity verification operates at three levels: continuous (leaf hashed and inserted on every write), scheduled sweep (weekly to every 6 hours per profile), and on-demand (operator-triggered for any time range). Verification failure triggers a security alert and integrity incident. New audit writes continue — halting writes is itself a security risk. |
-| `AUD-021` | The Commit Log has configurable maximum capacity with a declared overflow policy: alert_and_continue (standard/prod) or reject_new_ops (fsi/sovereign). Backpressure alerts fire at 75% and 90% capacity. Records older than P7D trigger escalation regardless of capacity. |
+| `AUD-021` | The Commit Log has configurable maximum capacity with a declared overflow policy, `alert_and_continue` or `reject_new_ops`, which the active profile sets. Backpressure alerts fire at 75% and 90% capacity. Records older than P7D trigger escalation regardless of capacity. |
 | `AUD-016` | Audit records for system-initiated changes use the nested actor shape (AUD-005): actor.immediate.type: system_component, with the control-plane component and its trigger in action_detail, and an authorized_by chain naming the authorizing policy. System actor records are full audit records appearing in all queries and compliance reports. actor.immediate.type (single vocabulary: human, service_account, system_component, policy, provider, scheduled_job) enables filtering between human-, service-account-, and system-initiated changes. |
 | `AUD-017` | In distributed control-plane deployments, each instance maintains its own independent Merkle tree scoped to that instance. Federation-level integrity is maintained via daily Merkle root proofs computed from all instance chain tips, stored at the hub instance. Cross-instance audit queries present parallel chains with cross-references via correlation_id. |
 

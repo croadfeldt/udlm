@@ -1,4 +1,4 @@
-# The six built-in profiles — personas, environments, and what actually differs
+# The six standard postures — personas, environments, and what actually differs
 
 **A profile — a *deployment* profile — is one activatable unit**: its contents are the
 governance artifacts that posture turns on, and engaging it is a deployment act (`registry/profile.schema.json`).
@@ -6,7 +6,7 @@ The six standard postures are the UDLM Profile Set's (croadfeldt/udlm-profiles);
 `registry/examples/example-profile.yaml`. Authoring your own posture:
 [`../authoring/profile.md`](../authoring/profile.md).
 
-**What this settles (orientation, non-normative).** One page defining each built-in profile on five criteria —
+**What this settles (orientation, non-normative).** One page describing each standard posture on five criteria —
 **persona, target environment & estate lifetime, durability posture, failure semantics, approvals/automation** —
 plus its expected use cases and the characteristics that actually differ between profiles. The authorities this
 page defers to: **ADR-007** (what a profile *is*: a composed **set with a floor**, built-ins immutable,
@@ -15,7 +15,7 @@ It also defers to the shipped instances (the Profile Set's postures, or your own
 [`registry/profile-settings-index.md`](../../registry/profile-settings-index.md), one home per
 profile-governed setting — **the** index for "what settings does a profile turn".
 
-The ladder: **`homelab → dev → standard → prod → fsi → sovereign`**. (`minimal` is the retired name
+The six: **`homelab`, `dev`, `standard`, `prod`, `fsi`, `sovereign`**. From `dev` up, each floor contains the one before. `homelab` shares `dev`'s floor and differs on durability. Profiles compare only by floor containment, never by rank (profile-resolution §2). (`minimal` is the retired name
 for `homelab` — naming charter.) Two facts frame everything: **a floor is a minimum, not a filter** (nothing
 above the floor is disabled), and **every security property exists in every profile** (DPO-001) — profiles turn
 strictness, thresholds, and automation, never existence.
@@ -42,7 +42,7 @@ making one of these floor-required is the custom-profile fork path.
 **Expected use cases:** personal infrastructure under real management; learning the system by living on it;
 the adoption on-ramp that later grows into `standard`. **Not** for teams or anything customer-facing.
 
-## dev — the evaluation & co-engineering target (register row 018; the shipped default)
+## dev — the evaluation & co-engineering target (register row 018; the Profile Set's default)
 
 **Floor:** the smallest set that still runs the release use cases — structural validation,
 single-tenant ownership, resolved-profile evaluation, append-only audit, four-state tracking,
@@ -143,17 +143,17 @@ stricter need forks `sovereign` as a custom profile.
 
 ## What actually differs — the characteristics matrix
 
-Each row names the axis and its **owning table** (values live there, once — cite, don't restate):
+Each row names the axis and the document that defines its setting. The values are the Profile Set's (row 140: UDLM ships the profile mechanism, not the postures):
 
 | Axis | Owner |
 |---|---|
 | Every profile-governed **setting** (the full list) | [`registry/profile-settings-index.md`](../../registry/profile-settings-index.md) |
 | Security-property strictness (existence never varies) | `docs/spec/principles/design-priorities.md` §security table (DPO-001) |
 | Audit **granularity** (stage → mutation → field) + retention | `docs/spec/contracts/universal-audit.md` §8.1 |
-| Zero-trust **posture** default (`none → boundary → full → hardware_attested`) | `docs/spec/governance/accreditation-and-authorization-matrix.md` §zero-trust ladder |
-| Credential lifetimes / rotation / binding | `docs/spec/contracts/provider-callback-auth.md` §ladder + `docs/spec/governance/credentials.md` |
+| Zero-trust **posture** setting (`none → boundary → full → hardware_attested`) | `docs/spec/governance/accreditation-and-authorization-matrix.md` §zero-trust ladder |
+| Credential lifetimes / rotation / binding (the settings) | `docs/spec/governance/credentials.md` §12.1 + `docs/spec/contracts/provider-callback-auth.md` §5 |
 | Provenance **carrier** (derivable at homelab → full-inline where mandated) | `docs/spec/foundations/data-model-core.md` E4 / `layering-and-versioning.md` §provenance groups |
-| Store bindings (git as conforming carrier at homelab → per-tenant/WORM at fsi/sovereign) | `docs/spec/foundations/four-states.md` §store note ([D1]) |
+| Store bindings (git as conforming carrier → per-tenant/WORM) | `docs/spec/foundations/four-states.md` §store note ([D1]) |
 | Tenancy enforcement (`advisory` at homelab → hard boundaries) | `docs/spec/foundations/universal-groups.md` §enforcement model |
 | Trust/attestation floors per plane (implementation defaults) | DCM architecture/trust-profiles.md in the DCM repo (implementation-side) |
 
@@ -163,6 +163,6 @@ distinction, because it lives in defaults orientation (TTL/expiry, retention, cl
 
 ---
 
-*Every profile is immutable as shipped; modifying one forks a custom profile under your own name (ADR-007).
+*Every posture is immutable as published; modifying one forks a custom profile under your own name (ADR-007).
 Selection guidance in one line: solo and real → homelab; team and disposable → dev; production → standard;
 SLA-bearing → prod; regulated → fsi; jurisdiction-bound → sovereign.*

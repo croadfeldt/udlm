@@ -248,8 +248,8 @@ lifecycle as drift and staleness findings. The finding MUST carry, at minimum:
 - the **unmet match axes** of the sovereignty 1-1 key (§3.3.1) — capability (and version/category
   where the required grain demands it) and jurisdiction — so the gap is diagnosable at the
   capability grain, not just "provider lacks framework X"
-- the policy response taken (from Recovery Policy; default `NOTIFY_AND_WAIT` for fsi/sovereign,
-  `ESCALATE` for standard/prod)
+- the policy response taken (from the Recovery Policy the active profile binds, for example
+  `NOTIFY_AND_WAIT` or `ESCALATE`)
 
 The finding's record shape is the findings substrate's; the content above is this matrix's
 contract.
@@ -465,7 +465,7 @@ Outbound interaction assembled (peer → Provider OR peer → peer)
   │     notification.accreditation_gap dispatched to owner + platform admin
   │
   └── WARN_AND_ALLOW → proceed but write ACCREDITATION_ADVISORY audit record
-                       (dev profile only; blocked in standard+)
+                       (only where the active profile permits it)
 ```
 
 ---
@@ -489,7 +489,7 @@ Interaction attempt
   │   mTLS certificate verification (mutual — both sides present certificates)
   │   Certificate chain validation against registered trust anchor
   │   Certificate not in revocation list
-  │   Hardware attestation (fsi/sovereign profiles with hardware_attested posture)
+  │   Hardware attestation (where the posture is hardware_attested)
   │   → FAIL: connection refused; IDENTITY_VERIFICATION_FAILED audit record
   │
   ▼ Check 2: Authorization Verification
@@ -524,20 +524,22 @@ Interaction attempt
 
 ### 5.3 Credential Model — Scoped, Short-Lived, Non-Transferable
 
-Zero trust requires that credentials are scoped to the minimum necessary operation and expire quickly. The interaction-credential **record and its `scope.operations` vocabulary are defined once in [credentials.md](credentials.md) §3** (`credential_record`, `control_plane_interaction` type) — this section does not restate the wire shape or the operation enum. The zero-trust properties that matter here: the credential is scoped to a single operation + entity + provider, is **non-transferable** (never delegated or relayed), MAY be **IP-bound** for `fsi`/`sovereign`, and is **short-lived** (see the profile guidance below).
+Zero trust requires that credentials are scoped to the minimum necessary operation and expire quickly. The interaction-credential **record and its `scope.operations` vocabulary are defined once in [credentials.md](credentials.md) §3** (`credential_record`, `control_plane_interaction` type) — this section does not restate the wire shape or the operation enum. The zero-trust properties that matter here: the credential is scoped to a single operation + entity + provider, and is **non-transferable** (never delegated or relayed). It MAY be **IP-bound** where the active profile requires it, and it is **short-lived** (see below).
 
-**Credential lifetime is profile-governed and single-sourced.** The per-profile `max_lifetime` for the interaction credential (and every credential type) is defined once in the profile config block [`credentials.md`](credentials.md) §12.1 — the `control_plane_interaction` row is `homelab PT1H · dev PT30M · standard PT1H · prod PT30M · fsi PT15M · sovereign PT15M`. This section does not restate it. Shorter is the default posture because interaction credentials **auto-refresh**; a compliance overlay may tighten further (§12.3).
+**Credential lifetime is profile-governed and single-sourced.** The `max_lifetime` setting for the interaction credential (and every credential type) is defined once in [`credentials.md`](credentials.md) §12.1, and a profile sets its value; UDLM sets none. Interaction credentials **auto-refresh**, so a short lifetime costs little; a compliance overlay may tighten it further (credentials.md §12.3).
 
 ### 5.4 Zero Trust Posture as a Policy Group Concern Type
 
 `zero_trust_posture` is a Policy Group concern type. Four posture levels (closed substrate vocabulary):
 
-| Posture | Description | Profile Default |
-|---------|-------------|----------------|
-| `none` | No zero trust enforcement; perimeter model acceptable | homelab |
-| `boundary` | Zero trust at external boundaries (consumer→peer, peer→provider); internal components trust service mesh | dev, standard |
-| `full` | Zero trust everywhere including internal component communication; every call authenticated and authorized | prod, fsi |
-| `hardware_attested` | Full zero trust plus hardware attestation (TPM/HSM); component identity backed by hardware | sovereign |
+| Posture | Description |
+|---------|-------------|
+| `none` | No zero trust enforcement; perimeter model acceptable |
+| `boundary` | Zero trust at external boundaries (consumer→peer, peer→provider); internal components trust service mesh |
+| `full` | Zero trust everywhere including internal component communication; every call authenticated and authorized |
+| `hardware_attested` | Full zero trust plus hardware attestation (TPM/HSM); component identity backed by hardware |
+
+A profile sets which posture is active; UDLM sets none (§7).
 
 ```yaml
 zero_trust_policy_group:
@@ -610,14 +612,14 @@ federation_tunnel:
   data_boundary:
     max_outbound_classification: restricted  # never send sovereign/classified
     max_inbound_classification: restricted
-    # sovereign profile: max_*_classification: internal
+    # a profile may lower both ceilings, e.g. to internal
     # classified data: never federated (ZT-003)
 
   # Sovereignty scope
   sovereignty_scope:
     local_jurisdiction: EU
     remote_jurisdiction: EU
-    cross_jurisdiction_permitted: false   # fsi/sovereign: always false
+    cross_jurisdiction_permitted: false   # a profile may forbid crossing outright
 ```
 
 ### 6.3 Federation Credential Scoping
@@ -625,11 +627,12 @@ federation_tunnel:
 Federation credentials are scoped to the specific operations declared in the tunnel authorization. A federation credential issued for `catalog_query` cannot be used for `allocation_request`:
 
 ```yaml
+# illustrative: shape of a federation credential, not schema-checked
 federation_credential:
   credential_uuid: <uuid>
   issued_by_peer_uuid: <local-uuid>
   issued_to_peer_uuid: <remote-uuid>
-  expires_at: <ISO 8601>             # PT15M for fsi/sovereign
+  expires_at: <ISO 8601>             # within the profile's max_lifetime
   operation_scope: catalog_query
   scoped_resource_types: [Machine.VM]
   non_transferable: true
@@ -654,20 +657,19 @@ RegionalPeer-B verifies:    Hub certificate; Hub accreditation; data classificat
 
 ---
 
-## 7. Profile-Governed Zero Trust Posture (Substrate Defaults)
+## 7. Profile-Governed Zero Trust Posture
 
-Zero trust posture defaults are bound to deployment profiles. The profile determines which zero trust posture group is active:
+A profile binds three settings here. UDLM sets none of them.
 
-| Profile | Zero Trust Posture | Data Boundary | Federation |
-|---------|-------------------|---------------|-----------|
-| `homelab` | none | public/internal only | Not recommended |
-| `dev` | boundary | up to confidential | Permitted with warnings |
-| `standard` | boundary | up to restricted (with third-party accreditation) | Permitted |
-| `prod` | full | up to restricted | Permitted with accreditation |
-| `fsi` | full | up to restricted (with regulatory cert) | Restricted to same jurisdiction |
-| `sovereign` | hardware_attested | sovereign stays sovereign (no crossing) | Zero crossing of sovereign data |
+| Setting | Value | What it governs |
+|---|---|---|
+| `zero_trust.posture` | `none \| boundary \| full \| hardware_attested` (§5.4) | which zero-trust posture group is active |
+| `zero_trust.max_data_classification` | a data classification (§1) | the highest classification that may leave across an interaction boundary |
+| `zero_trust.federation` | `forbidden \| same_jurisdiction \| accredited \| permitted` | whether federation is allowed, and on what condition |
 
-The `sovereign` profile enforces the hardest constraint: **sovereign-classified data MUST NEVER cross any boundary** — not to providers, not to federation tunnels, not to notification services with external endpoints. The enforcement is at the Data/Capability Matrix level as a `hard_constraint: true` rule that cannot be overridden by any policy.
+What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
+
+One constraint holds under every profile: **sovereign-classified data MUST NEVER cross any boundary**, not to providers, not to federation tunnels, not to notification services with external endpoints (ZT-003). The Data/Capability Matrix enforces it as a `hard_constraint: true` rule that no policy can override.
 
 ---
 
@@ -685,7 +687,7 @@ The `sovereign` profile enforces the hardest constraint: **sovereign-classified 
 | `ACC-003` | PHI, sovereign, and classified field classifications are immutable once set. No policy may downgrade these classifications. |
 | `ACC-004` | The Data/Capability Authorization Matrix is enforced at every outbound interaction boundary before dispatch. Fields failing the matrix check are stripped (STRIP_FIELD) or the request is blocked (DENY_REQUEST) per the matrix declaration. |
 | `ACC-005` | Peer implementations themselves carry accreditations. A federation peer can verify the remote peer deployment's accreditation before accepting federation messages. |
-| `ACC-006` | `zero_trust_posture` is the sixth Policy Group concern type. Profile defaults are: homelab=none, dev/standard=boundary, prod/fsi=full, sovereign=hardware_attested. |
+| `ACC-006` | `zero_trust_posture` is the sixth Policy Group concern type. A profile sets the posture; UDLM sets none. |
 
 ---
 
