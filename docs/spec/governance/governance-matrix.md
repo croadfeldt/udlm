@@ -23,7 +23,7 @@ The accreditation model and data classification model from [Accreditation and Au
 
 - **Single enforcement point** — every interaction boundary evaluates the same matrix. Parallel enforcement paths are forbidden by the substrate.
 - **Fine-grained to broad** — rules can target a single field path on a specific entity, or broadly govern all data of a given classification. Both are first-class.
-- **Profile-bound defaults** — every deployment profile ships with sensible default rules that are immediately operative.
+- **Profile-bound rules** — a profile carries the matrix rules its posture needs, and they are operative as soon as it is active. UDLM ships none (row 140: UDLM ships the profile mechanism, not the postures).
 - **Hard and soft enforcement** — hard rules cannot be relaxed by any downstream rule. Soft rules establish defaults that can be tightened but never relaxed.
 - **Audited always** — every evaluation produces an audit record regardless of outcome.
 
@@ -478,10 +478,10 @@ hand-authored field lock (`docs/spec/contracts/policy-contract.md` §10 — `fie
 | `GMX-001` | The Governance Matrix is the single enforcement point for all cross-boundary data and capability decisions. Parallel enforcement mechanisms (standalone sovereignty checks, standalone accreditation checks) are inputs to the matrix — not independent enforcement paths. |
 | `GMX-002` | Hard rules cannot be relaxed by any downstream rule at any domain level. Hard DENY is absolute. |
 | `GMX-003` | Soft rules establish defaults that can only be tightened by downstream rules. Soft DENY cannot be relaxed to ALLOW by a more-specific rule. |
-| `GMX-004` | Sovereign and classified data classifications carry hard DENY rules for all federation and external provider interactions in all profiles including homelab. This is the one rule that cannot be changed by any configuration. |
+| `GMX-004` | Sovereign and classified data classifications carry hard DENY rules for all federation and external provider interactions in every profile. This is the one rule that cannot be changed by any configuration. |
 | `GMX-005` | Every governance matrix evaluation produces an audit record regardless of outcome. |
 | `GMX-006` | Field-level stripping (STRIP_FIELD) is always audited with the field path and the `rule_uuid` that governed the stripping. |
-| `GMX-007` | Profile default matrix rules are soft unless explicitly marked hard. Tenant and resource-type rules can tighten profile defaults but cannot relax hard rules. |
+| `GMX-007` | Matrix rules a profile carries are soft unless explicitly marked hard. Tenant and resource-type rules can tighten a profile's rules but cannot relax hard rules. |
 | `GMX-008` | Compliance domain matrix rules are automatically added to the active rule set when the compliance domain is active. They compose with profile rules — they do not replace them. |
 | `GMX-009` | The Governance Matrix is evaluated before provider dispatch, before federation tunnel data transmission, before notification delivery, and before any cross-boundary capability invocation. |
 | `GMX-010` | A STRIP_FIELD decision that removes a required field escalates to DENY_REQUEST automatically. Optional fields may be stripped without blocking the interaction. |

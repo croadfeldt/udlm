@@ -46,7 +46,7 @@ terms:
     root: access-role
     parent: access-role
     curation_state: canonical
-    definition: Security officer — a required approver for sovereign/fsi elevations (PROF-007/PROF-010) and security-sensitive functions.
+    definition: Security officer — an approver for elevations where the active profile requires one (PROF-007/PROF-010), and for security-sensitive functions.
   - term: policy_owner
     root: access-role
     parent: access-role

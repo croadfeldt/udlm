@@ -750,7 +750,7 @@ policy:
 |--------|------|
 | `RSE-014` | Ownership transfer count is unlimited by default. Policy may declare a maximum transfer count per resource type. Each transfer is immutably recorded with a monotonically incrementing transfer_number and mandatory reason field. |
 | `RSE-015` | A bare-metal class declares `ownership_model: whole_allocation`. Placement holds are exclusive. Providers must report the server's physical identity in the realized payload and notify of any sharing attempt. |
-| `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. LOW confidence triggers a Mode 1 dynamic capacity query by default in standard+ profiles. Profile determines the default action per confidence level. |
+| `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. The active profile sets the action per confidence level, for example a Mode 1 dynamic capacity query on LOW; UDLM sets none. |
 | `RSE-017` | Every Job must declare `max_execution_time` (ENT-002). This field is mandatory. Execution time is enforced by the substrate-required Lifecycle Constraint Enforcer. Profile governs the default `on_max_exceeded` action. |
 | `RSE-018` | Entity `billing_state` (billable, non_billable, or reduced_rate) is a first-class field injected by policy during state transitions. A consuming cost-analysis component reads `billing_state` for cost attribution. The substrate does not decide billing policy — it carries the billing signal. |
 

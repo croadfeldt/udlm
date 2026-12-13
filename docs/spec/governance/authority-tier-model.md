@@ -124,6 +124,22 @@ No configuration changes required for existing tiers.
 
 Organizations creating custom tiers MUST assign one of these four gravity values. If a future need arises for a gravity level between `elevated` and `critical`, the vocabulary can be extended — but this is a UDLM-level change, not an organization-level one.
 
+### 1.5 The Threshold List
+
+A profile holds a threshold list: one `max_score` per tier, in tier order. A request whose risk score is at or under a tier's `max_score` routes to the first such tier. A request above every `max_score` routes to the highest tier. The list must name every tier in the ordered list; one that does not is a `PROFILE_GAP` (§3.3). UDLM sets no value (row 140: UDLM ships the profile mechanism, not the postures; ATM-002).
+
+```yaml
+# illustrative: the shape of a profile's threshold list; the values are the profile's
+authority_thresholds:
+  - tier: auto
+    max_score: <number>
+  - tier: reviewed
+    max_score: <number>
+  - tier: verified
+    max_score: <number>
+  - tier: authorized          # the highest tier takes every score above the others
+```
+
 ---
 
 ## 2. Custom Tier Definition (Extension Contract)

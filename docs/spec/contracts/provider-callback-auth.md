@@ -365,7 +365,7 @@ The revocation cache MUST ensure revocation propagates within the profile-govern
 | `PCA-006` | Registration tokens are single-use. A registration token that has been used once MUST be permanently invalidated regardless of its `expires_at` timestamp. |
 | `PCA-007` | Re-registration that changes the sovereignty declaration MUST require a new registration token and triggers a new approval pipeline. Version and capability updates do not require a new registration token. |
 | `PCA-008` | Callback credentials MUST be rotated before expiry. The implementation MUST initiate rotation automatically. If a credential expires without rotation, the provider enters a CREDENTIAL_EXPIRED state and must obtain a new credential via the platform admin. |
-| `PCA-009` | For `fsi` and `sovereign` profiles, callback credentials MUST be IP-bound. A credential presented from an IP address that does not match the `bound_to_ip` field MUST be rejected regardless of its validity. |
+| `PCA-009` | Where the active profile requires IP binding, callback credentials MUST be IP-bound. A credential presented from an address that does not match the `bound_to_ip` field MUST be rejected regardless of its validity. |
 | `PCA-010` | All inbound provider calls — including rejected calls — MUST produce an audit record containing the credential_uuid, provider_uuid, endpoint, operation_type, outcome, and timestamp. There are no silent failures. |
 | `PCA-011` | The specific mechanisms backing Layer 1 and Layer 2 are implementation choices. Each implementation MUST declare its chosen mechanisms via the [schema-sharing protocol](schema-sharing.md) so federation peers can interoperate. |
 

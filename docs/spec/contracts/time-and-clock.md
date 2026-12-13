@@ -154,16 +154,13 @@ The platform mandates **no** fixed skew tolerance. Instead:
 2. The **profile declares the standard**, adopted **by reference** (T5), not a
    value coined here:
 
-   | Setting | homelab | dev | standard | prod | fsi | sovereign |
-   |---|---|---|---|---|---|---|
-   | `time.sync_tolerance` (`max_divergence`) | self-declared | self-declared | **PT0.05S** (50 ms) | **PT0.05S** (50 ms) | **PT1S / PT0.001S / PT0.0001S** by activity | per regime |
-   | Adopted standard | — | — | FINRA **CAT** | FINRA **CAT** | **MiFID II RTS 25** | the regime's national time standard |
-
-   Keyed to the six standard postures of the UDLM Profile Set, because a per-profile value table
-   that names anything else is invisible to the reader looking for their profile and to
-   `tests/check_profile_tables.py`, which resolves against that set. `homelab`/`dev` are
-   self-declared rather than unbounded — a bound is always in effect (`WIR-008`); what varies is
-   whether a standard binds it or the implementation declares its own.
+   A profile sets `time.sync_tolerance` (`max_divergence`) and names the standard it adopts;
+   UDLM sets neither. Standards a profile may adopt include FINRA **CAT** (PT0.05S, 50 ms),
+   **MiFID II RTS 25** (PT1S, PT0.001S or PT0.0001S by trading activity), or a regime's national
+   time standard. A profile may also leave the bound self-declared. A bound is still always in
+   effect (`WIR-008`); what varies is whether a standard binds it or the implementation declares
+   its own. What each standard posture requires is stated by the UDLM Profile Set, not here
+   (row 140: UDLM ships the profile mechanism, not the postures).
 
    Values are ISO 8601 durations, the form `TimeSync.max_divergence` takes — fractional seconds
    carry the small end (`PT0.0001S` is 100 µs).
@@ -174,7 +171,7 @@ The platform mandates **no** fixed skew tolerance. Instead:
 
    An implementation **MAY declare its own** `max_divergence` in place of the
    profile's. The profile value is the **floor the profile expects**, not a ceiling
-   on what an implementation may say about itself — a homelab that can hold only
+   on what an implementation may say about itself. A small estate that can hold only
    250 ms declares 250 ms rather than claiming 50 ms it cannot keep. Nothing is
    lost by allowing it: the declared bound is what placement admits against (3),
    so an implementation that declares a looser bound simply fails admission for

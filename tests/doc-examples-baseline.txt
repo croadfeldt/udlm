@@ -87,10 +87,7 @@ docs/spec/contracts/policy-contract.md f360910c3fa37563
 docs/spec/contracts/provider-callback-auth.md e5742fa8bb7d6015
 docs/spec/contracts/storage-providers.md 28bc6f4fd9816be9
 docs/spec/contracts/storage-providers.md 80eaa477f0d2c48d
-docs/spec/contracts/universal-audit.md 4dc5990bbb418094
 docs/spec/contracts/universal-audit.md 5aa9c702c53c07ef
-docs/spec/contracts/universal-audit.md 935ececd0a153abc
-docs/spec/contracts/universal-audit.md 9f9bc075b42a13a9
 docs/spec/contracts/universal-audit.md c487387cbb9cc26c
 docs/spec/foundations/examples.md 24d56ce6dee8ab99
 docs/spec/foundations/examples.md 28529f754a27817e
@@ -137,7 +134,6 @@ docs/spec/foundations/template-composition-model.md f89693d4463f7031
 docs/spec/foundations/universal-groups.md 0825409057ca607c
 docs/spec/foundations/universal-groups.md 3cab359974586e4d
 docs/spec/foundations/universal-groups.md df7fe5e27e4b5840
-docs/spec/governance/accreditation-and-authorization-matrix.md 6e1a30fa93fc49f1
 docs/spec/governance/accreditation-and-authorization-matrix.md cec7d66a855f7d2a
 docs/spec/governance/accreditation-and-authorization-matrix.md fcc8e5bf29b5d7d8
 docs/spec/governance/auth-providers.md 23c8d6604fb87f32
@@ -158,7 +154,6 @@ docs/spec/governance/credentials.md ae4701657f16d88c
 docs/spec/governance/federated-contribution-model.md 3b1fe666d1bbb38f
 docs/spec/governance/federated-contribution-model.md 4cf5e6efed56022f
 docs/spec/governance/federated-contribution-model.md 8aec736ff1b0dc29
-docs/spec/governance/federated-contribution-model.md 9b8b5616869a79d9
 docs/spec/governance/governance-matrix.md 0052ec750363e545
 docs/spec/governance/governance-matrix.md 15f525c59d7ea219
 docs/spec/governance/governance-matrix.md 6d2741a19507b89f
@@ -169,8 +164,6 @@ docs/spec/governance/governance-matrix.md af6baeddf985ab4e
 docs/spec/governance/registry-governance.md 14877ebed9b24ee1
 docs/spec/governance/registry-governance.md 2bf94719c4bdd830
 docs/spec/governance/registry-governance.md 3651207b611f4dfc
-docs/spec/governance/registry-governance.md 661ba42b8475bede
-docs/spec/governance/registry-governance.md 756133f1be0ff056
 docs/spec/governance/registry-governance.md b2c21c2b338f2574
 docs/spec/governance/registry-governance.md d2ea30fecaa1c533
 docs/spec/lifecycle/operational-models.md 09327246613f59bc

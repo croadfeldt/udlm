@@ -1010,7 +1010,7 @@ accreditation.contract_event:
 | Rule | Statement |
 |------|-----------|
 | `EVT-ACM-001` | `accreditation.status_changed` events with `action_taken: immediate_revocation` are non-suppressable — they are delivered to Compliance Team and Platform Admin regardless of notification preferences. |
-| `EVT-ACM-002` | `accreditation.verification_stale` urgency is profile-governed: `low` for dev/standard; `medium` for prod; `high` for fsi/sovereign. |
+| `EVT-ACM-002` | `accreditation.verification_stale` urgency (`low`, `medium` or `high`) is set by the active profile; UDLM sets none. |
 
 ---
 

@@ -441,8 +441,8 @@ rules below add behavior on top of those invariants:
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
 | 1 | Should composite group policy targeting emit a linting warning when no member_type_filter is declared? | Operational safety | ✅ Resolved — linting warning (not error) when composite policy targeting has no member_type filter; suppress with explicit_no_filter: true |
-| 2 | Should there be a maximum nesting depth for tenant_boundary groups? | Operational governance | ✅ Resolved — Maximum nesting depth is profile-governed: standard/prod = 5 levels; fsi/sovereign = 3 levels. Deeper nesting creates policy inheritance complexity and audit graph depth issues. Enforced at group creation time. |
-| 3 | How does group membership interact with the Search Index? | Performance | ✅ Resolved — Group membership is indexed in the Search Index as a field on each entity record (member_of_groups: [uuid, ...]). The Search Index supports querying by group_uuid. Group membership changes trigger an incremental index update (not full rebuild). Staleness follows the standard Search Index model (PT5M standard profile). |
+| 2 | Should there be a maximum nesting depth for tenant_boundary groups? | Operational governance | ✅ Resolved — No. UDLM sets no nesting limit; an estate declares one as a policy, enforced at group creation time. Deep nesting complicates policy inheritance and the audit graph. |
+| 3 | How does group membership interact with the Search Index? | Performance | ✅ Resolved — Group membership is indexed in the Search Index as a field on each entity record (member_of_groups: [uuid, ...]). The Search Index supports querying by group_uuid. Group membership changes trigger an incremental index update (not full rebuild). Staleness follows the standard Search Index model. |
 | 4 | Should time-bounded memberships (expires_at) trigger notifications before expiry? | Consumer experience | ✅ Resolved — warn_before_expiry field on membership (GRP-014) |
 
 ---
@@ -567,7 +567,7 @@ Policy inheritance for nested groups is kind-specific and profile-governed:
 
 | Kind | Default | Profile Override |
 |-------------|---------|----------------|
-| `tenant_boundary` | `opt_out` (parent cascades unless child excludes) | `opt_in` for homelab/dev/fsi/sovereign |
+| `tenant_boundary` | None in UDLM | A profile sets `opt_out` (parent cascades unless child excludes) or `opt_in` (`groups.tenant_boundary_inheritance`) |
 | `resource_grouping` | Not applicable | Resource groups are tags — policies target them, not inherit through them |
 | `policy_collection` | Not applicable | Policy collections use `extends` for inheritance |
 | `composite` | `opt_out` | Configurable per group |
@@ -594,7 +594,7 @@ grouping:
 | `GRP-012` | Sovereignty interaction is kind-specific. Groups of kind tenant_boundary never span sovereignty boundaries (structural). Groups of kind resource_grouping may span sovereignty boundaries by default — policy may restrict for classified resources. Groups of kind policy_collection and layer_grouping are always permitted cross-sovereignty. Composite groups are governed by the sovereignty rules of their most restrictive member type. |
 | `GRP-013` | Tenant decommission requires pre-decommission validation (resource state, cross-tenant relationships, compliance holds, child group resolution). Resources follow declared lifecycle policy. Child tenant_boundary groups must be resolved before parent decommission. Audit records enter post-lifecycle retention — never destroyed as part of Tenant decommission. |
 | `GRP-014` | Group memberships support time-bounded validity via valid_from and expires_at. Membership expiry is enforced by the Lifecycle Constraint Enforcer. Expiry produces a MEMBERSHIP_EXPIRE audit record (event group.membership_expired); MEMBER_REMOVE is additionally produced only by the `remove` on_expiry action, when the member is actually removed. on_expiry action (remove, notify, suspend_member) declared per membership. Default: notify. |
-| `GRP-015` | Group policy inheritance is kind-specific and profile-governed. tenant_boundary: opt_out (standard/prod) or opt_in (homelab/dev/fsi/sovereign). federation: always opt_in — peer consent required. composite: opt_out by default. resource_grouping and policy_collection: not applicable. |
+| `GRP-015` | Group policy inheritance is kind-specific and profile-governed. tenant_boundary: `opt_out` or `opt_in`, set by the active profile; UDLM sets none. federation: always opt_in — peer consent required. composite: opt_out by default. resource_grouping and policy_collection: not applicable. |
 
 ## 11. Related Concepts
 

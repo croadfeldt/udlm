@@ -191,7 +191,7 @@ of them is a second status field (core tenet T7: every field earns its place).
 | Where the terms stand | Derived from `terms`, never stored. Renewal is due within `renewal_advance_notice` of `expires_at` when `auto_renew` is set. The subscription is expired once `expires_at` passes without renewal. |
 
 **Grace period.** When a subscription expires, or its `desired_state` becomes `cancelled`, managed
-entities are not decommissioned at once. A configurable grace period (default P30D) lets the consumer
+entities are not decommissioned at once. A grace period, set by the profile, lets the consumer
 renew, export data or move to another subscription. During it, managed entities stay realized but no
 new provisioning happens under the subscription. When it ends, the control plane requests
 decommissioning.
