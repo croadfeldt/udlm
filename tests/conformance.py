@@ -165,7 +165,8 @@ def relation_findings(record, relations, class_of):
     """REL-002 on one record: ([what is wrong], [what could not be judged]). `class_of(edge)` is the class of
     the edge's target, or None where the target is not among the records given.
 
-    An edge that names its `relation` counts toward that relation. An edge that names none counts toward
+    An edge that names its `relation` counts toward that relation only when its `edge_type` is the one
+    the relation declares. An edge that names none counts toward
     the relation that declares its target's class. Where the target's class is not known, or two relations
     declare it, the edge may belong to any relation of its edge type and is counted for none of them."""
     fails, unjudged = [], []
@@ -178,7 +179,9 @@ def relation_findings(record, relations, class_of):
         known = unknown = 0
         for e in edges:
             if e.get("relation"):
-                known += e["relation"] == rel["name"]
+                # A name counts only with the edge type that declares it: an edge named `describes`
+                # with the wrong edge type is not that relation (#760 review).
+                known += e["relation"] == rel["name"] and e.get("edge_type") == rel["edge_type"]
                 continue
             if e.get("edge_type") != rel["edge_type"]:
                 continue
@@ -334,6 +337,8 @@ def _relation_self_test():
         ("two subjects", judge([one, lists], {"target_uuid": "i"}, {"target_uuid": "vm"}), "fail"),
         ("two subjects, both named", judge([one, lists], {"relation": "describes"}, {"relation": "describes"}), "fail"),
         ("an edge of another edge type is not counted", judge([one, lists], {"target_uuid": "i", "edge_type": "depends_on"}), "fail"),
+        ("a named relation on another edge type is not counted",
+         judge([one, lists], {"relation": "describes", "edge_type": "depends_on"}), "fail"),
         ("a target that is not among the records", judge([one, lists], {"target_uuid": "elsewhere"}), "unjudged"),
         ("one subject and a target that is not among the records",
          judge([one, lists], {"target_uuid": "i"}, {"target_uuid": "elsewhere"}), "unjudged"),
