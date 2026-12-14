@@ -55,9 +55,9 @@ A resource's relationships arise at two different points in the lifecycle, and t
 
 **One authoritative direction.** An edge is declared once, on the dependent, and the reverse is derived (ERL-002, [entity-relationships](../foundations/entity-relationships.md) §2.1) or rebuilt from the audit chain. Every mutation is an explicit forward audit event (§1a.6–7).
 
-**Strength reflects portability.** A realized relationship the provider cannot guarantee across environments (a specific IP, a specific DNS record) is a **`soft`** dependency — it survives rehydration by being *remapped*, not preserved. Only relationships intrinsic to the resource are `hard`.
+**Portability is marked, not encoded in the requirement.** A realized relationship the provider cannot guarantee across environments (a specific IP, a specific DNS record) survives rehydration by being *remapped*, not preserved. Such a relationship is marked `portability_breaking` (DEP-003 — provider-specific dependencies carry the mark). Its `requirement` still says only what the dependent asks of the target (service-dependencies §4 — `needs`, `wants` or `uses`; register row 199 retired `strength: hard | soft`).
 
-**A consumer may override a relationship's category** where their intent requires it. DNS, for example, is `soft` by default (any resolvable name will do, remappable on rehydration). A consumer who **must** have a specific FQDN raises it to `hard`, so the control plane treats that exact name as a firm requirement rather than a remappable one. The override travels with the request; the default lives on the catalog item.
+**A consumer who needs an exact value states it as a constraint on the request.** DNS, for example, is remappable on rehydration: any resolvable name will do. A consumer who **must** keep a specific FQDN says so as a constraint on the request, and the control plane treats that exact name as fixed. The requirement doesn't change: it says only whether the dependent can work without its target (service-dependencies §4). A consumer whose workload can't work without DNS states `needs` on its edge, because that differs from the class's `uses` (DEP-021).
 
 ### 1b.1 Accommodating a broker's custom information (UDLM ADR-009 §3)
 

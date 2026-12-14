@@ -168,8 +168,9 @@ dependencies:
 ```
 
 A stake is the edge the consumer declares; nothing else records it. Its strength is derived from the edge,
-never stored (entity-relationships §14.1): a `binds_to` or hard `depends_on` is a `required` stake, a soft
-`depends_on` is `preferred`, and a `references` is `optional`. When and by whom the stake was made is the
+never stored (entity-relationships §14.1): a `binds_to`, `contained_by` or `needs` `depends_on` is a
+`required` stake, a `wants` `depends_on` is `preferred`, and a `uses` `depends_on` or a `references` is
+`optional` (service-dependencies §4). When and by whom the stake was made is the
 record's own provenance.
 
 **Decommission behavior:** VLAN-100 cannot be decommissioned while any required stakes exist. The decommission attempt is deferred — not rejected — and a `DECOMMISSION_DEFERRED` event is generated. The control plane notifies the resource owner of all active required stakes. The owner can request that stakeholders release their stakes (by decommissioning their VMs or migrating to a different VLAN) before decommission proceeds.

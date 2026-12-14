@@ -198,7 +198,7 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 
 ### Open Cluster Management — CANONICAL
 **Covers:** `Open Cluster Management` `OCM` · **Body:** CNCF (ACM's upstream) · **Since:** registered 2026-07-24. **Where:** the fleet-manager Workload and the KubernetesCluster hub edges — the hub / ManagedCluster model.
-**Why:** OCM's non-destructive import/detach of ManagedClusters is the semantic the imported-spoke edge mirrors (`depends_on` soft — an imported cluster survives hub loss). Apache-2.0, compatible_reference.
+**Why:** OCM's non-destructive import/detach of ManagedClusters is the semantic the imported-spoke edge mirrors (`depends_on` with `requirement: uses` — an imported cluster survives hub loss). Apache-2.0, compatible_reference.
 
 ### OCI Image Format Specification — CANONICAL
 **Covers:** `OCI Image Format Specification` `OCI image-spec` · **Body:** Open Container Initiative (Linux Foundation) · **Since:** registered 2026-07-25 (SoftwareImage `adopts[]`). · **Where:** SoftwareImage — image identity/structure vocabulary.

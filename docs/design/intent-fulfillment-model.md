@@ -9,7 +9,7 @@ reduced it to one insight: **peer-atomicity is not a flag; it is a dependency of
 nature.** The earlier framings (best_effort / all_or_nothing, a three-outcome cancellation axis,
 an `atomic` flag) all dissolved into it. The whole model is therefore **dependencies + a
 convergence window**. It extends the dependency concept the registry already ships
-(`dependencies[].strength`, the reconciliation loop) rather than adding a parallel mechanism.
+(`dependencies[].requirement`, the reconciliation loop) rather than adding a parallel mechanism.
 This note is the reference; the corpus family `use-cases/intent-fulfillment/` samples the matrix
 below, and a flow per case lives under [`docs/flows/`](../flows/README.md). ADR-052 has since
 ruled the five calls named at the end. The `nature` field is not yet in any schema; that follows
@@ -21,10 +21,10 @@ A dependency edge carries a **nature**:
 
 - **operational** — a coupling at the **Realized** layer: "can't function without" (a container
   needs its PVC). It is **directional**. On failure it cascades down the directional operational
-  chain; members independent of that chain proceed. This is exactly what today's
-  `dependencies[].strength: hard|soft` already describes — the nature names the layer the coupling
-  binds at, and `strength` says whether an unsatisfied operational edge blocks (hard) or merely
-  degrades (soft).
+  chain; members independent of that chain proceed. This is what a `depends_on` edge's
+  `requirement` (`needs` | `wants` | `uses`, service-dependencies §4) already describes. The nature
+  names the layer the coupling binds at. The requirement says whether an unsatisfied operational
+  edge blocks the dependent (`needs`) or only degrades it (`wants`, `uses`).
 - **request** — a coupling at the **Intent/Requested** layer: "I want these as a unit" (ten VMs
   all-or-none; a primary and its replica for one HA requirement). It can be **mutual**. It binds
   at **request time**, and that single binding yields both atomic faces for free: the unit is
@@ -66,15 +66,15 @@ owns; the control plane drives entities through it:
 
 ## The complete permutation matrix
 
-Every combination of **nature** {operational, request-mutual, soft} × **member status**
+Every combination of **nature** {operational, request-mutual, non-blocking} × **member status**
 {transient, permanent} × **window** {`w=0`, `w=N`, `w=∞`}: eighteen cells. The running
 illustration uses three cases. An **operational** case is a container that depends on a
 persistent volume claim (PVC), with an app above the container. A **request** case is ten peer
-VMs coupled as a unit. A **soft** case is a container that soft-depends on DNS. In each cell, the
+VMs coupled as a unit. A **non-blocking** case is a container that `uses` DNS. In each cell, the
 *affected member* is the one that cannot realize now (the dependency target, or the coupled
 peer). Each cell states **(realized members | affected member fate | consumer surface)** and the
 corpus UC that exercises it. Every cell is either authored directly or an **explicit derivation**
-of another (permanence makes the window inert; a soft dependent's fate is window-invariant), so
+of another (permanence makes the window inert; a non-blocking dependent's fate is window-invariant), so
 no cell is unmapped.
 
 ### operational nature (directional; independents proceed)
@@ -99,21 +99,23 @@ no cell is unmapped.
 | permanent · `w=N` | none | identical to `w=0` — permanence makes the window inert | refusal-with-resolution, peer + coupling | derivation of permanent · `w=0` (UC-003) |
 | permanent · `w=∞` | none | identical to `w=0` — cancelled immediately, never held | refusal-with-resolution, peer + coupling | derivation of permanent · `w=0` (UC-003) |
 
-### soft nature (operational-soft; the dependent never blocks)
+### non-blocking (operational `uses` or `wants`; the dependent never blocks)
 
-A soft operational dependency never gates its dependent, so the **container's** fate is
-window-invariant — it converges **degraded** in every cell. Only the **soft target's** own fate
-(DNS) varies, and it varies exactly as an operational-transient / permanent member would (the rows
-above). The window is therefore inert for the dependent.
+A `uses` or `wants` dependency never blocks its dependent, so the **container's** fate is
+window-invariant — it converges **degraded** in every cell. Only the **target's** own fate (DNS)
+varies, and it varies exactly as an operational-transient / permanent member would (the rows above).
+The window is therefore inert for the dependent. The running case is `uses`: the container does not
+wait for DNS. Under `wants` the container would first wait for the DNS attempt, at most its wait
+budget (DEP-022); the outcome in every cell is the same.
 
 | Status × window | Realized members | Affected member fate | Consumer surface | Corpus |
 |---|---|---|---|---|
 | transient · `w=0` | container (degraded) + independents | container **realized-degraded**; DNS given up per its own `w` | warning: container degraded, DNS unrealized, reduced capability | UC-006 |
-| transient · `w=N` | container (degraded) + independents | container **realized-degraded** (heals if DNS converges); DNS blocked_transient | warning: container degraded; clears if DNS converges | derivation of soft transient · `w=0` (UC-006) + DNS follows operational-transient |
-| transient · `w=∞` | container (degraded) + independents | container **realized-degraded**; DNS pending | warning: container degraded, DNS pending | derivation of soft transient · `w=0` (UC-006) |
+| transient · `w=N` | container (degraded) + independents | container **realized-degraded** (heals if DNS converges); DNS blocked_transient | warning: container degraded; clears if DNS converges | derivation of non-blocking transient · `w=0` (UC-006) + DNS follows operational-transient |
+| transient · `w=∞` | container (degraded) + independents | container **realized-degraded**; DNS pending | warning: container degraded, DNS pending | derivation of non-blocking transient · `w=0` (UC-006) |
 | permanent · `w=0` | container (degraded) + independents | container **realized-degraded** (permanently); DNS **refused** | warning: container permanently degraded, DNS refused with reason | UC-006 (permanent derivation) |
-| permanent · `w=N` | container (degraded) + independents | identical — soft never blocks, window inert | warning: permanently degraded | derivation of soft permanent · `w=0` (UC-006) |
-| permanent · `w=∞` | container (degraded) + independents | identical — soft never blocks, window inert | warning: permanently degraded | derivation of soft permanent · `w=0` (UC-006) |
+| permanent · `w=N` | container (degraded) + independents | identical — non-blocking, window inert | warning: permanently degraded | derivation of non-blocking permanent · `w=0` (UC-006) |
+| permanent · `w=∞` | container (degraded) + independents | identical — non-blocking, window inert | warning: permanently degraded | derivation of non-blocking permanent · `w=0` (UC-006) |
 
 ### What the matrix shows
 
@@ -123,8 +125,9 @@ Three readings fall straight out of it:
   `w=N` and `w=∞`) are identical to their `w=0` sibling: a permanent member is refused immediately,
   so the converge-versus-fail-fast dial has nothing to act on. The window is a **transient-member**
   control.
-- **Soft collapses the dependent's fate.** A soft edge never blocks, so the dependent converges
-  degraded across all six soft cells; only the soft target's own fate moves, and it moves as an
+- **Non-blocking collapses the dependent's fate.** A `uses` or `wants` edge never blocks, so the
+  dependent converges degraded across all six non-blocking cells; only the target's own fate moves,
+  and it moves as an
   ordinary operational member. Two more cells are derivations for that reason.
 - **The two must-reject cases are surface-column constraints, not cells.** UC-008
   (`surface-names-root`) and UC-009 (`surfacing-mandatory`) do not occupy a single cell. They
@@ -134,7 +137,7 @@ Three readings fall straight out of it:
 
 Counting: **eighteen cells, zero unmapped.** Ten are exercised directly by an authored UC arm
 (UC-001/002/003/005/006/007 across their `w` variants). Eight are explicit derivations (the six
-window-inert permanent repeats plus the soft dependent-invariance repeats). The surfacing
+window-inert permanent repeats plus the non-blocking dependent-invariance repeats). The surfacing
 contract (UC-008/009) constrains every cell's surface column.
 
 ## Grounding in the existing model
@@ -153,10 +156,11 @@ Nothing above is a new mechanism; each piece names an existing surface:
   is the existing loop re-attempting a blocked_transient member and recomputing its dependents,
   which is what carries a `w>0` member from pending to realized and cascades a status change down
   the chain.
-- **`dependencies[].strength: hard | soft`.** The operational nature's block-versus-degrade
-  behavior *is* strength: hard operational blocks the dependent; soft operational lets it converge
-  degraded. The nature names the layer; strength names the blocking behavior at that layer.
-- **`DEGRADED` / `partial_delivery` (provider-contract).** A soft-degraded implementation and a
+- **`dependencies[].requirement: needs | wants | uses`** (service-dependencies §4, register row
+  199; it replaced `strength: hard | soft`). The operational nature's block-versus-degrade behavior
+  *is* the requirement: `needs` blocks the dependent; `wants` and `uses` let it converge degraded.
+  The nature names the layer; the requirement names the blocking behavior at that layer.
+- **`DEGRADED` / `partial_delivery` (provider-contract).** A degraded implementation and a
   surfaced partial are expressed through the provider contract's existing degraded/partial vocabulary,
   not a new status.
 
@@ -168,9 +172,9 @@ UDLM contributes is vocabulary and contract; the mechanics are the control plane
 | UDLM — the data points + contracts | the control plane — operationalize, via policies |
 |---|---|
 | the **nature** on the dependency edge (`request` \| `operational`) — the ONE new field | the reconciler walking the graph + convergence order (`reserve → recompute-dependents`, exists) |
-| the hard/soft dependency edges (`dependencies[].strength`, exist) | **policies** deciding the window value and the cascade behavior (cascade-cancel vs hold-and-surface) |
+| the dependency edges and their requirement (`dependencies[].requirement`, exist) | **policies** deciding the window value and the cascade behavior (cascade-cancel vs hold-and-surface) |
 | the **convergence-status classification** {converging, blocked_transient, blocked_permanent, dependency_cancelled, realized, refused, cancelled} | the actual cancellation / rollback / cascade execution |
-| the **propagation semantics** (operational cascades directionally; request couples the unit; soft never blocks) | evaluating the surfacing contract at runtime, emitting the warning / refusal |
+| the **propagation semantics** (operational cascades directionally; request couples the unit; `wants` and `uses` never block) | evaluating the surfacing contract at runtime, emitting the warning / refusal |
 | the **surfacing contract** (name the root dependency + the chain) + the **window** as an intent field | reading the window/nature off the intent and driving convergence to them |
 
 UDLM defines the vocabulary of states and how they flow; the control plane's policies decide what
@@ -208,6 +212,6 @@ the decision stay in step:
 | The corpus (the eighteen cells sampled) | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |
 | A flow per case | [`docs/flows/`](../flows/README.md) (intent-fulfillment entries) |
 | Reservation-not-activation | ADR-011 (validate-and-reserve) |
-| Edge model (`strength`, `edge_type`) | `docs/spec/foundations/service-dependencies.md`, ADR-027 |
+| Edge model (`requirement`, `edge_type`) | `docs/spec/foundations/service-dependencies.md` §4, ADR-027 |
 | Degraded / partial delivery | `docs/spec/contracts/provider-contract.md` (`DEGRADED`, `partial_delivery`) |
 | The nature field + statuses + windows | [ADR-052](../adr/ADR-052-intent-fulfillment-dependency-nature.md) (ruled; the four blocked and refused statuses are condition types in `registry/state-record.schema.json`; `nature` is in no schema yet) |

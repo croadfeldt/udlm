@@ -45,8 +45,7 @@ substrate resolves `target_uuid` at reserve. The uuid never has to be known in a
 dependencies:
   - target_handle: "storage/primary"     # its boot disk
     edge_type: depends_on
-    strength: hard                       # cannot function without it → constituent (derived)
-    relation: disk                       # declared by Machine.VM (REL-001)
+    relation: disk                       # declared by Machine.VM (REL-001), which says the VM `needs` it
 
   - target_handle: "business-units/payments"
     edge_type: references                # informational (derived) — no lifecycle coupling
@@ -54,14 +53,14 @@ dependencies:
 
   - target_handle: "observability/log-sink"  # where it ships logs
     edge_type: depends_on
-    strength: soft                       # would like it; never holds or fails the VM (service-dependencies §4)
+    requirement: wants                   # differs from the class, so the record states it (DEP-021):
+                                         # brought up with the VM, never holds or fails it (service-dependencies §4)
 
 # Resolved — the same edges at reserve, uuids filled in:
 dependencies:
   - target_uuid: "<storage uuid>"        # resolved from "storage/primary"
     edge_type: depends_on
-    strength: hard
-    relation: disk
+    relation: disk                       # `needs`, read from the class; never stored on the record
 ```
 
 The storage entity records nothing: its inbound `depends_on` reading is derived from the VM's
@@ -110,12 +109,12 @@ The reverse is read, never written. It has a name only where a named walk gives 
 
 Every edge carries two tiers, one authoritative field each (data-model-core §4, common-elements §9):
 
-- **`edge_type`** — closed, universal: `depends_on` (`strength: hard|soft`), `contained_by`, `binds_to` (`target_field`), `references`. Ordering, traversal, and lifecycle projection consume ONLY `edge_type` + `strength`. Aligned with OASIS TOSCA root relationship types and ECMA-424 CycloneDX `dependsOn`.
+- **`edge_type`** — closed, universal: `depends_on` (with a `requirement`: `needs`, `wants` or `uses`, service-dependencies §4), `contained_by`, `binds_to` (`target_field`), `references`. Ordering, traversal, and lifecycle projection consume ONLY `edge_type` + `requirement`. Aligned with OASIS TOSCA root relationship types and ECMA-424 CycloneDX `dependsOn`.
 - **`relation`** — domain tier: a name DECLARED by the pinned class (`relationships[].name`), adopted from a standard where one names the concept (RFC 8343/8345, TOSCA). A relation **refines** its edge_type and never overrides the edge_type's ordering semantics (REL-003); a consumer that does not understand a relation falls back to edge_type behaviour — the dependency graph is always a strict projection of the data.
 
 **The inverse is derived** (§2): one edge, declared on the dependent (§2.1); the inbound reading is computed at traversal. There is no separate inverse *type*.
 
-`references` exists so `depends_on` is never overloaded to mean "just points at" — it carries **no** lifecycle coupling, which ordering edge_types must never imply. *Example:* a VM `references` its **Business Unit** / Cost Center / Product Owner so cost rollup, ownership, and reporting work — but destroying or suspending the Business Unit must **not** touch the VM. *Example (peer):* the members of a cluster (two database replicas, two firewall HA partners) each declare a `cluster_peer` relation, a `depends_on` whose strength says whether that member needs its peer or would like it (§5). They are equal entities where neither owns or contains the other, so lifecycle authority sits on each side independently.
+`references` exists so `depends_on` is never overloaded to mean "just points at" — it carries **no** lifecycle coupling, which ordering edge_types must never imply. *Example:* a VM `references` its **Business Unit** / Cost Center / Product Owner so cost rollup, ownership, and reporting work — but destroying or suspending the Business Unit must **not** touch the VM. *Example (peer):* the members of a cluster (two database replicas, two firewall HA partners) declare no edge to each other; each declares its edge to the cluster they share, and that they are peers is derived (§5). A working relationship between them that can't be derived, such as replication, is one `depends_on` per agreement that the replica `wants`, pointing at the replica it was seeded from (service-dependencies §4.4).
 
 ---
 
@@ -143,9 +142,9 @@ combinations are not representable. The recurring patterns:
 | Pattern | Expressed as | Nature (derived) | Lifecycle policy |
 |---|---|---|---|
 | Core constituent (VM ↔ its boot disk) | `constituents[]` / `contained_by` | `constituent` | required |
-| Operational dependency (incl. cross-tenant allocation) | `edge_type: depends_on` + `strength: hard\|soft` | `operational` | required |
+| Operational dependency (incl. cross-tenant allocation) | `edge_type: depends_on` + a `requirement` (`needs`, `wants`, `uses`) | `operational` | required |
 | Business context (Business Unit, Cost Center, Owner) | `edge_type: references` | `informational` | none |
-| Cluster members / HA partners | each member's edge to the parent they share (a cluster, an HA group, a pool); no edge joins members. That two members are peers is derived from the shared parent, never stored (DRV-001) | per edge_type | per edge_type |
+| Cluster members / HA partners | each member's edge to the parent they share (a cluster, an HA group, a pool); no edge joins members. That two members are peers is derived from the shared parent, never stored (DRV-001). Replication between them is one `wants` edge per agreement (service-dependencies §4.4) | per edge_type | per edge_type |
 | Component management authority | a declared `relation` (e.g. `manages`) refining `depends_on` or `contained_by` | per edge_type | required |
 | Physical place (a host in a rack, a rack in a site) | `edge_type: contained_by` + `relation: located_in` to a `Location`; a Location nests in its parent the same way | `constituent` | none: a place does not destroy what stands in it |
 | Capacity carved from a pool (a volume in a pool, a pool in a cluster) | `edge_type: contained_by` + `relation: pool` on the volume; `relation: cluster` on the pool | `constituent` | required: the pool encapsulates the volume |
@@ -295,7 +294,6 @@ dependencies:
     target_uuid: <parent resource uuid>
     target_tenant_uuid: <Infrastructure Tenant uuid>     # stated, never looked up
     authorization_ref: <Grouping.Authorization uuid>     # the grant that allows this claim
-    strength: soft
 ```
 
 What happens to the allocated entity when the parent changes state is a lifecycle policy (§8), not a field on
@@ -511,7 +509,7 @@ Deferred destruction record created (if action was deferred)
 
 When a destruction is deferred because active edges remain (REL-015), control-plane records durably: the
 triggering request, the entity whose edge was being released, and the derived count before and after. It
-also records the remaining blocking edges (declaring entity + edge_type + strength) and the reason. All
+also records the remaining blocking edges (declaring entity + edge_type + requirement) and the reason. All
 of it is citable from the shared entity's audit trail. When the count later reaches the declared
 `minimum_relationship_count` and destruction proceeds, the destruction audit record cites the deferral,
 closing the loop. The record shapes are the control plane's implementation; this content is the contract.
@@ -693,7 +691,7 @@ The relationship graph exists across all four states:
 |--------|------|
 | `ERL-001` | Every edge at rest identifies its target by uuid (`target_uuid`, resolved from `target_handle` at reserve — AEP-124) |
 | `ERL-002` | An edge is declared on exactly one entity; its inverse reading is derived, never stored (GRAPH-003) |
-| `ERL-003` | A cycle over the ordering edge_types (`depends_on`, `contained_by`) with no `soft` edge in it is invalid and must be rejected. One with a `soft` edge is `degraded` and a policy decides ([graph-integrity](../../guides/graph-integrity.md)). Non-ordering `references` cycles (including reflexive self-reference, e.g. the multi-cluster self-managed hub) are legal and outside the ordering sort |
+| `ERL-003` | A cycle over the ordering edge_types (`depends_on`, `contained_by`) made only of edges the dependent `needs` is invalid and must be rejected. One with a `wants` or `uses` edge in it is `degraded` and a policy decides. Replication declared both ways between two replicas is such a cycle, and is a modeling error: one edge per agreement (service-dependencies §4.4) ([graph-integrity](../../guides/graph-integrity.md)). Non-ordering `references` cycles (including reflexive self-reference, e.g. the multi-cluster self-managed hub) are legal and outside the ordering sort |
 | `ERL-004` | A constituent or operational relationship must be governed by a lifecycle policy (§8) somewhere in the authority chain before provider dispatch |
 | `REL-005` | An external relationship targets an entity served by a registered Information Provider (a provider declaring `serve_data`) |
 | `REL-006` | `edge_type` must be from the closed set (`depends_on`, `contained_by`, `binds_to`, `references`); a named `relation` must be declared by the pinned class (REL-001/003) |
@@ -782,9 +780,9 @@ the declaration — never a stored field:
 
 | Edge declaration | Derived stake strength |
 |---|---|
-| `depends_on`, `strength: hard` (or `contained_by`/`binds_to`) | `required` |
-| `depends_on`, `strength: soft` | `preferred` |
-| `references` | `optional` |
+| `depends_on` the dependent `needs` (or `contained_by`/`binds_to`) | `required` |
+| `depends_on` the dependent `wants` | `preferred` |
+| `depends_on` the dependent `uses`, or `references` | `optional` |
 
 Which events notify at which minimum stake, and how far traversal walks, are **platform-domain
 policy configuration** (defaults below) — not type-spec fields and not per-edge data.

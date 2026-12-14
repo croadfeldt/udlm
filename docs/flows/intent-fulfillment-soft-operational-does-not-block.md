@@ -1,22 +1,23 @@
-# Soft operational dependency does not block — the stage
+# A `uses` operational dependency does not block — the stage
 
-**What this settles:** that a **soft** operational dependency never blocks its dependent — the
-container-soft-depends-on-DNS case. It is the hard/soft distinction the registry already ships
-(`dependencies[].strength: hard | soft`), read through the operational nature: hard operational
-blocks the dependent; soft operational lets it converge **degraded** and surfaces the shortfall. It
-builds on [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) (the
-hard sibling) and stages the soft rows of
+**What this settles:** that an operational dependency the dependent only `uses` never blocks it —
+the container-uses-DNS case. It is the edge's `requirement` (`needs` | `wants` | `uses`,
+service-dependencies §4), read through the operational nature: `needs` blocks the dependent; `uses`
+lets it converge **degraded** and surfaces the shortfall. (`wants` also never blocks; it differs only
+in pulling the target in and waiting at most its wait budget.) It builds on
+[operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) (the `needs`
+sibling) and stages the non-blocking rows of
 [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md).
 
 > **Use Case:** `intent-fulfillment/soft-operational-does-not-block`. **Persona:** platform-engineer
 > · **Profile:** standard.
 
-**In one breath.** A container operationally depends on DNS, but the edge is **soft** — better with
-it, functional without it. DNS is unrealized. Because a soft operational dependency never blocks, the
+**In one breath.** A container operationally depends on DNS, but the edge is **`uses`** — better
+with it, functional without it. DNS is unrealized. Because a `uses` dependency never blocks, the
 container still converges and realizes — **degraded**, not blocked, not held; the window does not gate
 it at all. The degradation is not silent: the container is surfaced as realized-degraded with a
-warning naming the missing DNS and the reduced capability. Were the edge hard, the container would be
-blocked instead — the strength is the only thing that differs.
+warning naming the missing DNS and the reduced capability. Were the edge `needs`, the container would
+be blocked instead — the requirement is the only thing that differs.
 
 ## The flow — only what's different
 
@@ -24,38 +25,38 @@ blocked instead — the strength is the only thing that differs.
 sequenceDiagram
     participant C as Consumer
     participant P as Platform (reconciler)
-    participant DNS as DNS (soft operational dep)
+    participant DNS as DNS (operational dep, uses)
     participant Ct as Container (dependent)
-    C->>P: Intent (container would like DNS, a soft operational dependency)
+    C->>P: Intent (container uses DNS if it is there)
     P->>DNS: reserve? unrealized
-    Note over Ct: a soft edge never blocks, the window is not consulted
+    Note over Ct: a uses edge never blocks, the window is not consulted
     P->>Ct: reserve + realize — DEGRADED
     Ct-->>C: Realized (degraded — reduced capability)
     P-->>C: WARNING — missing DNS named, capability reduced (not silent)
-    Note over Ct: were the edge HARD, Ct would be blocked (see the hard sibling)
+    Note over Ct: were the edge NEEDS, Ct would be blocked (see the needs sibling)
 ```
 
 ## Invariants
 
-- **Soft never blocks.** The dependent converges regardless of the soft dependency's state; it is
-  never `blocked_transient` or `blocked_permanent` on a soft edge.
-- **The window is inert for the dependent.** A soft dependent does not wait, so `w` does not gate it;
-  the soft target's own fate follows the ordinary operational rows.
+- **`uses` never blocks.** The dependent converges whatever state the target is in; it is never
+  `blocked_transient` or `blocked_permanent` on a `uses` or `wants` edge.
+- **The window is inert for the dependent.** A `uses` dependent does not wait, so `w` does not gate
+  it; the target's own fate follows the ordinary operational rows.
 - **Degraded is surfaced, not silent.** Realized-degraded carries a warning naming the missing
   dependency and the reduced capability (`DEGRADED` / `partial_delivery`).
-- **Strength is the switch.** The same edge, hard, would block; soft, it degrades. Nature names the
-  layer; strength names the blocking behavior.
+- **The requirement is the switch.** The same edge as `needs` would block; as `uses`, it degrades.
+  Nature names the layer; the requirement names the blocking behavior.
 
 ## What UDLM does not decide
 
 What "degraded" operationally means for a given workload and whether an operator is paged on it:
-a control-plane or provider policy decides both, over the degraded surface UDLM declares (ADR-008). UDLM owns the soft-never-blocks
+a control-plane or provider policy decides both, over the degraded surface UDLM declares (ADR-008). UDLM owns the `uses`-never-blocks
 semantics and the degraded/partial surfacing vocabulary.
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
 
-- **Data:** the operational edge with `strength: soft`; the container realized-degraded, not dangling.
-- **Policy:** a soft operational dependency never blocks the dependent — converge degraded; hard
+- **Data:** the operational edge with `requirement: uses` (declared by the class relationship); the container realized-degraded, not dangling.
+- **Policy:** a `uses` operational dependency never blocks the dependent — converge degraded; `needs`
   would block.
 - **Provider:** DNS unrealized; the container is realized without it, capability reduced (`DEGRADED`).
 
@@ -63,7 +64,7 @@ semantics and the degraded/partial surfacing vocabulary.
 
 | Piece | Contract |
 |---|---|
-| The model + the soft rows | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (soft) |
-| The hard sibling | [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) |
-| Edge strength (hard/soft), degraded | `docs/spec/foundations/service-dependencies.md` §4 (strength says only whether the dependent waits), `docs/spec/contracts/provider-contract.md` §8.3 (`partial_delivery_supported`, `DEGRADED`) |
+| The model + the non-blocking rows | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (non-blocking) |
+| The `needs` sibling | [operational-dependency-cascade](intent-fulfillment-operational-dependency-cascade.md) |
+| Edge requirement, degraded | `docs/spec/foundations/service-dependencies.md` §4 (what `needs`, `wants` and `uses` each do to an operation; register row 199), `docs/spec/contracts/provider-contract.md` §8.3 (`partial_delivery_supported`, `DEGRADED`) |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

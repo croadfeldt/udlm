@@ -71,8 +71,8 @@ Each hard constraint cites the UDLM contract it derives from.
 ### Relationships
 18. Relationships are **first-class and typed** (`depends_on`/`binds_to`/`references`/`contained_by`),
     and target **resource types** (never provider_specific refs). Their ordering edges (`depends_on`,
-    `contained_by`) form no cycle of `hard` edges; a cycle with a `soft` edge in it is `degraded` and a
-    policy decides (ERL-003, `docs/spec/foundations/entity-relationships.md`;
+    `contained_by`) form no cycle of only `needs` edges; a cycle with a `wants` or `uses` edge in it is
+    `degraded` and a policy decides (service-dependencies §4, register row 199) (ERL-003, `docs/spec/foundations/entity-relationships.md`;
     `docs/spec/foundations/service-dependencies.md`, `docs/spec/foundations/template-composition-model.md`). **[enforced: shape]**
 18a. **One authoritative direction — no stored inverse.** An edge is declared once, on the dependent, and
     its inverse is derived (ERL-002; entity-relationships §2.1 says which record is the dependent). Only

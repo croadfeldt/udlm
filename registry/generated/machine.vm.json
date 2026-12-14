@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/5.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -20,12 +20,12 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "2.10.1",
+          "version": "3.0.0",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         },
         {
           "class": "Machine.VM",
-          "version": "4.0.0",
+          "version": "5.0.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -599,13 +599,15 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "Volume",
       "name": "mounts_volume",
       "cardinality": "0..n",
-      "description": "Declared on the machine: its guest mounts this local Volume (a spec.mounts entry with `volume_ref`). A dependency, so it can order: the requester sets its strength on the edge. Hard (the default) realizes the volume first and lets its retirement reach the machine; soft lets the machine come up without it."
+      "description": "Declared on the machine: its guest mounts this local Volume (a spec.mounts entry with `volume_ref`). A dependency, so it can order. `needs` realizes the volume first and lets its retirement reach the machine; a record that can come up without the volume says `uses` on its edge (DEP-021)."
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "KubernetesNodePool",
       "name": "node_pool",
       "cardinality": "0..1",
@@ -648,13 +650,15 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "VirtualNetwork",
       "name": "network_attachment",
       "cardinality": "0..n",
-      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref. A guest stops working without its network, so it depends on it (register row 195). Absent strength reads as hard."
+      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref. A guest stops working without its network, so it depends on it (register row 195)."
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "Volume",
       "name": "disk",
       "cardinality": "0..n",

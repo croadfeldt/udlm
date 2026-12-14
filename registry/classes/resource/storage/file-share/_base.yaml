@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/FileShare/0.7.5.json
+$id: https://udlm.dev/registry/udlm/1.0/class/FileShare/0.8.0.json
 conforms_to: udlm/1.0
 uuid: 83f66b92-ad66-4415-aa94-01327dec4f27
 record_type: class
 class: base
 resource_type: FileShare
-version: 0.7.5
+version: 0.8.0
 family: Resource
 status: active
 filed_under:
@@ -125,6 +125,7 @@ relationships:
     cardinality: 0..n
     description: Service credentials (e.g. the Samba keytab) — referenced, never inline.
   - edge_type: depends_on
+    requirement: needs
     target: Volume
     cardinality: 0..n
     description: The underlying storage the shares expose.

@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Job/1.2.12.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Job/2.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "343f2efd-0fb5-4679-a02f-ade22378e242",
   "resource_type": "Job",
-  "version": "1.2.12",
+  "version": "2.0.0",
   "family": "Process",
   "status": "active",
   "metadata": {
@@ -18,7 +18,7 @@
       "sources": [
         {
           "class": "Job",
-          "version": "1.2.12",
+          "version": "2.0.0",
           "uuid": "343f2efd-0fb5-4679-a02f-ade22378e242"
         }
       ]
@@ -156,6 +156,7 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "Machine.BareMetalHost",
       "cardinality": "0..n",
       "name": "executor_host",
@@ -163,6 +164,7 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "NetworkSwitch",
       "cardinality": "0..n",
       "name": "fabric",
@@ -170,10 +172,11 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "uses",
       "target": "AddressService",
       "cardinality": "0..n",
       "name": "resolver",
-      "description": "Name/address resolution the job uses to reach targets (typically soft — inventories can pin IPs)."
+      "description": "Name/address resolution the job uses to reach targets (`uses` — inventories can pin IPs)."
     },
     {
       "edge_type": "references",

@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/StorageCluster/0.9.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/StorageCluster/0.10.0.json
 conforms_to: udlm/1.0
 uuid: b3db807c-91a9-4ad3-bd28-b5a1042f740a
 record_type: class
 class: base
 resource_type: StorageCluster
-version: 0.9.2
+version: 0.10.0
 family: Resource
 status: active
 filed_under:
@@ -92,11 +92,15 @@ outputs:
     description: S3-compatible object endpoint (e.g. RGW).
 relationships:
   - edge_type: depends_on
+    requirement: needs
+    min_satisfied: majority
     target: Machine.VM
     cardinality: 0..n
     name: node_vm
     description: Storage nodes/OSDs hosted on VMs (the cluster needs a quorum of these up).
   - edge_type: depends_on
+    requirement: needs
+    min_satisfied: majority
     target: Machine.BareMetalHost
     cardinality: 0..n
     name: node_host

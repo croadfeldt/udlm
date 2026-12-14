@@ -331,7 +331,7 @@ Edges carry two tiers of meaning, and each tier has one authoritative field:
 
 - **`edge_type`** (universal, closed: `depends_on` | `contained_by` | `binds_to` | `references`) — the
   **dependency-graph tier**. Generic enough to apply to every resource type, specific enough to
-  act on: ordering, traversal, DEP rules, and lifecycle projections consume ONLY edge_type + strength.
+  act on: ordering, traversal, DEP rules, and lifecycle projections consume ONLY edge_type + requirement (`needs` | `wants` | `uses`, service-dependencies §4).
   Aligned with OASIS TOSCA root relationship types (`DependsOn`, `HostedOn`, `BindsTo`) and with
   ECMA-424 CycloneDX's minimal `dependsOn` graph.
 - **`name`** (type layer) / **`relation`** (instance layer) — the **domain tier**. Each Resource

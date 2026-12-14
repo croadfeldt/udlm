@@ -3,7 +3,7 @@ handle: multi-cluster/move-cluster-between-hubs
 version: 1.0.0
 scenario:
   description: "An imported spoke migrates from one hub's fleet to another \u2014 a management-plane change\
-    \ with zero workload impact expected. Because imported management is a soft depends_on edge (OCM detach/import\
+    \ with zero workload impact expected. Because imported management is a depends_on edge the cluster only uses (OCM detach/import\
     \ semantics), the move is: detach (edge removed), import (new edge to the target hub), workloads untouched\
     \ throughout. This stresses management-plane portability: the cluster's identity, workloads, and other\
     \ dependencies are invariant under the hub move, and both hubs' fleet rollups update."
@@ -18,7 +18,7 @@ scenario:
     and correct fleet accounting
   success_criteria:
   - The cluster entity keeps its UUID and all non-hub edges across the move
-  - Workloads on the cluster are unaffected (soft management semantics honored)
+  - Workloads on the cluster are unaffected (the management edge is uses, so the move never blocks them)
   - The old hub's managed_cluster_count decrements and the new hub's increments
   - Audit shows detach and import as governed operations, not silent edge edits
   dimensions:

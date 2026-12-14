@@ -58,18 +58,19 @@ Dependencies declared at the Resource Type Specification level are **portable an
 
 **Example:**
 ```yaml
+# illustrative: type-level dependencies a VM declares, each with its requirement
 resource_type: Machine.VM
 type_level_dependencies:
   - dependency_uuid: <uuid>
     required_resource_type_uuid: <uuid of IPAddress>
     required_resource_type_name: IPAddress
-    strength: hard
+    requirement: needs
     cardinality: one_to_one
     description: Every VM requires exactly one IP address
   - dependency_uuid: <uuid>
     required_resource_type_uuid: <uuid of FirewallRule>
     required_resource_type_name: FirewallRule
-    strength: hard
+    requirement: needs
     cardinality: one_to_many
     description: Every VM requires at least one firewall rule
 ```
@@ -86,12 +87,13 @@ Dependencies declared at the Provider Catalog Item level are **provider_specific
 
 **Example:**
 ```yaml
+# illustrative: a provider-specific dependency, marked portability-breaking
 catalog_item: Machine.VM.Nutanix
 provider_specific_dependencies:
   - dependency_uuid: <uuid>
     required_resource_type_uuid: <uuid of StoragePool>
     required_resource_type_name: StoragePool
-    strength: hard
+    requirement: needs
     portability_breaking: true
     description: Nutanix VMs require a Nutanix Storage Container
     portability_warning: This dependency locks this request to Nutanix providers
@@ -116,6 +118,7 @@ An **observed dependency** is an edge in the Entity Relationship Graph where:
 Observed dependencies are recorded with provenance:
 
 ```yaml
+# illustrative: an observed edge a provider reports, with its own requirement classification
 observed_dependency_edge:
   edge_uuid: <uuid>
   edge_nature: observed                   # distinct from "declared"
@@ -124,7 +127,7 @@ observed_dependency_edge:
     entity_uuid: <uuid>                   # optional — present if the dependency
                                           # is itself a UDLM-known entity
     external_handle: "<provider-native handle>"   # required if not UDLM-known
-  strength: hard | soft                   # provider's classification
+  requirement: needs | wants | uses       # provider's classification
   observation:
     reported_by_provider_uuid: <uuid>
     observed_at: <ISO 8601 timestamp>
@@ -162,7 +165,7 @@ The substrate compares observed dependencies against the declared graph attached
 |------|---------|--------------------------|
 | Declared edge present, observed edge missing | Provider lost or never wired the dependency, or cannot introspect it | `dependency.drift_detected` event (warning); audit record |
 | Declared edge absent, observed edge present | Resource has acquired an out-of-band dependency the catalog did not anticipate | `dependency.drift_detected` event (info); operator review |
-| Both present, `strength` disagrees | Provider classifies the strength differently than the spec | `dependency.drift_detected` event (info) |
+| Both present, `requirement` disagrees | Provider classifies the requirement differently than the spec | `dependency.drift_detected` event (info) |
 | Both present, agree | No drift | No event |
 
 The substrate stores both edge natures side-by-side; the implementation decides whether drift triggers automated remediation, opens a review, or merely accrues to audit.
@@ -179,24 +182,98 @@ The substrate stores both edge natures side-by-side; the implementation decides 
 
 ---
 
-## 4. Dependency Strength
+## 4. Dependency Requirement
 
-Every declared dependency carries a `strength` — the same enum the state-record edge model uses
-(`strength: hard|soft` on `depends_on` edges, data-model-core §4; degrade-don't-break is DEP-006).
-Strength answers one question: does the dependent need the target to function, or would it like it?
+Every `depends_on` edge carries a `requirement`: what the dependent asks of its target (register row
+199). It answers one question: can the dependent work without the target, and if it can, should the
+target be brought up with it? The values follow OpenRC (`need`, `want`, `use`) and systemd
+(`Requires=`, `Wants=`).
 
-| Strength | Description | Behavior |
-|----------|-------------|----------|
-| `hard` | The dependent needs it to function | The dependent waits for it and fails with it |
-| `soft` | The dependent would like it | The target may be attempted. Whether or not it is, it never holds or fails the dependent, and when it is attempted its outcome is recorded against the edge |
+| Requirement | Meaning |
+|---|---|
+| `needs` | The dependent can't work without the target |
+| `wants` | The dependent works without the target, but the target should be brought up with it |
+| `uses` | The dependent works without the target, and uses it if it's there |
 
-Strength decides nothing else. Order comes from the edge type, and what a walk brings in comes from
-the walk (§6.4).
+The requirement decides nothing about order. Order comes from the edge type (§6.4).
 
-**Conditional dependencies are a construction predicate, not a third strength.** A catalog item
+### 4.1 Where the requirement comes from
+
+| Edge type | Requirement |
+|---|---|
+| `binds_to` | `needs`, always: it takes a value from the target |
+| `contained_by` | `needs`, always: it exists inside the target |
+| `references` | None: it doesn't order and carries no lifecycle coupling |
+| `depends_on` | The class relationship declares it. A record states its own only to differ (DEP-021) |
+
+A record that states its class's value again is refused: the value is read from the class and never
+stored twice (DRV-001). A record states its own where the class can't decide for it: a workload that
+can run without another workload it `requires`, a backup volume it only `uses`, or an edge to a
+target its class doesn't declare. Such an edge that states nothing reads as `needs`.
+
+### 4.2 What an operation does
+
+Each row applies to one edge. A dependent with several targets is judged on each edge, except where
+a group says otherwise (§4.3). A target is **healthy** when it is present and not failed; a
+degraded target is healthy, and its degradation is recorded as a condition on the edge.
+
+**Building or starting the dependent** (create, start, rebuild):
+
+| Requirement | Target is… | The target | The dependent |
+|---|---|---|---|
+| `needs` | absent | Pulled into the operation and built first | Waits for it |
+| `needs` | absent, and this operation can't build it | Recorded on the edge | Does not proceed; blocked by the edge |
+| `needs` | healthy | Used as it is | Goes ahead |
+| `needs` | failed, or fails during the operation | Recorded on the edge | Does not proceed; blocked by the edge |
+| `wants` | absent | Pulled into the operation and tried first | Starts when the attempt ends or its wait budget runs out (DEP-022) |
+| `wants` | already in the operation | Not pulled in twice | Starts when that attempt ends or its wait budget runs out |
+| `wants` | healthy | Used as it is | Goes ahead |
+| `wants` | failed, or fails during the operation | Recorded on the edge | Goes ahead |
+| `uses` | absent | Left alone; not pulled in | Goes ahead; the absence is recorded on the edge |
+| `uses` | already in the operation | Ordered first | Goes ahead without waiting |
+| `uses` | failed, or fails during the operation | Recorded on the edge | Goes ahead |
+
+**Tearing down or stopping the target:**
+
+| Requirement | What happens |
+|---|---|
+| `needs` | The dependent is stopped first, or the teardown is refused unless it includes the dependent |
+| `wants` or `uses` | The target goes. The dependent gets a condition saying so, and carries on |
+
+**The target is lost while the dependent is running:**
+
+| Requirement | What happens |
+|---|---|
+| `needs` | The dependent gets a condition. A policy decides what follows: stop, alert or carry on |
+| `wants` or `uses` | The dependent gets a condition, and nothing else happens |
+
+A condition on an edge reflects what is observed now. When the target comes back, the condition
+clears on its own; its history stays in the audit trail.
+
+### 4.3 Wait budgets and groups
+
+- **A wait budget** bounds how long a dependent waits for an attempt on a `wants` target. A class
+  relationship declares it as `wait_budget`, an ISO 8601 duration. When it runs out, the dependent
+  starts and the attempt is recorded on the edge, still running or not (DEP-022). Without one, the
+  dependent waits for the attempt to end.
+- **A group** makes several `needs` edges of one relationship count together. A class relationship
+  declares `min_satisfied`: a number, or `majority`. The dependent is satisfied when that many of its
+  targets are healthy; a failed target is recorded on its own edge and does not block it (DEP-023).
+  A cluster's control plane and a storage cluster's nodes are `majority`; a DHCP scope served by an
+  HA pair is `1`. Solaris SMF's `require_any` is the model.
+
+### 4.4 Peers and replication
+
+Two entities are peers when they share a parent; that is derived, never declared (row 198). A
+working relationship between peers that can't be derived, such as replication, is a declared edge:
+one `depends_on` per agreement, `wants`, relation `replicates_with`, from a replica to the one it
+was seeded from. It is never declared both ways: two edges between the same pair are a cycle, and
+would mark healthy replication `degraded`.
+
+**Conditional dependencies are a construction predicate, not a fourth requirement.** A catalog item
 declares them in `conditional_dependencies[]` with a `condition` block (§9); the Policy Engine
 evaluates the condition against the request payload at graph construction. A satisfied condition
-yields a normal edge with the declared `strength`; an unsatisfied one yields no edge. `conditional`
+yields a normal edge with the declared `requirement`; an unsatisfied one yields no edge. `conditional`
 never appears on a built edge.
 
 ---
@@ -223,6 +300,7 @@ When a request is processed, the Request Payload Processor constructs a **Depend
 ### 6.1 Dependency Graph Structure
 
 ```yaml
+# illustrative: the dependency graph a request builds, with each edge's requirement
 dependency_graph:
   graph_uuid: <uuid>
   root_request_uuid: <uuid of the originating request>
@@ -238,13 +316,13 @@ dependency_graph:
       dependencies:
         - dependency_uuid: <uuid of dependency declaration>
           dependent_node_uuid: <uuid of node this depends on>
-          strength: <hard|soft>           # conditional resolves at construction (§4) — never stored on a built edge
+          requirement: <needs|wants|uses> # conditional resolves at construction (§4) — never stored on a built edge
           status: <PENDING|SATISFIED|FAILED>
   edges:
     - from_node_uuid: <uuid>
       to_node_uuid: <uuid>
       dependency_uuid: <uuid>
-      strength: <hard|soft>
+      requirement: <needs|wants|uses>
 ```
 
 ### 6.2 Transitive Dependencies
@@ -254,12 +332,12 @@ The control plane resolves transitive dependencies — the full chain of depende
 **Example — Web Server request:**
 ```
 Web Server (requested)
-  ├── VM (hard dependency of Web Server)
-  │     ├── IP Address (hard dependency of VM)
-  │     │     └── Network (hard dependency of IP Address)
-  │     └── Firewall Rule (hard dependency of VM)
+  ├── VM (Web Server needs it)
+  │     ├── IP Address (VM needs it)
+  │     │     └── Network (IP Address needs it)
+  │     └── Firewall Rule (VM needs it)
   │           └── IP Address (reference — already in graph)
-  └── DNS Record (soft dependency of Web Server)
+  └── DNS Record (Web Server wants it)
         └── IP Address (reference — already in graph)
 ```
 
@@ -280,26 +358,28 @@ The dependency graph is part of the request's data from the moment it is constru
 ### 6.4 Walks over the graph — needs and dependents
 
 Every ordering question the graph answers is one of two walks, and both read only `edge_type` and
-`strength` (entity-relationships §3). The registry `registry/edge-types.yaml` is the single source
+`requirement` (entity-relationships §3; §4 here). The registry `registry/edge-types.yaml` is the single source
 for how each edge type is read; this table restates it (row 167):
 
 | `edge_type` | needs walk (A → B: what must exist for A) | dependents walk (B → A: what B's absence reaches) | cascades | terminates |
 |---|---|---|---|---|
-| `depends_on` | followed when `hard` | followed when `hard` | no | no |
+| `depends_on` | followed when `needs` or `wants` | followed when `needs` | no | no |
 | `contained_by` | followed | **not followed** — containment propagates down, never up | yes: a container's teardown reaches its contents | no |
 | `binds_to` | followed | followed | no | no |
 | `references` | no | no | no | **yes**: pointing at something is not needing it |
 
-A `soft` `depends_on` is not followed, so it never brings its target into a walk. When both ends are
-already in the walk it orders them as any `depends_on` does, and the target's failure or absence
-never holds or fails the dependent (§4, §8.1). An absent `strength` reads as `hard`. The **needs
+A `wants` edge brings its target into a needs walk, and the dependent never waits past its wait
+budget for it. A `uses` edge is not followed, so it never brings its target into a walk; when both
+ends are already in the walk it orders them as any `depends_on` does. Neither holds or fails the
+dependent (§4.2). A dependents walk follows only `needs`: what merely wants or uses B carries on
+without it. The **needs
 walk** is what a build, a rehydration (§9) or a start runs:
 the closure of what the root needs, ordered topologically, foundations first. A node's step is one
 more than the highest step of anything it needs; step 0 needs nothing else in the closure; one step
 can be realized in parallel (§8.1). The **dependents walk** is what a stop, power-off or decommission
 runs: the same closure read backwards, leaves first. A cycle is DEP-002: its members get no step
-and are reported, never silently ordered. A cycle with a `soft` edge in it can be ordered without
-that edge, and a policy decides whether to ([graph-integrity](../../guides/graph-integrity.md)).
+and are reported, never silently ordered. A cycle with a `wants` or `uses` edge in it is `degraded`: it can be ordered
+without that edge, and a policy decides whether to ([graph-integrity](../../guides/graph-integrity.md)).
 
 The dependents walk does not follow `contained_by` upward on purpose. A host contains its guests, so
 walking `contains` from one guest would drag every unrelated sibling into its blast radius; measured
@@ -458,13 +538,13 @@ vm_request:
 
 ## 8. Dependency Resolution Order
 
-The dependency graph determines resolution order. Resources with no unsatisfied hard dependencies can be dispatched immediately. Resources with unsatisfied hard dependencies wait until their dependencies are satisfied.
+The dependency graph determines resolution order. Resources whose `needs` targets are all satisfied can be dispatched immediately. Resources with an unsatisfied `needs` target wait until it is satisfied.
 
 ### 8.1 Resolution Rules
 
-- A resource node can only be dispatched when all its `hard` dependencies are in SATISFIED state
+- A resource node can only be dispatched when all its `needs` targets are in SATISFIED state, or its group's `min_satisfied` of them are (§4.3)
 
-- `soft` dependencies do not block dispatch — a `soft` target may be attempted, and its failure or absence never holds the dependent
+- `wants` and `uses` targets never block dispatch. A `wants` target is tried first, and the dependent waits at most its wait budget for the attempt; a `uses` target is only ordered first when it is already in the graph (§4.2)
 
 - `conditional` dependencies are evaluated by the Policy Engine before the graph is constructed — if conditions are not met, the conditional dependency node is not added to the graph
 
@@ -478,8 +558,8 @@ Dependency failure handling is **configurable per request or per policy**:
 
 | Failure Mode | Behavior |
 |-------------|---------|
-| `fail_all` | Any hard dependency failure fails the entire request. All partially realized nodes are decommissioned. |
-| `fail_dependent` | A hard dependency failure fails only the dependent resource and its dependents. Independent branches continue. |
+| `fail_all` | Any `needs` failure fails the entire request. All partially realized nodes are decommissioned. |
+| `fail_dependent` | A `needs` failure fails only the dependent resource and its dependents. Independent branches continue. |
 | `retry` | Failed dependencies are retried before failing. |
 | `partial_complete` | Request is marked partially complete; failed nodes await retry or manual resolution. |
 
@@ -550,6 +630,7 @@ The dependency graph ensures that rehydration is always complete — no orphaned
 Service Catalog Items must declare their dependencies as part of their definition. A catalog item with undeclared dependencies is invalid and will be rejected by the Policy Engine.
 
 ```yaml
+# illustrative: a catalog item's type-level and conditional dependencies
 catalog_item:
   uuid: <uuid>
   name: Web Server Service
@@ -557,13 +638,13 @@ catalog_item:
   type_level_dependencies:
     - dependency_uuid: <uuid>
       required_resource_type_uuid: <uuid of Machine.VM>
-      strength: hard
+      requirement: needs
       cardinality: one_to_one
   provider_specific_dependencies: []
   conditional_dependencies:
     - dependency_uuid: <uuid>
       required_resource_type_uuid: <uuid of LoadBalancer>
-      strength: hard                    # the edge's strength once the condition holds (§4)
+      requirement: needs                # the edge's requirement once the condition holds (§4)
       condition:
         field: high_availability
         operator: equals
@@ -584,11 +665,14 @@ catalog_item:
 | `DEP-005` | Every node in a dependency graph must have a UUID | Enforced at graph construction |
 | `DEP-006` | **Dangling-reference semantics (degrade, don't break):** a reference whose target cannot be resolved renders the *referencing* entity nonoperational in the OPERATIONAL projection while remaining intact in the INTENDED projection. That holds until the target appears or the reference is repointed (adopts RFC 8345 leafref semantics). Never hard-fail at runtime; never silently tolerate. | The control plane runtime, at operational-state derivation. Authoring stores (git estates) instead validate-at-write and REJECT dangling references — the authoring gate is hard-fail by design. |
 | `DEP-007` | **Two-phase decommission (tombstone):** an entity with inbound edges MUST NOT be hard-deleted. Transition to `lifecycle_state: Decommissioned` first (its UUID remains resolvable and is never reused — identifier-scheme §5); referencing entities then repoint or retire; hard removal only once no inbound edges remain. Edges to a `Decommissioned` entity are valid-but-flagged (the tombstone window). | Authoring validation (retire-first suggestion on removal) + control-plane decommission workflow. |
-| `DEP-009` | **Walks read the registry:** any consumer that orders, scopes or tears down over the graph follows an edge only as `registry/edge-types.yaml` `walk` says (§6.4): `needs` and `dependents` per edge type, `soft` not followed (it orders only what the walk already holds), `references` terminates, `contained_by` cascades down and is not walked up. A consumer with its own table is a second model and drifts. | Authoring: the registry is the single source; consumers (control plane, estate tooling) cite it and read it. |
+| `DEP-009` | **Walks read the registry:** any consumer that orders, scopes or tears down over the graph follows an edge only as `registry/edge-types.yaml` `walk` says (§6.4). Each edge type says whether a needs walk and a dependents walk follow it; `references` terminates, and `contained_by` cascades down and is not walked up. A `depends_on` is read by its requirement: a needs walk follows `needs` and `wants`, and a dependents walk follows only `needs`. A consumer with its own table is a second model and drifts. | Authoring: the registry is the single source; consumers (control plane, estate tooling) cite it and read it. |
 | `DEP-010` | **Location is derived:** a resource's location is the nearest `Location` over `contained_by` (§6.4), never a stored field on the resource. | Consumers derive at read time; a stored copy is DRV-001 drift. |
 | `DEP-008` | **Constrained reference topology:** edge types carry structural constraints and violations are machine-reported with typed codes, never silently accepted (Kubernetes cross-namespace-ownerReference analog). Initial normative set: `connects_to` (common-elements §9) only between `device_class: physical` NetworkInterface instances; `lower_layer` and `parent_device` only between interfaces of the SAME containing device. Types may declare further constraints in `relationships[]`. | Authoring validation + control-plane graph construction. |
 | `DEP-019` | **A named walk reads the registry:** a consumer that answers a scoping question over declared relationships, such as which running things carry what an advisory names, follows the steps `registry/walks.yaml` gives for that walk and nothing else (§6.5). A step names a relationship a class declares, a reference a class holds in a field, or a derived join. A consumer with its own table is a second model and drifts. | Authoring: `tests/check_walks.py` proves every step against the classes and refuses a walk in which an observed edge could be read as two relationships. Consumers cite the walk by name and read the registry. |
 | `DEP-020` | **An answer says what it did not judge:** the answer to a named walk keeps the affected set apart from its reach (§6.4, ADR-010) and shows the statement behind every entry it removed. It lists every subject it could not judge, with the reason, and states the currency of what it read (§6.5). An absent record is never read as clear. | Consumers, at read time. A gate that acts on the answer refuses on stale knowledge (ADR-048); a display shows the verdict and never refuses. |
+| `DEP-021` | **A requirement is declared once:** every `depends_on` relationship in a class declares its `requirement` (`needs`, `wants`, `uses`); `binds_to` and `contained_by` are always `needs` and `references` has none. A record's edge states a requirement only to differ from its class relationship's value, and an edge that repeats it is refused (DRV-001). An edge to a target the class doesn't declare, with no requirement stated, reads as `needs` (§4.1). | Schema (`requirement` required on a class's `depends_on` relationship, forbidden elsewhere); validator (a record that repeats its class's value). |
+| `DEP-022` | **A wait budget bounds `wants`:** a dependent waits for an attempt on a `wants` target until the attempt ends or the relationship's `wait_budget` runs out, whichever is first. On expiry the dependent starts and the attempt is recorded on the edge (§4.3). | Control plane, at dispatch. Schema (`wait_budget` only on `wants`). |
+| `DEP-023` | **A group satisfies `needs` together:** a relationship with `min_satisfied` makes its `needs` edges one group, satisfied when that many targets (or a majority) are healthy. A failed target is recorded on its own edge and does not block the dependent while the group is satisfied (§4.3). | Control plane, at dispatch. Schema (`min_satisfied` only on `needs`). |
 
 > **Division of responsibility (DEP-006..008):** the model defines the states and edges;
 > *acting* on them — reconciliation, identity correlation, finalizer-style deletion gating,

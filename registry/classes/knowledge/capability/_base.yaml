@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Capability/0.5.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Capability/0.6.0.json
 conforms_to: udlm/1.0
 uuid: 1d8e581f-71a1-4023-aaba-2d581a02da0e
 record_type: class
 class: base
 resource_type: Capability
-version: 0.5.2
+version: 0.6.0
 family: Knowledge
 status: active
 metadata:
@@ -59,6 +59,7 @@ relationships:
     description: normalized_to — this capability is mapped to one or more canonical taxonomy terms (e.g. control-plane
       capability taxonomy). A declarative typed reference; the mapping act is Policy.
   - edge_type: depends_on
+    requirement: needs
     target: Capability
     cardinality: 0..n
     description: This capability depends on another capability (capability-map edge). Forms an acyclic capability

@@ -96,7 +96,7 @@ document is defect-fixed to defer here. Each section lists the detailed document
 ## 4. Relationships — typed data model, projectable to execution DAGs
 
 - **Two tiers, one authoritative field each.** `edge_type` (closed, universal): `depends_on`
-  (`strength: hard|soft`), `contained_by`, `binds_to` (consumes a typed output;
+  (with a `requirement`: `needs`, `wants` or `uses`), `contained_by`, `binds_to` (consumes a typed output;
   `target_field`), `references` (informational). `relation` (domain tier): a name DECLARED by
   the pinned type (`relationships[].name`), adopted from standards (RFC 8343/8345, TOSCA),
   refining but never overriding its edge_type (REL rules, common-elements §9).
@@ -106,24 +106,26 @@ document is defect-fixed to defer here. Each section lists the detailed document
   (informational). A management concept is a declared relation name under `depends_on`, never an
   edge_type. A peer is derived, never declared: two entities are peers when each declares the same
   edge to the same parent (a cluster, an HA group, a pool). No edge joins peers
-  (entity-relationships §5).
+  (entity-relationships §5). A working relationship between peers that can't be derived, such as
+  replication, is one `depends_on` per agreement that the replica `wants` (service-dependencies §4.4).
 
 - **Composites** declare `constituents[]` (membership, ordering-neutral) and explicit
   `depends_on` edges (ordering). Ordering is always explicit, never inferred from membership.
 
 - **Graphs are emergent** over ordering edge_types (depends_on/contained_by/binds_to). A cycle of
-  hard edges has no order and is rejected; a cycle that contains a soft edge is `degraded`, and a
-  policy decides (ERL-003). Where there is no cycle, forward topological order =
+  `needs` edges has no order and is rejected; a cycle that contains a `wants` or `uses` edge is
+  `degraded`, and a policy decides (ERL-003). Where there is no cycle, forward topological order =
   provision/startup, **reverse = teardown/shutdown** — teardown is a first-class projection of
-  the same edges. `soft` edges order but never block
+  the same edges. `wants` and `uses` edges order but never block
   (service-dependencies §4, §6.4).
 
 - **Projection to an execution DAG.** An execution engine's graph is typically a single untyped
   "must-come-before" DAG: name-referenced, hard-only, with no teardown order. The UDLM model projects
-  LOSSLESSLY DOWN onto such a DAG: `depends_on(hard)` → a prerequisite edge;
+  LOSSLESSLY DOWN onto such a DAG: `depends_on` the dependent `needs` → a prerequisite edge;
   `binds_to{target_field}` → the engine's declared form of output wiring;
   `contained_by` → an ordering edge at provision, plus the containment fact a plain DAG cannot express.
-  `soft` edges and `references` drop out of the execution DAG by design. The reverse projection is
+  `wants` and `uses` edges and `references` drop out of the execution DAG by design; a `wants`
+  target is scheduled as a task of its own that nothing waits on past its wait budget. The reverse projection is
   lossy — which is the argument for keeping the typed model as the data model and treating execution
   DAGs as compiled artifacts.
 
@@ -196,7 +198,7 @@ One definition each; everything else defers here:
 | execution_state (Process) | REQUESTED, INITIATED, EXECUTING, COMPLETED, FAILED, CANCELLED | §3 [D7] |
 | drift severity | minor, significant, critical | §3 [D6] |
 | edge_type | depends_on, contained_by, binds_to, references | §4 |
-| depends_on strength | hard, soft | §4 |
+| depends_on requirement | needs, wants, uses | §4; service-dependencies §4 |
 | snapshot origin | declared, discovered_derived, backfilled | §6 |
 | provenance source.kind | layer, policy, actor, provider, discovery, rehydration, override | §6 |
 | stake strength | required, preferred, optional | ownership doc (events defer) |

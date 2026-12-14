@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Workload/0.13.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Workload/0.14.0.json
 conforms_to: udlm/1.0
 uuid: 905fef1c-3384-4a49-9c44-71420d07eedd
 record_type: class
 class: base
 resource_type: Workload
-version: 0.13.0
+version: 0.14.0
 family: Resource
 status: active
 filed_under:
@@ -179,44 +179,52 @@ outputs:
             collector could not see it.
 relationships:
   - edge_type: depends_on
+    requirement: needs
     name: runs_on
     target: KubernetesCluster
     cardinality: 0..1
     description: Runs on a cluster (its container constituents are scheduled there). The workload stops without
       its platform but can be placed again elsewhere, so it depends on the cluster and is not inside it (register
-      row 195). Absent strength reads as hard. TOSCA HostedOn.
+      row 195). TOSCA HostedOn.
   - edge_type: depends_on
+    requirement: needs
     name: runs_on
     target: Machine.BareMetalHost
     cardinality: 0..1
     description: Or runs directly on a host (native systemd units / rootless containers).
   - edge_type: depends_on
+    requirement: needs
     name: runs_on
     target: Machine.VM
     cardinality: 0..1
     description: Or runs inside a VM.
   - edge_type: depends_on
+    requirement: needs
     name: uses_storage
     target: Volume
     cardinality: 0..n
-    description: 'Declared on the workload: a Volume it uses. The record states the strength each use warrants:
-      hard for its data, soft for a backup target it can run without. The workload''s own fields carry the mount
+    description: 'Declared on the workload: a Volume it uses. `needs` for its data; a record whose workload
+      can run without the volume (a backup target) says `uses` on its edge (DEP-021). The workload''s own fields carry the mount
       detail. TOSCA DependsOn.'
   - edge_type: depends_on
+    requirement: needs
     name: requires
     target: Workload
     cardinality: 0..n
-    description: Service-to-service dependency (strength hard|soft) — e.g. an app requiring an auth service.
+    description: Service-to-service dependency — e.g. an app requiring an auth service. The record says `wants` or
+      `uses` where its workload can run without the other (DEP-021).
   - edge_type: depends_on
+    requirement: uses
     name: requires
     target: DirectoryService
     cardinality: 0..n
-    description: Requires a directory/identity service — strength hard|soft.
+    description: Uses a directory/identity service. A record whose workload can't work without it says `needs`.
   - edge_type: depends_on
+    requirement: uses
     name: requires
     target: AddressService
     cardinality: 0..n
-    description: Requires a DNS/DHCP address service — strength hard|soft.
+    description: Uses a DNS/DHCP address service. A record whose workload can't work without it says `needs`.
   - edge_type: binds_to
     target: Database
     cardinality: 0..n
@@ -263,7 +271,7 @@ context:
     put it; readiness is a status condition.'
   use_when:
     - You need an application composed of several workloads treated as one node with one dependency surface.
-    - You need service-to-service and service-to-infrastructure dependencies (with hard/soft strength) to drive
+    - You need service-to-service and service-to-infrastructure dependencies (`needs`, `wants`, `uses`) to drive
       shutdown/startup order.
     - You need host services (systemd units) and containerized services modeled uniformly.
   not_for:

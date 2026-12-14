@@ -6,7 +6,7 @@ scenario:
     \ edge correctly demoted to references so the ordering graph stays acyclic (ADR-043). Then the host\
     \ cluster is lost \u2014 taking the hub and its runtime state with it. Rehydration must replay the\
     \ HUB's intent from the estate (the intent store, not the dead hub), rebuild it (possibly on a new\
-    \ host), re-adopt surviving imported spokes (soft edges \u2014 they kept running), and rebuild hosted\
+    \ host), re-adopt surviving imported spokes (uses edges \u2014 they kept running), and rebuild hosted\
     \ spokes from their own intent. This stresses the hardest multi-cluster question: what rehydrate-the-manager\
     \ means when the manager's home was inside its own blast radius."
   actor:
@@ -20,7 +20,7 @@ scenario:
     spokes, rebuild hosted spokes from intent'
   success_criteria:
   - The hub rebuilds from estate-stored intent, not from any state that died with the host
-  - Surviving imported spokes re-attach without workload disruption (soft edge semantics)
+  - Surviving imported spokes re-attach without workload disruption (uses edge semantics)
   - Hosted spokes rebuild from their own intent with lineage to the originals
   - The reflexive references edge and derived hub role re-derive on the new topology
   - At no point does an ordering cycle exist in the rebuilt graph (CYCLE gate clean throughout)

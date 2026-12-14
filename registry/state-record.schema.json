@@ -416,7 +416,7 @@
                 "target_key"
               ],
               "properties": {
-                "strength": false,
+                "requirement": false,
                 "relation": false,
                 "bound_field": false,
                 "target_field": false
@@ -655,14 +655,12 @@
           "edge_type": "contained_by",
           "target_uuid": "8a4d1e6f-2b3c-4d5e-9f0a-1b2c3d4e5f60",
           "target_handle": "lab/host/host-a",
-          "strength": "hard",
           "resolved_at": "2026-09-03T14:03:40Z"
         },
         {
           "edge_type": "depends_on",
           "target_uuid": "9f1b3d5e-7a8c-4b0d-9e4f-8b0c2d4e6a71",
           "target_handle": "lab/storage/vol/app-01-root",
-          "strength": "hard",
           "resolved_at": "2026-09-03T14:03:40Z"
         },
         {
@@ -671,7 +669,6 @@
           "target_handle": "lab/net/ip/192.0.2.55",
           "target_field": "address",
           "bound_field": "outputs.primary_ip",
-          "strength": "hard",
           "resolved_at": "2026-09-03T14:03:40Z"
         }
       ],
@@ -924,19 +921,14 @@
             "type": "string",
             "description": "ADVISORY handle of the target at reference time (identifier-scheme §3). target_uuid is authoritative; a handle mismatch on resolution is drift (REF-002), not failure."
           },
-          "strength": {
-            "type": "string",
-            "enum": [
-              "hard",
-              "soft"
-            ],
-            "default": "hard",
-            "description": "depends_on only. hard = target unavailability blocks this entity; soft = degrade-don't-break (docs/spec/foundations/service-dependencies.md DEP-006) — informs ordering but never blocks."
+          "requirement": {
+            "$ref": "common-elements.schema.json#/$defs/requirement",
+            "description": "`depends_on` only. Absent: the class relationship's value, which is never repeated on the record (DRV-001). Stated only where this edge differs from it: a workload that can run without another workload it `requires`, a backup volume it only `uses`, or an edge the class doesn't declare. A record that repeats its class's value is refused (DEP-021). An edge the class doesn't declare and the record doesn't state reads as `needs`. `strength` is retired (register row 199)."
           },
           "relation": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]*$",
-            "description": "The declared relation name from the pinned type's relationship vocabulary (relationships[].name) — REL-001: must be declared; REL-003: refines, never overrides, kind's ordering semantics, so graph consumers that read only kind+strength stay correct. NOT bound_field (which is strictly the data-binding field of a binds_to edge)."
+            "description": "The declared relation name from the pinned type's relationship vocabulary (relationships[].name) — REL-001: must be declared; REL-003: refines, never overrides, kind's ordering semantics, so graph consumers that read only edge_type and requirement stay correct. NOT bound_field (which is strictly the data-binding field of a binds_to edge)."
           },
           "target_key": {
             "$ref": "#/$defs/correlation_ids/items",

@@ -246,6 +246,17 @@
       ],
       "x-generated-from": "registry/edge-types.yaml#/edge_types/*/edge_type"
     },
+    "requirement": {
+      "title": "Dependency requirement",
+      "description": "What a `depends_on` edge asks of its target (service-dependencies §4, register row 199). `needs`: built first, waited for, and a failed target blocks the dependent. `wants`: brought up and tried first, never waited on past its wait budget, never blocks. `uses`: never pulled in, ordered first only when already in the operation, never blocks. Order comes from the edge type, never from this value.",
+      "type": "string",
+      "enum": [
+        "needs",
+        "wants",
+        "uses"
+      ],
+      "x-standard": "OpenRC depend need|want|use; systemd Requires=|Wants="
+    },
     "family": {
       "title": "Entity family",
       "description": "The four families every entity belongs to: Resource (a thing that is realized), Process (something that runs), Knowledge (curated, never provisioned), Access (who may do what). The authored class surface and the generated flat-spec meta-schema each carried a copy, which is one vocabulary with two homes and no gate between them. Capitalized deliberately — the family is a proper noun in the prose tier (`docs/spec/foundations/`), and the two copies this replaces both used that casing.",
@@ -671,7 +682,16 @@
       "description": "The CSAF 2.0 product status categories, spelled as the standard spells them. One home for every UDLM element that carries a CSAF status verbatim.",
       "type": "string",
       "x-standard": "CSAF: vulnerabilities[].product_status",
-      "enum": ["first_affected", "first_fixed", "fixed", "known_affected", "known_not_affected", "last_affected", "recommended", "under_investigation"]
+      "enum": [
+        "first_affected",
+        "first_fixed",
+        "fixed",
+        "known_affected",
+        "known_not_affected",
+        "last_affected",
+        "recommended",
+        "under_investigation"
+      ]
     },
     "applicability_criterion": {
       "title": "One product a vulnerability source names",
@@ -704,8 +724,18 @@
         "status": {
           "description": "The status the source gives these versions, verbatim: a CVE record's `affected`, `unaffected` or `unknown`, a CSAF product status category. Absent where the source gives none.",
           "anyOf": [
-            {"type": "string", "x-standard": "CVE Record Format: containers.cna.affected[].versions[].status", "enum": ["affected", "unaffected", "unknown"]},
-            {"$ref": "#/$defs/csaf_product_status"}
+            {
+              "type": "string",
+              "x-standard": "CVE Record Format: containers.cna.affected[].versions[].status",
+              "enum": [
+                "affected",
+                "unaffected",
+                "unknown"
+              ]
+            },
+            {
+              "$ref": "#/$defs/csaf_product_status"
+            }
           ]
         }
       }

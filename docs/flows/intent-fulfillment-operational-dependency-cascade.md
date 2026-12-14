@@ -13,7 +13,7 @@ transient rows).
 > **Use Case:** `intent-fulfillment/operational-dependency-cascade`. **Persona:** platform-engineer
 > · **Profile:** standard.
 
-**In one breath.** A container operationally-hard-depends on a PVC; the PVC has no storage capacity
+**In one breath.** A container operationally depends on a PVC, and the edge is `needs`; the PVC has no storage capacity
 yet (transient). Because the coupling is operational, the container does not realize dangling
 against a volume that is not there — it is classified **blocked_transient** and waits. Independent
 members (a ConfigMap, an unrelated service) realize now — the operational block is scoped to the
@@ -67,7 +67,7 @@ status, the convergence-order contract, and the surfacing obligation; the contro
 
 ## Data · Policy · Provider (required lens — SPEC-DESIGN §29)
 
-- **Data:** the operational (hard, directional) dependency edge; the container's `blocked_transient`
+- **Data:** the operational (`needs`, directional) dependency edge; the container's `blocked_transient`
   status; the PVC as the named root.
 - **Policy:** operational nature blocks the dependent while unsatisfied; independents proceed; the
   block is transient, so it converges rather than fails.
@@ -80,6 +80,6 @@ status, the convergence-order contract, and the surfacing obligation; the contro
 |---|---|
 | The model + the matrix cell | [`intent-fulfillment-model.md`](../design/intent-fulfillment-model.md) (operational · transient) |
 | Reservation vs activation | ADR-011 (validate-and-reserve) |
-| Edge strength (hard/soft) | `docs/spec/foundations/service-dependencies.md`, ADR-027 |
+| Edge requirement (`needs`/`wants`/`uses`) | `docs/spec/foundations/service-dependencies.md` §4 (what each requirement does to an operation; register row 199), ADR-027 |
 | The four fulfillment conditions and `blocked_on` | `docs/spec/foundations/service-dependencies.md` §13, DEP-017 (a member that has not realized says why and names its immediate blocker); `registry/state-record.schema.json` `status.conditions[]` |
 | UC source | [`use-cases/intent-fulfillment/`](../../use-cases/intent-fulfillment/README.md) |

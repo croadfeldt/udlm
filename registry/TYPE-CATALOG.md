@@ -6,7 +6,7 @@
 
 ## AddressService
 
-### AddressService (0.8.3)
+### AddressService (0.9.0)
 
 **Purpose:** Represents a site's DHCP/DNS service as one operated capability the dependency graph can order around.
 
@@ -88,7 +88,7 @@ The always-on management controller inside a server that answers even when the h
 
 ## Bucket
 
-### Bucket (0.1.1)
+### Bucket (0.2.0)
 
 **Purpose:** Declares an object-storage bucket a workload reaches over an object protocol.
 
@@ -128,7 +128,7 @@ The object-storage counterpart of StorageClass: the driver that creates buckets 
 
 ## Capability
 
-### Capability (0.5.2)
+### Capability (0.6.0)
 
 **Purpose:** Names one discrete platform capability so architecture analysis can track, normalize, and gap-score it.
 
@@ -213,7 +213,7 @@ A reference to a secret, never the secret. It names the kind of credential (the 
 
 ## DHCPScope
 
-### DHCPScope (0.10.2)
+### DHCPScope (0.11.0)
 
 **Purpose:** Declares a subnet's DHCP configuration — dynamic pools, options, lease time — as the neutral surface any DHCP provider serves.
 
@@ -275,7 +275,7 @@ The request for a database: engine (e.g. postgres), a version that may be concre
 
 ## DirectoryService
 
-### DirectoryService (0.8.6)
+### DirectoryService (0.9.0)
 
 **Purpose:** Models the directory server — LDAP and optionally Kerberos — that identities authenticate against and services bind to.
 
@@ -293,12 +293,12 @@ The identity directory as a running server: which `protocols` it serves — requ
 **Works with:**
 - Machine.VM / Machine.BareMetalHost — where the directory runs.
 - IdentityGroup — external groups sourced from this directory.
-- Workload — services requiring the directory, with hard/soft strength.
+- Workload — services that use the directory.
 - DNSZone — zones served when DNS is directory-integrated.
 
 ## FileShare
 
-### FileShare (0.7.5)
+### FileShare (0.8.0)
 
 **Purpose:** Declares a file-sharing service and its exported shares — who may reach which path over which protocol.
 
@@ -426,7 +426,7 @@ A tenant. A thing belongs to exactly one at a time, and that is a structural loc
 
 ## IPAddress
 
-### IPAddress (0.14.3)
+### IPAddress (0.15.0)
 
 **Purpose:** Makes a single IP address its own record — origin, interface binding, and allocation — so each address fact lives in exactly one place.
 
@@ -531,7 +531,7 @@ An account for something that is not a person: a pipeline, an agent, an integrat
 
 ## IdentityEscrow
 
-### IdentityEscrow (0.5.2)
+### IdentityEscrow (0.6.0)
 
 **Purpose:** Declares which identity state survives a host's re-realization — captured before the wipe, restored as part of converge — without the secret material ever entering the model.
 
@@ -575,7 +575,7 @@ A named set of person and service-account identities, keyed by its required `han
 
 ## Job
 
-### Job (1.2.12)
+### Job (2.0.0)
 
 **Purpose:** The source of truth for executions — start, stop, track, and inspect a run of anything as one governed object, with results readable and every transition sealed.
 
@@ -596,7 +596,7 @@ A Job is one run. Starting something means submitting intent for a Job bound to 
 
 ## KubernetesCluster
 
-### KubernetesCluster (2.1.0)
+### KubernetesCluster (3.0.0)
 
 **Purpose:** Declares a managed Kubernetes cluster — release and network ranges — as one provisionable intent; its node pools are KubernetesNodePool records contained by it.
 
@@ -615,7 +615,7 @@ The request for a control plane: which release and what internal network ranges 
 - KubernetesNodePool — homogeneous slices of the cluster's node capacity.
 - VirtualNetwork — the network the cluster is realized onto.
 - Container — the workloads scheduled onto the cluster.
-- Workload (service_kind fleet_manager) — the fleet manager above this cluster: contained_by when hub-provisioned, depends_on (soft) when imported.
+- Workload (service_kind fleet_manager) — the fleet manager above this cluster: contained_by when hub-provisioned, depends_on (`uses`) when imported.
 
 ## KubernetesNamespace
 
@@ -749,7 +749,7 @@ The request for a log store: how many days to keep messages by default, rules th
 
 ## Machine
 
-### Machine (2.10.1)
+### Machine (3.0.0)
 
 **Purpose:** Declares an OS-bearing machine — an image booted onto cpu, memory, disk and network — without saying whether it is a VM, a bare-metal host or a logical partition.
 
@@ -772,7 +772,7 @@ The most portable way to ask for a machine: how big, what image, which disks, wh
 - CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.
 - KubernetesNodePool — the node pool a worker machine joined (`node_pool`).
 
-### Machine.BareMetalHost (0.21.0)
+### Machine.BareMetalHost (1.0.0)
 
 **Purpose:** Models a physical machine as a managed asset — the box itself, whether or not anything is running on it yet.
 
@@ -795,7 +795,7 @@ One physical server: its identity (serial, model, asset tag), its aggregate capa
 - NetworkInterface, StorageDevice, GPU, BMC — the host's components, as contained records.
 - Machine.VM — the guests the host runs.
 
-### Machine.LPAR (0.4.1)
+### Machine.LPAR (1.0.0)
 
 **Purpose:** Declares a logical partition on a partitioned system as one provisionable Machine.
 
@@ -814,7 +814,7 @@ The request for a slice of a big partitioned server: how much processor capacity
 - Volume — the disks served through virtual I/O.
 - VirtualNetwork — the network a virtual adapter attaches to.
 
-### Machine.VM (4.0.0)
+### Machine.VM (5.0.0)
 
 **Purpose:** Declares a virtual machine — sizing, guest OS, storage requirements, network attachments, placement — as portable intent any virtualization provider can realize.
 
@@ -884,7 +884,7 @@ One network interface, of any kind: device_class says whether it is a physical N
 
 ## NetworkSwitch
 
-### NetworkSwitch (0.12.1)
+### NetworkSwitch (0.13.0)
 
 **Purpose:** Models a physical network switch as a managed asset — the fabric peer of a bare-metal host, with its ports as contained interface records.
 
@@ -907,7 +907,7 @@ One physical L2/L3 switch: chassis identity keyed by its LLDP chassis id (normal
 
 ## PowerFeed
 
-### PowerFeed (0.10.1)
+### PowerFeed (0.11.0)
 
 **Purpose:** Models a power source — utility circuit, UPS, PDU, generator — as the root that shutdown/startup ordering of everything drawing from it hangs on.
 
@@ -1056,7 +1056,7 @@ What a zone name actually means. `eu-west` is Germany and the Netherlands, under
 
 ## StorageClass
 
-### StorageClass (0.10.4)
+### StorageClass (0.11.0)
 
 **Purpose:** Names a storage provisioning policy — provisioner, reclaim, binding mode, capabilities — that volumes request storage by.
 
@@ -1078,7 +1078,7 @@ The Kubernetes StorageClass construct: a named policy — its `name` and `provis
 
 ## StorageCluster
 
-### StorageCluster (0.9.2)
+### StorageCluster (0.10.0)
 
 **Purpose:** Models a distributed storage system serving block, file, and/or object storage — the platform volumes are provisioned from.
 
@@ -1363,7 +1363,7 @@ The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes Net
 
 ## Volume
 
-### Volume (0.21.0)
+### Volume (0.22.0)
 
 **Purpose:** Declares a consumable persistent volume — the block or file storage a workload attaches — independent of what provisions it.
 
@@ -1387,7 +1387,7 @@ The unit of storage a workload asks for and attaches: requested `capacity`, how 
 - Volume — the volume it replicates (`replica_of`), or the replicas that follow it.
 - Database — databases whose data directory it backs.
 
-### Volume.ZFS (0.11.0)
+### Volume.ZFS (0.12.0)
 
 **Purpose:** Models a ZFS dataset or zvol carved from a host-local pool — the mounted filesystem or block device host workloads use.
 
@@ -1450,7 +1450,7 @@ One advisory, one record, keyed by its public id (e.g. a CVE id). It carries the
 
 ## WirelessAccessPoint
 
-### WirelessAccessPoint (0.1.0)
+### WirelessAccessPoint (0.2.0)
 
 **Purpose:** Models a physical wireless access point as a managed asset — the wireless edge of the fabric, with the switch it hangs off and the place it stands in.
 
@@ -1472,7 +1472,7 @@ One physical access point: chassis identity keyed by its chassis MAC, its manage
 
 ## Workload
 
-### Workload (0.13.0)
+### Workload (0.14.0)
 
 **Purpose:** Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.
 
@@ -1480,7 +1480,7 @@ The application layer: the mail service, the registry, model serving — a named
 
 **Use when:**
 - You need an application composed of several workloads treated as one node with one dependency surface.
-- You need service-to-service and service-to-infrastructure dependencies (with hard/soft strength) to drive shutdown/startup order.
+- You need service-to-service and service-to-infrastructure dependencies (`needs`, `wants`, `uses`) to drive shutdown/startup order.
 - You need host services (systemd units) and containerized services modeled uniformly.
 
 **Not for:**

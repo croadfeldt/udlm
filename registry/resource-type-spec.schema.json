@@ -268,6 +268,31 @@
             "type": "string",
             "pattern": "^[A-Z][A-Za-z0-9]+(\\.[A-Z][A-Za-z0-9]+)?$"
           },
+          "requirement": {
+            "$ref": "common-elements.schema.json#/$defs/requirement",
+            "description": "What an instance edge of this relationship asks of its target. REQUIRED on a `depends_on` relationship and forbidden on any other edge type, whose requirement is fixed (`binds_to` and `contained_by` are `needs`; `references` has none). A record states its own value only to differ from this one (DEP-021)."
+          },
+          "wait_budget": {
+            "type": "string",
+            "pattern": "^P(?!$)(\\d+Y)?(\\d+M)?(\\d+D)?(T(?!$)(\\d+H)?(\\d+M)?(\\d+(\\.\\d+)?S)?)?$",
+            "description": "`wants` only: the longest the dependent waits for an attempt on its target, as an ISO 8601 duration (`PT2M`). When it runs out, the dependent starts and the attempt is recorded on the edge, still running or not (DEP-022). Absent: the dependent waits for the attempt to end.",
+            "examples": [
+              "PT2M",
+              "PT30S"
+            ]
+          },
+          "min_satisfied": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "const": "majority"
+              }
+            ],
+            "description": "`needs` only, on a relationship that allows more than one target: the edges form a group, satisfied when this many targets are (`majority` = more than half of those declared). A failed target is recorded on its own edge and does not block the dependent while the group is satisfied (DEP-023). Absent: every target is needed. Follows Solaris SMF require_any."
+          },
           "enforcement": {
             "enum": [
               "example",
@@ -302,7 +327,67 @@
             "type": "string",
             "description": "The external standard defining this relation name (e.g. 'RFC 8343 lower-layer-if', 'OASIS TOSCA ConnectsTo') — SHOULD correspond to an entry in the type's adopts[]. Relation names are adopted, not invented, wherever a standard names the concept (common-elements §9)."
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "edge_type": {
+                  "const": "depends_on"
+                }
+              },
+              "required": [
+                "edge_type"
+              ]
+            },
+            "then": {
+              "required": [
+                "requirement"
+              ]
+            },
+            "else": {
+              "properties": {
+                "requirement": false,
+                "wait_budget": false,
+                "min_satisfied": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "requirement": {
+                  "const": "wants"
+                }
+              },
+              "required": [
+                "requirement"
+              ]
+            },
+            "else": {
+              "properties": {
+                "wait_budget": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "requirement": {
+                  "const": "needs"
+                }
+              },
+              "required": [
+                "requirement"
+              ]
+            },
+            "else": {
+              "properties": {
+                "min_satisfied": false
+              }
+            }
+          }
+        ]
       }
     },
     "lifecycle": {

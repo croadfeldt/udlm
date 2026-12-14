@@ -9,8 +9,10 @@ implementation here; see its dependency-resolution architecture.
 ## The primitive: typed dependency edges
 
 Every resource carries `dependencies[]`. Each entry is a directed edge to another resource, with an
-`edge_type` and an optional named `relation`. A `depends_on` edge may also carry a `strength`: `hard`
-(needs it to function, so it waits) or `soft` (would like it, never waits). The four edge types
+`edge_type` and an optional named `relation`. A `depends_on` edge has a `requirement`: `needs`
+(can't work without it; built first and waited for), `wants` (works without it, but it is brought up
+alongside) or `uses` (works without it, uses it if it's there). The class relationship declares it; a
+record states its own only to differ (service-dependencies §4, register row 199). The four edge types
 are aligned to OASIS TOSCA root relationship types:
 
 | edge_type | TOSCA | meaning |

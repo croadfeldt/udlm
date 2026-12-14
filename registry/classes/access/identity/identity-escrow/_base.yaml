@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/IdentityEscrow/0.5.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/IdentityEscrow/0.6.0.json
 conforms_to: udlm/1.0
 uuid: ead1ea4f-d7db-4b90-887a-2bc67edf4b9b
 record_type: class
 class: base
 resource_type: IdentityEscrow
-version: 0.5.2
+version: 0.6.0
 family: Access
 status: active
 filed_under:
@@ -118,14 +118,16 @@ outputs:
     description: The item_id values restored in the most recent restore — the typed per-item evidence a fleet view
       reads instead of copying identity values.
 relationships:
-  - edge_type: binds_to
+  - edge_type: depends_on
+    requirement: uses
     target: Machine.BareMetalHost
     cardinality: 0..1
     enforcement: example
-    description: 'The host entity whose re-realization triggers restore. Deliberately binds_to (soft), NOT contained_by
-      — containment would cascade decommission and destroy identity state with the box (ESC-001/ESC-004). The binding
-      is to the entity UUID, which re-provisioning preserves; that is the survives-re-realization mechanism stated
-      structurally. Illustrative target: any realizable host type an adopter escrows identity for.'
+    description: 'The host entity whose re-realization triggers restore. Deliberately a `depends_on` the escrow
+      `uses`, NOT contained_by — containment would cascade decommission and destroy identity state with the box
+      (ESC-001/ESC-004) — and NOT binds_to, which is always `needs` and would refuse the host''s decommission. The
+      edge is to the entity UUID, which re-provisioning preserves; that is the survives-re-realization mechanism
+      stated structurally. Illustrative target: any realizable host type an adopter escrows identity for.'
   - edge_type: references
     target: CredentialRef
     cardinality: 1..n

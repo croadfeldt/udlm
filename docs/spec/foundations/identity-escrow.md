@@ -26,7 +26,7 @@ contract is `IdentityEscrow`; these are its rules.
 
 | Rule | Statement |
 |---|---|
-| `ESC-001` | An escrow binds to its host's **entity UUID** via a soft `binds_to` edge — never `contained_by` (which would cascade decommission), and never to a realization generation. Re-provisioning preserves the entity UUID, so survival across re-realization is structural, not procedural. |
+| `ESC-001` | An escrow points at its host's **entity UUID** with a `depends_on` edge it `uses` — never `contained_by` (which would cascade decommission), never `binds_to` (always `needs`, which would refuse the host's decommission), and never to a realization generation. Re-provisioning preserves the entity UUID, so survival across re-realization is structural, not procedural. |
 | `ESC-002` | **Restore is part of converge.** A re-realization of a host with a bound escrow does not reach Converged while any `required: true` item is unrestored. The failure is typed and visible (the `restore_verified` / `items_restored` outputs are the evidence); re-imaging is never *refused* for having an escrow — it is gated on completing one. |
 | `ESC-003` | **Identity is explicit, never inferred.** Minting a new entity (the unknown-device onboarding path) MUST NOT bind an existing escrow; an escrow attaches to a new entity only by an explicit, audited transfer (ESC-004). A device can therefore never silently claim another device's identity. |
 | `ESC-004` | Decommissioning an entity with an active escrow requires an explicit, audited **disposition** per item: `destroy` (the escrow store destroys the material) or `transfer` (re-bind to a named successor entity). Silent orphaning of escrowed identity is refused. |

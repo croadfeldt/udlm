@@ -1,10 +1,10 @@
 # asserts: INT-001, ENT-006, TRN-001, TRN-002
 # proves: what the provider built stands alone — a load balancer or a rebuild reads this and nothing else — and it is sealed (head over the record minus `integrity`, previous null = chain root for this state's stream).
 # Supersedes the prior record of this state (named in `supersedes`): re-bound to the requested record that carries the dispatch receipt.
-# Repinned to Machine.VM 4.0.0 (2026-12-13): a successor record names the one it replaces in `supersedes`.
+# Reissued 2026-12-13 (register row 199): `strength` is retired; an edge's requirement is read from its class. A successor record names the one it replaces in `supersedes`.
 record_type: realized_record
 state: Realized
-record_uuid: 01a271b0-9f5c-7276-bc91-60c09bd63b13
+record_uuid: 01a272b6-b23c-70e1-b853-7ddd68856092
 requested_ref: 01a271b0-9f3c-72df-bd3e-079cd529062f
 requested_ref_head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
@@ -58,12 +58,10 @@ dependencies:
   - edge_type: contained_by
     target_uuid: 8a4d1e6f-2b3c-4d5e-9f0a-1b2c3d4e5f60
     target_handle: lab/host/host-a
-    strength: hard
     resolved_at: '2026-09-03T14:03:40Z'
   - edge_type: depends_on
     target_uuid: 9f1b3d5e-7a8c-4b0d-9e4f-8b0c2d4e6a71
     target_handle: lab/storage/vol/app-01-root
-    strength: hard
     resolved_at: '2026-09-03T14:03:40Z'
   - edge_type: binds_to
     target_uuid: a1c3e5f7-9b0d-4c2e-8f6a-0c2d4e6a8b93
@@ -148,8 +146,8 @@ provenance:
       sequence: 1
       timestamp: '2026-09-03T14:03:40Z'
 supersedes:
-  - 01a26686-8b8f-7007-8007-000000000007
+  - 01a271b0-9f5c-7276-bc91-60c09bd63b13
 integrity:
-  head: sha256:72c7669c81de85b45afd4f2f9f6108510c67036a197934075018b1e9ff696d22
-  previous: sha256:fa9f9a9b82f406d67d4051fc9a3bbe6a1c8e91fee4881954718c2d6025c3d40c
+  head: sha256:48e636db6a102da6a100d5aceb6bf37714a049b37187e69157ebe1732175dfb7
+  previous: sha256:72c7669c81de85b45afd4f2f9f6108510c67036a197934075018b1e9ff696d22
   algorithm: sha256_jcs

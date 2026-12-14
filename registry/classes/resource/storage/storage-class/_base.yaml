@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/StorageClass/0.10.4.json
+$id: https://udlm.dev/registry/udlm/1.0/class/StorageClass/0.11.0.json
 conforms_to: udlm/1.0
 uuid: 8bca0919-e6b1-483a-8b46-841cea6e4b6f
 record_type: class
 class: base
 resource_type: StorageClass
-version: 0.10.4
+version: 0.11.0
 family: Resource
 status: active
 filed_under:
@@ -144,6 +144,7 @@ outputs:
     description: The realized storage class name — the string value that Volume.storage_class references.
 relationships:
   - edge_type: depends_on
+    requirement: needs
     target: StorageCluster
     cardinality: 0..1
     name: storage_backend

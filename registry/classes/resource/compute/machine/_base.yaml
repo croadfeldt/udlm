@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine/2.10.1.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine/3.0.0.json
 conforms_to: udlm/1.0
 uuid: 4b772ff1-1cd0-4d48-99a9-4bb97067a3b9
 record_type: class
 class: base
 resource_type: Machine
-version: 2.10.1
+version: 3.0.0
 family: Resource
 status: active
 filed_under:
@@ -401,14 +401,15 @@ relationships:
     description: 'Declared on the machine: its guest mounts an export of this FileShare (spec.mounts names which).
       The consumer declares the edge, so a share never lists the machines that mount it.'
   - edge_type: depends_on
+    requirement: needs
     target: Volume
     name: mounts_volume
     cardinality: 0..n
     description: 'Declared on the machine: its guest mounts this local Volume (a spec.mounts entry with
-      `volume_ref`). A dependency, so it can order: the requester sets its strength on the edge. Hard (the
-      default) realizes the volume first and lets its retirement reach the machine; soft lets the machine come up
-      without it.'
+      `volume_ref`). A dependency, so it can order. `needs` realizes the volume first and lets its retirement reach the
+      machine; a record that can come up without the volume says `uses` on its edge (DEP-021).'
   - edge_type: depends_on
+    requirement: needs
     target: KubernetesNodePool
     name: node_pool
     cardinality: 0..1

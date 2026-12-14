@@ -94,8 +94,9 @@ in `registry/stability.yaml` until a running implementation earns it a stage
 decision's status from its own file; never assume one.
 
 **Write to this reality:**
-- **Edge model:** `edge_type` (`depends_on`|`contained_by`|`binds_to`|`references`) + `strength`
-  (hard|soft: whether the dependent waits, row 187) + declared `relation`; nature is derived; the
+- **Edge model:** `edge_type` (`depends_on`|`contained_by`|`binds_to`|`references`) + `requirement`
+  (`needs`|`wants`|`uses` on `depends_on`, declared by the class relationship; `strength` hard|soft
+  is retired, row 199, service-dependencies §4) + declared `relation`; nature is derived; the
   Atomic/Composite **shape is derived** (`has_constituents`), never stored (ADR-027 addendum);
   `kind`/`dependency_type`/`relationship_type` are rejected vocabulary, guarded by
   tests/check_model_vocabulary.py (incl. prose).
