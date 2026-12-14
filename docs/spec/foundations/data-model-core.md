@@ -103,8 +103,9 @@ document is defect-fixed to defer here. Each section lists the detailed document
 
 - **The `nature` axis** (constituent|operational|informational) is expressed by:
   constituents[] (constituent), edge_type ordering semantics (operational), `references`
-  (informational). A peer or management concept is a declared relation name under `depends_on`,
-  never an edge_type. Peers each declare `depends_on` with the strength their side warrants
+  (informational). A management concept is a declared relation name under `depends_on`, never an
+  edge_type. A peer is derived, never declared: two entities are peers when each declares the same
+  edge to the same parent (a cluster, an HA group, a pool). No edge joins peers
   (entity-relationships §5).
 
 - **Composites** declare `constituents[]` (membership, ordering-neutral) and explicit
