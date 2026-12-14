@@ -69,7 +69,7 @@ Provider calls peer implementation:
   │   Proves: this specific call is authorized for this specific operation
   │   Does NOT replace Layer 1 — both layers are required
   │
-  ▼ Both pass → five-check boundary model evaluates
+  ▼ Both pass → three-check boundary model evaluates
   └── Audit record written regardless of outcome
 ```
 
@@ -199,33 +199,30 @@ The substrate requires that lifetime monotonically decrease with stricter profil
 
 ## 6. Authentication-at-Callback-Time Contract
 
-Every callback MUST present both Layer 1 and Layer 2 factors. The receiving implementation MUST validate both before accepting the call. The substrate-required validation sequence is:
+Every callback MUST present both Layer 1 and Layer 2 factors. The receiving implementation MUST validate both before accepting the call. The substrate-required validation sequence is below. Each failure returns the [error model](error-model.md) §3.2 code shown; this page defines no codes of its own.
 
 ```
 1. Extract Layer 2 credential from the inbound call
-   → Missing or malformed: 401 Unauthorized; MISSING_CREDENTIAL audit record
+   → Missing or malformed: 401; auth.unauthenticated
 
 2. Look up the credential record
-   → Not found: 401 Unauthorized; CREDENTIAL_NOT_FOUND audit record
+   → Not found: 401; auth.unauthenticated
 
-3. Check credential status is 'active'
-   → Revoked: 403 Forbidden; code: CREDENTIAL_REVOKED
-   → Expired: 403 Forbidden; code: CREDENTIAL_EXPIRED
+3. Check credential status is 'active' and expires_at > now
+   → Revoked: 401; credential.revoked
+   → Expired: 401; credential.expired
 
-4. Check credential expires_at > now
-   → Expired: 403 Forbidden; code: CREDENTIAL_EXPIRED
+4. Check the Layer 1 identity factor binds to the same provider as the credential
+   → Mismatch: 403; authz.scope_insufficient
 
-5. Check the Layer 1 identity factor binds to the same provider as the credential
-   → Mismatch: 403 Forbidden; code: CREDENTIAL_SCOPE_VIOLATION
+5. Check that the operation_type for this endpoint is in allowed_operations
+   → Not in scope: 403; authz.scope_insufficient
 
-6. Check that the operation_type for this endpoint is in allowed_operations
-   → Not in scope: 403 Forbidden; code: OPERATION_NOT_IN_SCOPE
-
-7. If bound_to_ip is set: verify client IP matches
-   → Mismatch: 403 Forbidden; code: IP_BINDING_VIOLATION
+6. If bound_to_ip is set: verify client IP matches
+   → Mismatch: 403; authz.scope_insufficient
 ```
 
-All failures MUST write an audit record with the credential_uuid, provider_uuid, endpoint, and failure reason. After repeated `CREDENTIAL_SCOPE_VIOLATION` or `IP_BINDING_VIOLATION` failures from the same provider within a rolling window, the implementation MUST fire a `security.unsanctioned_provider_write` event and notify the platform admin (urgency: critical). The specific threshold and window are profile-governed defaults.
+All failures MUST write an audit record with the credential_uuid, provider_uuid, endpoint, and failure reason (identity mismatch, operation not in scope or IP binding mismatch for the three `authz.scope_insufficient` cases). After repeated identity-mismatch or IP-binding failures from the same provider within a rolling window, the implementation MUST fire a `security.unsanctioned_provider_write` event and notify the platform admin (urgency: critical). The specific threshold and window are profile-governed defaults.
 
 ---
 
@@ -242,8 +239,8 @@ For `realized_state_push` and `interim_status` calls, the implementation MUST va
 3. Verify the entity is in a lifecycle state that permits this push (e.g., PROVISIONING, UPDATING, or DECOMMISSIONING — not OPERATIONAL or DECOMMISSIONED)
 
 Failures:
-- Mismatch on `provider_uuid`: 403 Forbidden; code: `ENTITY_NOT_OWNED_BY_PROVIDER`
-- Wrong lifecycle state: 409 Conflict; code: `INVALID_LIFECYCLE_STATE_FOR_PUSH`
+- Mismatch on `provider_uuid`: 403; `authz.scope_insufficient`
+- Wrong lifecycle state: 409; `lifecycle.invalid_transition`
 
 **Why this matters:** A provider that obtains an entity identifier (e.g., by observing network traffic or misconfiguration) MUST NOT be able to push realized state for an entity it was not dispatched to. The Requested State record binds the entity to the specific provider that received the dispatch.
 
@@ -256,8 +253,8 @@ For `update_notification` calls, the implementation MUST validate:
 3. Verify the provider's registration includes the update capability declared in the notification's `notification_type` field
 
 Failures:
-- Provider not current owner: 403 Forbidden; code: `ENTITY_NOT_OWNED_BY_PROVIDER`
-- Update type not declared at registration: 403 Forbidden; code: `UPDATE_TYPE_NOT_DECLARED`
+- Provider not current owner: 403; `authz.scope_insufficient`
+- Update type not declared at registration: 403; `authz.scope_insufficient`
 
 ### 7.3 Lifecycle Event Binding
 
@@ -268,9 +265,9 @@ For `lifecycle_event` calls, the implementation MUST validate:
 3. Verify the event_type is in the substrate event catalog
 
 Failures:
-- Provider not current owner: 403 Forbidden; code: `ENTITY_NOT_OWNED_BY_PROVIDER`
-- Entity decommissioned: 409 Conflict; code: `ENTITY_DECOMMISSIONED`
-- Unknown event_type: 400 Bad Request; code: `UNKNOWN_EVENT_TYPE`
+- Provider not current owner: 403; `authz.scope_insufficient`
+- Entity decommissioned: 409; `lifecycle.terminal_state`
+- Unknown event_type: 400; `provider.callback_invalid`
 
 ---
 

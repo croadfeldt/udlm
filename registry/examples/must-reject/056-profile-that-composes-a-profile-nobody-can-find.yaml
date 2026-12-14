@@ -1,0 +1,21 @@
+must_reject:
+  rule: profile.composes
+  gate: check_profile
+  because: A profile that composes a profile the validator cannot find. The no-weakening check needs the
+    composed profile in hand. Until 12-04 sweep ruling 2 the check skipped what it could not find, so
+    any weakening passed as long as the composed profile was out of sight.
+record:
+  record_type: profile
+  uuid: 2d4f6a8c-1e3b-4c5d-9e7f-a0b1c2d3e4f5
+  handle: research/profile-that-composes-nothing-findable
+  conforms_to: udlm/1.0
+  name: A profile that composes a profile nobody can find
+  description: Deliberately wrong (must-reject). Composes a handle that resolves to no profile record.
+  version: 1.0.0
+  status:
+    state: active
+  composes:
+  - cexample/profile/does-not-exist
+  contains:
+  - ref: estate/audit/append-only-log
+    state: required

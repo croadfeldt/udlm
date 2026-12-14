@@ -101,9 +101,10 @@ conformant Job record:
 | `coverage:` block resolves (or the spec visibly joins the backlog) | `registry/tools/spec_coverage.py --check` — **COV-001/002** |
 
 > **On the backlog grace:** `spec_coverage` COV-002 permits a spec to sit in
-> `registry/spec-coverage-backlog.yaml` (the shrinking backfill list) *only* as long as the backlog file
-> stays in sync — this is how a large migration burns down without blocking. The tree is now fully covered
-> (backlog empty), so a *new* process you author gets no grace: declare a `coverage:` block, or CI refuses it.
+> `registry/spec-coverage-backlog.yaml` (the backfill list) *only* as long as the backlog file stays in
+> sync with the tree. The backlog held 62 of 75 classes on 2026-12-14
+> (`python3 registry/tools/spec_coverage.py --check` prints today's count). The gate lets a new class join
+> it, visibly, in the same diff (`CONTRIBUTING.md`, spec completeness). Don't: declare a `coverage:` block.
 
 ## 4. A worked pointer
 

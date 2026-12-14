@@ -77,7 +77,7 @@ Before an entity can be promoted, the following must be satisfied:
 - Assigned to a real Tenant (not `__transitional__`)
 - All `universal` fields on the Resource Type Specification are populated
 - All `constituent` relationships declared on the Resource Type Specification are resolved
-- At least one actor has reviewed and authorized the promotion
+- The promotion is authorized: a policy decides, or routes it to a person
 - `ingestion_record.enrichment_status` is `complete`
 
 ---
@@ -243,7 +243,7 @@ In all cases: once an entity reaches `PROMOTED`, it has a Realized State record 
 | `ING-003` | The `__transitional__` Tenant is system-managed — cannot be deleted, renamed, or used for new resource provisioning. |
 | `ING-004` | Every ingested entity must carry an `ingestion_record` in its provenance chain. |
 | `ING-005` | Entities in `__transitional__` beyond `max_residency_days` must trigger the configured escalation action. |
-| `ING-006` | A brownfield entity may not be promoted to `PROMOTED` state without explicit actor authorization. |
+| `ING-006` | A brownfield entity MUST NOT be promoted to `PROMOTED` state without an authorization on record. A policy decides who or what may give it (DPO-007). |
 | `ING-007` | At promotion, the Discovered State record must be promoted to Realized State — this is the moment the implementation assumes lifecycle ownership. |
 | `ING-012` | Ingestion signal priority order is declared in a platform domain layer and configurable per deployment. `explicit_tenant_tag` always has highest priority. `default_tenant` always has lowest priority. Middle signals are reorderable. |
 | `ING-013` | Bulk entity promotion is supported with profile-governed maximum batch sizes and approval requirements. Preview required before confirmation. Rollback window applies. Single `BULK_PROMOTE` audit record with full member list. |

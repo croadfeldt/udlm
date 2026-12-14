@@ -43,13 +43,14 @@ This substrate constraint ensures that scoring cannot be used to route around da
 
 ## 2. The Four Matrix Axes (Substrate Contract)
 
-Every governance matrix rule is expressed as a match across four axes. A rule fires when all declared axis conditions are satisfied. The axes and their fields below are normative — the names and value vocabularies are part of the wire contract.
+Every governance matrix rule is expressed over four axes. The axes, their facts and the value vocabularies below are normative — the names and values are part of the wire contract. How a rule compares a fact to a value is the engine's, written in `match.rule` (policy-contract §2.5), so the blocks below carry no comparison keys. A rule fires when its comparison over the declared facts holds.
 
 ### 2.1 Axis 1 — Subject (Who)
 
 The subject is the entity initiating or involved in the interaction.
 
 ```yaml
+# illustrative: the facts of the subject axis, not schema-checked
 subject:
   type: <subject_type>
   # Subject types (closed substrate vocabulary):
@@ -71,7 +72,7 @@ subject:
 
   tenant:
     uuid: <uuid>                       # specific Tenant
-    match: any_tenant | cross_tenant | system_tenant
+    relation: any_tenant | cross_tenant | system_tenant
 ```
 
 ### 2.2 Axis 2 — Data (What)
@@ -79,17 +80,14 @@ subject:
 The data axis declares what is being accessed, sent, or operated on. This is where field-level granularity lives.
 
 ```yaml
-# illustrative: the match grammar of a rule's data clause, not schema-checked
+# illustrative: the facts of a rule's data axis, not schema-checked
 data:
-  # Broad controls — classification level
-  classification:
-    match: <exact> | in: [<list>] | minimum: <level> | maximum: <level>
-    # minimum: restricted means restricted and above (phi, pci, sovereign, classified)
-    # maximum: internal means internal and below (public, internal)
+  # Broad controls — classification level; the levels are ordered, from public and internal up
+  # to restricted, phi, pci, sovereign and classified, so an engine can compare on the order
+  classification: <level>
 
   # Resource-type scoping
-  resource_type:
-    match: <fqn> | category: <category> | any
+  resource_type: <fqn> | <category>
 
   # Fine-grained controls — specific field paths
   field_paths:
@@ -104,8 +102,7 @@ data:
     # Supports wildcards: "fields.phi_*" matches all fields prefixed phi_
 
   # The ACTION being exercised against the target
-  action:
-    match: <action> | in: [<list>] | any
+  action: <action>
     # Governed vocabulary: registry/taxonomies/action.yaml — the SAME terms the audit record
     # writes, so a permit and its audit entry are comparable without a translation table.
     # Standard set includes: read | write | store | replicate | export | notify |
@@ -136,6 +133,7 @@ data:
 The target is where the data is going — provider, peer implementation, storage, notification endpoint.
 
 ```yaml
+# illustrative: the facts of the target axis, not schema-checked
 target:
   type: <target_type>
   # service_provider | peer_implementation | data_store | notification_service |
@@ -146,24 +144,13 @@ target:
   peer_uuid: <uuid>
 
   # Sovereignty
-  sovereignty_zone:
-    match: <zone_id> | in: [<list>] | same_as_source | any
-    not_in: [<list>]                     # exclusion list
-
-  jurisdiction:
-    includes: [<country_codes>]
-    excludes: [<country_codes>]
-    intersects: [<country_codes>]        # target jurisdiction overlaps with list
+  sovereignty_zone: <zone_id>
+  jurisdiction: [<country_codes>]        # ISO 3166 codes the target sits under
 
   # Trust and accreditation
-  trust_posture:
-    match: <posture> | minimum: <posture>
-    # minimum: vouched means vouched or verified (not provisional)
-
-  accreditation_held:
-    includes: [<framework>]              # target MUST hold these accreditations
-    not_includes: [<framework>]          # target must NOT hold (exclusion pattern)
-    minimum_type: <accreditation_type>   # minimum trust level of accreditation
+  trust_posture: <posture>               # ordered: provisional < vouched < verified
+  accreditation_held: [<framework>]      # the accreditations the target holds
+  accreditation_type: <accreditation_type>   # the trust level of the strongest one held
 ```
 
 ### 2.4 Axis 4 — Context (Under What Conditions)
@@ -171,17 +158,15 @@ target:
 Context captures the operational conditions at the time of the interaction.
 
 ```yaml
+# illustrative: the facts of the context axis, not schema-checked
 context:
   # Active deployment governance
   profile:
-    deployment_posture: <posture> | in: [<list>]
-    compliance_domains:
-      includes: [<domain>]
-      not_includes: [<domain>]
+    deployment_posture: <posture>
+    compliance_domains: [<domain>]
 
   # Security posture
-  zero_trust_posture:
-    minimum: <level>                     # none | boundary | full | hardware_attested
+  zero_trust_posture: <level>            # ordered: none < boundary < full < hardware_attested
   tls_mutual: <required|present|absent>
   hardware_attestation: <required|present|absent>
 
@@ -256,7 +241,7 @@ policy_configuration:
 
   # Enforcement level
   enforcement: hard | soft
-  # hard: cannot be relaxed by any downstream rule; ever
+  # hard: DENY only; cannot be relaxed by any downstream rule, ever
   # soft: a rule at the same or a more specific domain can tighten it further
 
   # Audit and notification
@@ -286,7 +271,7 @@ policy_configuration:
 - The rule decision cannot be relaxed by any rule at any domain (`GMX-002`)
 - A hard DENY is absolute — no Tenant-level, entity-level, or operator override can permit the interaction
 - Hard rules are reserved for: sovereign/classified data classification boundaries, regulatory hard requirements (HIPAA BAA requirement for PHI), and explicit security policies
-- Hard ALLOW is rare — it means this interaction is always permitted regardless of other rules (use with extreme caution)
+- `enforcement: hard` is meaningful only on DENY. An ALLOW is always soft: a more specific rule may tighten it, and any hard DENY overrides it
 
 **Soft enforcement (`enforcement: soft`):**
 - The rule establishes a default that can be tightened by more-specific downstream rules
@@ -372,22 +357,22 @@ provenance.<field_name>                  # provenance fields (rarely restricted)
 
 **Broadest — classification-level block:**
 ```yaml
+# illustrative: a rule's match and decision; the rule body is the engine's (policy-contract §2.5)
 # Block ALL phi fields from crossing to non-HIPAA peers
 match:
-  data.classification: phi
-  target.type: peer_implementation
-  target.accreditation_held.not_includes: hipaa
+  facts: [data.classification, target.type, target.accreditation_held]
+  rule: <engine expression: classification is phi, the target is a peer implementation, and it does not hold hipaa>
 decision: DENY
 enforcement: hard
 ```
 
 **Mid-level — resource type + classification:**
 ```yaml
+# illustrative: a rule's match and decision; the rule body is the engine's (policy-contract §2.5)
 # For VM resources: restricted fields to EU zones only
 match:
-  data.classification: restricted
-  data.resource_type: Machine.VM
-  target.sovereignty_zone.not_in: [eu-west-sovereign, eu-north-sovereign]
+  facts: [data.classification, data.resource_type, target.sovereignty_zone]
+  rule: <engine expression: classification is restricted, the type is Machine.VM, and the zone is outside eu-west-sovereign and eu-north-sovereign>
 decision: STRIP_FIELD
 field_permissions:
   mode: blocklist
@@ -397,12 +382,11 @@ field_permissions:
 
 **Fine-grained — specific fields:**
 ```yaml
+# illustrative: a rule's match and decision; the rule body is the engine's (policy-contract §2.5)
 # Allow federated phi-accredited peers to receive limited PHI fields only
 match:
-  data.classification: phi
-  target.type: peer_implementation
-  target.accreditation_held.includes: hipaa
-  target.trust_posture: verified
+  facts: [data.classification, target.type, target.accreditation_held, target.trust_posture]
+  rule: <engine expression: classification is phi, the target is a verified peer implementation, and it holds hipaa>
 decision: ALLOW_WITH_CONDITIONS
 requires:
   context.tls_mutual: required
@@ -421,10 +405,11 @@ field_permissions:
 
 **Most specific — entity-level rule:**
 ```yaml
+# illustrative: a rule's match and decision; the rule body is the engine's (policy-contract §2.5)
 # Provider A: explicit PHI block regardless of accreditation
 match:
-  target.provider_uuid: provider-a-uuid
-  data.classification: phi
+  facts: [target.provider_uuid, data.classification]
+  rule: <engine expression: the target is provider A and classification is phi>
 decision: DENY
 enforcement: hard
 reason: "Provider A has unresolved data handling concerns — PHI explicitly prohibited"

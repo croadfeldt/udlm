@@ -117,5 +117,5 @@ Native data-model keys (fields, relation names, meta-schema properties) remain s
 
 ## Enforcement
 Per-entity: valid-by-construction (meta-schema) + `compat-check` (versioning) gate the authoring
-rubric. Cross-cutting: partly tooling (e.g. forbid `$dynamicRef`; `createOnly` change ⇒ major;
-hermetic-expression check) and partly provider conformance + review (`CONFORMANCE.md`).
+rubric. Cross-cutting: provider conformance and review (`CONFORMANCE.md`). No gate yet checks for
+`$dynamicRef`, for a change to an `immutable` path, or for an embedded expression; a reviewer does.

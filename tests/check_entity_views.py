@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "registry", "tools"))
 import entity_view  # noqa: E402
 
-SCAN = [os.path.join(ROOT, "registry", "examples"), os.path.join(ROOT, "registry", "instances")]
+SCAN = [os.path.join(ROOT, "registry", "examples")]
 
 
 def validator():

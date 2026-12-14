@@ -47,10 +47,8 @@ one-sided *graph*:
 - **`GRAPH-002`** — every edge `target` resolves to a real resource type or Class; a dangling target is
   refused, because the derived inverse would otherwise land on nothing.
 - **`GRAPH-003`** — every declared edge has a derivable inverse. The gate builds the two-sided adjacency
-  (declared + derived) and can emit it with `--emit` as a dependency-graph JSON file, on demand and never
-  committed, for a consumer or the estate-explorer that wants the materialized bidirectional graph. Delete the
-  file afterwards. While it sits in `registry/generated/`, the generator check (GEN-003) and
-  `validate.py` fail on it.
+  (declared + derived) to judge it, and writes nothing: a file in `registry/generated/` that is not a
+  served spec fails the generator check (GEN-003).
 - **`GRAPH-004`** — two classes that each declare a relationship toward the other have been judged by
   a person. Such a pair states either two facts or one fact from both ends, and a program cannot tell
   which: the edge types and names can differ while the fact is one.

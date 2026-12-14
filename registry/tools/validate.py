@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Valid-by-construction gate. Validates:
   - registry/generated/*       against  resource-type-spec.schema.json        (served TYPE projections)
-  - registry/profiles/*        against  profile.schema.json                   (deployment PROFILES)
+  - each `--profiles PATH`     against  profile.schema.json                   (caller-given PROFILES; also
+                                                                                where `composes[]` resolves)
   - registry/taxonomies/*      against  the taxonomy-seed shape               (governed VOCABULARY seeds)
   - registry/examples/*        against  state-record.schema.json (per-state records) or entity-view.schema.json (a view)
                         or against  policy / layer / audit / accreditation schemas
@@ -137,11 +138,16 @@ def validate_dir(subdir: str, pick) -> int:
     """pick(doc) -> (validator, label_fn[, checks_fn]) — per-document dispatch.
     checks_fn(doc) -> [error strings] runs semantic checks JSON Schema cannot express;
     any returned error makes the document invalid."""
-    failures = 0
     base = ROOT / subdir
     if not base.exists():
         return 0
-    for path in sorted(base.rglob("*")):
+    return validate_path(base, pick, subdir)
+
+
+def validate_path(base: pathlib.Path, pick, subdir: str = "") -> int:
+    """validate_dir over any file or directory — a `--profiles` path is given by the caller."""
+    failures = 0
+    for path in (sorted(base.rglob("*")) if base.is_dir() else [base]):
         # must-reject cases are INPUTS to a gate, not documents to validate — the ordinary validator
         # would report the very errors they exist to provoke. tests/check_must_reject.py executes
         # them, and fails if any is ACCEPTED.
@@ -1032,6 +1038,26 @@ def check_realized_entity(doc):
             + check_data_references(doc) + check_provider_preference(doc))
 
 
+# Paths the caller gives with `--profiles` (files or directories). The examples tree is always read.
+PROFILE_PATHS = []
+
+
+def composed_profile_index():
+    """Every profile record a `composes[]` entry may resolve to, keyed by handle: the worked
+    examples plus each `--profiles` path. Must-reject cases are not candidates."""
+    paths = [ROOT / "examples"] + [pathlib.Path(p) for p in PROFILE_PATHS]
+    index = {}
+    for base in paths:
+        files = sorted(base.rglob("*")) if base.is_dir() else [base]
+        for path in files:
+            if "must-reject" in path.parts or path.suffix not in (".yaml", ".yml", ".json"):
+                continue
+            for other in load_all(path):
+                if isinstance(other, dict) and other.get("record_type") == "profile":
+                    index.setdefault(other.get("handle"), []).append(other)
+    return index
+
+
 def check_profile(doc):
     """Profile semantic checks JSON Schema cannot express (profile.schema.json):
       (a) every `contains[].ref` and `composes[]` entry parses as a URF reference;
@@ -1039,7 +1065,10 @@ def check_profile(doc):
           security control is a deliberate, reviewable act, never a bare absence;
       (c) NO WEAKENING ON COMPOSITION: a profile may not downgrade to `advisory`/`off` an
           entry a profile it composes marks `required` (the immutable-ceiling discipline).
-          Composed profiles are resolved from the instances directory by handle."""
+          A composed profile is resolved by handle (and version, when the reference pins one)
+          from `registry/examples/` and from every path the caller gives with `--profiles`.
+          A composed profile that resolves nowhere is a FAILURE: a check that skips what it
+          cannot find accepts the very weakening it exists to refuse (12-04 sweep ruling 2)."""
     import importlib.util as _ilu, pathlib as _pl
     _spec = _ilu.spec_from_file_location("urf", _pl.Path(__file__).parent / "urf.py")
     _urf = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_urf)
@@ -1061,22 +1090,27 @@ def check_profile(doc):
             errors.append(f"{loc}: {ref!r} is turned off without a reason — a disabled "
                           f"security-relevant artifact states why (profile.schema.json contains[].reason)")
     # (c) composition may not weaken
-    by_handle = {}
-    for path in sorted((ROOT / "profiles").glob("*.y*ml")):
-        for other in load_all(path):
-            if isinstance(other, dict) and other.get("record_type") == "profile":
-                by_handle[other.get("handle")] = other
+    by_handle = composed_profile_index()
     for cref in doc.get("composes") or []:
         parse_ref(cref, "composes[]")
-        target = by_handle.get(cref.split("estate/", 1)[-1]) or by_handle.get(cref)
+        try:
+            parsed = _urf.parse(cref)
+        except _urf.URFError:
+            continue                                   # already reported by parse_ref
+        found = by_handle.get("/".join(parsed.path)) or []
+        target = next((p for p in found if not parsed.pin or str(p.get("version")) == parsed.pin), None)
         if not target:
+            errors.append(f"{loc}: composes {cref!r}, which resolves to no profile in "
+                          f"registry/examples/ or a --profiles path — a composed profile the "
+                          f"validator cannot read cannot be checked for weakening "
+                          f"(profile.composes)")
             continue
         for entry in target.get("contains") or []:
             ref = entry.get("ref")
             if entry.get("state") == "required" and own.get(ref) in ("advisory", "off"):
                 errors.append(f"{loc}: weakens {ref!r} to {own[ref]!r}, but composed profile "
                               f"{target.get('handle')!r} marks it required — composition may not "
-                              f"weaken a required entry")
+                              f"weaken a required entry (profile.composes)")
     return errors
 
 
@@ -1306,8 +1340,17 @@ def main() -> int:
         lambda doc: (TYPE_VALIDATOR,
                      lambda d: f"{d['resource_type']} v{d['version']} (conforms_to {d['conforms_to']})",
                      check_ownership_declaration))
-    print("== profiles (activatable deployment postures) ==")
-    failures += validate_dir("profiles", pick_instance)
+    for i, arg in enumerate(sys.argv[1:]):
+        if arg == "--profiles" and i + 2 <= len(sys.argv) - 1:
+            PROFILE_PATHS.append(sys.argv[i + 2])
+    for p in PROFILE_PATHS:
+        if not pathlib.Path(p).exists():
+            print(f"FAIL --profiles {p}: no such file or directory")
+            failures += 1
+    if PROFILE_PATHS:
+        print("== profiles (caller-given with --profiles; composed profiles resolve here too) ==")
+        for p in PROFILE_PATHS:
+            failures += validate_path(pathlib.Path(p), pick_instance)
     print("== taxonomies (governed vocabulary seeds) ==")
     failures += validate_dir("taxonomies", pick_instance)
     print("== examples (worked records: entities, layers, policies, audit, accreditations) ==")
