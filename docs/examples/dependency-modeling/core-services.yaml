@@ -2,7 +2,7 @@
 # any resource that depends on core-services inherits them as SECONDARY dependencies, via the
 # graph's transitivity. No special "bundle" type is needed — to bundle a set of dependencies you
 # simply declare them on a node and depend on that node; the topological order carries the rest.
-# (Contrast the hosts, which get the same identity/DNS a different way — scope-derived from tenant.)
+# (Contrast the hosts, which share the realm via tenant_uuid and author no edge; no spec rule derives one yet.)
 uuid: 30fe47cb-e61b-490d-8657-a56c76581a4f
 handle: core-services
 conforms_to: udlm/0.1

@@ -31,8 +31,11 @@ and never enters the portable model.
 
 ### A. The capability declaration — `provider-adopted-standards.schema.json`
 
-1. **Write the declaration.** It is the registration payload of `docs/spec/contracts/provider-contract.md`
-   §2, not a repo file: the control plane admits it at registration, and the capabilities it names are
+1. **Write the declaration.** It travels with the registration of `docs/spec/contracts/provider-contract.md`
+   §2, not as a repo file. The registration itself is `registry/provider-registration.schema.json` (worked case
+   `registry/examples/example-provider-registration.yaml`; the control plane answers with a
+   `registration-verdict.schema.json` record). That schema does not reference `adopted_standard_support` yet, so
+   how the two records join is not schema-bound. The control plane admits the declaration at registration, and the capabilities it names are
    the Provider Classes the provider supports or injects. Set the required top level
    (`provider-adopted-standards.schema.json` `required`): `provider` and `adopted_standard_support`.
 2. **`provider`** — `name`, a v4 `uuid`, and `version`. **The `uuid` is frozen at registration and never

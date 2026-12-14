@@ -81,9 +81,9 @@ to the Resource family's Realized-vs-Discovered drift. This *is* the first imple
 A discrete ability that must be present to realize use cases (platform, people/process, or
 enablement). The unit the catalog inventories and the roadmap sequences.
 
-- **Fields:** name (handle), description, pillar, domain (capability-domain prefix),
-  normalization_status (normalized | proposed-gap | unmapped), demand (count/refs of UCs
-  requiring it), leverage (foundational-dependency metric), evidence.
+- **Fields:** `pillar`, `domain` (capability-domain prefix), `curation_state`
+  (`registry/classes/knowledge/capability/_base.yaml`). Not in the class yet: normalization_status,
+  demand, leverage, evidence.
 
 - **Relationships:** `normalized_to` → TaxonomyTerm; `depends_on` → Capability;
   `required_by` → UseCase *(future)*; `surfaced_by` → Assessment/Finding *(future)*.
@@ -108,6 +108,8 @@ A canonical vocabulary term — the **normalization authority** the catalog norm
   (Discovered/observed capabilities with no term ⇒ propose a term ⇒ the taxonomy grows).
 
 ### 4.3 Alias
+*No class in the registry yet.*
+
 A normalization rule mapping a non-canonical string/term to its canonical TaxonomyTerm —
 i.e. anti-vocabulary ("avoid → use instead") and discovered synonyms.
 
@@ -119,6 +121,8 @@ i.e. anti-vocabulary ("avoid → use instead") and discovered synonyms.
   `canonical` for synonyms discovered during normalization.
 
 ### 4.4 Antipattern
+*No class in the registry yet.*
+
 A pattern to avoid relative to the taxonomy/architecture (a "what not to do," with the
 recommended alternative).
 
@@ -270,6 +274,8 @@ reference edges → a named walk (service-dependencies.md §6.5).
 - **States:** `proposed` → `canonical`; established at setup and governed thereafter.
 
 ### 4.7 Pattern
+*No class in the registry yet.*
+
 A pattern to follow — the reusable "what a thing of this kind IS" at type level: Antipattern's
 twin, positive polarity. ADR-033 places Pattern in Knowledge as a **definition** — the first of the
 Pattern → Template → System chain's two definition tiers, where a Pattern leaves parts open and a

@@ -23,7 +23,8 @@ collapsing. This contract defines how that signaling works on the wire.
 Every conformant interop surface (consumer API endpoints, provider callbacks,
 federation endpoints, information provider queries) MAY publish a rate limit
 declaration via the capability discovery mechanism
-(see [`provider-contract.md`](provider-contract.md) §10).
+(see [`provider-contract.md`](provider-contract.md) §10). This page owns the
+declaration's shape; the §10 advertisement does not carry it yet, and no schema does.
 
 A rate limit declaration:
 
@@ -128,7 +129,10 @@ A consumer SHOULD:
 
 Information providers and service providers MAY declare their query/operation
 capacity to the implementation via the provider registration mechanism (see
-[`provider-contract.md`](provider-contract.md)):
+[`provider-contract.md`](provider-contract.md)). The block below is illustrative:
+`provider-registration.schema.json` is closed and has no top-level `capacity` yet
+(#634); for an information provider, the `serve_data` profile carries
+`max_queries_per_second`.
 
 ```json
 {
@@ -209,6 +213,6 @@ A conformant consumer MUST:
 
 - [`error-model.md`](error-model.md) — `rate_limit.*` codes
 - [`retry-semantics.md`](retry-semantics.md) — exponential backoff coordination
-- [`provider-contract.md`](provider-contract.md) §10 — rate-limit declaration surface
+- [`provider-contract.md`](provider-contract.md) §10 — the capability discovery surface a rate-limit declaration will ride on
 - [`provider-contract.md`](provider-contract.md) — provider capacity declaration
 - [`information-providers.md`](information-providers.md) — query rate limits for information providers

@@ -2,7 +2,7 @@ uuid: uc-profile-resolution-capability
 handle: cross-domain/profile-resolution-capability
 version: 1.0.0
 scenario:
-  description: 'Validation UC for DR-B: confirm DCM provides profile resolution (an instance declares
+  description: 'Validation UC: confirm DCM provides profile resolution (an instance declares
     an approved list of profiles + a default; near-term the default applies instance-wide) and atomic
     tenant onboarding (identity boundary + profile binding + quotas + auth claims, all-or-nothing).'
   actor:

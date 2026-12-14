@@ -257,6 +257,7 @@ This is the ONE `actor.type` enum. External policy-evaluation ("black box") acto
 For system-initiated changes where there is no immediate human actor, the authorization chain traces back as far as possible:
 
 ```yaml
+# schema: audit-record.schema.json
 actor:
   immediate:
     type: system_component
@@ -322,6 +323,7 @@ store before the operation returns; the full `audit_record` (§3) is enriched fr
 Merkle tree afterwards.
 
 ```yaml
+# illustrative: the checked shape is registry/commit-log-entry.schema.json; this block wraps it in a key
 commit_log_entry:
   entry_uuid: <uuid>            # links to the full audit_record
   sequence: <integer>           # monotonically increasing — global ordering

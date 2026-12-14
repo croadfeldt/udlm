@@ -11,13 +11,15 @@ scenario:
     persona: platform-engineer
     profile: standard
   perspectives: []
-  intent: Provision a physical host entirely from declared intent and bind downstream ordering on its
-    provisioning_state output
+  intent: Provision a physical host entirely from declared intent and order downstream work on its
+    Realized record
   success_criteria:
-  - The provisioning request carries image, root_device_hints, boot_mac_address, online, boot_mode from
-    the record alone
-  - The provider reaches provisioned and the provisioning_state output publishes it
-  - A cluster/node-pool consumer binds on provisioning_state = provisioned, contract-checked
+  - The provisioning request carries image, root_device_hints, boot_interface_ref, run_state and firmware
+    from the record alone
+  - The provider reaches provisioned and the host's Realized record publishes management_address and
+    os_image_digest
+  - A cluster/node-pool consumer depends_on the host and waits for its Realized record (provisioned is read
+    from the state records, row 113; there is no provisioning_state output)
   - The realized host's discovered facts (smbios, serial) correlate back to the record
   dimensions:
     lifecycle_phase: provisioning

@@ -1,6 +1,6 @@
 # UDLM Rule-ID Naming Convention
 
-**Decision record:** [ADR-028 — rule-ID naming and registry](../docs/adr/README.md)
+**Decision record:** none on file; this page is the ruling's home (the number ADR-028 is reserved, #513).
 **Registry:** [`rule-id-registry.yaml`](rule-id-registry.yaml) (schema: [`rule-id-registry.schema.json`](rule-id-registry.schema.json))
 **Enforced by:** `tests/check_single_source.py` (CI)
 

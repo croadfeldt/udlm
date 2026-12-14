@@ -128,6 +128,7 @@ A colocation-style split — the allocatee runs the device's business operations
 Transfer is governed and recorded immutably in the transfer provenance record (the ownership-transfer count is unlimited by default, each recorded with a monotonic `sequence` and a mandatory reason):
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 ownership_transfer:
   sequence: <transfer number — 1 for first transfer, 2 for second, etc.>
   from_tenant_uuid: <uuid of transferring tenant>
@@ -283,6 +284,7 @@ UDLM defines three capacity information modes. Mode 3 is mandatory for all provi
 The implementation queries the provider for current capacity as part of request processing. Used when real-time accuracy is critical or when the provider cannot maintain a registration schedule.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 capacity_query_response:
   provider_uuid: <uuid>
   resource_type_uuid: <uuid>
@@ -298,6 +300,7 @@ capacity_query_response:
 Provider registers capacity data with the implementation on a configurable schedule. The implementation maintains an internal capacity rating per provider, per Resource Type, per location. Default minimum update frequency: twice daily. Update frequency is configurable per provider registration.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 capacity_registration:
   provider_uuid: <uuid>
   registration_timestamp: <ISO 8601>
@@ -315,6 +318,7 @@ capacity_registration:
 The provider validates it can fulfill a request before executing. If it cannot, it denies the request with reason `INSUFFICIENT_RESOURCES`. The implementation receives the denial and can retry with an alternative provider. The denial triggers an immediate update to the implementation's internal capacity rating for that provider.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 provider_denial:
   provider_uuid: <uuid>
   request_uuid: <uuid>
@@ -347,6 +351,7 @@ Any provider event that affects Resource/Service Entity availability or operatio
 All provider lifecycle events must be reported in unified data model format:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 provider_lifecycle_event:
   event_uuid: <uuid>
   event_type: <one of the types above>
@@ -403,7 +408,7 @@ A **Provider Update Notification** is the formal mechanism by which a Service Pr
 
 Service Providers submit update notifications via a dedicated endpoint on the implementation's API surface. The wire payload is normative:
 
-```
+```text
 POST /api/v1/provider/entities/{entity_uuid}/update-notification
 Authorization: <provider auth credential per provider-callback-auth contract>
 
@@ -570,6 +575,7 @@ Any source in the data model precedence chain can declare a time constraint: a c
 ### 9a.2 Constraint Structure
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 lifecycle_constraints:
   ttl:
     duration: P14D                            # ISO 8601 duration
@@ -658,6 +664,7 @@ Profile-governed defaults for `on_max_exceeded` are implementation-configurable;
 The substrate carries billing state as a first-class field. A consuming cost-analysis component reads this field. Organizations declare billing behavior via policy — the substrate does not decide what is billable.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 entity:
   lifecycle_state: Realized        # operational status "Suspended" is a status.condition (data-model-core §3)
   billing_state: <billable|non_billable|reduced_rate>
@@ -704,6 +711,7 @@ drift.
 Capacity confidence ratings trigger policy-governed automatic actions. Policy determines the action per confidence level. The substrate defines the closed action vocabulary; specific defaults per profile are implementation-configurable.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 capacity_confidence_policy:
   HIGH:
     action: proceed

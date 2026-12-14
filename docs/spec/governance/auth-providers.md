@@ -37,7 +37,8 @@ Authentication and credential issuance are **capabilities** (yields) a provider 
 > binding/session/status state, which are deliberately **not** substrate data. Where the two meet — the
 > actor/identity entity itself — **UDLM is authoritative**: an implementation's `Actor` record is the
 > *realized projection* of `Identity.Person`/`ServiceAccount`, and MUST reuse the UDLM identity types and
-> actor-type vocabulary (`person` / `service_account` / `group` / `provider`) rather than define a parallel
+> actor-type vocabulary (the six values of `audit-record.schema.json` `actor.immediate.type`: `human`,
+> `service_account`, `system_component`, `policy`, `provider`, `scheduled_job`) rather than define a parallel
 > identity model. UDLM carries the contract that supports authentication; it does not prescribe the
 > implementation.
 
@@ -45,10 +46,10 @@ Authentication and credential issuance are **capabilities** (yields) a provider 
 
 ## 3. Auth Provider Registration (Wire Contract)
 
-The registration shape is normative — any conformant implementation MUST accept registrations in this form:
+A provider registers authentication as the `authenticate` capability of `provider-registration.schema.json`. Its `capability_profiles.authenticate` carries `authentication_modes`, `mfa_methods`, `rbac_model`, `step_up_supported` and `token_lifetime`; any conformant implementation MUST accept a registration in that form. The block below shows the fuller declaration; the fields outside that profile have no schema field yet.
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
+# illustrative: only authentication_modes is a field of capability_profiles.authenticate; the rest is not carried yet
 auth_provider_registration:
   uuid: <uuid>
   handle: "providers/auth/corporate-freeipa"
@@ -66,14 +67,11 @@ auth_provider_registration:
     session_management: true
     group_sync: true
 
-  # Provider type — closed substrate vocabulary
-  provider_type: <built_in|static_api_key|local_users|
-                  ldap|active_directory|freeipa|
-                  oidc|saml|github_oauth|gitlab_oauth|
-                  kerberos|mtls|custom>
+  # Authentication modes — the closed list of provider-registration.schema.json
+  authentication_modes: [<oidc|ldap|saml|mtls|hardware_token>]
 
   # What actor types this provider can authenticate
-  authenticates: [human, service_account, webhook_service_account]
+  authenticates: [human, service_account]   # values of audit-record.schema.json actor.immediate.type
 
   # Trust level — closed substrate vocabulary. PLATFORM-ADMIN-ASSIGNED, not self-declared (DCM ADR-022):
   # trust_level gates whether this provider's authz decisions are re-evaluated, so it is an
@@ -134,7 +132,7 @@ auth_provider_registration:
 
 ## 4. Authentication Modes (Taxonomy)
 
-The substrate defines a closed taxonomy of authentication modes. Any conformant implementation MUST recognize these mode identifiers and SHOULD support the modes appropriate for its target deployment profile. Implementations MAY extend with custom modes registered via the `custom` provider_type.
+The closed list of authentication modes is the `authentication_modes` enum of `provider-registration.schema.json`: `oidc`, `ldap`, `saml`, `mtls`, `hardware_token`. Any conformant implementation MUST recognize these mode identifiers and SHOULD support the modes appropriate for its target deployment profile. The setups below map onto those modes where one fits; the built-in provider and GitHub/GitLab OAuth have no mode identifier yet. The blocks below are illustrative: no schema carries their `config`.
 
 ### 4.1 Built-In Auth Provider (zero configuration)
 
@@ -143,9 +141,9 @@ Substrate-required default. Always registered. Cannot be deregistered — only d
 This is the **default RBAC method** — the control plane RBAC works with **zero external IdP** (the RBAC bridge — `Grouping` subject_bindings plus the function-capability matrix): `local_users` are `Identity.Person` / `Identity.ServiceAccount` accounts, grouped for RBAC via a grouping with `record kind: access_grouping`. At first-run **bootstrap** the initial account receives a `platform_admin` `role_assignment` so the `platform_admin` gate (PRV-009) exists before anything else is admitted. Roles, the role→function matrix, and assignments are **governed data** (access-role taxonomy + FunctionCapabilityMatrix + role_assignment), not baked into the auth provider — and they project onto Kessel/SpiceDB later without changing this default path.
 
 ```yaml
+# illustrative: the built-in provider has no mode in the schema's authentication_modes yet
 built_in_auth_provider:
   handle: "providers/auth/builtin"
-  provider_type: built_in
   modes:
     static_api_key:
       enabled: true             # generated at bootstrap — shown once
@@ -160,8 +158,8 @@ built_in_auth_provider:
 ### 4.2 GitHub / GitLab OAuth
 
 ```yaml
+# illustrative: GitHub OAuth has no mode in the schema's authentication_modes yet
 auth_provider:
-  provider_type: github_oauth
   config:
     client_id: <github_oauth_app_client_id>
     client_secret_ref:
@@ -177,8 +175,9 @@ auth_provider:
 ### 4.3 LDAP / FreeIPA (RFC 4511)
 
 ```yaml
+# illustrative: no schema carries config
 auth_provider:
-  provider_type: freeipa          # or: ldap
+  authentication_modes: [ldap]    # FreeIPA or any LDAP directory
   config:
     server: ldaps://freeipa.corp.example.com:636
     tls:
@@ -226,8 +225,9 @@ auth_provider:
 ### 4.4 Active Directory
 
 ```yaml
+# illustrative: no schema carries config
 auth_provider:
-  provider_type: active_directory
+  authentication_modes: [ldap]    # Active Directory
   config:
     domain_controllers:
       - ldaps://dc01.corp.example.com:636
@@ -264,9 +264,9 @@ auth_provider:
 ### 4.5 OIDC
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
+# illustrative: no schema carries config
 auth_provider:
-  provider_type: oidc
+  authentication_modes: [oidc]
   config:
     issuer: https://accounts.google.com      # or: Okta, Azure AD, Keycloak, Dex
     client_id: control-plane-production
@@ -286,8 +286,9 @@ auth_provider:
 ### 4.6 mTLS
 
 ```yaml
+# illustrative: no schema carries config
 auth_provider:
-  provider_type: mtls
+  authentication_modes: [mtls]
   config:
     ca_cert_ref:
       service_provider: internal
@@ -308,6 +309,7 @@ auth_provider:
 Multiple Auth Providers MAY be registered simultaneously. The substrate requires that the implementation route an inbound request to the appropriate Auth Provider based on the authentication signal present. The routing-order data structure is normative:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 auth_provider_resolution:
   resolution_order:
     - signal: mtls_client_cert
@@ -329,6 +331,7 @@ auth_provider_resolution:
 Authentication and authorization enrichment MAY be chained. The substrate defines the three-stage chain shape:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 auth_provider_chain:
   authentication:
     provider_uuid: <ldap-uuid>       # fast directory bind
@@ -354,6 +357,7 @@ connection_string / username_password / ldap_bind / hmac_secret is a `secret`; a
 **Credential reference shape** — normative; used wherever a secret is needed:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # In webhook authentication
 secret_ref:
   service_provider_uuid: <uuid>

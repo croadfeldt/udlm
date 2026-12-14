@@ -19,7 +19,8 @@ scenario:
   success_criteria:
   - The cluster entity keeps its UUID and all non-hub edges across the move
   - Workloads on the cluster are unaffected (the management edge is uses, so the move never blocks them)
-  - The old hub's managed_cluster_count decrements and the new hub's increments
+  - A walk of the edges that target each hub counts one fewer cluster on the old hub and one more on
+    the new
   - Audit shows detach and import as governed operations, not silent edge edits
   dimensions:
     lifecycle_phase: modification

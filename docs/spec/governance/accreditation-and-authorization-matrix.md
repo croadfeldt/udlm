@@ -83,7 +83,7 @@ Fields classified as `phi`, `sovereign`, or `classified` cannot be downgraded by
 
 ### 3.1 What Accreditation Is
 
-An **Accreditation** is a formal, versioned, time-bounded attestation that a substrate-managed component — a Service Provider, an External Policy Evaluator, a data store, a notification service, or a peer implementation itself — satisfies the requirements of a specific compliance framework. Accreditations are issued by an **Accreditor** and registered as first-class artifacts.
+An **Accreditation** is a formal, versioned, time-bounded attestation that a substrate-managed component — a Service Provider, an External Policy Evaluator, a provider that issues credentials, or a peer implementation itself — satisfies the requirements of a specific compliance framework. Those four are the `subject_type` values of `registry/accreditation.schema.json`. Accreditations are issued by an **Accreditor** and registered as first-class artifacts.
 
 Accreditation answers: **"Is this component certified to handle this type of data?"**
 
@@ -259,6 +259,7 @@ contract.
 Peer implementations themselves can carry accreditations — a FedRAMP-authorized implementation deployment, for example. This enables cross-organization trust: a consuming organization's implementation can verify the providing organization's implementation holds the required accreditation before federating with it.
 
 ```yaml
+# illustrative: the checked shape is registry/accreditation.schema.json; this block wraps it in a key
 deployment_accreditation:
   subject_type: peer_implementation
   subject_uuid: <peer-instance-uuid>
@@ -542,6 +543,7 @@ Zero trust requires that credentials are scoped to the minimum necessary operati
 A profile sets which posture is active; UDLM sets none (§7).
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 zero_trust_policy_group:
   handle: "system/group/zt-full"
   concern_type: zero_trust_posture

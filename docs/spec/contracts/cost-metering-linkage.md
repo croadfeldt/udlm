@@ -12,7 +12,7 @@
 
 Cost is a **two-way** contract between a UDLM-conformant implementation (for example, the control plane) and a cost engine — neither side owns both halves:
 
-```
+```text
                  outbound: metering inputs
    implementation ───────────────────────────────▶  cost engine (serve_data:cost)
    (the control plane)         resource ref + priced_by +          applies its cost model
@@ -49,6 +49,7 @@ There is **deliberately no `formula`/`derived` kind** — UDLM declares *sources
 A `priced_by` reference associates a resource with the external cost model that prices it:
 
 ```yaml
+# schema: state-record.schema.json
 priced_by:
   information_provider_uuid: <the serve_data:cost provider — the cost engine>
   external_model_id: "onprem-baremetal-2026-q3"   # opaque to UDLM
@@ -86,6 +87,7 @@ No registry class declares `metering` yet. A `Machine.BareMetalHost` could decla
 The cost engine registers as a provider declaring the reciprocal need:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 provider:
   name: "cost engine"
   capabilities: { serve_data: { data_domains: [cost] } }

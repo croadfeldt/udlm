@@ -343,6 +343,7 @@ Policy inheritance from parent to child Tenant is profile-governed:
 | `fsi`, `sovereign` | `opt_in` | Nothing crosses without consent |
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 nested_tenant_config:
   parent_group_uuid: <corporate-tenant-uuid>
   policy_inheritance: opt_out   # governed by active Profile
@@ -454,6 +455,7 @@ rules below add behavior on top of those invariants:
 The grouping vocabulary is closed — system behavior is tied to declared classes only. `group_subclass` is open and advisory. The control plane maintains a community subclass catalog as a non-authoritative reference shipped with the well-known Information Provider Registry:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Community subclass catalog (advisory — not enforced, not validated)
 common_group_subclasses:
   resource_grouping:
@@ -541,6 +543,7 @@ All audit records enter `all_retired` retention_status. They are **never destroy
 Group memberships already support time-bounded validity via `valid_from` and `expires_at` in the Universal Group Model. The Lifecycle Constraint Enforcer handles expiry.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 member:
   member_uuid: <uuid>
   member_type: resource_entity

@@ -34,9 +34,9 @@ and `dns` as **secondary dependencies** — the topological order carries it (`s
 type — you group a set of dependencies on a node and depend on that node.
 
 ### Scope-derived
-The hosts get the *same* identity/DNS a different way: they share the realm via `tenant_uuid`, and the
-resolver derives the realm's `idm`/`dns` from that field (no edge authored). Use this when the
-dependency is ambient to a whole realm rather than routed through a shared node.
+The hosts share the realm via `tenant_uuid` and author no edge to `idm`/`dns`. No spec rule derives a
+dependency from `tenant_uuid` yet, so a walk does not reach the realm's `idm`/`dns` from the hosts. Where
+ordering must see that dependency, author it, as `core-services` does.
 
 ### Location
 `host-a` is in `loc-rack`, `host-b` at `loc-bench` — physical placement. Note power is *not* modeled

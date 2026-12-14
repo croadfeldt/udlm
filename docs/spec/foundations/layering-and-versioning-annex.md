@@ -120,6 +120,7 @@ This also means:
 Consumers may explicitly exclude specific layers from their request. Each exclusion carries a mandatory human-readable reason recorded in provenance and the audit trail.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 request:
   resource_type: Machine.VM
   layer_exclusions:
@@ -142,6 +143,7 @@ request:
 **Policy enforcement:** Compliance-class Validation Policies may declare specific layers non-excludable:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy:
   type: validation
   enforcement_class: compliance
@@ -156,6 +158,7 @@ policy:
 Service Layers are **independently versioned artifacts** — not coupled to Service Provider versions. Service Providers declare semver-compatible version constraints for the layers they use.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Service Provider registration — layer compatibility declarations
 provider_registration:
   layer_compatibility:
@@ -209,6 +212,7 @@ flowchart TD
 
 **Layer exclusions on dependencies** — consumers may declare per-dependency exclusions:
 ```yaml
+# illustrative: no registry schema carries this shape yet
 request:
   resource_type: Machine.VM
   dependencies:

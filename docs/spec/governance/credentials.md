@@ -35,8 +35,8 @@ permitted/forbidden algorithms, FIPS floors per profile, and certificate protoco
 > UDLM substrate contract — the data model, lifecycle, and provider interface — that the brokering rests on.
 >
 > **"Credential Provider" is a capability, not a separate provider kind.** Any provider that declares the
-> credential-issuing capability — `CredentialRef` in `supported_resource_types` (with the `credential_type` values it issues) plus a `credential_capability`
-> block — *is* a Credential Provider for those types. There is no distinct `credential_provider` provider type to
+> credential-issuing capability — a `CredentialRef` class binding under `capability_profiles.realize_resources.resource_types`, plus
+> the credential profile below (no schema field yet) — *is* a Credential Provider for those types. There is no distinct `credential_provider` provider type to
 > register; see [Provider Contract](../contracts/provider-contract.md).
 
 UDLM distinguishes two scopes of credential management. Both share the same data model, lifecycle vocabulary, and substrate contracts.
@@ -51,10 +51,10 @@ The implementation maintains its own operational secrets — provider authentica
 
 ### 1.2 Consumer-Facing Credentials
 
-Consumers request credential resources (API keys, certificates, SSH keys, secrets), and realized resources require credentials (kubeconfigs, database passwords, service account tokens). In both cases the substrate requires that the credentials are issued by a provider that declares the **credential capability**. That capability is `CredentialRef` in `supported_resource_types` (with the `credential_type` values it issues) plus a `credential_capability` block. Any provider that declares this capability handles such requests through the standard provider dispatch pipeline; there is no separate provider *kind*. The capability declaration is what the implementation **selects against** (declare-and-select). It states which credential types the provider can issue, the assurance it can reach, and the secret-engine/attestation backing. The implementation can therefore pick a provider that satisfies the active profile's trust floor.
+Consumers request credential resources (API keys, certificates, SSH keys, secrets), and realized resources require credentials (kubeconfigs, database passwords, service account tokens). In both cases the substrate requires that the credentials are issued by a provider that declares the **credential capability**. That capability is a `CredentialRef` class binding under `capability_profiles.realize_resources.resource_types` in `provider-registration.schema.json`, plus a `credential_capability` block, which no registration schema field carries yet. Any provider that declares this capability handles such requests through the standard provider dispatch pipeline; there is no separate provider *kind*. The capability declaration is what the implementation **selects against** (declare-and-select). It states which credential types the provider can issue, the assurance it can reach, and the secret-engine/attestation backing. The implementation can therefore pick a provider that satisfies the active profile's trust floor.
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
+# illustrative: supported_resource_types and credential_capability are not fields of provider-registration.schema.json
 provider:
   # No special provider_type — credential issuance is a declared capability, not a kind.
   supported_resource_types:
@@ -362,6 +362,7 @@ Rotation initiated (by any trigger):
 Before the old credential is revoked, the implementation sends a rotation notification to any entity or actor whose credential is rotating:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 rotation_notification:
   event_type: credential.rotating
   credential_uuid: <old_uuid>
@@ -569,7 +570,7 @@ Response 403:  issued_to scope exceeds provider's declared authority
 
 ### 8.2 Rotate Credential
 
-```
+```text
 POST {rotate_endpoint}
 
 Request:
@@ -615,7 +616,7 @@ Response 409: credential already revoked
 
 ### 8.4 Validate Credential (Use-Time Check)
 
-```
+```text
 POST {validate_endpoint}
 
 Request:
@@ -662,7 +663,7 @@ Response 200:
 
 ## 9. Credential Provider Registration (Wire Contract)
 
-This is the full `credential_capability` declaration a provider registers (the summary form appears in §1.2). It is a **capability block on an ordinary provider**, not a distinct provider kind — `max_assurance` and `attestation` are what the implementation selects against (declare-and-select; §4.1).
+This is the full `credential_capability` declaration a provider registers (the summary form appears in §1.2). No field of `provider-registration.schema.json` carries it yet. It is a **capability block on an ordinary provider**, not a distinct provider kind — `max_assurance` and `attestation` are what the implementation selects against (declare-and-select; §4.1).
 
 ```yaml
 # illustrative: shape of the record, not schema-checked
@@ -759,6 +760,7 @@ HSM backing is required for `sovereign` profile signing keys.
 UDLM does not mandate key escrow. For `sovereign` profile deployments where key escrow is required by regulation, the Credential Provider declares escrow capability in its registration:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 credential_capability:
   key_escrow:
     supported: false           # default; no escrow
@@ -887,6 +889,7 @@ UDLM's Credential Provider model natively supports external Certificate Authorit
 ### 13.2 External CA Registration
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 credential_provider_registration:
   # credential issuance is a declared capability, not a provider_type
   credential_capability:

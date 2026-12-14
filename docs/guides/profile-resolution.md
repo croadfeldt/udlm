@@ -28,7 +28,7 @@ This is the one comparison operator the UCs need, and it answers all the "can th
 Composing profiles (ADR-007 §1 overlays, e.g. a compliance overlay on a base profile) is **set union of floors + merge of settings, more-restrictive-wins**:
 
 - `composed.floor = ⋃ floor(p) for p in composes ∪ self`.
-- `settings` merge with the more-restrictive value winning on conflict (a tighter approval ladder overrides a looser one).
+- `settings` merge with the more-restrictive value winning on conflict (a tighter approval ladder overrides a looser one). `profile.schema.json` gives `settings` values no shape, so no program can rank them yet; a value that needs a bound is a layer field with `limits` (LAY-009).
 - The required mechanics union — the deployment must provide the union of all composed profiles' mechanics.
 
 A **compliance overlay** is therefore just a profile whose `composes` includes a base profile and whose own floor adds the compliance controls; resolution sees one composed floor.

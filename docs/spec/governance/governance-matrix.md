@@ -50,6 +50,7 @@ Every governance matrix rule is expressed as a match across four axes. A rule fi
 The subject is the entity initiating or involved in the interaction.
 
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 subject:
   type: <subject_type>
   # Subject types (closed substrate vocabulary):
@@ -136,6 +137,7 @@ data:
 The target is where the data is going — provider, peer implementation, storage, notification endpoint.
 
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 target:
   type: <target_type>
   # service_provider | peer_implementation | data_store | notification_service |
@@ -171,6 +173,7 @@ target:
 Context captures the operational conditions at the time of the interaction.
 
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 context:
   # Active deployment governance
   profile:
@@ -318,38 +321,15 @@ The specific algorithm by which an implementation performs collection, sorting, 
 
 ## 5. Sovereignty Zones (Substrate Artifact Contract)
 
-Sovereignty zones are first-class artifacts that define geopolitical and regulatory boundaries. They are an input to the governance matrix — rules reference zones, not raw country codes. The artifact shape is normative:
+Sovereignty zones define geopolitical and regulatory boundaries. They are an input to the governance matrix — rules reference zones by handle, not raw country codes. A sovereignty zone is a `SovereigntyZone` record (class 0.2.1, `registry/classes/knowledge/sovereignty-zone/_base.yaml`). It states the `jurisdictions` the zone spans, as ISO 3166 codes, and the supranational `regimes` it sits under:
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-sovereignty_zone:
-  uuid: <uuid>
-  handle: "zones/eu-west-sovereign"
-  version: "1.0.0"
-  status: active
-  tier: system | platform
-
-  display_name: "EU Western Europe Sovereign Zone"
-  description: "GDPR-covered EU member states with NIS2 alignment"
-
-  jurisdictions: [DE, FR, NL, BE, AT, LU]
-  excluded_jurisdictions: []             # explicit exclusions within the zone
-
-  data_residency_guarantee: EU           # GDPR Article 44 transfer basis
-  regulatory_frameworks: [GDPR, NIS2, eIDAS]
-
-  cross_zone_permitted: false            # data does not leave this zone by default
-  inter_zone_agreements:                 # zones this zone has data transfer agreements with
-    - zone_id: eu-north-sovereign
-      agreement_basis: "EU adequacy decision"
-      permitted_classifications: [public, internal, confidential]
-
-  # What accreditation providers must hold to operate in this zone
-  required_provider_accreditation: gdpr_adequacy | third_party
-  required_provider_accreditation_minimum_type: third_party
+# illustrative: the two elements of a SovereigntyZone record
+jurisdictions: [DE, NL]
+regimes: [EU]
 ```
 
-Zone instances and their inter-zone agreements are implementation/organization data — but the artifact contract above is normative.
+Cross-zone permission, inter-zone transfer agreements and the accreditation a provider must hold to operate in a zone are not elements of the class yet. Zone instances are organization data.
 
 ---
 
@@ -372,6 +352,7 @@ provenance.<field_name>                  # provenance fields (rarely restricted)
 
 **Broadest — classification-level block:**
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 # Block ALL phi fields from crossing to non-HIPAA peers
 match:
   data.classification: phi
@@ -383,6 +364,7 @@ enforcement: hard
 
 **Mid-level — resource type + classification:**
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 # For VM resources: restricted fields to EU zones only
 match:
   data.classification: restricted
@@ -397,6 +379,7 @@ field_permissions:
 
 **Fine-grained — specific fields:**
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 # Allow federated phi-accredited peers to receive limited PHI fields only
 match:
   data.classification: phi
@@ -421,6 +404,7 @@ field_permissions:
 
 **Most specific — entity-level rule:**
 ```yaml
+# illustrative: a governance matrix rule or axis; no registry schema carries its shape yet
 # Provider A: explicit PHI block regardless of accreditation
 match:
   target.provider_uuid: provider-a-uuid

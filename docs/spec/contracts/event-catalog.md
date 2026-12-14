@@ -128,6 +128,7 @@ links:
 
 #### `request.submitted` / `request.intent_captured`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   catalog_item_uuid: <uuid>
@@ -138,6 +139,7 @@ payload:
 
 #### `request.layers_assembled` / `request.policies_evaluated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   risk_score: <0-100>                # present after policies_evaluated
@@ -149,6 +151,7 @@ payload:
 
 #### `request.requires_approval`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   approval_uuid: <uuid>
@@ -162,6 +165,7 @@ payload:
 
 #### `request.realized` / `request.failed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   provider_uuid: <uuid>
@@ -173,6 +177,7 @@ payload:
 
 #### `request.gating_rejected`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   policy_handle: <string>
@@ -208,6 +213,7 @@ payload:
 
 #### `entity.realized`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   provider_uuid: <uuid>
@@ -218,6 +224,7 @@ payload:
 
 #### `entity.state_changed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   previous_state: <string>
   new_state: <string>
@@ -227,6 +234,7 @@ payload:
 
 #### `entity.ttl_warning` / `entity.ttl_expired`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   ttl_expires_at: <RFC 3339 UTC 'Z'>
   expiry_action: decommission | suspend | notify_only
@@ -235,6 +243,7 @@ payload:
 
 #### `reservation.ttl_changed` / `reservation.expired`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 # Two-phase realization holds (provider-contract §6a, ADR-011).
 payload:
   reservation_hold_uuid: <uuid>
@@ -248,6 +257,7 @@ payload:
 
 #### `reservation.expiry_unconfirmed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 # control-plane-authored backstop when a provider misses its required reservation.expired (provider-contract §6a).
 payload:
   reservation_hold_uuid: <uuid>
@@ -262,6 +272,7 @@ payload:
 
 #### `entity.decommissioning` / `entity.decommissioned`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   initiated_by: <actor_uuid | null>
   initiated_at: <RFC 3339 UTC 'Z'>
@@ -272,6 +283,7 @@ payload:
 
 #### `entity.decommission_deferred`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   blocking_stakes:
     - stake_uuid: <uuid>
@@ -283,6 +295,7 @@ payload:
 
 #### `entity.ownership_transferred`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   previous_owner_tenant_uuid: <uuid>
   new_owner_tenant_uuid: <uuid>
@@ -305,6 +318,7 @@ payload:
 
 #### `drift.detected`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   drift_record_uuid: <uuid>
   drift_severity: minor | significant | critical      # canonical enum (data-model-core §7, D6)
@@ -318,6 +332,7 @@ payload:
 
 #### `drift.severity_escalated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   drift_record_uuid: <uuid>
   previous_severity: minor | significant | critical
@@ -327,6 +342,7 @@ payload:
 
 #### `drift.resolved`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   drift_record_uuid: <uuid>
   resolution: REVERT | UPDATE_DEFINITION | MANUAL
@@ -353,11 +369,7 @@ payload:
 # illustrative: event payload fields; no registry schema governs events
 payload:
   provider_uuid: <uuid>
-  provider_type: service_provider | information_provider | process_provider | peer_dcm
-  # The provider KINDS of docs/spec/contracts/provider-contract.md §8/§9 (data-model-core §7 [D5],
-  # ADR-PROV-002 capability model). There is no auth_provider (or credential_provider) kind —
-  # auth/credential issuance/notification/ITSM/telemetry are CAPABILITIES a kind declares;
-  # peer_dcm is the federation kind (provider-contract §8.5).
+  capabilities: [<verb/Domain>]   # the declared capability set (ADR-PROV-002: a provider declares capabilities and has no type)
   provider_handle: <string>
   resource_types_affected: [<string>]  # on deregistered: types now unserviced
   active_entity_count: <int>           # on deregistered: entities at risk
@@ -365,6 +377,7 @@ payload:
 
 #### `provider.unhealthy` / `provider.degraded`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   provider_uuid: <uuid>
   health_check_uuid: <uuid>
@@ -391,6 +404,7 @@ Provider-initiated update notifications — when a provider reports a change to 
 ### 7.1 Payload Schema
 
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   provider_update_uuid: <uuid>
   provider_uuid: <uuid>
@@ -416,6 +430,7 @@ payload:
 ### 8.1 Payload Schema
 
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   rehydration_uuid: <uuid>
   trigger: ttl_expiry | manual | drift_recovery | system
@@ -441,6 +456,7 @@ payload:
 
 #### `policy.activated` / `policy.deactivated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   policy_uuid: <uuid>
   policy_handle: <string>
@@ -452,6 +468,7 @@ payload:
 
 #### `policy.shadow_result`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   policy_uuid: <uuid>
   request_uuid: <uuid>
@@ -476,6 +493,7 @@ payload:
 
 #### `credential.rotating`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   credential_uuid: <uuid>           # old credential
   new_credential_uuid: <uuid>
@@ -486,6 +504,7 @@ payload:
 
 #### `credential.revoked`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   credential_uuid: <uuid>
   revocation_trigger: actor_deprovisioned | entity_decommissioned | security_event | ...
@@ -496,6 +515,7 @@ payload:
 
 #### `credential.idle`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   credential_uuid: <uuid>
   credential_type: <string>
@@ -519,6 +539,7 @@ payload:
 
 #### `approval.decision_recorded`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   approval_uuid: <uuid>
   subject_type: request | policy_contribution | provider_registration | federation_contribution
@@ -534,6 +555,7 @@ payload:
 
 #### `approval.expired`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   approval_uuid: <uuid>
   subject_type: <string>
@@ -559,6 +581,7 @@ payload:
 
 #### `tier_registry.proposed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   registry_change_uuid: <uuid>
   proposed_by: <actor_uuid>
@@ -569,6 +592,7 @@ payload:
 
 #### `tier_registry.impact_assessed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   registry_change_uuid: <uuid>
   degradations: <int>
@@ -580,6 +604,7 @@ payload:
 
 #### `tier_registry.degradation_detected`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   registry_change_uuid: <uuid>
   affected_item_uuid: <uuid>
@@ -604,6 +629,7 @@ payload:
 
 #### `audit.integrity_alert`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   affected_record_uuid: <uuid>
   expected_hash: <string>
@@ -629,6 +655,7 @@ payload:
 
 #### `dependency.state_changed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   dependency_entity_uuid: <uuid>
   previous_state: <string>
@@ -662,6 +689,7 @@ payload:
 
 #### `stakeholder.resource_decommissioning`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   resource_entity_uuid: <uuid>
   stake_type: required | preferred | optional   # canonical stake vocabulary — defers to ownership-sharing-allocation (data-model-core §7)
@@ -683,6 +711,7 @@ payload:
 ### 15.1 Payload Schema
 
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   ingestion_seal_uuid: <uuid — the admitting write's L2 seal (ADR-059)>
   source_system: <string>
@@ -706,6 +735,7 @@ payload:
 
 #### `governance.profile_changed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   previous_profile: <string>
   new_profile: <string>
@@ -738,6 +768,7 @@ policy that drives these events, and
 
 #### `conformance.version_deprecated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   implementation:
     name: <string>             # e.g., "the control plane"
@@ -752,6 +783,7 @@ payload:
 
 #### `conformance.level_changed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   implementation:
     name: <string>
@@ -767,6 +799,7 @@ payload:
 
 #### `conformance.declaration_updated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   implementation:
     name: <string>
@@ -781,6 +814,7 @@ payload:
 
 #### `schema.bundle_updated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   implementation:
     name: <string>
@@ -809,6 +843,7 @@ payload:
 
 #### `security.unsanctioned_provider_write`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   provider_uuid: <uuid>
   entity_uuid: <uuid>
@@ -819,6 +854,7 @@ payload:
 
 #### `sovereignty.violation`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   violation_type: data_boundary | operation_boundary | residency_requirement
   constraint_uuid: <uuid>
@@ -839,6 +875,7 @@ payload:
 
 #### `process.timeout`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   job_uuid: <uuid>
   definition_ref: <the definition the run executes — the domain derives from it>
@@ -973,6 +1010,7 @@ of a registered accreditation produces a result or requires attention.
 ### 20.1 Payload Schemas
 
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 # accreditation.status_changed — the most critical event
 accreditation.status_changed:
   accreditation_uuid: <uuid>
@@ -1027,6 +1065,7 @@ accreditation.contract_event:
 
 #### `itsm.record_created` / `itsm.record_updated`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   itsm_provider_uuid: <uuid>
   itsm_system: servicenow | jira_service_management | ...
@@ -1041,6 +1080,7 @@ payload:
 
 #### `itsm.record_failed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   itsm_provider_uuid: <uuid>
   action: <string>

@@ -27,14 +27,19 @@ The specific transport (GitOps PR, REST API, message bus) is an implementation c
 
 ## 2. Contributor Types and Permissions (Substrate Contract)
 
-### 2.1 The Four Contributor Types (Closed Substrate Vocabulary)
+### 2.1 The Five Contributor Types (Closed Substrate Vocabulary)
 
-| Contributor | Examples | Default domain scope |
+The closed list is `contributor_type` in `registry/common-elements.schema.json`.
+
+| `contributor_type` | Examples | Default domain scope |
 |-------------|---------|---------------------|
-| **Platform Admin** | Implementation operators, SRE team | system, platform — all artifact types |
-| **Consumer / Tenant** | Application teams, developers, Tenant admins | tenant — scoped to their Tenant |
-| **Service Provider** | Infrastructure teams, automation platforms | provider — resource types they offer |
-| **Peer Implementation** | Federated peer implementations, Hub peer, community registry | federated — governed by federation trust posture |
+| `platform_admin` | Implementation operators, SRE team | `system`, `platform` — all artifact types |
+| `tenant_admin` | Tenant administrators | `tenant` — scoped to their Tenant |
+| `consumer` | Application teams, developers | `tenant` — their own requests |
+| `provider` | Infrastructure teams, automation platforms | `resource_type` — the types they offer |
+| `system` | The implementation itself | `system` |
+
+A peer implementation is not a contributor type. What a peer contributes arrives through federation and is admitted by a local contributor, in the domain the federation trust posture permits. The tables below keep a "Consumer/Tenant" column for `tenant_admin` and `consumer`, and a "Peer Implementation" column for what federation admits.
 
 ### 2.2 What Each Contributor Can Contribute
 
@@ -53,7 +58,7 @@ The specific transport (GitOps PR, REST API, message bus) is an implementation c
 - Resource Type Specifications for resource types they offer (Organization or Verified Community tier)
 - Provider Catalog Items for their registered resource types
 - Service Layers for their offered resource types
-- Provider-specific Validation policies (provider domain)
+- Provider-specific Validation policies (`resource_type` domain)
 - Cost metadata updates
 - Sovereignty declaration updates
 
@@ -84,9 +89,9 @@ Every UDLM data artifact type has a declared set of contributor permissions. The
 | Core Layer | ✅ | ❌ | ❌ | ❌ |
 | Service Layer | ✅ | ❌ | Their resource types only | ❌ |
 | Request Layer | ✅ | Their requests only | ❌ | ❌ |
-| Validation Policy | All domains | Tenant domain only | Provider domain only | Via federation governance |
-| Transformation Policy | All domains | Tenant domain only | Provider domain only | Via federation governance |
-| Recovery Policy | All domains | Tenant domain only | Provider domain only | Via federation governance |
+| Validation Policy | All domains | Tenant domain only | `resource_type` domain only | Via federation governance |
+| Transformation Policy | All domains | Tenant domain only | `resource_type` domain only | Via federation governance |
+| Recovery Policy | All domains | Tenant domain only | `resource_type` domain only | Via federation governance |
 | Orchestration Flow Policy | All domains | Tenant domain only | ❌ | ❌ |
 | Governance Matrix Rule | All domains | Tenant domain only | ❌ | ❌ |
 | Lifecycle Policy | All domains | Tenant domain (on their entities) | ❌ | ❌ |
@@ -174,7 +179,7 @@ Consumers are not passive requesters. Tenant admins and designated Tenant member
 
 ### 5.2 Consumer Contribution Wire Shape (Normative)
 
-```
+```text
 POST /api/v1/contribute/policy
 
 Authorization: Bearer <token>
@@ -235,7 +240,7 @@ Provider contributions flow through the same registry governance as all other re
 
 ### 6.2 Provider Contribution Wire Shape (Normative)
 
-```
+```text
 POST /api/v1/provider/contribute/resource-type-spec
 
 Authorization: mTLS + provider credential
@@ -313,7 +318,7 @@ Federation contributions inherit the federation trust posture of the contributin
 
 ### 7.3 Federation Contribution Flow
 
-```
+```text
 Peer implementation publishes a contribution bundle:
   Content: resource type specs, policy templates, or layers
   Transport: federation tunnel (mTLS, signed, scoped credential)

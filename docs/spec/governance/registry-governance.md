@@ -53,7 +53,7 @@ This means a tenant-authored Validation policy is Organization/Tenant tier — i
 
 The registry uses a federated model — not centralized, not fully distributed. This supports air-gapped and sovereign deployments without external dependencies. The model is normative; the specific hosting endpoints below are illustrative.
 
-```
+```text
 UDLM Project Registry (authoritative origin)
   Published at: <upstream registry URL>
   Contains: Tier 1 Core + Tier 2 Verified Community
@@ -156,6 +156,7 @@ Resource Type Specifications use the two-axis versioning defined once in [`regis
 Version constraints in requests are **strictly enforced** — a conformant implementation MUST NEVER silently resolve to a different version than declared. The resolution policy governs how much flexibility a consumer has; its names map onto the constraint grammar in [`VERSIONING.md`](../../../registry/VERSIONING.md) (`compatible` ≡ `^` same-major, `latest_minor` ≡ `~` same-minor, `exact` ≡ a pinned version) — same concept, this is the request-time selector:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 resource_type_version_constraint:
   resource_type: Machine.VM
   version_policy: <exact|compatible|latest_minor|latest>
@@ -235,7 +236,7 @@ deprecation_lifecycle_policies:
 
 ### 5.2 Deprecation Lifecycle Flow
 
-```
+```text
 Resource Type in active status
   │
   ▼  Deprecation proposal (P30D review)
@@ -270,6 +271,7 @@ Status: deprecated
 Organizations use standard policy priority to customize deprecation behavior:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Organizational policy: extend Tier 2 sunset to 12 months
 policy:
   domain: platform
@@ -352,7 +354,7 @@ internal_registry_registration:
 
 ### 6.3 Signed Bundle Model (Air-Gapped Updates) — Contract
 
-```
+```text
 Online workstation (with registry access)
   │
   Pull registry delta since last sync

@@ -78,6 +78,7 @@ Every request into the control plane carries an `operation.type` that identifies
 **`operation.changed_fields`** — For `update` operations, this is an array of field paths that changed from the current realized state. This enables policies to fire only when relevant fields change:
 
 ```yaml
+# schema: policy.schema.json
 # A policy that fires on placement-affecting change declares WHICH facts it reads.
 # Whether "initial_provisioning" counts, and whether the changed set contains
 # "placement.zone", is the engine's comparison — in the engine's language.
@@ -103,7 +104,8 @@ a fact the model does not carry is refused rather than silently never firing.
 Each policy configuration declares which lifecycle operations its policy applies to, in `lifecycle_scope`. The scope is a deployment's value, so it is on the configuration (§9):
 
 ```yaml
-# illustrative: three configurations; the schema is policy-configuration.schema.json
+# illustrative: three configurations; the schema is policy-configuration.schema.json, whose
+# lifecycle_scope has no changed_field_filter (a policy reads operation.changed_fields, §2.2)
 policy_configuration:
   handle: "placement/sovereignty-zone-check"
   lifecycle_scope:
@@ -149,6 +151,7 @@ Specificity is a property of **which facts a policy reads** — a policy that de
 broad, a policy that declares four is narrow. The comparison never enters into it:
 
 ```yaml
+# schema: policy.schema.json
 # Universal — reads nothing, fires on everything
 match:
   facts: []
@@ -201,6 +204,7 @@ record is not.
 Governance Matrix Rules organize their facts along the four axes of the Governance Matrix — subject, data, target, and context. This block names **axes, not operators**: it says which dimensions a boundary decision is made over, which is governance structure (ADR-008) and therefore UDLM's. The comparison within each axis remains the engine's, exactly as in §2.5.
 
 ```yaml
+# illustrative: the axes a rule's facts fall on; policy.schema.json allows only facts and rule under match
 match:
   subject:
     type: <subject_type>
@@ -226,6 +230,7 @@ match:
 ## 3. Base Contract — Enforcement Level
 
 ```yaml
+# schema: policy-configuration.schema.json
 enforcement: hard | soft
 
 # hard: cannot be relaxed by any downstream rule at any domain level
@@ -366,6 +371,7 @@ configuration it says one deployment's values are. A new rule is published `prop
 Every request evaluation creates a transient **Evaluation Context** — a shared constraint space that policies read from and write to during evaluation. The context accumulates constraints, hints, and resolutions across evaluation passes.
 
 ```yaml
+# illustrative: the checked shape is registry/evaluation-context.schema.json; this block wraps it in a key
 evaluation_context:
   request_uuid: <uuid>
   pass_number: 1
@@ -452,23 +458,24 @@ If evaluation cannot converge, the request fails with a full conflict report —
 
 ### 7.3 Constraint Emission
 
-Policies declare what constraints they emit via `emits_constraints` in their artifact:
+Policies declare what constraints they emit. `policy.schema.json` is closed and has no `emits_constraints` or `on_conflict` yet; the blocks below show the declaration, not a record shape:
 
 ```yaml
-policy_artifact:
+# illustrative: emits_constraints and on_conflict are not fields of policy.schema.json yet
+policy:
   handle: "sovereignty/eu-data-residency"
   policy_type: validation
   match:
     facts: [data_classification]
 
   # What this policy contributes to the evaluation context
-  enforcement_class: compliance
+  policy_class: compliance
   emits_constraints:
     - field: "placement.allowed_zones"
-      constraint_type: zone_restriction
+      constraint_type: allowed_zones
       binding: hard
     - field: "placement.excluded_providers"
-      constraint_type: provider_exclusion
+      constraint_type: excluded_providers
       binding: hard
 
   # How to handle conflicts with this policy's constraints
@@ -477,7 +484,8 @@ policy_artifact:
 ```
 
 ```yaml
-policy_artifact:
+# illustrative: emits_constraints and on_conflict are not fields of policy.schema.json yet
+policy:
   handle: "tier/tier-1-ha-distribution"
   policy_type: transformation
   match:
@@ -509,6 +517,7 @@ Within a single pass:
 Every evaluation pass produces an audit record. The record captures the complete state — not just the outcome:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy_evaluation_audit:
   request_uuid: <uuid>
   pass_number: <int>
@@ -551,6 +560,7 @@ A policy's result in the durable `policy_results` (Requested domain, data-store-
 **`out_of_scope` is recorded, never collapsed into `evaluated_pass`.** A request that *no* compliance policy applied to is not the same as a request that *every* compliance policy passed — the first is **ungoverned**, the second is **governed-and-clean**. Folding out-of-scope into pass hides ungoverned requests, so the distinction is a governance-honesty invariant: a compliance auditor MUST be able to tell "0 policies applied" from "12 policies passed." This lifts the per-pass audit `matched` flag (§7.5: `matched: false` → `out_of_scope`) into the stored per-policy outcome.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy_results:
   - policy_uuid: <uuid>
     policy_version: "<semver>"
@@ -564,13 +574,14 @@ coverage:
 
 ## 8. Constraint Type Registry
 
-Constraint types are the shared vocabulary of the Evaluation Context. Every constraint emitted by a policy and every context field matched by a policy must reference a registered constraint type. Freeform strings are not permitted — if two policies should interact, they must agree on the vocabulary, and the registry enforces that agreement.
+Constraint types are the shared vocabulary of the Evaluation Context. The registry is the `evaluation-context` subtree of `registry/taxonomies/policy-fact.yaml`; its emitted-constraint terms are `allowed_zones`, `excluded_providers`, `distribution_requirement` and `cost_ceiling`. Every constraint emitted by a policy and every context field matched by a policy must reference a registered term. Freeform strings are not permitted — if two policies should interact, they must agree on the vocabulary, and the registry enforces that agreement.
 
 ### 8.1 Registry Entry
 
 ```yaml
+# illustrative: what a term would record; policy-fact.yaml terms carry term, root, parent, curation_state and definition
 constraint_type:
-  handle: "zone_restriction"
+  handle: "allowed_zones"
   version: "1.0.0"
   tier: core                              # core (control-plane built-in) | organization (custom)
   schema:                                 # OpenAPI v3 schema for the constraint value
@@ -595,24 +606,25 @@ constraint_type:
 
 | Constraint Type | Schema (key fields) | Emitted by | Consumed by |
 |----------------|---------------------|------------|-------------|
-| `zone_restriction` | `{allowed: [string], excluded: [string]}` | Sovereignty, compliance | Placement, distribution |
-| `provider_restriction` | `{allowed: [uuid], excluded: [uuid]}` | Sovereignty, accreditation | Placement |
+| `allowed_zones` | `{allowed: [string], excluded: [string]}` | Sovereignty, compliance | Placement, distribution |
+| `excluded_providers` | `{allowed: [uuid], excluded: [uuid]}` | Sovereignty, accreditation | Placement |
 | `distribution_requirement` | `{min_replicas: int, min_zones: int, distribution: enum}` | Tier/HA policies | Placement |
 | `cost_ceiling` | `{max_per_unit_hour: decimal, currency: string}` | Budget policies | Placement, approval |
-| `network_restriction` | `{allowed_segments: [string], excluded: [string]}` | Security, compliance | Transformation, placement |
-| `resource_limits` | `{max_cpu: int, max_memory_gb: int, max_storage_gb: int}` | Tier policies, quotas | Validation |
-| `compliance_requirement` | `{frameworks: [string], controls: [string]}` | Compliance profiles | Validation, transformation |
-| `sovereignty_boundary` | `{data_residency: string, jurisdictions: [string]}` | Sovereignty | All downstream |
-| `approval_requirement` | `{required: bool, approvers: [string], quorum: int}` | Tier, compliance | Approval flow |
-| `scheduling_constraint` | `{maintenance_window: cron, blackout_periods: [range]}` | Operational | Placement, lifecycle |
+| `network_restriction` (not yet a term) | `{allowed_segments: [string], excluded: [string]}` | Security, compliance | Transformation, placement |
+| `resource_limits` (not yet a term) | `{max_cpu: int, max_memory_gb: int, max_storage_gb: int}` | Tier policies, quotas | Validation |
+| `compliance_requirement` (not yet a term) | `{frameworks: [string], controls: [string]}` | Compliance profiles | Validation, transformation |
+| `sovereignty_boundary` (not yet a term) | `{data_residency: string, jurisdictions: [string]}` | Sovereignty | All downstream |
+| `approval_requirement` (not yet a term) | `{required: bool, approvers: [string], quorum: int}` | Tier, compliance | Approval flow |
+| `scheduling_constraint` (not yet a term) | `{maintenance_window: cron, blackout_periods: [range]}` | Operational | Placement, lifecycle |
 
-Organizations can register custom constraint types (same as custom resource types). A financial services org might register `trading_window_restriction` or `pci_scope_boundary`.
+The first four rows are the taxonomy's terms; the other six are not yet terms, so a policy cannot emit them. Organizations can register custom constraint types (same as custom resource types). A financial services org might register `trading_window_restriction` or `pci_scope_boundary`.
 
 ### 8.3 Hint Types
 
 Hints are soft, advisory signals — not hard constraints. They follow the same registry pattern:
 
 ```yaml
+# illustrative: no schema or taxonomy carries hint types yet
 hint_type:
   handle: "cost_preference"
   version: "1.0.0"
@@ -630,7 +642,7 @@ hint_type:
 
 When a configuration enters `proposed` (shadow mode), policy activation validates:
 
-1. Every `emits_constraints[].constraint_type` is a registered constraint type
+1. Every `emits_constraints[].constraint_type` is a term of the `evaluation-context` subtree
 2. The emitted value structure matches the registered schema
 3. The emitting policy's type is in the constraint type's `emittable_by` list
 4. Every `match.facts[]` entry that names an evaluation-context term corresponds to a registered constraint type
@@ -779,6 +791,7 @@ When a policy configuration is registered:
 **Produces:** An allow or deny decision for the request.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 validation_compliance_output:
   decision: allow | deny
   reason: "<human-readable — required for deny>"
@@ -802,6 +815,7 @@ validation_compliance_output:
 **Produces:** Pass or fail with field-level detail.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 validation_output:
   result: pass | fail
   field_results:
@@ -832,6 +846,7 @@ filter runs before serialization.
 **Produces:** A set of field mutations to apply to the payload.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 transformation_output:
   mutations:
     - field: <field_path>
@@ -851,6 +866,7 @@ transformation_output:
 **Produces:** A recovery action and parameters.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 recovery_output:
   action: DRIFT_RECONCILE | DISCARD_AND_REQUEUE | DISCARD_NO_REQUEUE |
           ACCEPT_LATE_REALIZATION | COMPENSATE_AND_FAIL |
@@ -884,6 +900,7 @@ Both named workflow steps and dynamic policies evaluate against the same payload
 **Produces:** A flow directive governing step ordering.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 orchestration_flow_output:
   ordered: true | false
   steps:
@@ -921,6 +938,7 @@ Custom steps extend this vocabulary by publishing new payload types.
 **Produces:** A boundary control decision with optional field permissions.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 governance_matrix_output:
   decision: ALLOW | DENY | ALLOW_WITH_CONDITIONS | STRIP_FIELD | REDACT | AUDIT_ONLY
   conditions:                            # for ALLOW_WITH_CONDITIONS
@@ -946,6 +964,7 @@ governance_matrix_output:
 **Produces:** A lifecycle action to apply to related entities.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 lifecycle_policy_output:
   on_related_destroy: cascade | protect | detach | notify
   on_related_suspend: cascade | ignore | notify
@@ -963,6 +982,7 @@ lifecycle_policy_output:
 The ITSM Action policy type triggers actions in connected ITSM systems as a side-effect of control-plane pipeline events.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 itsm_action_output:
   type: itsm_action
   itsm_provider_uuid: <uuid>       # registered ITSM integration UUID
@@ -979,13 +999,13 @@ itsm_action_output:
   on_failure: log_and_continue | alert_and_continue | alert_only
 ```
 
-> **ITSM Integration** (implementation-specific; see the implementation's documentation) covers full ITSM integration registration, capability declarations, supported ITSM systems (ServiceNow, Jira, Remedy, Freshservice, PagerDuty, generic REST), policy examples, and system policies (ITSM-001–007, ITSM-POL-001–004).
+> **ITSM Integration** (implementation-specific; see the implementation's documentation) covers full ITSM integration registration, capability declarations, supported ITSM systems (ServiceNow, Jira, Remedy, Freshservice, PagerDuty, generic REST), policy examples, and its own system policies (the implementation's rule ids, not UDLM rules).
 
 **Key constraints:**
 - ITSM Action policies are side-effect only — they do not produce allow/deny decisions
-- `block_until_created: true` creates a pipeline gate with mandatory timeout (ITSM-005)
-- Multiple ITSM Action policies on the same event fire independently (ITSM-POL-004)
-- Full audit record produced on every evaluation (ITSM-POL-003)
+- `block_until_created: true` creates a pipeline gate with mandatory timeout
+- Multiple ITSM Action policies on the same event fire independently
+- Full audit record produced on every evaluation
 
 ## 18. Policy Override Model
 
@@ -1019,6 +1039,7 @@ policy:
 A pre-authorized, time-bounded, scope-limited waiver registered before any specific request needs it. Used for known upcoming needs (DR exercises, compliance transition periods, migration windows).
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 exception_grant:
   grant_uuid: <uuid>
   policy_handle: "sovereignty/eu-data-residency"
@@ -1050,6 +1071,7 @@ Exception Grants can target hard enforcement policies — but require dual-appro
 A human with override authority grants a one-time exception for a specific blocked request. Used when a request is blocked and needs to proceed immediately (DR scenario, production incident, time-sensitive deployment).
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 manual_override:
   override_uuid: <uuid>
   request_uuid: <uuid>                       # tied to a specific request
@@ -1070,6 +1092,7 @@ manual_override:
 Not a separate override mechanism — a modifier on Exception Grants and Manual Overrides that applies whenever a `hard` enforcement policy is being overridden. Two authorized individuals from different roles must independently approve.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 dual_approval:
   first_approver:
     actor_uuid: <uuid>
@@ -1092,6 +1115,7 @@ Dual-approval is automatically required whenever:
 Instead of overriding a policy, substitute a different set of controls that satisfies the same security/compliance intent through a different mechanism. The original policy is not relaxed — it is satisfied differently.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 compensating_control:
   control_uuid: <uuid>
   replaces_policy: "sovereignty/eu-data-residency"
@@ -1122,6 +1146,7 @@ Compensating controls are the only mechanism that does not actually override the
 Every override produces its own Merkle tree leaf:
 
 ```yaml
+# illustrative: the facts an override leaf must carry; audit-leaf.schema.json does not carry them yet
 audit_leaf:
   stage: policy_override
   source: "override/payments-team-zone-c-exception"  # or exception_grant/manual_override UUID
@@ -1165,6 +1190,7 @@ it exposes — is control-plane, specified in control-plane architecture docs, n
 **Resolution guidance (data shape):**
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy_block_resolution:
   request_uuid: <uuid>
   status: POLICY_BLOCKED
@@ -1211,6 +1237,7 @@ When the consumer chooses "request override," the request moves from `POLICY_BLO
 **Override request record:**
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 override_request:
   override_request_uuid: <uuid>
   request_uuid: <uuid>

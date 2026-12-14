@@ -121,6 +121,7 @@ A developer on the AppTeam Tenant requests a standard Linux VM. This example tra
 The developer submits the following intent via the Consumer API:
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # intent-store/a1b2c3d4-tenant/Machine/VM/f5e6d7c8-entity/intent.yaml
 
 apiVersion: udlm.io/v1
@@ -252,6 +253,7 @@ monitoring_endpoint:
 **Requested State committed:**
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # requested-store/a1b2c3d4-tenant/Machine/VM/f5e6d7c8-entity/requested.yaml
 
 apiVersion: udlm.io/v1
@@ -313,6 +315,7 @@ console_url: "https://console.eu-west.example.com/vm/0a1b2c3d"
 24 hours after implementation, the discovery cycle runs:
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # Snapshot written to Discovered Store
 
 snapshot_type: DISCOVERED
@@ -377,6 +380,7 @@ When AppTeam decommissions their VM, the IP address entity can also be decommiss
 A VM attaches to an existing VLAN — the `shareable` ownership model (stake, not ownership).
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # VLAN-100 exists — owned by NetworkOps Tenant
 # entity_uuid: vlan-100-entity-uuid
 # ownership_model: shareable
@@ -410,6 +414,7 @@ relationship:
 A VM discovered by the provider that the control plane did not provision is brought under UDLM lifecycle management.
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # Step 1: INGEST — discovery finds unknown VM
 discovered_entity:
   provider_entity_id: "vm-legacy-0001"
@@ -470,6 +475,7 @@ drift_record:
 **Policy Engine evaluates the drift record:**
 
 ```yaml
+# illustrative: a worked example; the records it walks are checked in registry/state-record.schema.json, not here
 # Drift response policy for Machine.VM at significant severity:
 # action: ESCALATE for unsanctioned changes
 

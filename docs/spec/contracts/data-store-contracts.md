@@ -27,11 +27,11 @@ The Intent domain stores consumer declarations exactly as submitted — before a
 **Contract:**
 - **Append-only** — records are never updated or deleted.
 
-- **Versioned** — resubmissions create new records with an incrementing `intent_version`; previous versions are preserved.
+- **Versioned** — a resubmission is a new record that `supersedes` the last and carries the next `generation`; previous records are preserved.
 
-- **Immutable fields** — `intent_uuid`, `entity_uuid`, `tenant_uuid`, `submitted_by`, `submitted_at`, `submitted_via` are set on insert and never change.
+- **Immutable fields** — `record_uuid`, `entity_uuid`, `tenant_uuid` and `at` are set on insert and never change (`registry/state-record.schema.json`).
 
-- **Ingress tracking** — `submitted_via` records the ingress path (`api`, `gitops`, `cli`, `message_bus`).
+- **Ingress tracking** — the record's `provenance` names the actor that submitted it. The ingress path (`api`, `gitops`, `cli`, `message_bus`) has no schema field yet.
 
 - **Tenant-isolated** — a tenant context can read/write only intents belonging to that tenant.
 
@@ -42,11 +42,11 @@ The Requested domain stores fully assembled, policy-evaluated, placed payloads �
 **Contract:**
 - **Append-only** — records are never updated or deleted.
 
-- **Traceable** — every record has a non-nullable `intent_uuid` (which intent produced this) and `operation_uuid` (which operation authorized this).
+- **Traceable** — every record carries `intent_ref`, the intent that produced it.
 
-- **Complete provenance** — `layer_sources` records which layers contributed and how many fields each contributed; `policy_results` records which policies evaluated and their outcomes; `provenance` records field-level origin for every field.
+- **Complete provenance** — `assembly` records which layers contributed; `policies` records which policies evaluated and their outcomes; `provenance` records field-level origin for every field.
 
-- **Placement recorded** — `placement_result` records the provider selection decision, score, and constraints.
+- **Placement recorded** — `provider` names the selected provider and `dispatch` records the dispatch. The selection score and constraints have no schema field yet.
 
 - **Tenant-isolated.**
 
@@ -55,13 +55,13 @@ The Requested domain stores fully assembled, policy-evaluated, placed payloads �
 The Realized domain stores provider-confirmed state as versioned snapshots.
 
 **Contract:**
-- **Append-on-change** — state changes create new records; an `is_current` flag marks the latest version; previous versions are retained for point-in-time queries and rehydration.
+- **Append-on-change** — state changes create new records, each one `supersedes` the last; the latest is the one no record supersedes. Previous records are retained for point-in-time queries and rehydration.
 
 - **Complete snapshots** — each record captures the full entity state, not a delta from previous state (makes rehydration a direct lookup rather than an event replay).
 
-- **Traceable** — every record has `request_uuid` linking it to the authorized request that produced this state.
+- **Traceable** — every record carries `requested_ref`, the authorized request that produced this state.
 
-- **Versioned** — `version_major.minor.revision` follows semantic versioning: breaking field changes increment major; additive changes increment minor; data-only changes increment revision.
+- **Versioned** — `generation` names the request cycle a record realized; the class version it conforms to is `type_version`.
 
 - **Tenant-isolated.**
 
@@ -72,11 +72,11 @@ The Discovered domain stores independently observed resource state from provider
 **Contract:**
 - **Ephemeral snapshot stream** — discovery runs produce fresh snapshots; previous runs are retained for trend analysis and drift history, subject to retention policy. (The durable per-UUID inventory role is exempt — see [four-states](../foundations/four-states.md) §2.4.)
 
-- **Grouped by run** — `discovery_run_uuid` groups all records from a single discovery cycle.
+- **Grouped by run** — records from a single discovery cycle share one run identifier. No schema field carries it yet.
 
-- **Match tracking** — `entity_uuid` links discovered resources to known entities; a null `entity_uuid` indicates an orphan candidate (a resource that exists at the provider but has no entity).
+- **Match tracking** — `entity_uuid` (always present) links a discovered resource to its entity. `matched_by` lists the correlation schemes that matched it. An empty `matched_by` marks an orphan candidate: a resource that exists at the provider but no known entity claims.
 
-- **Confidence scored** — `match_confidence` indicates how certain the match is (`exact`, `high`, `low`, `unmatched`).
+- **Confidence scored** — how certain the match is (`exact`, `high`, `low`, `unmatched`). No schema field carries it yet.
 
 - **Tenant-isolated** — discovered resources inherit tenant from their matched entity or provider.
 

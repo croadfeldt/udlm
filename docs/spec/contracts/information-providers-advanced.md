@@ -221,6 +221,7 @@ AUDIT RECORD (what auditors can reconstruct from):
 Organizations may configure the base scores, multipliers, and band thresholds via Policy Group. This allows domain-specific calibration without changing the underlying descriptor model:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 confidence_derivation_config:
   # Override defaults for this deployment
   base_scores:
@@ -282,7 +283,7 @@ When multiple providers have the same `authority_level`, the `priority` field (a
 
 ```
 Higher priority value → wins when authority levels are equal
-Authority level hierarchy: primary > secondary > advisory
+Authority level hierarchy: primary > secondary > discovered > advisory > self_reported > inferred
 Within same authority level: higher priority number wins
 ```
 
@@ -317,6 +318,7 @@ policy:
 Information Provider extended schemas follow semver semantics — the same model as Resource Type Specifications.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 information_provider_registration:
   extended_schema:
     version: "2.1.0"
@@ -381,6 +383,7 @@ A UDLM implementation MUST maintain a trust score per Information Provider. The 
 ### 6.1 Trust Score Structure
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 information_provider_trust_score:
   provider_uuid: <uuid>
   score: 87                        # 0-100; contributes to source_trust field
@@ -454,6 +457,7 @@ Substrate invariants:
 Information Providers MAY opt in to override notifications. This is a capability declared at registration; not a universal default. The registration shape is normative:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 information_provider_registration:
   conflict_notification:
     enabled: true                   # provider opts in
@@ -477,7 +481,7 @@ Substrate invariants:
 
 | Rule | Statement |
 |--------|------|
-| `INF-001` | Information Providers declare `authority_level` (primary, secondary, advisory) and `authority_scope` (resource types and fields). Conflicting authority scope declarations are detected at registration time. Conflicting field values from different providers at ingestion time are resolved per declared strategy. All conflicts produce audit records. |
+| `INF-001` | A platform or system layer declares each Information Provider's `authority_level` (§2.4: `primary`, `secondary`, `discovered`, `advisory`, `self_reported`, `inferred`, in that order) and the fields it covers (INF-007); a provider never declares its own. Conflicting declarations are detected at ingestion time. Conflicting field values from different providers at ingestion time are resolved per declared strategy. All conflicts produce audit records. |
 | `INF-003` | Information Provider extended schemas are versioned using semver. Removing a field or changing a field type is a major (breaking) version bump requiring a declared migration plan. Adding an optional field is a minor bump. A conformant implementation validates incoming push data against the declared schema version. |
 | `INF-004` | A UDLM implementation maintains a three-tier Information Provider Registry (Core, Verified Community, Organization) following the same governance model as the Resource Type Registry. |
 | `INF-006` | Information Provider field values carry a confidence score (0-100) computed from: source authority level, data freshness, and corroboration. The implementation computes scores — providers do not self-declare confidence. Scores decay with data age. |

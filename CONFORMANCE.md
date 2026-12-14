@@ -217,6 +217,9 @@ only if it enumerates the exclusion in its declaration (§3.2).
 - `docs/spec/foundations/four-states.md` — the four-state lifecycle is non-negotiable
 - `docs/spec/foundations/layering-and-versioning.md`
 - `docs/spec/foundations/ownership-sharing-allocation.md`
+- `docs/spec/foundations/service-dependencies.md` — edge requirement, walks and the DEP rules
+- `docs/spec/foundations/resource-grouping.md`
+- `docs/spec/foundations/entity-type-families.md`
 
 ### 5.2 Wire-compatibility contracts (required — not excludable)
 
@@ -229,13 +232,19 @@ them disqualifies the implementation from any conformance level.
 - `docs/spec/contracts/event-catalog.md`
 - `docs/spec/contracts/schema-sharing.md`
 
-### 5.3 Operational contracts (required — not excludable)
+### 5.3 Operational contracts (required and excludable)
 
 - `docs/spec/contracts/retry-semantics.md`
 - `docs/spec/contracts/rate-limit-and-backpressure.md`
 - `docs/spec/contracts/provider-contract.md`
 - `docs/spec/contracts/policy-contract.md`
 - `docs/spec/contracts/data-store-contracts.md`
+- `docs/spec/contracts/data-roles.md`
+- `docs/spec/contracts/provider-callback-auth.md`
+- `docs/spec/contracts/storage-providers.md` — **excludable (must declare)**
+- `docs/spec/contracts/information-providers.md` — **excludable (must declare)**
+- `docs/spec/contracts/information-providers-advanced.md` — **excludable (must declare)**
+- `docs/spec/contracts/cost-metering-linkage.md` — **excludable (must declare)**
 
 ### 5.4 Entity and lifecycle contracts (required and excludable)
 
@@ -244,6 +253,8 @@ them disqualifies the implementation from any conformance level.
 - `docs/spec/foundations/entity-relationships.md` — required (not excludable)
 - `docs/spec/lifecycle/operational-models.md` — required (not excludable)
 - `docs/spec/foundations/template-composition-model.md` — **excludable (must declare)**
+- `docs/spec/foundations/knowledge-family.md` — **excludable (must declare)**
+- `docs/spec/foundations/identity-escrow.md` — **excludable (must declare)**
 - `docs/spec/lifecycle/scheduled-requests.md` — **excludable (must declare)**
 - `docs/spec/lifecycle/request-dependency-graph.md` — **excludable (must declare)**
 - `docs/spec/lifecycle/subscription-lifecycle.md` — **excludable (must declare)**
@@ -274,6 +285,13 @@ them disqualifies the implementation from any conformance level.
 ### 5.8 Reference
 
 - `registry/standards-catalog.md` — required as the normative external-standards basis
+
+### 5.9 Not conformance-bearing
+
+These pages bind no implementation: `docs/spec/foundations/examples.md`,
+`docs/spec/foundations/layering-and-versioning-annex.md`, `docs/spec/governance/graduation.md`, and the
+`docs/spec/principles/` pages not listed in §5.7 (`README.md`, `adopted-standards.md`, `core-tenets.md`,
+`cross-cutting-requirements.md`, `naming-charter.md`, `portable-values.md`).
 
 ---
 

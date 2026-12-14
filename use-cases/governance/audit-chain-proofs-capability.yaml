@@ -2,7 +2,7 @@ uuid: uc-audit-chain-proofs-capability
 handle: governance/audit-chain-proofs-capability
 version: 1.0.0
 scenario:
-  description: 'Validation UC for DR-D: confirm DCM provides the transparency-log capability — produce
+  description: 'Validation UC: confirm DCM provides the transparency-log capability — produce
     signed Merkle tree heads, inclusion proofs for requested events, and consistency proofs across epochs,
     with signing key material kept in-boundary under sovereign profile. (Single-signer v1; external witness
     validation is a tracked follow-up.)'

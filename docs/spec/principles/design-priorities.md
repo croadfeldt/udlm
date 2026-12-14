@@ -216,6 +216,7 @@ The ordered tier vocabulary is extensible: custom tiers may be inserted into the
 UDLM defines the vocabulary for approval windows and on-expiry policies. Specific window durations are implementation-configurable:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 approval_window:
   reviewed: <duration>
   verified: <duration>

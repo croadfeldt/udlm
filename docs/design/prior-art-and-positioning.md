@@ -38,7 +38,7 @@ Prior art is already load-bearing in the model, just never collected in one plac
 
 | Area | What UDLM already adopts / aligns to | Where |
 |---|---|---|
-| Edge/relationship vocabulary | OASIS **TOSCA** root relationship types (`depends_on`/`contained_by`/`binds_to`/`references`), RFC 8288 link relations, Neo4j relationship-type | ADR-026, DCM ADR-014, dependency-modeling.md, graph-integrity.md |
+| Edge/relationship vocabulary | OASIS **TOSCA** root relationship types (`depends_on`/`contained_by`/`binds_to`/`references`), RFC 8288 link relations, Neo4j relationship-type | ADR-026, dependency-modeling.md, graph-integrity.md |
 | Class extension (Base/Type/Provider) | **TOSCA** `derived_from`, **OData** `BaseType`, **XSD** extension/restriction, **RDF/RDFS** `subClassOf`, DMTF **CIM** | ADR-038 |
 | Assembly / template tier | **TOSCA Service Template**, **OAM** Application (chosen over the vendor term "Blueprint") | ADR-033, ADR-034 |
 | Desired/observed seam | **K8s** spec/status, **Crossplane** XRD/Composition, **Terraform** `Computed`, **OAM** `output` — generalized to four states + strong typing | the retired registry design notes, ADR-016 |

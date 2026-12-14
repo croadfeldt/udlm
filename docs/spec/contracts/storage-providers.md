@@ -63,7 +63,8 @@ of *this* contract:
 ### 3.1 Registration (base + storage extension)
 Registration follows the base Provider model ([provider-contract.md](provider-contract.md) §2) — endpoint,
 capabilities, sovereignty, and **attestation evidence** (trust is *not* self-declared: `trust_posture` is
-assigned in the registration verdict, not stated by the provider; DCM ADR-022). The storage extension adds
+assigned in the registration verdict, not stated by the provider; DCM ADR-022). The storage extension adds (not yet fields of the closed
+`provider-registration.schema.json`)
 `store_type` (`gitops | write_once_snapshot | event_stream | search_index | audit | observability`) and the
 consistency declaration (§3.3).
 
@@ -73,7 +74,7 @@ the audit store on every write or modification. This is not optional — it is p
 contract.
 
 ```yaml
-# Provenance emission event — emitted to the audit store on every write
+# illustrative: the facts the event carries; provider-registration.schema.json has no storage fields and no schema governs this event yet
 provenance_emission:
   store_type: <store type>
   operation: <write|update|delete|merge|commit>
@@ -90,6 +91,7 @@ Each Storage Provider MUST declare its consistency model at registration; consum
 and adapt their behavior accordingly.
 
 ```yaml
+# illustrative: not yet a field of provider-registration.schema.json, which is closed
 consistency_declaration:
   consistency_model: <strong|eventual|linearizable>
   replication_factor: <integer>

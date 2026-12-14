@@ -416,19 +416,18 @@ The record's shape is the control plane's implementation; the content above is t
 
 ### 8.4 Lifecycle Policy Authority Hierarchy
 
-Lifecycle policies follow the same three-tier authority model as override control:
+Lifecycle policies resolve by the `domain` of their configuration (`common-elements.schema.json` `policy_domain`: `system`, `platform`, `tenant`, `resource_type`, `entity`). The narrower domain wins, and `system` cannot be overridden. A provider's default sits at `resource_type`. The class default is the portable value beneath all of them.
 
 ```
-Class default (lowest — portable default)
+system         (non-overridable — sovereignty and compliance mandates)
   │
-  ▼
-Provider Class default (provider preference)
+platform
   │
-  ▼
-Consumer declaration (at request time — within the class's bounds)
+tenant
   │
-  ▼
-System Policy (non-overridable — sovereignty and compliance mandates)
+resource_type  (a provider's default)
+  │
+entity         (narrowest — wins over every domain above except system)
 ```
 
 **Example:** A System Policy might declare that all storage entities in a PCI-DSS scope must `retain` when their parent VM is destroyed — regardless of what the provider default or consumer declared.

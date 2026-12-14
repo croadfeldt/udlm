@@ -281,13 +281,14 @@ The initial registration call cannot use the callback credential because no cred
 ### 8.1 Registration Token Properties (Wire Contract)
 
 ```yaml
+# illustrative: no registry schema governs the registration token
 registration_token:
   token_uuid: <uuid>
   token_value: <present once; never retrievable again>
   issued_at: <ISO 8601>
   expires_at: <ISO 8601>   # typically PT72H
   scope:
-    provider_type_id: service_provider
+    capabilities: [realize_resources/Machine]   # the capabilities this token may register
     provider_handle_pattern: "eu-west-*"   # optional constraint
     grants_auto_approval: true | false
   used: false              # single-use; set to true after first successful use

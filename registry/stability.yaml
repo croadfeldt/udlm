@@ -485,14 +485,14 @@ parts:
     stability: experimental
     why: candidate — normative and exercised; stable once used and validated (row 144)
   - part: doc:principles/cross-cutting-requirements.md
-    stability: reference
-    why: states no rule
+    stability: experimental
+    why: states requirements (P0–P4, G1–G4)
   - part: doc:principles/data-contracts.md
     stability: experimental
     why: candidate — normative and exercised; stable once used and validated (row 144)
   - part: doc:principles/design-priorities.md
-    stability: reference
-    why: states no rule
+    stability: experimental
+    why: states rules (DPO-001..007)
   - part: doc:principles/naming-charter.md
     stability: experimental
     why: candidate — normative and exercised; stable once used and validated (row 144)

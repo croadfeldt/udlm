@@ -12,8 +12,9 @@ provisioning adds: the **subnet-overlap** gate and the segment → services → 
 > (must-reject). **Persona:** platform-engineer · **Profiles:** dev / prod.
 
 **In one breath.** A `Subnet` declares the virtual network it is inside (`network`) and the VLAN that carries
-it (`segment`). UDLM refuses it if the subnet overlaps
-an existing segment, naming the conflict rather than silently co-existing. An address `depends_on` its pool,
+it (`segment`). A policy refuses it if the subnet overlaps
+an existing segment, naming the conflict rather than silently co-existing
+(`network/overlapping-subnet-refused`). No UDLM rule states this yet. An address `depends_on` its pool,
 and a pool is inside its subnet. A gateway, a DHCP scope and a DNS zone only point at the segment
 (`references`), so no walk orders them after it: a policy does. Exhaustion or overlap is surfaced at its
 root.
@@ -34,8 +35,9 @@ flowchart TD
 
 ## What network provisioning adds
 
-- **The overlap gate** — a subnet is a shared, exclusive resource; a new segment whose subnet overlaps an
-  existing one is refused at declaration, naming the conflict. This is a must-reject, not a warning.
+- **The overlap gate** — a subnet is a shared, exclusive resource; a policy refuses a new segment whose
+  subnet overlaps an existing one, naming the conflict. This is a must-reject, not a warning. No UDLM rule
+  states it yet; the use case is its only source.
 - **A segment→services→allocation chain** — IP addresses `depends_on` their pool, and the pool is
   inside its subnet. A gateway, a DHCP scope and a DNS zone reference the segment, and a policy orders
   them after it. A failure at any link surfaces at its root (ADR-052), never a half-configured segment.
@@ -46,7 +48,7 @@ flowchart TD
 
 Which SDN or fabric realizes the segment, or how a provider naturalizes a VLAN, scope or zone into native
 form (the naturalization boundary, DCM ADR-023); the reclamation policy for released addresses (a control-plane
-policy decides). UDLM defines the network resource shapes, the overlap-exclusivity and dependency
+policy decides). UDLM defines the network resource shapes, the dependency
 contract, and the surfacing contract.
 
 ## Where each piece is specified

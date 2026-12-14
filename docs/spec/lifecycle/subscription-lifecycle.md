@@ -24,7 +24,7 @@ A subscription manages the lifecycle of the **binding** — what the consumer is
 A Subscription follows every universal Data property defined in [foundations.md](../foundations/foundations.md):
 
 - **UUID** — stable across full lifecycle
-- **Type** — `dcm.subscription` (registered in the Resource Type Registry)
+- **Type** — a `Subscription` class. None is registered yet.
 - **Lifecycle** — the four states, like every entity (see Section 4)
 - **Identity, version and status** — handle, version, status (layering-and-versioning §4b)
 - **Provenance** — field-level lineage on every modification
@@ -122,6 +122,7 @@ Catalog items declare whether they support subscription consumption by including
 ### 3.1 Catalog Item with Subscription Support
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 catalog_item:
   handle: "managed-postgres"
   resource_type: "Database"
@@ -229,6 +230,7 @@ the callback endpoint and the evaluation/dispatch steps — is implementation ru
 Subscriptions extend the existing pre-authorization model (RSE-012). When a provider registers subscription capabilities, the subscription terms define what categories of updates are pre-authorized:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # In the subscription's update_channels:
 update_channels:
   - channel: "security"

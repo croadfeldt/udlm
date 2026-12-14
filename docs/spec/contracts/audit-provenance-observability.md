@@ -61,7 +61,7 @@ Every component that modifies data carries a provenance obligation — it must r
 
 The provenance chain for a single field may span multiple lifecycle stages:
 
-```
+```text
 Base Layer sets encryption_standard: AES-128
   origin: {source: {kind: layer, uuid: layer-uuid-001}}
 

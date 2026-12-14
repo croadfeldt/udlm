@@ -269,7 +269,7 @@ claiming — never on a discovered record.
 | `COMPENSATION_IN_PROGRESS` | Compound service rollback underway | `PARTIAL_REALIZATION` trigger |
 | `COMPENSATION_FAILED` | Rollback itself failed; orphaned resources possible | Compensation step failure |
 
-The complete recovery-condition machine and Recovery Policy model — how an implementation drives these conditions — is implementation concern; see control-plane operational model. They never extend the lifecycle enum.
+The recovery condition names and the Recovery Policy model are UDLM's ([operational-models](../lifecycle/operational-models.md) §5 and §8). How an implementation drives them — the condition machine, its timers and its API — is the implementation's (DR-UDLM-DCM-001: UDLM defines the data, the implementation defines how it is driven). They never extend the lifecycle enum.
 
 ---
 
@@ -432,6 +432,7 @@ Drift severity uses the canonical enum **`minor | significant | critical`** ([da
 **Tier 1 — Field criticality (declared in the Resource Type Specification):**
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 resource_type_spec:
   fields:
     display_name:      { drift_criticality: minor }        # non-functional change

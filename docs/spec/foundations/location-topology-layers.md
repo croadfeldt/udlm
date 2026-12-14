@@ -222,6 +222,7 @@ The substrate requires that organizations can define custom layer types without 
 Custom type instances are created and managed exactly like substrate-defined instances — same registration workflow, same authority ownership, same versioned/immutable model, same ancestry assembly rules.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Illustrative custom-type registration (the specific names are example-only)
 custom_location_type:
   type_name: <custom-type-name>

@@ -45,7 +45,7 @@ Consumer Tenant owns: VM-B (another distinct entity)
 ```
 There is no relationship between VM-A and the infrastructure Tenant — the consumer simply used a Service Provider to provision a resource. Once provisioned, the entity belongs to the consumer's Tenant entirely. The platform Tenant has no visibility into the consumer's entity unless an explicit Information Provider or cross-tenant relationship is established.
 
-**Examples:** VM, Container, NetworkInterface, DNSRecord. (A Volume is an allocation from a StoragePool — §2.2, #469.)
+**Examples:** VM, Container, NetworkInterface, DNSRecord. (A Volume carved from a StoragePool follows the allocation pattern of §2.2; the classes do not declare it yet, #469.)
 
 **Resource Type Spec declaration:**
 ```yaml
@@ -77,7 +77,7 @@ NetworkOps Tenant owns: IPAddressPool 198.51.100.0/24 (pool entity)
 
 The IPAddress entities are not pointers to the pool — they are real entities owned by their Tenants. If AppTeam decommissions 198.51.100.45/32, it is released back to the pool. The pool capacity increases. No other Tenant's allocation is affected.
 
-**Examples:** IPAddress (from IPAddressPool), Subnet (from SubnetPool), VLAN ID (from VLANIDPool), Volume (from StoragePool), PublicCertificate (from CertificateAuthorityPool).
+**Examples:** IPAddress (from IPAddressPool), the one pair whose classes declare it. Subnet (from SubnetPool), VLAN ID (from VLANIDPool), Volume (from StoragePool) and PublicCertificate (from CertificateAuthorityPool) follow the pattern; their classes do not declare it yet.
 
 **Resource Type Spec declarations (both pool and allocation):**
 ```yaml

@@ -150,7 +150,7 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
 **Automated (CI).**
 - **Valid by construction** — `registry/tools/validate.py` + `tests/validate_registry.py` (`ADOPT-001`,
   `$id`↔version). Every class, served spec and worked example passes.
-- **Rule-IDs — naming + registry (ADR-028)** — every normative rule carries a `PREFIX-NNN` ID.
+- **Rule-IDs — naming + registry (`registry/rule-id-naming.md`)** — every normative rule carries a `PREFIX-NNN` ID.
   **One prefix = one family = one home file**, and the prefix is **registered in
   `registry/rule-id-registry.yaml` before use**. IDs are immutable once published (retire + supersede,
   never repoint). A family that legitimately spans files uses `additional_homes` (sanctioned
@@ -176,7 +176,7 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
   resolve (`COV-001`). The backfill backlog (`registry/spec-coverage-backlog.yaml`) must match the tree
   (`COV-002`), so a new Class can't ship uncovered without either declaring coverage or visibly joining
   the backlog in its diff. A scan that finds no Class fails (`COV-003`).
-- **Spec examples — in the spec, CI-validated (ADR-055)** — `tests/check_spec_examples.py`: a type's worked
+- **Spec examples — in the spec, CI-validated** — `tests/check_spec_examples.py`: a type's worked
   example lives at **`spec.examples`** (the JSON Schema / OpenAPI keyword, co-located with the schema), never
   in a side file. Every in-spec example **validates against its own spec schema** (`EXG-001`, hard — a rotted
   example fails the build), and every spec carries one unless burn-down-baselined (`EXG-002`). The example is
@@ -206,7 +206,7 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
   - **Use Cases — 2–3:** a **positive** (happy path), a **negative** (a refusal / must-reject), and a
     **composite** where the type genuinely composes with others. Intent types get bespoke UCs; observed /
     inventory types (the `hardware`, `facility` and `identity` groups) lean on the shared *estate-observation* UC.
-  - **Example — 1+ in `spec.examples`** (ADR-055, gated by `check_spec_examples.py`), not a side file.
+  - **Example — 1+ in `spec.examples`** (gated by `check_spec_examples.py`), not a side file.
   - **Flow — 1 bespoke** lifecycle flow (failure branches shown inline) + the **shared composite** flow for
     the multi-resource story (not duplicated per spec) + a **separate negative/rollback flow only where the
     failure path is substantive** (DR, mid-maintenance failure). Observed types lean on the dependency-graph flow.

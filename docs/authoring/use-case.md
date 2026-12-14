@@ -63,16 +63,16 @@ A UC references a decision; it never argues one.
 | `actor.persona` resolves to a canonical persona | `tests/check_uc_personas.py` — **PER-001** |
 | Every `perspectives[]` entry resolves to a canonical persona | `tests/check_uc_personas.py` — **PER-002** |
 | A must-reject UC carries `must-reject` + `refusal-contract` tags | convention (the negative family, `use-cases/README.md`) |
-| A must-reject UC's success = the refusal, honoring ADR-003's five elements | authored into `success_criteria` (no separate gate — this is the author's job) |
+| A must-reject UC's success = the refusal, honoring the refusal contract (`error-model.md` §6a) | authored into `success_criteria` (no separate gate — this is the author's job) |
 | No estate tokens (personal host/site names, estate IPs) | `tests/check_estate_tokens.py` |
 
-**The refusal contract (must-reject UCs).** Success is the REFUSAL. The five elements come from
-[ADR-003](../adr/README.md) (data-mobility + process-validation), as
-[`../../use-cases/PERSONAS.yaml`](../../use-cases/PERSONAS.yaml) attributes them. The refusal must be
+**The refusal contract (must-reject UCs).** Success is the REFUSAL. The contract is
+[`error-model.md` §6a](../spec/contracts/error-model.md), and it has four obligations. The refusal must be
 **typed** (machine-matchable, distinct from not-found and schema-invalid) and **actionable** (surfaced,
-naming the constraint and its resolution). It must be **whole** (no silent partial or truncation) and
-**non-leaking** (no reference escapes a boundary it was not released for — ADR-041). And it must be
-**auditable** (an immutable record of the decision). Write those five into
+naming the constraint and its resolution). It must be **non-leaking** (no reference escapes a boundary it
+was not released for — ADR-041) and **auditable** (an immutable record of the decision).
+[`../../use-cases/PERSONAS.yaml`](../../use-cases/PERSONAS.yaml) also asks that it be **whole** (no silent
+partial or truncation); §6a does not list that yet. Write these into
 `success_criteria`, and tag the file `must-reject` + `refusal-contract`. The exemplar 002 does exactly
 this: it refuses before implementation, types the error as quota exhaustion, forbids silent truncation and
 indefinite Pending, names requested-vs-available, and records the comparison.

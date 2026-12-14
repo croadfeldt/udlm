@@ -169,7 +169,7 @@ Every layer type has a declared contributor type. The contributor determines wha
 | Base Layer | Platform Admin | system | auto |
 | Core Layer | Platform Admin | platform | auto |
 | Intermediate / Customization Layer | Platform Admin, Consumer/Tenant | platform, tenant | per profile |
-| Service Layer | Platform Admin, Service Provider | provider | set by the profile |
+| Service Layer | Platform Admin, Service Provider | resource_type | set by the profile |
 | Request Layer | Consumer/Tenant | tenant | none (a direct declaration; no PR review) |
 | Policy Layer | All contributor types | per contributor role | per profile + contributor type |
 
@@ -378,7 +378,7 @@ This unified model means:
 
 - The same ownership declarations, the same GitOps workflow, the same authority tiers
 
-- Provider extension layers (domain: `provider`) extend resource types for a specific
+- Provider extension layers (`layer_type: service`, contributed by a provider) extend resource types for a specific
   catalog item without modifying the Resource Type Specification itself — they are
   injected during payload assembly only when that catalog item is selected
 
@@ -596,6 +596,7 @@ Hot/warm/cold storage tiers with decreasing detail. Recent provenance at full de
 The provenance model is declared in control-plane deployment configuration and activated via a Policy Group:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 provenance_config:
   model: <full_inline|layer_chain_ref|tiered|layer_chain_ref_tiered>
 
@@ -640,6 +641,7 @@ The control plane ships four provenance Policy Groups. A profile names which gro
 
 **To change provenance model:**
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Override profile default — swap the active provenance group
 tenant_config:
   policy_group_overrides:
@@ -822,8 +824,8 @@ platform/core/cis-benchmark-linux
 platform/core/security-cpu-limits
 tenant/service/payments-vm-standards
 system/base/universal-defaults
-service/service/kubevirt-vm-defaults
-provider/service/cloudnativepg-database-config
+platform/service/kubevirt-vm-defaults
+platform/service/cloudnativepg-database-config
 ```
 
 **Git path from handle:**
@@ -1051,9 +1053,10 @@ When layers are merged to produce the assembled payload, fields from higher-prec
 
 ### 5.2 Additive vs. Override Fields
 
-Some fields are **scalar** (a single value — one layer wins) and some are **additive** (a list or set — layers contribute to a collection). The field type in the Resource Type Specification declares which behavior applies:
+Some fields are **scalar** (a single value — one layer wins) and some are **additive** (a list or set — layers contribute to a collection). Which behavior applies is a property of the field. No schema field declares it yet.
 
 ```yaml
+# illustrative: `merge_behavior` has no schema field
 field_name:
   type: <string|integer|boolean|enum|uuid|object|list>
   merge_behavior: <override|additive>
@@ -1486,6 +1489,7 @@ Policies with `placement_phase: post` (or `both`) execute after placement has co
 
 **Policy `placement_phase` values:**
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy:
   placement_phase: <pre | loop | post | both>
   # pre:  steps 5 — before provider known (default)
@@ -1496,6 +1500,7 @@ policy:
 
 **Policy `required_context` for missing metadata:**
 ```yaml
+# illustrative: no registry schema carries this shape yet
 policy:
   placement_phase: loop
   required_context:
@@ -1638,6 +1643,7 @@ fields:
 Constrained fields expose their constraint schema to consumers in the Service Catalog UI and Consumer API at a policy-governed disclosure level.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 constraint_visibility:
   level: <full|summary|hidden>
   # full:    Show constraint type, bounds, constraint_reason, suggested values
@@ -1648,7 +1654,7 @@ constraint_visibility:
 **Profile setting.** A profile sets the level (`constraint.visibility`); UDLM sets none. `full` helps developers most. `summary` suits an estate whose constraint reasons may be sensitive. `hidden` suits one where the constraint details themselves are operationally sensitive. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 **UI rendering (full mode):**
-```
+```text
 VM Size — CPU Count
   Enter a value between 1 and 32 (whole numbers)
   Suggested: 2, 4, 8, 16

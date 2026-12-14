@@ -78,9 +78,7 @@ resource that `depends_on` a node is *already* transitively dependent on that no
 the topological order already reflects it. A bundle type only adds a parallel mechanism (membership +
 an expansion pass) that reproduces transitivity, plus surface area to learn, validate, and keep
 consistent — for no functional gain. This is the minimal-surface / adopt-not-absorb tenet in action:
-**do not introduce a construct when a primitive already expresses it.** If you need to mark a node as
-a non-material grouping — something depended on for ordering but never actually acted on — use a
-lightweight flag on the node, not a whole type. Bundling is `depends_on` a node; nothing more.
+**do not introduce a construct when a primitive already expresses it.** Bundling is `depends_on` a node; nothing more.
 
 ## What the data model does NOT do
 

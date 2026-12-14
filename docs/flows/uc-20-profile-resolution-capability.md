@@ -1,10 +1,10 @@
-# UC-20 · Profile resolution and tenant onboarding (DR-B) — the stage
+# UC-20 · Profile resolution and tenant onboarding — the stage
 
 **What this settles:** where a request's profile *comes from*, and how a tenant is bound to it. An instance
 declares an **approved list plus a default**; near-term, the default applies instance-wide. A tenant is
 **onboarded atomically** against it: identity boundary, profile binding, quotas, and auth claims all persist
 together or not at all. A **lighter** flow: it **builds on [request-realization](request-realization.md)** by
-supplying the profile that flow later resolves policies from. Validation UC for **DR-B**.
+supplying the profile that flow later resolves policies from. It checks that the control plane provides profile resolution and atomic onboarding.
 
 > **Use Case:** `cross-domain/profile-resolution-capability`. **Persona:** platform-engineer · **Profile:** fsi.
 

@@ -58,6 +58,7 @@ Same model as Service Providers. Information Providers must be registered, valid
 Adapted for lookup capacity rather than resource provisioning capacity. Information Providers declare and report their query capacity — requests per second, rate limits, availability windows.
 
 ```yaml
+# illustrative: provider-registration.schema.json is closed and has no capacity field yet (#634); the serve_data profile carries max_queries_per_second
 capacity_registration:
   provider_uuid: <uuid>
   registration_timestamp: <ISO 8601>
@@ -100,6 +101,7 @@ The control plane only relies on standard data for operational decisions. Extend
 Additional fields organizations add to enrich the standard schema for their specific needs. Declared in the provider's extended schema registration. The control plane carries extended data in the payload for downstream consumers — policy engines, cost analysis tools, reporting — that know how to use them.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # Standard + Extended data example — Business.BusinessUnit
 business_unit_record:
   # Standard fields — the control plane defined, used for lookups
@@ -303,6 +305,7 @@ For a registered class, read the class: `registry/classes/access/identity/identi
 Organizations register custom information types following the same model:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 custom_information_type:
   uuid: <uuid>
   name: <Base.Type>
@@ -321,6 +324,7 @@ custom_information_type:
 ## 9. Information Provider Registration
 
 ```yaml
+# illustrative: every provider registers with provider-registration.schema.json (provider-contract §2), which is closed; most fields below are not in it yet (#634)
 information_provider_registration:
   uuid: <uuid>
   name: <provider name>
@@ -371,7 +375,7 @@ information_provider_registration:
 
 ## 10. Mandatory Information Provider API Endpoints
 
-All Information Providers must implement these endpoints as part of their provider contract:
+All Information Providers must implement these endpoints as part of their provider contract. The registration schema carries only the `serve_data` profile's `query_endpoint` and optional `write_back_endpoint` (provider-contract §8.2); the paths below are not in it yet (#634).
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
@@ -411,7 +415,7 @@ So an organization can start with an external Information Provider reference and
 
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
-| 1 | How are conflicting provider push events handled — two Information Providers claim authority for the same record? | Data integrity | ✅ Resolved — authority_level (primary/secondary/advisory) + authority_scope; conflict_resolution strategies; ingestion-time conflict detection; conflict records; see [information-providers-advanced.md](information-providers-advanced.md) §3 (INF-001) |
+| 1 | How are conflicting provider push events handled — two Information Providers claim authority for the same record? | Data integrity | ✅ Resolved — authority_level (six values in one order, assigned by a platform or system layer); conflict_resolution strategies; ingestion-time conflict detection; conflict records; see [information-providers-advanced.md](information-providers-advanced.md) §3 (INF-001) |
 | 2 | Should Information Providers support write-back — the control plane updating external records via the provider? | Scope expansion | ✅ Resolved — optional declared capability; policy-triggered write-back; audit records produced; credentials via credential management service; write-back execution is implementation-specific ([information-providers-advanced.md](information-providers-advanced.md) §1) |
 | 3 | How is the extended schema versioned — if a provider adds or removes extended fields, how are existing references affected? | Versioning | ✅ Resolved — semver semantics on extended schema; field removal/type change = major; new optional field = minor; migration plan required for major bumps; see [information-providers-advanced.md](information-providers-advanced.md) §4 (INF-003) |
 | 4 | Should the control plane maintain a registry of well-known Information Providers (HR systems, finance systems) to simplify onboarding? | Adoption | ✅ Resolved — three-tier Information Provider Registry (Core/Community/Organization); same governance model as Resource Type Registry; separate registries; see [information-providers-advanced.md](information-providers-advanced.md) §5 (INF-004) |

@@ -14,6 +14,7 @@
 Every request has an implicit `schedule.dispatch: immediate`. Scheduled requests make this explicit. The closed substrate vocabulary for `dispatch` is `immediate`, `at`, `window`, `recurring`.
 
 ```yaml
+# illustrative: four alternative schedule declarations; no registry schema carries schedule yet
 # Standard immediate request (implicit)
 schedule:
   dispatch: immediate
@@ -98,6 +99,7 @@ Policies are evaluated at declaration time to catch obvious rejections early (fa
 A Maintenance Window is a reusable schedule artifact — a named recurrence that scheduled requests can reference. This allows operations teams to declare approved change windows once and have requests automatically slot into them.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 maintenance_window:
   window_uuid: <uuid>
   window_handle: "weekly-sunday-0200-utc"

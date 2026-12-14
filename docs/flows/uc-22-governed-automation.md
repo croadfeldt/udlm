@@ -32,8 +32,10 @@ and a target outside scope is refused **structurally**, whatever the automation'
 - **Author ≠ executor; who × which-specific automation.** Authoring and execution are separate authorities
   (separation of duties); a grant is to a **specific** automation capability, not a class-wide "may run
   automation". Delegation is set-contained (UC-19/UC-20).
-- **UDLM carries; the control plane decides.** UDLM carries the effect-profile, the policy inputs, and the
-  scope **as data**, and records the verdict. The control plane evaluates, decides, and dispatches; the
+- **UDLM carries; the control plane decides.** UDLM carries the declared targets as data
+  (`Automation.affected_entities`), the policy inputs and the scope, and records the verdict. The actions a
+  run may take have no field yet, so "effect-profile" here names the targets plus those actions, not a
+  registry shape. The control plane evaluates, decides, and dispatches; the
   inspection that derives an *undeclared* effect is a policy or provider capability it applies. UDLM does
   not run automation or enforce.
 
@@ -59,7 +61,7 @@ Everything inside dispatch is request-realization; the automation provider is th
 - The automation platform runs only the governed, in-scope automation and reports the realized effect back.
 
 ## Data · Policy · Provider
-- **Data:** the `Automation` record, its **effect-profile** (targets · actions), the tenant/sovereignty scope,
+- **Data:** the `Automation` record, its declared targets (`affected_entities`; actions have no field yet), the tenant/sovereignty scope,
   and the audit record of the verdict.
 - **Policy:** evaluates authoring/execution authority, target-in-scope, and action-allowed over the profile;
   deriving an *undeclared* effect by inspection, and categorizing it, is a policy/analysis step the control

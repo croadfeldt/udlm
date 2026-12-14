@@ -6,7 +6,9 @@ only of `needs` edges (`contained_by` and `binds_to` are always `needs`). A cycl
 (service-dependencies §4, register row 199). A violation is **first-class, exposed data**, not a
 buried resolver error. This defines the invariant, the `DependencyCycle` diagnostic UDLM exposes, and
 how a policy responds to it. The control plane computes it (DCM, the example implementation, in its
-dependency-resolution architecture); UDLM owns the shape and the invariant.
+dependency-resolution architecture); UDLM owns the invariant. This guide describes the diagnostic's shape;
+no schema carries it yet, and the `graph.*` policy facts (`registry/taxonomies/policy-fact.yaml`) are what a
+policy reads today.
 
 ## The invariant
 
@@ -90,7 +92,8 @@ specific resource. Same cycle shape, very different remediation — so the mecha
 
 ## A policy decides the response (Data · Policy · Provider)
 
-- **Data (this spec).** UDLM carries the invariant and the `DependencyCycle` shape. It does **not**
+- **Data (this spec).** UDLM carries the invariant and the `graph.*` facts; the `DependencyCycle` shape has
+  no schema yet. It does **not**
   compute cycles — a cycle is derived state, never stored on the resources themselves.
 - **Provider (DCM resolution).** Computes cycles from the effective graph on every resolution and emits
   the diagnostics (DCM: dependency-resolution — cycle detection is a core, always-run step).

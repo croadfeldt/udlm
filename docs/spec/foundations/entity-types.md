@@ -95,67 +95,32 @@ State meanings: **REQUESTED** (Intent assembled, Requested committed) · **PENDI
 
 #### 2.1.1 Resource Data Model
 
-The field set is not incidental — each group exists to serve a specific capability the entity type promises. **Ownership/allocation** fields drive decommission safety and cost attribution (ownership-sharing-allocation.md); **provider** fields carry the realized identity that changes across rehydration; **TTL/billing** fields drive expiry and chargeback. **Drift** fields carry the last Discovered-vs-Realized comparison; **rehydration** fields gate and record re-instantiation; **provenance** makes every value auditable. An implementation that does not use a capability simply leaves its fields null — they are optional carriers, not mandatory ceremony.
+The field set is not incidental — each group serves a capability the entity type promises. **Provider** fields carry the realized identity that changes across rehydration; **dependencies** drive decommission safety and the walks (entity-relationships.md); **provenance** makes every value auditable. Optional fields an implementation does not use are simply absent.
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-resource_entity:
-  # Identity
-  uuid: <uuid>                          # stable across full lifecycle including rehydration
-  handle: <string>                      # human-readable stable identifier
-  resource_type: <fqn>                  # e.g., Machine.VM
-  resource_type_spec_version: <semver>
-  lifecycle_state: <Intent|Requested|Realized|Discovered|Decommissioned>
-  # ^ the ONLY lifecycle enum — five values (docs/spec/foundations/data-model-core.md §3, four-states.md §2.5).
-  #   Finer operational phase + health (provisioning, operational, degraded, maintenance, suspended,
-  #   failed, pending_review, decommissioning) are `status.conditions` overlays, NOT lifecycle_state.
-  created_at: <ISO 8601>
-  updated_at: <ISO 8601>
-
-  # Ownership
-  owned_by_tenant_uuid: <uuid>          # exactly one Tenant; mandatory
-  created_by_actor_uuid: <uuid>
-
-  # Ownership model — see ownership-sharing-allocation.md
-  ownership_model: <whole_allocation|allocation|shareable>
-  # whole_allocation: consumer owns this entity outright
-  # allocation:       this entity is an allocation carved from a pool (consumer owns it)
-  # shareable:        consumer has a stake; ownership remains with pool owner
-
-  # If this is an allocation from a pool resource
-  allocated_from_pool_uuid: <uuid>      # UUID of the pool entity; null if not an allocation
-  allocation_ref_uuid: <uuid>           # UUID of the AllocationRecord relationship
-
-  # If this is a shareable stake
-  shared_resource_uuid: <uuid>          # UUID of the shared resource; null if not a stake
-
-  # Provider details (populated after REALIZED)
-  provider_uuid: <uuid>
-  provider_entity_id: <string>          # provider's own identifier (e.g., "vm-12345")
-  provider_entity_id_history: [...]     # history of provider IDs (rehydration changes these)
-
-  # Lifecycle constraints
-  ttl: <ISO 8601 duration|null>
-  ttl_expires_at: <ISO 8601|null>
-  on_expiry: <decommission|suspend|notify|escalate>
-  billing_state: <billable|non_billable|reduced_rate>
-
-  # Rehydration — UUID preserved on a restore in place; a rebuild is a new UUID (RHY-005). No separate rehydration_history
-  # structure: provider-side ID changes are in provider_entity_id_history and the event is
-  # in the REHYDRATE audit trail, so it is reconstructable (four-states.md §5). A minimum
-  # auth level to rehydrate is an authorization POLICY, not an entity field.
-
-  # Drift tracking
-  last_discovered_at: <ISO 8601|null>
-  drift_status: <clean|drifted|unknown>
-  last_drift_severity: <minor|significant|critical|null>
-
-  # Relationships (see docs/spec/foundations/entity-relationships.md)
-  relationships: [...]
-
-  # Field-level provenance on all data fields (see context-and-purpose.md §4)
-  # [all resource-type-specific fields carry provenance metadata]
+# illustrative: a sketch in the record's own field names; the checked shape is registry/state-record.schema.json
+record_type: realized_record
+state: Realized                       # the five-value lifecycle enum (data-model-core §3); phases are status.conditions
+entity_uuid: <uuid>                   # stable across the lifecycle; a rebuild is a new UUID (RHY-005)
+record_uuid: <uuid>
+generation: <integer>
+supersedes: [<record_uuid>]
+tenant_uuid: <uuid>                   # exactly one Tenant
+resource_type: <fqn>                  # e.g., Machine.VM
+type_version: <semver>
+at: <RFC 3339>
+fields: { ... }                       # the class's data elements
+outputs: { ... }
+provider: { ... }                     # the realizing provider
+provider_entity_id_history: [...]     # provider IDs across rehydrations (four-states.md §5)
+dependencies: [...]                   # edges, stored once on the dependent (entity-relationships.md)
+status: { conditions: [...] }
+provenance: [...]                     # field-level provenance (data-model-core §6)
 ```
+
+The ownership pattern (`whole_allocation`, `allocation`, `shareable`) is the class's `ownership_model`, not a record field.
+Drift is computed from the latest realized and discovered records and never stored (RHY-006). TTL, expiry action and
+billing state have no schema field yet.
 
 #### 2.1.2 The PENDING_REVIEW Condition
 
@@ -293,7 +258,7 @@ See [Ownership, Sharing, and Allocation](ownership-sharing-allocation.md) for th
 
 **Key property:** `ownership_model: shareable`
 
-Decommission is deferred while any active stakeholder relationships exist. The `minimum_relationship_count` on the resource type spec declares the safe minimum — typically 0 (can be decommissioned when all stakes are released) but may be higher for infrastructure that must always have at least one consumer.
+Decommission is deferred while any active stakeholder relationships exist. A `minimum_relationship_count` on the class would declare the safe minimum. No schema field carries it yet, and ownership-sharing-allocation.md calls it `minimum_stake_count`. It is typically 0 (can be decommissioned when all stakes are released) but may be higher for infrastructure that must always have at least one consumer.
 
 ### 3.2 Allocatable Pool Resource (Resource sub-type)
 

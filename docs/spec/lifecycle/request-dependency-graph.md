@@ -27,6 +27,7 @@ Composite service composition handles this when a platform team has pre-defined 
 A Request Dependency Group is a consumer-declared set of requests with ordering constraints between them. The structure below is normative.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 request_dependency_group:
   group_uuid: <uuid>
   group_handle: "three-tier-app-deploy"   # optional, consumer-defined

@@ -24,7 +24,7 @@ UDLM ships the **base definition** of each foundational resource as **guidance**
 | **`VLAN`** (802.1Q id / overlay VNI) | network/fabric provider and/or platform layer | segment — `references VLAN` (a VirtualNetwork or interface rides it) |
 | **`IPAddress`** | IPAM / network provider | `depends_on` (dynamic, static or bring-your-own: register row 009, dependency fulfillment) |
 | **`StoragePool` / `StorageCluster`** | storage provider | a volume is `contained_by` its `StoragePool` and `depends_on` the `StorageCluster` that provisioned it |
-| **`DirectoryService`** (realm/identity) | identity provider | scope-derived from `tenant_uuid` (the pervasive realm edge) |
+| **`DirectoryService`** (realm/identity) | identity provider | the realm is shared via `tenant_uuid`; no spec rule derives an edge from it yet, so author a `depends_on` where ordering needs one |
 | **`PowerFeed`** | facilities provider | power — `Machine.BareMetalHost depends_on PowerFeed` (`0..n`; one edge per feed, so redundancy is authored) |
 
 The list is open — the test is the four properties above, not membership on this table.

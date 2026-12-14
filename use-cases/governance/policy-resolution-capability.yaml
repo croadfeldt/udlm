@@ -2,7 +2,7 @@ uuid: uc-policy-resolution-capability
 handle: governance/policy-resolution-capability
 version: 1.0.0
 scenario:
-  description: 'Validation UC for DR-E: confirm DCM provides policy applicability by resolved-profile
+  description: 'Validation UC: confirm DCM provides policy applicability by resolved-profile
     membership — it resolves the request profile (approved-list selection or platform default), evaluates
     only the policies in that profile, and records a three-state audit outcome (evaluated-pass / evaluated-fail
     / out-of-scope) with out-of-scope distinct from skipped-and-passed.'

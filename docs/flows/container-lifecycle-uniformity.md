@@ -6,7 +6,7 @@ So form factor (**container vs VM**) and location (**on-prem vs cloud**) are a *
 different process**. It **builds on [request-realization](request-realization.md)** and is the VM
 provisioning story ([uc-03](uc-03-vm-standard-provision.md)) shown to be **form-factor-neutral**.
 
-> **Use Case:** `compute/container-lifecycle`. **Persona:** application-team-member · **Profile:** prod.
+> **Use Case:** `compute/deploy-container-workload`. **Persona:** application-team-member · **Profile:** prod.
 
 **In one breath.** `Container` and `Machine.VM` are **peer resource types** in one registry under one
 edge model. So a container is declared the same way: a typed record against a class, under one meta-schema
@@ -72,4 +72,4 @@ flowchart TD
   [uc-10](uc-10-dynamic-rehydration.md) (rehydration),
   [secure-software-supply-chain](secure-software-supply-chain.md) (same pipeline, supply-chain trigger),
   [ADR-057](../adr/ADR-057-sovereignty-placement-and-provenance.md) (sovereignty / placement). UC source:
-  `compute/container-lifecycle`.
+  `compute/deploy-container-workload`.

@@ -93,6 +93,7 @@ left implicit: without it, a catalog item cannot state what the System is requir
 Each constituent in the composition definition declares:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 constituents:
   - component_id: vm           # local identifier within this composite
     resource_type: Machine.VM
@@ -165,12 +166,14 @@ These classifications are evaluated by the control plane, not by the registering
 ### 2.4a Compensation Declaration (the one home)
 
 Each constituent also declares its compensation behavior. This is the **single normative home** for the
-declaration shape (`service-dependencies.md` §14 and `operational-models.md` §6.1 reference here); the runtime execution and failure handling live in `docs/spec/lifecycle/operational-models.md`
-§6, governed by Recovery Policy (CMP-005).
+declaration (`service-dependencies.md` §14 and `operational-models.md` §6.1 reference here); the runtime execution and failure handling live in `docs/spec/lifecycle/operational-models.md`
+§6, governed by Recovery Policy (CMP-005). The shape is not in `composition.schema.json` yet, so the blocks
+below are illustrative.
 
 ```yaml
+# illustrative: compensation_on_failure and compensation_order are not fields of composition.schema.json yet
 service_component:
-  id: vm
+  component_id: vm
   resource_type: Machine.VM
   required_for_delivery: <required|partial|optional>   # §2.4 — the one enum
 
@@ -189,6 +192,7 @@ service_component:
 ```
 
 ```yaml
+# illustrative: partial_delivery_policy is not a field of composition.schema.json yet
 partial_delivery_policy:
   min_required_components: [vm, ip]   # composite DEGRADED if only these succeed
   degraded_is_acceptable: true
@@ -222,6 +226,7 @@ A Composite Service request produces a Composite Entity that exists across all f
 Intent records the consumer's declared intent without expansion. The Composite Entity Intent record contains the catalog reference and the consumer-supplied parameters; constituents are not yet enumerated.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # shape: Composite — derived (has_constituents, via the catalog definition's constituents)
 catalog_ref: Template.Application.WebApp/v2
 parameters:
@@ -235,6 +240,7 @@ parameters:
 Requested expands the intent: the control plane applies the Composite Service definition, runs the layer assembly to inject defaults and standards, applies all policies, resolves `external` placements, and produces the full constituent block.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # shape: Composite — derived (has_constituents, from constituents[] below)
 entity_uuid: <composite_uuid>
 parent_composite_uuid: null
@@ -412,6 +418,7 @@ The only data-model-relevant rule for scoring a composite is the **bottleneck ru
 A Composite Service registration consists of:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 registration:
   catalog_ref: Template.Application.WebApp/v2
   composite_definition:

@@ -7,7 +7,7 @@ process, or an automation play), sequenced so **data lands before the systems th
 [request-realization](request-realization.md)** and grounds **ADR-003** (data mobility: requirements are
 data, methods and mechanism are the provider's) in a flow.
 
-> **Use Case:** `cross-domain/data-mobility`. **Persona:** platform-engineer · **Profile:** prod.
+> **Persona:** platform-engineer · **Profile:** prod.
 
 **In one breath.** A rebuild elsewhere is only half a rehydration; the workload's data has to arrive where
 it's rebuilt. The **requirement** (source, target, RPO/RTO, classification) is *data* the intent carries.
@@ -52,7 +52,7 @@ flowchart TD
   redeployment (new target) reuse the same data-mobility model — leveraging the DR and automation the estate
   already runs, not replacing them.
 
-## Success criteria (from the UC)
+## Success criteria
 - The data-mobility **requirement** (source, target, RPO/RTO, classification) is carried as data.
 - The move is **policy-gated** on sovereignty, classification, and target approval before it starts.
 - Method + mechanism are the **provider's** — a DR process or automation play — not modeled in UDLM.
@@ -73,5 +73,5 @@ flowchart TD
 - Base flow: [request-realization](request-realization.md). Grounds **ADR-003** (data mobility). Related:
   [uc-10](uc-10-dynamic-rehydration.md) (rehydration), [uc-18](uc-18-provider-portable-rebuild.md)
   (portable rebuild), [uc-08](uc-08-cross-provider-dependency-ordering.md) (dependency ordering),
-  [ADR-057](../adr/ADR-057-sovereignty-placement-and-provenance.md) (sovereignty). UC source:
-  `cross-domain/data-mobility`.
+  [ADR-057](../adr/ADR-057-sovereignty-placement-and-provenance.md) (sovereignty). No use-case record
+  covers this flow yet.

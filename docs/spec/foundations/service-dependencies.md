@@ -58,21 +58,23 @@ Dependencies declared at the Resource Type Specification level are **portable an
 
 **Example:**
 ```yaml
-# illustrative: type-level dependencies a VM declares, each with its requirement
-resource_type: Machine.VM
-type_level_dependencies:
-  - dependency_uuid: <uuid>
-    required_resource_type_uuid: <uuid of IPAddress>
-    required_resource_type_name: IPAddress
+# schema: class.schema.json
+# The type-level dependencies of Machine.VM, from registry/classes/resource/compute/machine/vm.yaml
+relationships:
+  - edge_type: depends_on
     requirement: needs
-    cardinality: one_to_one
-    description: Every VM requires exactly one IP address
-  - dependency_uuid: <uuid>
-    required_resource_type_uuid: <uuid of FirewallRule>
-    required_resource_type_name: FirewallRule
+    target: VirtualNetwork
+    name: network_attachment
+    cardinality: 0..n
+  - edge_type: depends_on
     requirement: needs
-    cardinality: one_to_many
-    description: Every VM requires at least one firewall rule
+    target: Volume
+    name: disk
+    cardinality: 0..n
+  - edge_type: binds_to
+    target: IPAddress
+    target_field: address
+    cardinality: 0..n
 ```
 
 ### 3.2 Provider-Specific Dependencies (Provider Catalog Item)
@@ -87,7 +89,7 @@ Dependencies declared at the Provider Catalog Item level are **provider_specific
 
 **Example:**
 ```yaml
-# illustrative: a provider-specific dependency, marked portability-breaking
+# illustrative: a provider-specific dependency, marked portability-breaking; no schema carries this block
 catalog_item: Machine.VM.Nutanix
 provider_specific_dependencies:
   - dependency_uuid: <uuid>
@@ -284,12 +286,12 @@ Every declared dependency must specify its cardinality:
 
 | Cardinality | Description | Example |
 |-------------|-------------|---------|
-| `one_to_one` | Exactly one dependency resource required | One VM needs exactly one primary IP |
-| `one_to_many` | One or more dependency resources required | One VM needs one or more firewall rules |
-| `one_to_optional` | Zero or one dependency resource | One VM may optionally have a secondary IP |
-| `one_to_range` | A specific numeric range required | One load balancer needs 2-6 backend VMs |
+| `1..1` | Exactly one dependency resource required | A ZFS volume sits in exactly one pool |
+| `1..n` | One or more dependency resources required | An identity escrow references one or more credentials |
+| `0..1` | Zero or one dependency resource | A VM may be placed in one Location |
+| `0..n` | Zero or more dependency resources | A VM may attach zero or more Volumes |
 
-In a class template these are `relationships[].cardinality` values `1..1`, `1..n` and `0..1`; `one_to_range` has no schema spelling (the enum is `0..1 | 1..1 | 0..n | 1..n`).
+These are the `relationships[].cardinality` values of a class template (`registry/class.schema.json`). A numeric range (say, 2-6 backends) has no schema spelling yet.
 
 ---
 
@@ -630,7 +632,7 @@ The dependency graph ensures that rehydration is always complete — no orphaned
 Service Catalog Items must declare their dependencies as part of their definition. A catalog item with undeclared dependencies is invalid and will be rejected by the Policy Engine.
 
 ```yaml
-# illustrative: a catalog item's type-level and conditional dependencies
+# illustrative: a catalog item's type-level and conditional dependencies; no schema carries this block
 catalog_item:
   uuid: <uuid>
   name: Web Server Service
@@ -710,6 +712,7 @@ The dependency graph is embedded in assembly provenance — not a separate entit
 | Realized dependency graph | Realized State events per dependency | Event Stream / Realized Store |
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 # In placement.yaml — resolved dependency graph
 dependency_resolution:
   - dependency_role: storage

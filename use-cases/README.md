@@ -17,8 +17,8 @@ the DAV instance ingests them from here (or from the mirrored dcm set) for gap a
   adopts-registration parity, relationship-target integrity. Deterministic halves enforced by
   `tests/check_type_standard.py` (baseline ratchet); these UCs keep the classes gap-analyzable.
 - `multi-cluster/` — the fleet-manager (a `Workload` of `service_kind: fleet_manager`) capability axes: provision-via-hub, hub-to-hub portability,
-  control-residency sovereignty (hub jurisdiction vs spoke), self-managed-hub rehydration (the
-  ADR-043 demotion rule under its hardest test).
+  control-residency sovereignty (hub jurisdiction vs spoke), self-managed-hub rehydration (a
+  cycle through a `uses` edge under its hardest test).
 - `bare-metal/` — replayable host provisioning intent (Metal3 surface, fix-wave PR-1): provision
   from intent; host rehydration by replaying intent onto replacement hardware.
 - `storage-redundancy/` — the generic RAID model (fix-wave PR-2): degraded-pool drift with

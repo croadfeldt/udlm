@@ -369,6 +369,7 @@ axis's delimiter; splitting is the inverse. One parser validates both forms (blo
 parse). A native YAML/JSON *map* form is *rejected* — it would be a second parse surface.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 criterion: "estate?tenant_uuid=={self};resource_type==Machine.VM"   # canonical
 criterion:                                                          # SAME value
   path: estate

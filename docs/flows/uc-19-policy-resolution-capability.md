@@ -1,10 +1,10 @@
-# UC-19 · Policy resolution by profile (DR-E) — the stage
+# UC-19 · Policy resolution by profile — the stage
 
 **What this settles:** policy applicability is decided **by resolved-profile membership**. The request's
 profile is resolved, only that profile's policies are evaluated, and the audit says `evaluated_pass`,
 `evaluated_fail`, or `out_of_scope`, with out-of-scope kept distinct from skipped-and-passed. A **lighter**
 flow: it **builds on [request-realization](request-realization.md)** and makes explicit the "resolved-profile
-policies" step that flow assumes. Validation UC for **DR-E**.
+policies" step that flow assumes. It checks that the control plane provides policy applicability by resolved profile.
 
 > **Use Case:** `governance/policy-resolution-capability`. **Persona:** platform-engineer · **Profile:** standard.
 

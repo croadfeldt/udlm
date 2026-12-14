@@ -78,6 +78,7 @@ timeout_declarations:
 Every timeout produces an audit record. The shape is normative:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 audit_record:
   action: ASSEMBLY_TIMEOUT | DISPATCH_TIMEOUT | RESERVE_QUERY_TIMEOUT
   actor:
@@ -200,10 +201,10 @@ Discovery scheduling is distinct from drift detection. Discovery scheduling trig
 
 ### 4.2 Trigger Type 1 — Scheduled (cron-based)
 
-Discovery schedules are declared in the Resource Type Specification and in provider registrations. The implementation runs these on the declared cadence.
+A discovery schedule is declared per resource type and per provider. The provider half is in the registration schema. No class schema carries the resource-type half yet. The implementation runs these on the declared cadence.
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
+# illustrative: no schema carries discovery_schedule yet
 resource_type_spec:
   fqn: Machine.VM
   discovery_schedule:
@@ -304,6 +305,7 @@ The substrate defines a closed priority vocabulary. Implementations MUST honor t
 Every discovery cycle produces an audit record. Shape is normative:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 audit_record:
   action: DISCOVERY_CYCLE_COMPLETED | DISCOVERY_CYCLE_FAILED
   actor:
@@ -398,6 +400,7 @@ The substrate defines four named recovery posture groups. A conformant implement
 Appropriate for: standard and dev environments where operational continuity takes priority over strict consistency.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 recovery_policy_group:
   handle: "system/group/recovery-automated-reconciliation"
   concern_type: recovery_posture
@@ -432,6 +435,7 @@ recovery_policy_group:
 Appropriate for: environments where reproducibility is paramount, resources are cheap to reprovision, untracked resources are a compliance concern.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 recovery_policy_group:
   handle: "system/group/recovery-discard-and-requeue"
   concern_type: recovery_posture
@@ -464,6 +468,7 @@ recovery_policy_group:
 Appropriate for: FSI and sovereign environments where automated resource creation or deletion has regulatory implications, where change control processes must be honored.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 recovery_policy_group:
   handle: "system/group/recovery-notify-and-wait"
   concern_type: recovery_posture
@@ -509,6 +514,7 @@ recovery_policy_group:
 Appropriate for: environments with transient provider issues, where retries are cheap and manual intervention capacity is limited.
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 recovery_policy_group:
   handle: "system/group/recovery-aggressive-retry"
   concern_type: recovery_posture
@@ -572,9 +578,9 @@ resource_type_recovery_override:
 
 ### 5.6 NOTIFY_AND_WAIT Consumer Interface (Wire Contract)
 
-When a recovery policy fires `NOTIFY_AND_WAIT`, a notification is sent to the entity owner with a time-bounded decision interface. The wire shape is normative:
+When a recovery policy fires `NOTIFY_AND_WAIT`, a notification is sent to the entity owner with a time-bounded decision interface. The decision's fields and actions are UDLM's. The paths below are an example binding, not normative, because UDLM defines the data and not how it is driven:
 
-```
+```text
 GET /api/v1/resources/{entity_uuid}/recovery-decisions
 
 Response:
@@ -652,7 +658,7 @@ Compensation triggered:
 
 If a compensation step fails:
 
-```
+```text
 Compensation of vm FAILED
   Entity enters COMPENSATION_FAILED state
   COMPENSATION_FAILED recovery policy fires:
@@ -683,6 +689,7 @@ When cleanup cannot be guaranteed, an orphan detection pass MUST run to find res
 ### 7.2 Orphan Detection Query (Wire Contract)
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 orphan_detection_query:
   provider_uuid: <uuid>
   time_window:
@@ -701,6 +708,7 @@ orphan_detection_query:
 ### 7.3 Orphan Candidate Lifecycle (Wire Contract)
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 orphan_candidate:
   orphan_candidate_uuid: <uuid>
   suspected_request_uuid: <uuid>     # the request that may have created this

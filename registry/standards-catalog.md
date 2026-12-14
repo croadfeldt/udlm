@@ -113,16 +113,16 @@ The substrate prohibits the following algorithms in all profiles:
 
 | Standard | Specification | Use in UDLM | Obligation |
 |----------|--------------|-----------|-----------|
-| **Prometheus / OpenMetrics** | Prometheus exposition format; OpenMetrics spec | `GET /metrics` scrape endpoint; all metric families; provider health metrics | Normative |
+| **Prometheus / OpenMetrics** | Prometheus exposition format; OpenMetrics spec | `GET /metrics` scrape endpoint; all metric families; provider health metrics | Informative (one way an implementation meets the metrics obligation) |
 | **OpenTelemetry (OTel)** | CNCF OpenTelemetry specification | Distributed tracing for request pipeline; correlation ID propagation; span context for audit provenance | Informative |
-| **Kubernetes API** | kubernetes.io API conventions | Resource type spec format mirrors k8s YAML; CRD-based implementation integration; probe endpoints (/livez, /readyz) | Normative (k8s deployments) |
+| **Kubernetes API** | kubernetes.io API conventions | Resource type spec format mirrors k8s YAML; CRD-based implementation integration; probe endpoints (/livez, /readyz) | Informative (one way an implementation meets the probe obligation) |
 | **GitOps / OpenGitOps** | OpenGitOps principles (v1.0) | UDLM data model artifacts MAY be stored in Git; PR-based contribution model is one implementation transport; Git as source of truth for policy and layer definitions where adopted | Informative |
 | **Unix cron** | POSIX cron expression format | Recurring schedule expressions in scheduled requests and maintenance window definitions | Normative |
 | **IANA health+json** | RFC 8615 + IANA media type registry | Health response format for `/livez`, `/readyz`, and substrate health endpoints | Normative |
 | **W3C Server-Sent Events (SSE)** | W3C Living Standard | Optional live request status stream; alternative to polling for browser/CLI consumers | Normative (where supported) |
 | **OpenAPI 3.1** | OpenAPI Initiative 3.1 | REST API specification format for Consumer API, Admin API, and substrate interface specifications; schema definitions for request/response bodies | Normative |
 | **SPIFFE** | CNCF SPIFFE Specification v1.0 | Workload identity framework that informs the substrate's internal component identity model | Informative |
-| **Istio / Service Mesh** | Istio service mesh specification | Internal component mTLS enforcement; traffic policies; circuit breaking; observability; service-to-service authorization | Normative (distributed deployments) |
+| **Istio / Service Mesh** | Istio service mesh specification | Internal component mTLS enforcement; traffic policies; circuit breaking; observability; service-to-service authorization | Informative (one way an implementation meets the mTLS obligation) |
 
 ---
 

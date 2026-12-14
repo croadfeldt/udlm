@@ -204,7 +204,7 @@ Organizational policies can further restrict multi-group membership. For example
 Resource Groups that declare `nesting: true` can contain other Resource Groups as members in addition to individual Resource/Service Entities.
 
 **Example nesting structure:**
-```
+```text
 Tenant: Payments Platform
   │
   └── Resource Group: Deployment — WebApp-v2         (nesting: true)
@@ -279,6 +279,7 @@ Processes follow the same grouping rules as Resources:
 Implementors register custom Resource Group types as part of their control-plane implementation. Custom group types must declare their full interface implementation:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 custom_group_type_registration:
   uuid: <uuid>
   type_name: <e.g., CostCenter, BusinessUnit, RegulatoryScope>

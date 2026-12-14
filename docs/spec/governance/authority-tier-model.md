@@ -183,6 +183,7 @@ Custom tier contributions MUST require `verified` tier approval (two independent
 For federation deployments, peer implementations may have different custom tier lists. When a federated request requires approval from a peer's tier, the implementation resolves the equivalent gravity level from the local list:
 
 ```yaml
+# illustrative: no registry schema carries this shape yet
 federation_tier_resolution:
   strategy: gravity_match            # match by decision_gravity, not tier name
   on_unknown_tier: escalate_to_gravity  # if peer tier unknown, use its declared gravity
@@ -252,7 +253,7 @@ tier_impact_diff:
 
 After computing the tier impact diff, the implementation MUST query for all items affected by each changed tier. The query categories are normative:
 
-```
+```text
 Affected item categories:
 
 PENDING APPROVAL RECORDS
