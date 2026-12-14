@@ -111,7 +111,7 @@ document is defect-fixed to defer here. Each section lists the detailed document
 - **Graphs are emergent and acyclic** over ordering edge_types (depends_on/contained_by/binds_to);
   forward topological order = provision/startup, **reverse = teardown/shutdown** — teardown is
   a first-class projection of the same edges. `soft` edges order but never block
-  (degrade-don't-break, DEP-006).
+  (service-dependencies §4, §6.4).
 
 - **Projection to an execution DAG.** An execution engine's graph is typically a single untyped
   "must-come-before" DAG: name-referenced, hard-only, with no teardown order. The UDLM model projects
