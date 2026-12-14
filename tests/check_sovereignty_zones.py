@@ -50,9 +50,9 @@ def _fields(rec):
 
 
 def load_records():
-    """Every entity view under examples/ and instances/ (registry/tools/entity_view.py), excluding the
+    """Every entity view under examples/ (registry/tools/entity_view.py), excluding the
     negative corpus — those are inputs a case hands to a gate deliberately, not part of the estate."""
-    roots = [os.path.join(ROOT, r) for r in ("registry/examples", "registry/instances")]
+    roots = [os.path.join(ROOT, "registry/examples")]
     return list(_ev.load_views(roots).values())
 
 

@@ -41,10 +41,10 @@ flowchart TD
   subgraph CONV["POLICY APPLICATION — re-entrant until convergence"]
     direction TB
     A["Assemble — merge the layer stack"]
-    A --> PO["Policies — transform · validate · comply"]
-    PO --> E["Enrich — add what a provider will need"]
-    E --> P["Place — narrow to the providers that fit, pick one"]
-    P -->|"not yet converged — round again on placement-informed data"| A
+    A --> PO["Pre-placement policies — transform · validate · comply"]
+    PO --> P["Place — narrow to the providers that fit, pick one"]
+    P --> E["Post-placement policies — enrich with what the chosen provider needs"]
+    E -->|"payload changed — round again"| A
   end
 
   I -.->|"stored on receipt, never modified"| DI[("Intent record")]
@@ -68,12 +68,11 @@ flowchart TD
   R -. "any component unsatisfiable" .-> F
 ```
 
-**Read the block, not the arrows.** The loop runs **assemble → validate → enrich → placement**, then
-round again, until every policy is valid and complete. Layer assembly, transformation, validation and
-enrichment all happen *before* placement. Placement is the last step of an iteration, and its result is
-data the earlier steps have not seen. There is no separate post-placement phase: **the post-placement
-work is the next iteration.** Only once the loop converges does each component validate and reserve.
-Only when all of them hold does anything commit.
+**Read the block, not the arrows.** Each pass runs assembly, the pre-placement policies, placement,
+then the post-placement policies. Those see the chosen provider and fill what only that provider needs
+(layering-and-versioning §6, steps 2 to 7). If a post-placement policy changes the payload, the pass runs
+again. Only when nothing changes does each component validate and reserve, and only when all of them hold
+does anything commit.
 
 **Three records, three moments.** A fourth, the discovered record, is written by every later discovery
 sweep (see the four records below). The **intent** is what the consumer asked for, stored on receipt and
@@ -115,10 +114,9 @@ value comes from is the organization's choice; see
 the policies (sovereignty, cost, capability), then picks one. The vaguer the request, the more providers fit
 and the more the system decides; the more exact, the fewer fit.
 
-Placement is the **last step of an iteration**, not the end of the road. What it chooses is data steps 2–3
-have not seen, so the payload goes round again (re-assembled, re-validated, re-enriched, and re-placed)
-until nothing changes. That is why there is no "post-placement" step in this list: **the post-placement
-work is the next pass through steps 2–4.**
+Placement is not the end of a pass. The post-placement policies run next and see the chosen provider
+(layering-and-versioning §6, step 7). If they change the payload, it goes round again (re-assembled,
+re-validated and re-placed) until nothing changes.
 
 **5. Validate + reserve — check before building, per component.** A request is rarely one resource. A VM
 carries storage, a network attachment, and an address, each a separate component with its own provider and
@@ -184,7 +182,7 @@ as a non-portable pin, but it is **narrowing**, not placing.
 | Tenant identity, quota, allowed classes | the tenant binding (tenant-admin) | assemble |
 | Compliance-driven fields and constraints | policies (security-officer, sovereignty-authority) | policy application |
 | **The provider** | **nobody — derived by placement** | placement |
-| Provider-specific fields (namespace, storage class native form) | the Provider Class declaration (provider-owner / cloud-operator) | enrich — **before** placement, refined each pass |
+| Provider-specific fields (namespace, storage class native form) | the Provider Class declaration (provider-owner / cloud-operator) | enrich — **after** placement names the provider (step 7), refined each pass |
 | Reserved facts — the IP, the volume handle, the segment | the provider, at reserve | validate + reserve |
 
 Every one of these records **who set it**. Field-level provenance is not a nice-to-have here; it is how

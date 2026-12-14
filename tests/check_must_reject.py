@@ -155,7 +155,16 @@ def _policy_configurations(record):
     return m.evaluate(record, m.load_index())
 
 
+def _profile(record):
+    """The profile checks (profile.schema.json): URF-parseable refs, a reason on a disabled security
+    artifact, and no weakening on composition. A composed profile resolves against the worked
+    examples; one that resolves nowhere is refused, never skipped (12-04 sweep ruling 2)."""
+    m = _load("registry/tools/validate.py", "_val5")
+    return m.check_profile(record)
+
+
 GATES = {
+    "check_profile": _profile,
     "check_provider_registration": _provider_registration,
     "check_policy_configurations": _policy_configurations,
     "conformance": _conformance,

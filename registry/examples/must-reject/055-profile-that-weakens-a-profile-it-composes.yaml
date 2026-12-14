@@ -1,0 +1,22 @@
+must_reject:
+  rule: profile.composes
+  gate: check_profile
+  because: A profile that composes the example baseline and turns off the append-only audit log the
+    baseline marks required. Composition may only add to what a composed profile requires. A profile
+    that could weaken it would let anyone switch a control off by wrapping the profile that holds it.
+record:
+  record_type: profile
+  uuid: 7c1e2a40-3b5d-4f6e-8a9b-0c1d2e3f4a5b
+  handle: research/profile-that-weakens-the-baseline
+  conforms_to: udlm/1.0
+  name: A profile that weakens a profile it composes
+  description: Deliberately wrong (must-reject). Turns off a required entry of the profile it composes.
+  version: 1.0.0
+  status:
+    state: active
+  composes:
+  - cexample/profile/baseline
+  contains:
+  - ref: estate/audit/append-only-log
+    state: "off"
+    reason: deliberately wrong

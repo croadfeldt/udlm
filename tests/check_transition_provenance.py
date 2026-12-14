@@ -32,7 +32,7 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCAN = [os.path.join(ROOT, "registry", "examples"), os.path.join(ROOT, "registry", "instances")]
+SCAN = [os.path.join(ROOT, "registry", "examples")]
 BASELINE = os.path.join(ROOT, "tests", "transition_provenance_baseline.txt")
 REFS = {"requested_record": ("intent_ref", "intent_ref_head", "intent_record"),
         "realized_record": ("requested_ref", "requested_ref_head", "requested_record")}

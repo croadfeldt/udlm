@@ -201,6 +201,7 @@ record is not.
 Governance Matrix Rules organize their facts along the four axes of the Governance Matrix — subject, data, target, and context. This block names **axes, not operators**: it says which dimensions a boundary decision is made over, which is governance structure (ADR-008) and therefore UDLM's. The comparison within each axis remains the engine's, exactly as in §2.5.
 
 ```yaml
+# illustrative: the axes a boundary rule's facts are organized under, not schema-checked
 match:
   subject:
     type: <subject_type>
@@ -212,12 +213,12 @@ match:
     field_paths: { mode: allowlist | blocklist, paths: [...] }
   target:
     type: <target_type>
-    sovereignty_zone: { match: <zone_id> }
-    accreditation_held: { includes: [...] }
+    sovereignty_zone: <zone_id>
+    accreditation_held: [<framework>]
     trust_posture: <posture>
   context:
     profile: { deployment_posture: <posture> }
-    zero_trust_posture: { minimum: <level> }
+    zero_trust_posture: <level>
     federated: true | false
 ```
 
@@ -791,7 +792,7 @@ validation_compliance_output:
 
 **Application semantics:**
 - `allow` → request proceeds; field_locks applied to payload
-- `deny` → request blocked; `reason` included in consumer error response
+- `deny` → request blocked; the consumer error response carries `policy.denied` (403, [error model](error-model.md) §3.2) with `reason`
 - Any active compliance-class Validation Policy producing `deny` → request blocked (all must allow)
 
 ---
@@ -1149,7 +1150,8 @@ When a policy blocks a request and no automatic resolution exists, the control p
 **Resolution precedence (contract).** When a policy blocks a request, automatic resolution is attempted in
 a fixed order — an active **Override Policy**, then an **Exception Grant**, then a **Compensating Control**
 covering the scope; the first that applies lets the request continue. If none applies, the request takes the
-`POLICY_BLOCKED` outcome, carrying the resolution guidance below. *How* an implementation then surfaces
+`POLICY_BLOCKED` outcome, carrying the resolution guidance below; the error response carries
+`policy.denied` (error-model §3.2). *How* an implementation then surfaces
 the block and drives the consumer's choice — the events it publishes, the notifications it routes, the API
 it exposes — is control-plane, specified in control-plane architecture docs, not fixed by this contract.
 

@@ -79,7 +79,6 @@ docs/spec/contracts/policy-contract.md bb50eacbc4333357
 docs/spec/contracts/policy-contract.md c985a9fc11f509e5
 docs/spec/contracts/policy-contract.md d6461277abf020e3
 docs/spec/contracts/policy-contract.md dbcad41fd463d729
-docs/spec/contracts/policy-contract.md dd28c2dba9436ab5
 docs/spec/contracts/policy-contract.md ec00313e996b8b81
 docs/spec/contracts/policy-contract.md f13a6634392077e4
 docs/spec/contracts/policy-contract.md f360910c3fa37563
@@ -148,13 +147,6 @@ docs/spec/governance/credentials.md ae4701657f16d88c
 docs/spec/governance/federated-contribution-model.md 3b1fe666d1bbb38f
 docs/spec/governance/federated-contribution-model.md 4cf5e6efed56022f
 docs/spec/governance/federated-contribution-model.md 8aec736ff1b0dc29
-docs/spec/governance/governance-matrix.md 0052ec750363e545
-docs/spec/governance/governance-matrix.md 15f525c59d7ea219
-docs/spec/governance/governance-matrix.md 6d2741a19507b89f
-docs/spec/governance/governance-matrix.md 752a9352872bcb08
-docs/spec/governance/governance-matrix.md 774e3fc6ed3da880
-docs/spec/governance/governance-matrix.md 7b0d23d7645ef229
-docs/spec/governance/governance-matrix.md af6baeddf985ab4e
 docs/spec/governance/registry-governance.md 14877ebed9b24ee1
 docs/spec/governance/registry-governance.md 2bf94719c4bdd830
 docs/spec/governance/registry-governance.md 3651207b611f4dfc
