@@ -656,7 +656,7 @@ All relationships across all entities form a traversable **Entity Relationship G
 
 - Every node exists exactly once — shared entities appear once with multiple relationship edges
 
-- Cycles over the **ordering** edge_types (`depends_on`, `contained_by`) are invalid and must be rejected (the CYCLE gate). Non-ordering `references` cycles — including reflexive self-reference (the multi-cluster self-managed hub, `docs/examples/multi-cluster-hub-example.md`) — are legal and outside the ordering sort
+- A cycle over the **ordering** edge_types (`depends_on`, `contained_by`) made only of `needs` edges is invalid and must be rejected (the CYCLE gate); one with a `wants` or `uses` edge is `degraded` and a policy decides (ERL-003). The multi-cluster self-managed hub is such a cycle (`docs/examples/multi-cluster-hub-example.md`). Non-ordering `references` cycles are legal and outside the ordering sort
 
 ### 12.2 Graph and the Four States
 
@@ -691,7 +691,7 @@ The relationship graph exists across all four states:
 |--------|------|
 | `ERL-001` | Every edge at rest identifies its target by uuid (`target_uuid`, resolved from `target_handle` at reserve — AEP-124) |
 | `ERL-002` | An edge is declared on exactly one entity; its inverse reading is derived, never stored (GRAPH-003) |
-| `ERL-003` | A cycle over the ordering edge_types (`depends_on`, `contained_by`) made only of edges the dependent `needs` is invalid and must be rejected. One with a `wants` or `uses` edge in it is `degraded` and a policy decides. Replication declared both ways between two replicas is such a cycle, and is a modeling error: one edge per agreement (service-dependencies §4.4) ([graph-integrity](../../guides/graph-integrity.md)). Non-ordering `references` cycles (including reflexive self-reference, e.g. the multi-cluster self-managed hub) are legal and outside the ordering sort |
+| `ERL-003` | A cycle over the ordering edge_types (`depends_on`, `contained_by`) made only of edges the dependent `needs` is invalid and must be rejected. One with a `wants` or `uses` edge in it is `degraded` and a policy decides. Replication declared both ways between two replicas is such a cycle, and is a modeling error: one edge per agreement (service-dependencies §4.4) ([graph-integrity](../../guides/graph-integrity.md)). A self-managed hub, which `uses` the hub it hosts, is such a cycle. Non-ordering `references` cycles are legal and outside the ordering sort |
 | `ERL-004` | A constituent or operational relationship must be governed by a lifecycle policy (§8) somewhere in the authority chain before provider dispatch |
 | `REL-005` | An external relationship targets an entity served by a registered Information Provider (a provider declaring `serve_data`) |
 | `REL-006` | `edge_type` must be from the closed set (`depends_on`, `contained_by`, `binds_to`, `references`); a named `relation` must be declared by the pinned class (REL-001/003) |

@@ -83,9 +83,9 @@ Field injection is subject to the same Transformation policies as any other fiel
 
 ---
 
-## 3. PENDING_DEPENDENCY Status (Substrate Vocabulary)
+## 3. PENDING_DEPENDENCY Status
 
-A request in a dependency group that is waiting for its dependency to reach `wait_for` state has status `PENDING_DEPENDENCY`. This is part of the closed substrate state vocabulary in the Intent State lifecycle:
+A request in a dependency group that is waiting for its dependency to reach `wait_for` state has status `PENDING_DEPENDENCY`. It is a request status, not a `lifecycle_state` value. The full list of request statuses is not settled yet (#346); the ladder below is illustrative:
 
 ```
 ACKNOWLEDGED → PENDING_DEPENDENCY → [dependency met] → LAYERS_ASSEMBLED → ... → REALIZED

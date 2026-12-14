@@ -268,8 +268,7 @@ Realized records the runtime outcome. As constituent dispatches return, their re
 | `DEGRADED` | All `required` constituents are operational but one or more `partial` constituents failed. Whether this is an acceptable resting condition depends on profile policy. |
 | `FAILED` | One or more `required` constituents failed. Compensation has been triggered. |
 | `COMPENSATION_IN_PROGRESS` | Recovery Policy is executing compensation (dependency-reverse decommission of successfully realized constituents). |
-| `COMPENSATION_FAILED` | Compensation itself failed. Orphan detection is active for any constituents not cleanly torn down. |
-| `PARTIALLY_COMPENSATED` | Compensation completed with one or more constituents that could not be torn down cleanly. |
+| `COMPENSATION_FAILED` | Compensation itself failed, or finished with constituents it could not tear down cleanly. Orphan detection is active for any constituents not cleanly torn down. |
 
 Each constituent's individual `lifecycle_state` and `status` are also recorded and queryable via the standard request status endpoint and the SSE stream. The runtime status field surfaces both: top-level composite lifecycle_state + aggregate status conditions, plus per-constituent state.
 

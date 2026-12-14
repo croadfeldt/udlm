@@ -31,17 +31,19 @@ target, ordering in `edge_type`, names only where they add information).
   target_handle: hub-prod      # `uses`, from the class: degrade-don't-break (DEP-006)
 
 # cluster-mgmt — ALSO managed by the hub it hosts (the self-managed pattern)
-- edge_type: references        # NON-ordering by rule: an ordering edge here would close a
-  target_handle: hub-prod      # cycle with hub-prod's runs_on — the CYCLE gate rejects it.   
-                               # This edge is what the derived roles: [hub] marker reads from.
+- edge_type: depends_on        # `uses`, from the class: the cluster keeps running without the hub.
+  target_handle: hub-prod      # It closes a cycle with hub-prod's runs_on. A cycle with a `uses`
+                               # edge is `degraded` and a policy decides (ERL-003); it is never
+                               # rejected. This edge is what the derived roles: [hub] marker reads from.
 ```
 
 ## Why the order falls out right
 
 Walking only the ordering edges (`contained_by`/`depends_on`): shutdown =
 `cluster-hcp-a` → `cluster-edge-1`'s management detach → `hub-prod` → `cluster-mgmt`.
-No cycle exists to break, because the reflexive management edge never entered the ordering graph.
-Startup is the reverse; `cluster-edge-1` starts independently (`uses`) and re-attaches when the hub
+The one cycle, `hub-prod` → `cluster-mgmt` → `hub-prod`, is `degraded`: dropping the `uses` edge
+gives the order above, and the policy that accepts it records that it did (graph-integrity: a
+breakable cycle is a recorded decision, not a silent one). Startup is the reverse; `cluster-edge-1` starts independently (`uses`) and re-attaches when the hub
 returns.
 
 ## The outputs a binder consumes

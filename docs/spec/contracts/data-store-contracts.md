@@ -16,6 +16,8 @@
 
 Data-integrity guarantees are enforced at the **store** level, not the application level. Application code may have bugs; the store enforces the invariants regardless. This document specifies the contract each domain's store binding MUST satisfy. It states *what* must hold — append-only-ness, immutability, traceability, tenant isolation, tamper-evidence — not *how* a particular store enforces it.
 
+The domain invariants are stated once, as the `DSC-*` rules of [data-contracts](../principles/data-contracts.md) §2.2 and §4. This page keeps the store-level detail and cites the rule it details: append-only Intent, Requested and Audit (`DSC-003`), versioned Realized snapshots (`DSC-004`), Discovered retention (`DSC-005`), audit tamper-evidence (`DSC-006`) and tenant isolation (`DSC-007`).
+
 ---
 
 ## 2. Data Domain Contracts
@@ -105,7 +107,7 @@ Audit records have the strictest contract — they are the compliance evidence t
 
 Every tenant-scoped domain enforces the same isolation contract: **within a given tenant context, a reader or writer can see and modify only that tenant's rows.** Platform administration may operate across tenants, but only through a separately-audited path.
 
-The tenant-scoped domains are: Intent, Requested, Realized, Discovered, Operations, Audit, and the subscription domains. *The mechanism that establishes tenant context (token claims → per-connection tenant binding → row filtering) is implementation architecture.*
+The tenant-scoped domains are: Intent, Requested, Realized, Discovered and Audit. *The mechanism that establishes tenant context (token claims → per-connection tenant binding → row filtering) is implementation architecture.*
 
 ---
 

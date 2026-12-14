@@ -108,7 +108,6 @@ docs/spec/foundations/layering-and-versioning.md d985c5bb1e2f9880
 docs/spec/foundations/layering-and-versioning.md ea0fdb17c23b0358
 docs/spec/foundations/location-topology-layers.md 1d76f5c0c3a3f35d
 docs/spec/foundations/resource-grouping.md 2cfd491706c7b8a1
-docs/spec/foundations/resource-grouping.md 7443924f3d305a68
 docs/spec/foundations/resource-service-entities.md 1d464ccfe6f63a61
 docs/spec/foundations/resource-service-entities.md 355fe32822249736
 docs/spec/foundations/resource-service-entities.md 6971700be7fcd6ff
@@ -116,7 +115,6 @@ docs/spec/foundations/resource-service-entities.md 7c77119008ef98fe
 docs/spec/foundations/resource-service-entities.md aa9e7f4a66878326
 docs/spec/foundations/resource-service-entities.md b9a14d2ae7d305b8
 docs/spec/foundations/resource-service-entities.md ce2ad2370893badd
-docs/spec/foundations/resource-service-entities.md cf5ec33ec2dc32f6
 docs/spec/foundations/resource-service-entities.md e812c981c4ff0063
 docs/spec/foundations/service-dependencies.md ffa3a2f3bd26d792
 docs/spec/foundations/template-composition-model.md 0ef72aee3cf68e25
@@ -127,7 +125,6 @@ docs/spec/foundations/template-composition-model.md e11c44559d64cc51
 docs/spec/foundations/template-composition-model.md f89693d4463f7031
 docs/spec/foundations/universal-groups.md 0825409057ca607c
 docs/spec/foundations/universal-groups.md 3cab359974586e4d
-docs/spec/foundations/universal-groups.md df7fe5e27e4b5840
 docs/spec/governance/accreditation-and-authorization-matrix.md cec7d66a855f7d2a
 docs/spec/governance/accreditation-and-authorization-matrix.md fcc8e5bf29b5d7d8
 docs/spec/governance/auth-providers.md 23c8d6604fb87f32
@@ -156,7 +153,6 @@ docs/spec/governance/governance-matrix.md 774e3fc6ed3da880
 docs/spec/governance/governance-matrix.md 7b0d23d7645ef229
 docs/spec/governance/governance-matrix.md af6baeddf985ab4e
 docs/spec/governance/registry-governance.md 14877ebed9b24ee1
-docs/spec/governance/registry-governance.md 2bf94719c4bdd830
 docs/spec/governance/registry-governance.md 3651207b611f4dfc
 docs/spec/governance/registry-governance.md b2c21c2b338f2574
 docs/spec/governance/registry-governance.md d2ea30fecaa1c533

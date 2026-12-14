@@ -34,84 +34,41 @@ The **Universal Group Model** expresses every grouping need — tenancy, resourc
 
 ### 2.1 Universal Structure
 
+A grouping is a state record (`registry/state-record.schema.json`) of one of the `Grouping` classes
+(`registry/classes/access/authorization/grouping/`). The record envelope carries identity: `uuid`,
+`handle`, `tenant_uuid`, `resource_type`, `status` and `metadata` (`display_name`, `description`).
+The classes add these elements, and only these:
+
 ```yaml
-# illustrative: shape of the record, not schema-checked
-grouping:
-  uuid: <uuid — immutable, assigned at creation>
-  handle: <domain/class/name — e.g., org/tenant/payments-bu>
-  version: <Major.Minor.Revision>
-  status: <active | deprecated | retired>
-
-  # IDENTITY
-  name: <human-readable name>
-  description: <human-readable purpose>
-  concern_tags: [payments, pci-scope, eu-west]  # free tagging — discoverability
-
-  # WHAT KIND OF GROUP
-  resource_type: <Grouping, Grouping.Tenant or Grouping.Authorization — §2.2>
-  group_subclass: <user-defined semantic label — advisory only, no system behavior>
-  # group_subclass examples: cost_center, business_unit, compliance_scope, project
-
-  # MEMBERSHIP
-  member_types_permitted: [resource_entity, policy, layer, group, tenant]
-  # Determines what can be a member of this group
-  # Single-type groups declare one type (e.g., [policy] for policy_collection)
-  # Composite groups declare multiple types
-
-  exclusivity:
-    per_member: <one | many>
-    # one:  a member can belong to only one group of this class at a time
-    # many: a member can belong to multiple groups of this class simultaneously
-    per_group: <unlimited | capped>
-    cap: <integer — if capped; e.g., license seat limits>
-
-  members:
-    - member_uuid: <uuid>
-      member_type: <resource_entity|policy|layer|group|tenant|provider>
-      member_role: <semantic label — e.g., compute, compliance_governance>
-      added_at: <ISO 8601>
-      added_by: <actor record>
-      valid_from: <ISO 8601 — null = immediately>
-      expires_at: <ISO 8601 — null = indefinite; time-bounded membership>
-      membership_status: <active|suspended|expired>
-
-  # BEHAVIOR
-  enforcement_model: <advisory|enforced|mandatory>
-  # advisory:   group is a tag — no system behavior enforced by the control plane
-  # enforced:   group drives policy scoping and system behavior
-  # mandatory:  group membership is non-optional (structural requirement)
-  # NOTE: For tenant_boundary groups, enforcement_model is profile-governed
-  # — the active Profile sets the enforcement floor, not per-group configuration
-
-  cross_boundary:
-    tenant_spanning: <false|permitted|required>
-    sovereignty_spanning: <false|permitted|required>
-
-  lifecycle_coupling:
-    on_group_destroy: <detach|cascade|notify|retain>
-    # detach (DEFAULT): destroying the group releases memberships but
-    #                   does NOT destroy members
-    # cascade: destroying the group destroys all members
-    # notify:  destroying the group notifies owners and waits for confirmation
-    # retain:  group cannot be destroyed while it has members
-    on_member_destroy: <remove_from_group|retain_membership_record|notify>
-
-  # INHERITANCE AND COMPOSITION
-  extends: <group_uuid — inherits all members and behavior from parent group>
-  includes_groups:
-    - group_uuid: <uuid — pull in another group's members>
-      member_type_filter: [resource_entity]  # optional — only include this type
-      # If omitted: all member types from the included group are pulled in
-
-  # NESTING (for tenant_boundary groups)
-  parent_group_uuid: <uuid — if this group is nested within a parent group>
-  child_groups: [<uuid>, ...]  # populated by the control plane — do not set manually
-
-  # POLICY TARGETING
-  # Any policy can target this group by UUID or handle — no special declaration
-  # Policy targeting a composite group applies to all member types by default
-  # Policy can narrow with: member_type_filter: [resource_entity]
+# illustrative: the Grouping classes' elements, shown on a tenant (the Grouping.Tenant spec example)
+resource_type: Grouping.Tenant              # the kind of grouping (§2.2)
+fields:
+  membership_criterion: estate?tenant_uuid=={self}   # which members belong: a stored URF filter;
+                                                     # the member set is derived, never listed (row 063)
+  obligations:                              # optional on Grouping; required on Grouping.Tenant
+    isolation: physical                     # none | logical | physical
+  subject_bindings:                         # optional: who the grouping is for, as opaque
+    - provider_ref: estate/providers/directory      # provider-evaluated expressions
+      expression: cn=payments,cn=groups,dc=cexample,dc=example
+  parent_group_uuid: <uuid>                 # Grouping.Tenant only: the parent tenant; absent = root
 ```
+
+A grouping has no member list. Its members are whatever its criterion selects each time it is asked
+(§3.5), so the set cannot drift from the records it describes.
+
+**Not in the model yet.** Earlier drafts of this page showed more. None of these is a field of any
+class today; each line says what it would do.
+
+- `group_subclass` — an open, advisory label such as `cost_center` (GRP-011); no system behavior.
+- `concern_tags` — free tags for discovery.
+- `member_types_permitted` — which kinds of record may be members.
+- `exclusivity` — whether a member may sit in one or many groups of a kind, and a cap per group.
+- `enforcement_model` — advisory, enforced or mandatory; for a tenant the profile sets it.
+- `cross_boundary` — whether a group may span tenants or sovereignty zones.
+- `lifecycle_coupling` — what destroying the group, or a member, does (GRP-007 states the default).
+- `extends` / `includes_groups` — inherit or pull in another group's definition.
+- `child_groups` — the children of a tenant; derived from each child's `parent_group_uuid`, so it is
+  never stored.
 
 ### 2.2 Group Classes
 
@@ -175,24 +132,13 @@ Regardless of `enforcement_model`, grouping kind, or active profile, the followi
 **Purpose:** Ownership boundary, isolation enforcement, cost attribution, audit scope, sovereignty boundary
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-grouping:
-  resource_type: Grouping.Tenant
-  member_types_permitted: [resource_entity, group]
-  exclusivity:
-    per_member: one   # STRUCTURAL LOCK — cannot be changed by policy
-  enforcement_model: mandatory   # set by active Profile — not configurable per-group
-  cross_boundary:
-    tenant_spanning: false   # STRUCTURAL LOCK
-  lifecycle_coupling:
-    on_group_destroy: notify   # requires explicit resolution
-    on_member_destroy: remove_from_group
-
-  # Tenant-specific fields
-  tenant_config:
-    # whether this Tenant takes part in cross-tenant relationships is a policy's decision (REL-012)
-    active_profile: system/profile/standard
-    minimum_child_profile: null
+# illustrative: the Grouping.Tenant elements (§2.1); the settings in the §2.2 table are not in the model yet
+resource_type: Grouping.Tenant
+fields:
+  membership_criterion: estate?tenant_uuid=={self}   # a tenant's members state its uuid
+  obligations:
+    isolation: physical
+  parent_group_uuid: <uuid>                          # absent = root tenant
 ```
 
 **Profile-governed enforcement:**
@@ -205,14 +151,10 @@ grouping:
 **Purpose:** Flexible composable grouping of resource entities — structured tagging
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-grouping:
-  resource_type: Grouping
-  group_subclass: cost_center   # advisory — CostCenter, BusinessUnit, Project, Team...
-  member_types_permitted: [resource_entity]
-  exclusivity:
-    per_member: many   # a resource can be in multiple resource groups
-  enforcement_model: advisory
+# illustrative: a plain Grouping; group_subclass (cost_center, project, ...) is not in the model yet (§2.1)
+resource_type: Grouping
+fields:
+  membership_criterion: estate?labels.cost_center==cc-4421   # any URF filter, for an advisory group
 ```
 
 ### 3.3 policy collection — a plain `Grouping`
@@ -220,17 +162,11 @@ grouping:
 **Purpose:** Cohesive collection of policies addressing a single concern
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-grouping:
-  resource_type: Grouping           # a policy collection: members are policies
-  concern_tags: [pci-dss, encryption, network-segmentation]
-  member_types_permitted: [policy]
-  enforcement_model: enforced
-  # Source — local or External Policy Evaluator
-  source:
-    type: <local|external_policy_evaluation>
-    provider_uuid: <uuid — if external_policy_evaluation>
-    on_provider_update: <proposed|active>
+# illustrative: a plain Grouping whose criterion selects policies; the policy source (local or an
+# External Policy Evaluator) is not in the model yet (§2.1)
+resource_type: Grouping
+fields:
+  membership_criterion: estate?record_type==policy;labels.concern==pci-dss
 ```
 
 ### 3.4 policy profile — a plain `Grouping`
@@ -285,17 +221,7 @@ grouping:
   name: "Global FSI Federation"
   member_types_permitted: [group]   # tenant_boundary groups only
   enforcement_model: advisory       # federation cannot override member Tenant isolation
-
-  members:
-    - member_uuid: <subsidiary-a-tenant-uuid>
-      member_type: group
-      member_role: member_tenant
-    - member_uuid: <subsidiary-b-tenant-uuid>
-      member_type: group
-      member_role: member_tenant
-    - member_uuid: <shared-compliance-policy-group-uuid>
-      member_type: group
-      member_role: shared_governance
+  # members with roles: the open question above; a grouping has no member list
 
   federation_config:
     shared_policy_inheritance: <opt_in|opt_out>
@@ -429,8 +355,8 @@ rules below add behavior on top of those invariants:
 
 | Rule | Statement |
 |--------|------|
-| `GRP-007` | Composite group `on_group_destroy` default is `detach` — destroying a group releases memberships but does not destroy members |
-| `GRP-008` | Policies targeting a composite group apply to all member types by default; `member_type_filter` narrows scope |
+| `GRP-007` | A grouping's `on_group_destroy` default is `detach`: destroying a group releases memberships and does not destroy members |
+| `GRP-008` | *Retired.* It governed policy on a composite group, and the composite group is retired (§3.5) |
 | `GRP-009` | Federation groups cannot override member Tenant isolation boundaries |
 | `GRP-010` | Nested Tenant policy inheritance direction is governed by the active Profile — not per-group configuration |
 
@@ -440,10 +366,10 @@ rules below add behavior on top of those invariants:
 
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
-| 1 | Should composite group policy targeting emit a linting warning when no member_type_filter is declared? | Operational safety | ✅ Resolved — linting warning (not error) when composite policy targeting has no member_type filter; suppress with explicit_no_filter: true |
+| 1 | Should composite group policy targeting emit a linting warning when no member_type_filter is declared? | Operational safety | Withdrawn — the composite group is retired (§3.5) |
 | 2 | Should there be a maximum nesting depth for tenant_boundary groups? | Operational governance | ✅ Resolved — No. UDLM sets no nesting limit; an estate declares one as a policy, enforced at group creation time. Deep nesting complicates policy inheritance and the audit graph. |
 | 3 | How does group membership interact with the Search Index? | Performance | ✅ Resolved — Group membership is indexed in the Search Index as a field on each entity record (member_of_groups: [uuid, ...]). The Search Index supports querying by group_uuid. Group membership changes trigger an incremental index update (not full rebuild). Staleness follows the standard Search Index model. |
-| 4 | Should time-bounded memberships (expires_at) trigger notifications before expiry? | Consumer experience | ✅ Resolved — warn_before_expiry field on membership (GRP-014) |
+| 4 | Should time-bounded memberships (expires_at) trigger notifications before expiry? | Consumer experience | Withdrawn — time-bounded membership is retired (§9a.4) |
 
 ---
 
@@ -486,7 +412,6 @@ Sovereignty interaction is kind-specific:
 | `resource_grouping` | Permitted by default | Policy may restrict for classified resources |
 | `policy_collection` | Always permitted | Policies have no sovereignty — governance artifacts |
 | `layer_grouping` | Always permitted | Layers have no sovereignty |
-| `composite` | Governed by most restrictive member | If contains cross-sovereignty resources, resource rules apply |
 | `federation` | Parked (§3.6) | Not buildable as specified |
 
 ```yaml
@@ -536,30 +461,11 @@ For each resource in the Tenant:
 **Phase 4 — Audit record archival:**
 All audit records enter `all_retired` retention_status. They are **never destroyed** as part of Tenant decommission. Post-lifecycle retention clock starts per governing policy.
 
-### 9a.4 Time-Bounded Group Membership (Q38)
+### 9a.4 Time-Bounded Group Membership (Q38) — retired
 
-Group memberships already support time-bounded validity via `valid_from` and `expires_at` in the Universal Group Model. The Lifecycle Constraint Enforcer handles expiry.
-
-```yaml
-member:
-  member_uuid: <uuid>
-  member_type: resource_entity
-  valid_from: "2026-01-01T00:00:00Z"
-  expires_at: "2026-12-31T23:59:59Z"
-  membership_status: <active|suspended|expired>
-  on_expiry: <remove|notify|suspend_member>
-  # remove:         member silently removed from group on expiry
-  # notify:         notify group owner; member remains with expired status (default)
-  # suspend_member: transition the member entity to SUSPENDED state
-  warn_before_expiry: P7D          # notify 7 days before expiry
-```
-
-Membership expiry produces a `MEMBERSHIP_EXPIRE` audit record (event
-`group.membership_expired` — [event catalog](../contracts/event-catalog.md)) with `reason:
-membership_ttl_expired`. `MEMBER_REMOVE` is emitted **only** when a member is actually
-removed — i.e. the `remove` on_expiry action additionally produces a `MEMBER_REMOVE`
-record. `notify` and `suspend_member` emit the expire event alone: the membership persists
-with `membership_status: expired`, or the member is suspended, and nothing is removed.
+A grouping has no member records, so a membership cannot carry its own `valid_from`, `expires_at` or
+`on_expiry`. Time-bounded membership and its rule, GRP-014, are retired. A grant that must end is a
+`Grouping.Authorization`, which states its own `expires_at` (§13.2, CTX-009).
 
 ### 9a.5 Group Policy Inheritance — Nested Groups (Q39)
 
@@ -570,7 +476,6 @@ Policy inheritance for nested groups is kind-specific and profile-governed:
 | `tenant_boundary` | None in UDLM | A profile sets `opt_out` (parent cascades unless child excludes) or `opt_in` (`groups.tenant_boundary_inheritance`) |
 | `resource_grouping` | Not applicable | Resource groups are tags — policies target them, not inherit through them |
 | `policy_collection` | Not applicable | Policy collections use `extends` for inheritance |
-| `composite` | `opt_out` | Configurable per group |
 | `federation` | `opt_in` | Peer consent always required — not configurable |
 
 ```yaml
@@ -591,10 +496,10 @@ grouping:
 | Rule | Statement |
 |--------|------|
 | `GRP-011` | The set of grouping kinds is closed — system behavior is tied to declared classes only. group_subclass is open and advisory. The control plane maintains a community subclass catalog as a non-authoritative reference. No validation or enforcement on subclass values. |
-| `GRP-012` | Sovereignty interaction is kind-specific. Groups of kind tenant_boundary never span sovereignty boundaries (structural). Groups of kind resource_grouping may span sovereignty boundaries by default — policy may restrict for classified resources. Groups of kind policy_collection and layer_grouping are always permitted cross-sovereignty. Composite groups are governed by the sovereignty rules of their most restrictive member type. |
+| `GRP-012` | Sovereignty interaction is kind-specific. Groups of kind tenant_boundary never span sovereignty boundaries (structural). Groups of kind resource_grouping may span sovereignty boundaries by default — policy may restrict for classified resources. Groups of kind policy_collection and layer_grouping are always permitted cross-sovereignty. |
 | `GRP-013` | Tenant decommission requires pre-decommission validation (resource state, cross-tenant relationships, compliance holds, child group resolution). Resources follow declared lifecycle policy. Child tenant_boundary groups must be resolved before parent decommission. Audit records enter post-lifecycle retention — never destroyed as part of Tenant decommission. |
-| `GRP-014` | Group memberships support time-bounded validity via valid_from and expires_at. Membership expiry is enforced by the Lifecycle Constraint Enforcer. Expiry produces a MEMBERSHIP_EXPIRE audit record (event group.membership_expired); MEMBER_REMOVE is additionally produced only by the `remove` on_expiry action, when the member is actually removed. on_expiry action (remove, notify, suspend_member) declared per membership. Default: notify. |
-| `GRP-015` | Group policy inheritance is kind-specific and profile-governed. tenant_boundary: `opt_out` or `opt_in`, set by the active profile; UDLM sets none. federation: always opt_in — peer consent required. composite: opt_out by default. resource_grouping and policy_collection: not applicable. |
+| `GRP-014` | *Retired.* It governed time-bounded membership, which needs member records a grouping does not have (§9a.4) |
+| `GRP-015` | Group policy inheritance is kind-specific and profile-governed. tenant_boundary: `opt_out` or `opt_in`, set by the active profile; UDLM sets none. federation: always opt_in — peer consent required. resource_grouping and policy_collection: not applicable. |
 
 ## 11. Related Concepts
 

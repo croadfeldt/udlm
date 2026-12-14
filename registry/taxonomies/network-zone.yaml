@@ -5,7 +5,7 @@
 # five networks reported by one cluster and five by another are incomparable without a shared
 # vocabulary for what each one IS.
 #
-# WHY A TAXONOMY AND NOT REFERENCE DATA. `network_tier` is reference data because a tier DENOTES A
+# WHY A TAXONOMY AND NOT REFERENCE DATA. `network_tier` is a vocabulary term because a tier DENOTES A
 # FLOOR — something a second provider can measurably MEET. A zone is a CATEGORY — something a network
 # IS — and the two behave differently. Only a taxonomy carries `normalization_rules`, which is what
 # this needs: providers report `dmz-2`, `DMZ_RESTRICTED` and `dmz restricted`, and all three have to

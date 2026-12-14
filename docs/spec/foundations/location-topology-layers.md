@@ -6,6 +6,10 @@
 
 ## 0. Pattern Context
 
+This page governs location *layers*: the governed list of places a request may choose from, held as
+reference data. Where a thing physically is, is the `Location` class, and it is derived: the nearest
+`Location` up `contained_by`, never stored on the resource (service-dependencies §6.4, DEP-010).
+
 Location layers are one application of the **Reference Data Layer** pattern (see [layering-and-versioning.md](layering-and-versioning.md)). The same pattern governs OS images, VM sizes, network zones, storage classes, and any other field where valid values are a governed, versioned, authority-owned set rather than a static list.
 
 The substrate concepts in this document — layer instances as field constraint sources, hierarchy assembly, authority ownership, lifecycle governance — apply equally to all Reference Data Layer types. Location is specified in detail here because it has the richest internal hierarchy and the most complex assembly behaviour of all the standard reference data types.
@@ -102,7 +106,7 @@ The substrate requires that custom layer types can be added without modifying th
 
 ## 4. Location Layer Instance Format (Wire Contract)
 
-Each location node is a first-class UDLM artifact. The wire shape is normative for all layer types:
+Each location node is a first-class UDLM artifact. The block is illustrative. `registry/layer.schema.json` is the schema, and it does not carry these location fields yet.
 
 ```yaml
 # illustrative: layer shape; the layer schema is layer.schema.json
@@ -113,13 +117,10 @@ layer:
   status: { state: active }
 
   # Layer classification
-  layer_type: core                        # always 'core' for location layers
+  layer_type: reference_data              # looked up by a request, never merged by precedence
+  reference_data_type: location
   location_type: <type-name>              # implementation-declared type identifier
   # no `covers` — location layers apply to all resource types
-
-  # Position — location layers occupy a dedicated band within the core class
-  precedence_class: core
-  precedence_order: <integer>             # specific bands implementation-declared
 
   # Hierarchy — parent location
   location_hierarchy:
@@ -137,10 +138,8 @@ layer:
 
   # Sovereignty — consumed directly by the Governance Matrix
   sovereignty:
-    zone_handle: <sovereignty-zone-handle>
-    data_residency: <jurisdiction>
-    jurisdiction_codes: [<ISO 3166-1 alpha-2 codes>]
-    cross_border_permitted: <true|false>
+    zone_handle: <sovereignty-zone-handle>   # the zone's jurisdictions are read from its
+                                             # SovereigntyZone record (knowledge-family §4.8)
 
   # Placement eligibility — which resource types may be placed here
   placement:
@@ -241,8 +240,8 @@ custom_location_type:
 
 | Rule | Statement |
 |--------|------|
-| `LOC-001` | Every resource entity MUST have a resolved leaf-layer UUID. Requests without a resolvable location are rejected at validation time. |
-| `LOC-002` | Location layers are Core Layers. They MUST NOT contain service-specific or provider_specific data. Location layers that include resource-type-scoped fields are invalid. |
+| `LOC-001` | A request that selects a location MUST resolve it to a leaf layer; a request whose location does not resolve is rejected at validation time. This binds the request, not the entity: an entity's place is derived from the `Location` class (DEP-010), and having none is a finding, not a refusal. |
+| `LOC-002` | Location layers are reference-data layers (`layer_type: reference_data`, `reference_data_type: location`). They MUST NOT contain service-specific or provider_specific data. Location layers that include resource-type-scoped fields are invalid. |
 | `LOC-003` | The location hierarchy MUST be acyclic. A location node cannot be its own ancestor. The implementation MUST validate acyclicity at layer submission time. |
 | `LOC-004` | Location layer handles follow the pattern `locations/{type}/{code}`. Any location layer with a non-conforming handle MUST be rejected at registration. |
 | `LOC-005` | When a consumer selects a location at a level above leaf, the implementation MUST resolve to a specific leaf during placement. A request MAY NOT remain at an abstract location level after dispatch. |

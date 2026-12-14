@@ -116,10 +116,7 @@ audit_record:
     # For MEMBER_ADD, MEMBER_REMOVE, MEMBERSHIP_EXPIRE
     membership_detail:
       group_uuid: <uuid>
-      record kind: <class>
-      member_role: <role>
-      time_bounded: <true|false>
-      expires_at: <RFC 3339 UTC 'Z' — if time-bounded>
+      resource_type: <Grouping | Grouping.Tenant | Grouping.Authorization>
 
     # For EVALUATE (policy evaluation)
     evaluation_detail:
@@ -196,7 +193,7 @@ The `action` field uses a GOVERNED vocabulary — `registry/taxonomies/action.ya
 | `RETIRE` | All | Artifact retired |
 | `MEMBER_ADD` | Groups | Member added to group |
 | `MEMBER_REMOVE` | Groups | Member removed from group (actual removal only) |
-| `MEMBERSHIP_EXPIRE` | Groups | Time-bounded membership expired (universal-groups §9a.4) — distinct from removal; the `remove` on_expiry action additionally emits MEMBER_REMOVE |
+| `MEMBERSHIP_EXPIRE` | Groups | Reserved. Time-bounded membership is retired (universal-groups §9a.4), so nothing emits it today |
 | `RELATIONSHIP_CREATE` | Entities | Relationship established |
 | `RELATIONSHIP_RELEASE` | Entities | Relationship released |
 | `AUTHORIZE` | Cross-tenant, actors | Authorization granted |

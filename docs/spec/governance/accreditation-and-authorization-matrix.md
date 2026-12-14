@@ -207,8 +207,8 @@ Accreditation submitted
   │
   ▼ Validate structure and accreditor registration
   │
-  ▼ status: proposed
-  │   Shadow mode: compliance policies use this accreditation in shadow evaluation
+  ▼ status: pending_review
+  │   Shadow evaluation: compliance policies read this accreditation without applying the result
   │   Platform admin reviews certificate_ref and audit_report_ref
   │
   ▼ Platform admin approves → status: active

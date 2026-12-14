@@ -57,7 +57,7 @@ Scheduling applies to any request operation that results in a dispatch to a prov
 
 ## 2. Request State During Deferral (SCHEDULED state contract)
 
-A scheduled request moves through the four states with one additional intermediate status. The `SCHEDULED` status is part of the closed substrate state vocabulary.
+A scheduled request moves through the four states with one additional intermediate status. `SCHEDULED` is a request status, not a `lifecycle_state` value. The full list of request statuses is not settled yet (#346).
 
 ```
 Submit request with schedule.dispatch: at

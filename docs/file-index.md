@@ -35,7 +35,7 @@ Rule-ID families (`INF-*`, `ENT-*`, `DPO-*`, …) each belong to exactly one fil
 
 - **`provider-contract.md`** — the unified provider base contract + capability extensions (§8). *Owns:* the base registration/health/lifecycle floor, `PRV-*`, the reserve/commit two-phase realize, `SOV-*` (sovereignty registration, §2a) and `DISC-*` (capability discovery, §10).
 - **`policy-contract.md`** — the unified policy contract. *Owns:* policy evaluation surface, `POL-*`.
-- **`data-store-contracts.md`** — enforcement contracts for the four data domains + audit. *Owns:* the Realized/Audit store domain invariants.
+- **`data-store-contracts.md`** — enforcement contracts for the four data domains + audit. *Owns:* the store-level detail of the four domain contracts; the rules are `DSC-*` in `principles/data-contracts.md`.
 - **`storage-providers.md`** — the storage capability extension. *Owns:* store sub-profiles (GitOps/snapshot/event/search/audit) and `STO-*` — *not* provider types.
 - **`information-providers.md`** — the `serve_data` capability. *Owns:* information-provider registration.
 - **`information-providers-advanced.md`** — confidence, authority, schema versioning for information providers. *Owns:* `authority_level` not-self-declared and the IP `INF-*` rules.

@@ -99,18 +99,18 @@ audit_record:
 
 ### 3.1 Three Cancellation Scenarios (Substrate Contract)
 
-Cancellation behavior depends on the entity's lifecycle state at the time the consumer submits a cancellation request. The three scenarios below are the substrate contract.
+Cancellation behavior depends on how far the request has got when the consumer submits a cancellation. The three scenarios below are the substrate contract. The upper-case names in them are request statuses, not `lifecycle_state` values (data-model-core §3). The list of request statuses is not settled yet (#346), so these names are illustrative; an entity's only terminal lifecycle state is `Decommissioned`.
 
 **Scenario 1 — Cancel before dispatch (ACKNOWLEDGED → ASSEMBLING → AWAITING_APPROVAL):**
 
 ```
 Consumer submits cancellation
   │
-  ▼ Entity state: pre-DISPATCHED
+  ▼ Request status: pre-DISPATCHED
   │   Assembly halted immediately
   │   No provider interaction required
   │   Intent State record marked CANCELLED
-  │   Entity enters CANCELLED state (terminal)
+  │   Request ends CANCELLED
   │   Audit: REQUEST_CANCELLED
   │   Recovery Policy: not triggered (clean cancel)
   │
@@ -122,10 +122,10 @@ Consumer submits cancellation
 ```
 Consumer submits cancellation
   │
-  ▼ Entity state: DISPATCHED (provider received payload but has not started)
+  ▼ Request status: DISPATCHED (provider received payload but has not started)
   │   Implementation sends cancellation payload to provider cancel endpoint
   │   Provider acknowledges: "not started, cancellation clean"
-  │   Entity enters CANCELLED state (terminal)
+  │   Request ends CANCELLED
   │   Recovery Policy: not triggered (clean cancel)
   │
   └── Response: 202 Accepted { "status": "CANCELLING" }
@@ -137,24 +137,24 @@ Consumer submits cancellation
 ```
 Consumer submits cancellation
   │
-  ▼ Entity state: PROVISIONING
+  ▼ Request status: PROVISIONING
   │   Implementation checks the provider's cancellation.supported
   │
   ├── Provider supports cancellation:
   │   Implementation sends cancellation payload
   │   Provider attempts rollback
-  │   ├── Rollback clean: entity → CANCELLED (terminal)
+  │   ├── Rollback clean: request ends CANCELLED
   │   ├── Rollback partial: trigger CANCELLATION_FAILED recovery policy
   │   └── No response: trigger CANCELLATION_FAILED recovery policy
   │
   └── Provider does not support cancellation:
-      Entity enters CANCEL_PENDING state
+      Request status: CANCEL_PENDING
       Implementation waits for provider to complete
       On provider REALIZED response:
         Recovery Policy LATE_RESPONSE_RECEIVED fires
         (configured action: typically DISCARD_AND_REQUEUE for cancellation context)
       On provider FAILED response:
-        Entity → FAILED (terminal) — no compensation needed
+        Request ends FAILED — no compensation needed
 ```
 
 ### 3.2 Provider Cancellation Capability Declaration (Wire Contract)
@@ -645,7 +645,7 @@ Failed: dns ✗ (required)
 Compensation triggered:
   Step 1: decommission vm (compensation_order: 3 → runs first in reverse)
   Step 2: release ip allocation (compensation_order: 1 → runs second in reverse)
-  Composite entity → FAILED (terminal for this request cycle)
+  Request ends FAILED (the composite's lifecycle_state is unchanged)
 ```
 
 ### 6.3 Compensation Failure

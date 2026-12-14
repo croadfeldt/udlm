@@ -239,7 +239,7 @@ For `realized_state_push` and `interim_status` calls, the implementation MUST va
 
 1. Look up the Requested State record for the entity
 2. Verify the credential's `provider_uuid` matches the `provider_uuid` in the Requested State record (i.e., this was the provider the implementation dispatched to)
-3. Verify the entity is in a lifecycle state that permits this push (e.g., PROVISIONING, UPDATING, or DECOMMISSIONING — not OPERATIONAL or DECOMMISSIONED)
+3. Verify a request is in flight for the entity: its latest Requested record has no Realized receipt yet (a create, update or decommission). A push for a `Decommissioned` entity, or one with no request in flight, is refused. These are `lifecycle_state` and record facts (data-model-core §3), not extra states
 
 Failures:
 - Mismatch on `provider_uuid`: 403 Forbidden; code: `ENTITY_NOT_OWNED_BY_PROVIDER`
@@ -332,7 +332,7 @@ Platform admin (or automation) triggers revocation:
   ▼ If provider suspended:
   │   Provider status → SUSPENDED
   │   New requests not routed to this provider
-  │   Active implementations enter PENDING_REVIEW state
+  │   Entities the provider hosts are put under review (a condition on each)
   │
   ▼ Recovery Policy evaluates affected entities
 ```
@@ -364,7 +364,7 @@ The revocation cache MUST ensure revocation propagates within the profile-govern
 | `PCA-005` | Callback credentials are issued by a registered Credential Provider, not directly by the implementation's API surface. The Credential Provider is the authoritative source for all credential issuance, rotation, and revocation. |
 | `PCA-006` | Registration tokens are single-use. A registration token that has been used once MUST be permanently invalidated regardless of its `expires_at` timestamp. |
 | `PCA-007` | Re-registration that changes the sovereignty declaration MUST require a new registration token and triggers a new approval pipeline. Version and capability updates do not require a new registration token. |
-| `PCA-008` | Callback credentials MUST be rotated before expiry. The implementation MUST initiate rotation automatically. If a credential expires without rotation, the provider enters a CREDENTIAL_EXPIRED state and must obtain a new credential via the platform admin. |
+| `PCA-008` | Callback credentials MUST be rotated before expiry. The implementation MUST initiate rotation automatically. If a credential expires without rotation, the provider is `SUSPENDED` (provider-contract §2) until it obtains a new credential via the platform admin. |
 | `PCA-009` | Where the active profile requires IP binding, callback credentials MUST be IP-bound. A credential presented from an address that does not match the `bound_to_ip` field MUST be rejected regardless of its validity. |
 | `PCA-010` | All inbound provider calls — including rejected calls — MUST produce an audit record containing the credential_uuid, provider_uuid, endpoint, operation_type, outcome, and timestamp. There are no silent failures. |
 | `PCA-011` | The specific mechanisms backing Layer 1 and Layer 2 are implementation choices. Each implementation MUST declare its chosen mechanisms via the [schema-sharing protocol](schema-sharing.md) so federation peers can interoperate. |

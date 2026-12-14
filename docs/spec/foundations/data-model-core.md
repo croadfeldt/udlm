@@ -82,6 +82,14 @@ document is defect-fixed to defer here. Each section lists the detailed document
   COMPENSATION_IN_PROGRESS, COMPENSATION_FAILED) and composite DEGRADED are condition types on
   `status` — overlays on a lifecycle that never leaves the five values above.
 
+- **Every other state name is a condition or a member of one named status list.** A name a page uses
+  for where something stands is one of three things: a `lifecycle_state` value; a condition type on
+  `status.conditions`; or a member of a named status list with one home. The lists and their homes:
+  Process `execution_state` (above); provider registration and provider health (provider-contract
+  §2); accreditation status (its schema). A request's status list is not settled yet (#346); a page
+  names a request status as such and does not claim a closed list. New list values are lowercase,
+  as the naming rule for enum values says.
+
 - **[D6] Drift severity has ONE canonical enum:** `minor | significant | critical`. All other
   gradings (low/medium/high/critical, minor/moderate/…) are defects to be rewritten.
 
@@ -124,8 +132,10 @@ document is defect-fixed to defer here. Each section lists the detailed document
   LOSSLESSLY DOWN onto such a DAG: `depends_on` the dependent `needs` → a prerequisite edge;
   `binds_to{target_field}` → the engine's declared form of output wiring;
   `contained_by` → an ordering edge at provision, plus the containment fact a plain DAG cannot express.
-  `wants` and `uses` edges and `references` drop out of the execution DAG by design; a `wants`
-  target is scheduled as a task of its own that nothing waits on past its wait budget. The reverse projection is
+  `references` drop out of the execution DAG by design. A `uses` edge brings nothing into the DAG;
+  between two nodes already in it, it projects as an ordering edge that never gates. A `wants`
+  target is scheduled as a task of its own, ordered first, that nothing waits on past its wait
+  budget. The reverse projection is
   lossy — which is the argument for keeping the typed model as the data model and treating execution
   DAGs as compiled artifacts.
 
@@ -137,10 +147,10 @@ document is defect-fixed to defer here. Each section lists the detailed document
 - **[D3] Every instance carries `tenant_uuid` (schema-required).** TEN-001/003 become
   schema-enforceable, not prose. Existing stores migrate by minting their tenants and
   backfilling (the estate: one tenant per lab).
-- Tenants are groupings. **the grouping vocabulary is ONE closed set** — the universal-groups closed
-  set (tenant_boundary, resource_grouping, …, plus cross_tenant_authorization added to the
-  table); resource-grouping's `dcm_default|custom` becomes `group_subclass`. One membership
-  record shape (the universal-groups form: added_at/added_by/valid_from/membership_status).
+- Tenants are groupings. What kind a grouping is, is its `resource_type`: `Grouping.Tenant`,
+  `Grouping.Authorization`, or a plain `Grouping` (universal-groups §2.2). No separate kind is
+  stored. `group_subclass` is an open, advisory label. Membership is derived from a stored URF
+  criterion, never a member list (row 063).
 
 *Governs:* `docs/spec/foundations/resource-grouping.md`, `docs/spec/foundations/universal-groups.md`, DCM ADR-014 seam.
 
@@ -154,10 +164,10 @@ document is defect-fixed to defer here. Each section lists the detailed document
   derivable from git, materialized, or materialized plus an audit chain). Provenance `source.kind`
   vocabulary: `layer | policy | actor | provider | discovery | rehydration | override` (`override`
   records a DCM ADR-013 override; `discovery` and `rehydration` record those writes).
-  **Home (ADR-059):** the modification history lives in the audit record family (sealed,
-  `udlm_provenance` facet), never on the working record — the record makes state claims
-  only. The in-record provenance block (`state-record.schema.json` `$defs/provenance`) is a
-  convenience copy, not citable as lineage.
+  **Home today:** the in-record provenance block (`state-record.schema.json`
+  `$defs/provenance`), which TRN-001 and its gate read. **Home after ADR-059 lands:** the audit
+  record family (sealed, `udlm_provenance` facet), never the working record; the in-record block
+  then retires. It stays until the receipt shape exists (audit-provenance-observability §2.1).
 
 - **[D2] Audit integrity is the RFC 9162 Merkle model** (AUD-006; DCM ADR-010) — per-leaf
   signatures, signed tree heads. The "linear SHA-256 chain" wording elsewhere is a defect.
@@ -202,7 +212,7 @@ One definition each; everything else defers here:
 | snapshot origin | declared, discovered_derived, backfilled | §6 |
 | provenance source.kind | layer, policy, actor, provider, discovery, rehydration, override | §6 |
 | stake strength | required, preferred, optional | ownership doc (events defer) |
-| record kind | universal-groups closed set + cross_tenant_authorization | §5 |
+| grouping kind | `Grouping`, `Grouping.Tenant`, `Grouping.Authorization` (the `resource_type`) | §5; universal-groups §2.2 |
 | Provider model | capability declarations (ADR-PROV-002), not a fixed type count | docs/spec/contracts/provider-contract.md **[D5]** |
 
 ## 8. Conformance — the honest enforcement ledger

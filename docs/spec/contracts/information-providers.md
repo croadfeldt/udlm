@@ -49,7 +49,7 @@ Information Providers follow the same provider contract model as Service Provide
 Same model as Service Providers. Information Providers register with the control plane declaring their endpoint, the information types they implement, their lookup capabilities, and their extended schema.
 
 ### 4.2 Health Check Contract
-Same model as Service Providers. Information Providers expose a `/health` endpoint. The control plane polls it on the declared interval, and the health states and responses of [provider-contract.md](provider-contract.md) §3 apply. An Information Provider whose status reaches `DEGRADED` or `UNAVAILABLE` is excluded from lookups — relationships referencing it are flagged for on-demand verification fallback.
+Same model as Service Providers. Information Providers expose a `/health` endpoint. The control plane polls it on the declared interval, and the health states and responses of [provider-contract.md](provider-contract.md) §3 apply. An Information Provider whose health status (provider-contract §2) reaches `unhealthy` or `unavailable` is excluded from lookups — relationships referencing it are flagged for on-demand verification fallback.
 
 ### 4.3 Trust Contract
 Same model as Service Providers. Information Providers must be registered, validated, and certified before the control plane will accept their data. The chain of trust applies to data returned by Information Providers — provenance records the provider UUID for every field sourced from an Information Provider.

@@ -259,6 +259,16 @@ SUBMITTED → VALIDATING → PENDING_APPROVAL → ACTIVE
 ACTIVE → SUSPENDED | DEREGISTERING → DEREGISTERED | FORCED_DEREGISTERED
 ```
 
+**Provider health status** is a second status, separate from registration. Only an `ACTIVE`
+provider has one. The control plane sets it from the health checks of §3; this list is its one home:
+
+| Health status | Set when | Routing |
+|---|---|---|
+| `healthy` | The provider reports `healthy` | Normal |
+| `degraded` | The provider reports `degraded` | Routed at a lower preference |
+| `unhealthy` | The provider reports `unhealthy`, or does not answer, for `failure_threshold` polls | New requests are not routed |
+| `unavailable` | As `unhealthy`, for twice `failure_threshold` polls | Not routed; drift detection runs on every hosted entity |
+
 ---
 
 ## 2a. Sovereignty Obligations (`SOV-*`)
@@ -335,8 +345,8 @@ Response 200:
 **Control-plane response to health states:**
 - `healthy` → normal operations; next poll scheduled
 - `degraded` → reduced routing preference; platform admin notified (medium urgency)
-- `unhealthy` / no response → after `failure_threshold`: status → DEGRADED. New requests are not routed.
-- After 2× `failure_threshold`: status → UNAVAILABLE; drift detection triggered on all hosted entities
+- `unhealthy` / no response → after `failure_threshold`: health status `unhealthy` (§2). New requests are not routed.
+- After 2× `failure_threshold`: health status `unavailable` (§2); drift detection triggered on all hosted entities
 
 ---
 
@@ -587,7 +597,7 @@ capability_profiles:
       target_format: <native API the provider translates to>
 ```
 
-**Data direction:** the control plane sends assembled Requested State → Provider naturalizes → executes → denaturalizes → returns Realized State. Separately, on demand, the control plane sends `{entity_uuid}` to `{dependency_introspection_endpoint}` → Provider returns observed dependency edges → control-plane records them in the Entity Relationship Graph under `edge_nature: observed`.
+**Data direction:** the control plane sends assembled Requested State → Provider naturalizes → executes → denaturalizes → returns Realized State. Separately, on demand, the control plane sends `{entity_uuid}` to `{dependency_introspection_endpoint}` → Provider returns observed dependency edges → control plane records them on the entity's discovered record (four-states RHY-007).
 
 ---
 

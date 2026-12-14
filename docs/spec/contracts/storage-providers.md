@@ -8,8 +8,9 @@
 >
 > **Scope (ADR-008 boundary).** This document is the *contract* a storage provider satisfies: the
 > capability it declares, the obligations it must meet, and the store sub-profiles it may occupy. The
-> **portable store invariants** (write-once realized, append-only audit, caches-are-projections) are owned
-> by [data-store-contracts.md](data-store-contracts.md); the **concrete store mechanisms** (Git/Kafka/search
+> **portable store invariants** for Realized and Audit (write-once realized, append-only audit) are owned
+> by [data-store-contracts.md](data-store-contracts.md), and those of the GitOps store, event stream and search
+> index by the table in §2 here; the **concrete store mechanisms** (Git/Kafka/search
 > engines, file layouts, replication and migration topology, failure handling) are implementation architecture,
 > owned by control-plane architecture docs. A peer that persists the same data under the same invariants, by any
 > mechanism, conforms.
@@ -48,7 +49,8 @@ pattern and consistency requirement (a provider may occupy several):
 | **Search index** | Queryable projection | **non-authoritative, rebuildable** — never ground truth (STO-003) |
 | **Audit store** | Provenance / audit records | append-only, tamper-evident (Merkle) (data-store-contracts.md §3) |
 
-The **invariant** each must uphold is owned by [data-store-contracts.md](data-store-contracts.md). The
+The Realized and Audit invariants are owned by [data-store-contracts.md](data-store-contracts.md) (§2.3, §3).
+The GitOps-store, event-stream and search-index invariants are the ones stated in this table. The
 **concrete API, file layout, wire envelope, retention mechanism, replication and failure topology** for each
 store are implementation architecture — specified in control-plane architecture docs, not here.
 

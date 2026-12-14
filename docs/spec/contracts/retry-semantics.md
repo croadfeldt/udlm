@@ -100,10 +100,10 @@ with `system.retry_budget_exhausted`.
 
 ## 6. State during retry
 
-A request being retried stays in its current lifecycle state until terminal:
+A request being retried keeps its place until it ends:
 
-- A `REQUESTED` request that hits a transient failure stays `REQUESTED` between
-  retry attempts (not regressed to `INTENT`).
+- An entity whose request hits a transient failure stays `Requested` between
+  retry attempts (not regressed to `Intent`); `lifecycle_state` does not move.
 
 - The retry counter is incremented in the audit record.
 
@@ -113,7 +113,8 @@ A request being retried stays in its current lifecycle state until terminal:
 
 Once retries exhaust:
 
-- The request transitions to `FAILED`.
+- The request ends with request status `FAILED`, not a `lifecycle_state` value (data-model-core
+  §3; the request status list is not settled yet, #346).
 - The problem `type` (`error-model.md` §2) from the last attempt is recorded.
 - Compensation MAY be invoked per the recovery policy (see
   [`operational-models.md`](../lifecycle/operational-models.md)).

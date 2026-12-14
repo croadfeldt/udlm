@@ -115,27 +115,25 @@ An **observed dependency** is an edge in the Entity Relationship Graph where:
 
 - The edge was contributed by the hosting Service Provider in response to a substrate query, not by a catalog/spec declaration.
 
-Observed dependencies are recorded with provenance:
+An observed edge rides the entity's discovered record (four-states RHY-007). It names its target by
+the key the probe read, and the control plane resolves that key to a UUID. Its provenance is the
+record's own: the reporting `provider` and the time `at`.
 
 ```yaml
-# illustrative: an observed edge a provider reports, with its own requirement classification
-observed_dependency_edge:
-  edge_uuid: <uuid>
-  edge_nature: observed                   # distinct from "declared"
-  from_entity_uuid: <uuid>                # the realized resource
-  to_entity_ref:
-    entity_uuid: <uuid>                   # optional — present if the dependency
-                                          # is itself a UDLM-known entity
-    external_handle: "<provider-native handle>"   # required if not UDLM-known
-  requirement: needs | wants | uses       # provider's classification
-  observation:
-    reported_by_provider_uuid: <uuid>
-    observed_at: <ISO 8601 timestamp>
-    observation_method: api_query | passive_event | inferred_from_config
-    confidence: high | medium | low
-  ttl: <duration>                         # how long this observation remains
-                                          # current before a re-query is required
+# illustrative: one entry in a discovered_record's dependencies
+dependencies:
+  - edge_type: depends_on
+    target_key:                           # the natural key the probe read
+      scheme: provider_id
+      value: "<provider-native handle>"
+    target_uuid: <uuid>                   # written by the control plane once the key
+                                          # resolves; absent until then
+    resolved_at: <RFC 3339 timestamp>
 ```
+
+An observed edge carries no `requirement`, `relation`, `bound_field` or `target_field`: what the
+dependent asks of its target is intent, and the schema refuses them on a discovered record. A
+provider never supplies a UUID for an observed edge (RHY-007).
 
 ### 3a.2 Provider Obligation
 
@@ -165,7 +163,6 @@ The substrate compares observed dependencies against the declared graph attached
 |------|---------|--------------------------|
 | Declared edge present, observed edge missing | Provider lost or never wired the dependency, or cannot introspect it | `dependency.drift_detected` event (warning); audit record |
 | Declared edge absent, observed edge present | Resource has acquired an out-of-band dependency the catalog did not anticipate | `dependency.drift_detected` event (info); operator review |
-| Both present, `requirement` disagrees | Provider classifies the requirement differently than the spec | `dependency.drift_detected` event (info) |
 | Both present, agree | No drift | No event |
 
 The substrate stores both edge natures side-by-side; the implementation decides whether drift triggers automated remediation, opens a review, or merely accrues to audit.
@@ -174,7 +171,7 @@ The substrate stores both edge natures side-by-side; the implementation decides 
 
 | Rule | Statement |
 |--------|------|
-| `OBS-001` | Observed-dependency edges MUST be recorded with `edge_nature: observed`. They MUST NOT overwrite or be silently merged with declared edges. The Entity Relationship Graph supports the two natures as peers. |
+| `OBS-001` | Observed-dependency edges ride the discovered record (RHY-007) and are never merged into requested or realized edges. The Entity Relationship Graph supports the declared and observed edges as peers. |
 | `OBS-002` | Observed-dependency edges MUST carry `reported_by_provider_uuid`, `observed_at`, and `observation_method`. Edges missing any of these fields MUST be rejected at ingestion. |
 | `OBS-003` | Observed dependencies MUST NOT be consulted by orchestration paths (placement, cost analysis, payload assembly, rehydration). Use is restricted to drift detection, blast-radius queries, deregister-safety checks, and federation reconciliation. |
 | `OBS-004` | Service Providers that declare `dependency_introspection.supported: true` MUST respond to the dependency-introspection endpoint within the same SLA as their discovery endpoint. Providers that fail to introspect within SLA MUST be marked as `dependency_introspection_degraded` for the affected entities (no provider-level degradation). |
@@ -388,9 +385,9 @@ on a real estate that turned 76 affected resources into 151. Containment reaches
 
 A resource's **location** is derived on the same graph, never stored (DRV-001). It is the nearest
 `Location` reached by following `contained_by` upward: a VM, its host, its site. A `Location` is
-its own location, and a resource no chain reaches has none. The layered topology contract
-(location-topology-layers.md §3.3) owns what a Location is; this rule only says how a resource finds
-its own.
+its own location, and a resource no chain reaches has none. The `Location` class owns what a
+Location is; this rule only says how a resource finds its own. Location layers
+(location-topology-layers.md) are the list of places a request may choose from, not where a thing is.
 
 ### 6.5 Named walks — what an advisory reaches
 

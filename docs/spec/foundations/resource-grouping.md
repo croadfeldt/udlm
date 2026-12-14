@@ -41,7 +41,7 @@ Mandatory Tenant membership is a rule no policy can override:
 |--------|------|-------------|
 | `TEN-001` | Every Resource/Service Entity must belong to exactly one Tenant | Enforced at Entity creation — no Tenant = request rejected |
 | `TEN-002` | Tenant membership cannot be empty — a Tenant must exist before resources can be created in it | Enforced at request processing |
-| `TEN-003` | A Resource/Service Entity cannot exist without a Tenant | Enforced at all lifecycle states |
+| `TEN-003` | *(pointer — not a separate rule)* An entity is never without a Tenant: that is `TEN-001`, the single definition of the one-tenant rule | Per TEN-001, at all lifecycle states |
 
 ### 2.3 What Tenant Provides
 
@@ -60,36 +60,23 @@ The Tenant boundary enables the following control-plane capabilities for all res
 
 ### 2.4 Tenant Entity Definition
 
+A Tenant is a `Grouping.Tenant` record. Its elements are the class's own (universal-groups §2.1); this
+is the class's spec example:
+
 ```yaml
-# illustrative: shape of the record, not schema-checked
-tenant:
-  uuid: <uuid>
-  resource_type: Grouping.Tenant
-  name: <human-readable name>
-  description: <description>
-  version: <Major.Minor.Revision>
-  status:
-    state: <active|deprecated|retired>
-    deprecation_date: <if applicable>
-    sunset_date: <if applicable>
-    replacement_uuid: <if deprecated>
-    deprecation_reason: <if deprecated>
-    migration_guidance: <if deprecated>
-  ownership:
-    owner_uuid: <uuid of persona or entity that owns this tenant>
-    owner_type: <persona|business_unit|organization>
-    created_timestamp: <ISO 8601>
-  membership_policy:
-    exclusive: true
-    # A resource belongs to exactly one Tenant
-    # This is non-overridable
-  sovereignty_constraints:
-    <list of applicable sovereignty requirements>
-  policies:
-    <list of tenant-level policy UUIDs>
-  provenance:
-    <standard provenance metadata>
+# illustrative: the Grouping.Tenant spec example (registry/classes/access/authorization/grouping/tenant.yaml)
+resource_type: Grouping.Tenant
+fields:
+  membership_criterion: estate?tenant_uuid=={self}   # members are the records that state this tenant
+  obligations:
+    isolation: physical
+  subject_bindings:
+    - provider_ref: estate/providers/directory
+      expression: cn=payments,cn=groups,dc=cexample,dc=example
 ```
+
+Ownership, sovereignty constraints and tenant-level policies are not elements of the class. They are
+not in the model yet.
 
 ### 2.5 Tenant and Resource Consumption
 
@@ -116,73 +103,25 @@ Resource Groups function like **structured tags** — a resource accumulates gro
 
 Each group membership is a different dimension of context — not a hierarchy within a single dimension.
 
-### 3.2 Resource Group Subclasses
+### 3.2 What a Resource Group is
 
-> **the grouping vocabulary is ONE closed set** — the closed set defined in
-> [Universal Group Model](universal-groups.md) §2.2
-> ([data-model-core](data-model-core.md) §5). Every Resource Group carries
-> `resource_type: Grouping` from that model. The `dcm_default | custom` distinction
-> defined here is a **`group_subclass`** — the open, advisory axis — not a kind.
-
-The control plane defines two subclasses of Resource Group, both implementing the same **Resource Group Interface**:
-
-**Subclass 1 — Default Resource Group (`group_subclass: dcm_default`)**
-Built into the control plane. The standard mechanism for grouping resources. No implementor customization required to use it.
-
-**Subclass 2 — Custom Resource Group (`group_subclass: custom`)**
-Implementor-defined grouping entities. Tied to internal business structures — business units, product lines, regulatory scopes, cost centers, etc. Full parity with Default Resource Groups in terms of control-plane capabilities.
-
-Both subclasses implement the same interface. The Default Resource Group is simply the control plane's own implementation of the Resource Group Interface. Custom groups are implementor-defined implementations of the same interface.
-
-### 3.3 The Resource Group Interface
-
-Every Resource Group — both control-plane default and custom — must implement this interface:
+A Resource Group is a plain `Grouping` (universal-groups §2.2). Its kind is its `resource_type`;
+`group_subclass` (cost_center, business_unit, ...) is an open, advisory label with no system
+behavior, and it is not a class element yet (GRP-011). Its members are whatever its
+`membership_criterion` selects; it has no member list (row 063: membership is derived from a stored
+criterion). This is the `Grouping` class's spec example:
 
 ```yaml
-# illustrative: shape of the record, not schema-checked
-resource_group:
-  uuid: <uuid>
-  name: <human-readable name>
-  description: <description>
-  resource_type: Grouping        # from the closed universal-groups §2.2 vocabulary
-  group_subclass: <dcm_default|custom>  # advisory axis — this document's two subclasses
-  group_type: <for custom groups — e.g., CostCenter, BusinessUnit, RegulatoryScope>
-  version: <Major.Minor.Revision>
-  status:
-    state: <active|deprecated|retired>
-    deprecation_date: <if applicable>
-    sunset_date: <if applicable>
-    replacement_uuid: <if deprecated>
-    deprecation_reason: <if deprecated>
-    migration_guidance: <if deprecated>
-  nesting:
-    supported: <true|false>
-    # If true, this group can contain other groups as members
-    max_depth: <integer|unlimited>
-  membership:
-    # ONE membership record shape — the Universal Group Model form
-    # (universal-groups §2.1; data-model-core §5).
-    members:
-      - member_uuid: <uuid of Resource/Service Entity or child Resource Group>
-        member_type: <entity|resource_group>
-        added_at: <RFC 3339 UTC 'Z'>
-        added_by: <actor record — persona or policy that added this member>
-        valid_from: <RFC 3339 UTC 'Z' — null = immediately>
-        expires_at: <RFC 3339 UTC 'Z' — null = indefinite; time-bounded membership>
-        membership_status: <active|suspended|expired>
-    membership_policy:
-      exclusive: <true|false>
-      # If true, a resource can only belong to one group of this type at a time
-      # If false, a resource can belong to multiple groups of this type
-      max_memberships: <integer|unlimited>
-      # Maximum number of groups of this type a resource can belong to
-      allowed_entity_types:
-        <list of Resource Type UUIDs allowed as members — empty means all types allowed>
-  policies:
-    <list of group-level policy UUIDs>
-  provenance:
-    <standard provenance metadata>
+# illustrative: the Grouping spec example (registry/classes/access/authorization/grouping/_base.yaml)
+resource_type: Grouping
+fields:
+  membership_criterion: estate?uuid=in=(7e3a1c44-2b9d-4e8a-9f12-0a6b5c4d3e21)
+  obligations:
+    isolation: none
 ```
+
+**Not in the model yet:** exclusivity, a cap on memberships, the entity types a group admits and
+nesting depth. §3.4 and §3.5 describe what they would do.
 
 ### 3.4 Multi-Group Membership
 
@@ -201,7 +140,7 @@ Organizational policies can further restrict multi-group membership. For example
 
 ### 3.5 Nesting
 
-Resource Groups that declare `nesting: true` can contain other Resource Groups as members in addition to individual Resource/Service Entities.
+A Resource Group that admits nesting (not in the model yet, §3.2) can contain other Resource Groups as members in addition to individual Resource/Service Entities.
 
 **Example nesting structure:**
 ```
@@ -234,10 +173,10 @@ Tenant: Payments Platform
 
 | Rule | Statement | Enforcement |
 |--------|------|-------------|
-| `GRP-001` | Every Resource/Service Entity must belong to exactly one Tenant | Enforced at Entity creation |
+| `GRP-001` | *(pointer — not a separate rule)* The one-tenant rule is `TEN-001` (§2.2), its single definition | Per TEN-001 |
 | `GRP-002` | A Resource/Service Entity cannot be removed from its Tenant without being transferred to another Tenant | Enforced at all lifecycle states |
 | `GRP-003` | *(pointer — not a separate rule)* Circular nesting is governed by `GRP-INV-005` ([Universal Group Model](universal-groups.md) §2.3), the single definition of the circular-membership invariant | Enforced at group membership modification (per GRP-INV-005) |
-| `GRP-004` | Custom Resource Groups must implement the full Resource Group Interface | Enforced at group registration |
+| `GRP-004` | *Retired.* It required custom group types to register an interface; a group's kind is its `resource_type`, and `group_subclass` is advisory (GRP-011) | — |
 | `GRP-005` | Exclusive membership groups must reject membership requests that violate exclusivity | Enforced at group membership addition |
 
 ---
@@ -274,26 +213,10 @@ Processes follow the same grouping rules as Resources:
 
 ---
 
-## 7. Custom Resource Group Registration
+## 7. Custom Resource Group Registration — retired
 
-Implementors register custom Resource Group types as part of their control-plane implementation. Custom group types must declare their full interface implementation:
-
-```yaml
-custom_group_type_registration:
-  uuid: <uuid>
-  type_name: <e.g., CostCenter, BusinessUnit, RegulatoryScope>
-  version: <Major.Minor.Revision>
-  description: <description>
-  implementing_organization_uuid: <uuid>
-  interface_version: <version of Resource Group Interface this implements>
-  default_membership_policy:
-    exclusive: <true|false>
-    max_memberships: <integer|unlimited>
-  nesting_supported: <true|false>
-  allowed_entity_types: <list or empty for all>
-  status:
-    state: <active|deprecated|retired>
-```
+There is no registration of custom group types. A group's kind is its `resource_type`, and a
+label such as `CostCenter` is an advisory `group_subclass` (GRP-011). GRP-004 is retired.
 
 ---
 
@@ -302,10 +225,10 @@ custom_group_type_registration:
 | # | Question | Impact | Status |
 |---|----------|--------|--------|
 | 1 | Should there be a control plane-maintained registry of well-known custom group types to encourage standardization? | Interoperability | ✅ Resolved — group_subclass open and advisory; community subclass catalog as non-authoritative reference; no validation or enforcement; see [universal-groups](universal-groups.md) (GRP-011) |
-| 2 | How does group membership interact with sovereignty — can a group span sovereignty boundaries? | Sovereignty model | ✅ Resolved — class-specific: tenant_boundary never cross-sovereignty (structural); resource_grouping permitted+policy restriction; policy_collection always permitted; composite governed by most restrictive member; see [universal-groups](universal-groups.md) (GRP-012) |
+| 2 | How does group membership interact with sovereignty — can a group span sovereignty boundaries? | Sovereignty model | ✅ Resolved — class-specific: tenant_boundary never cross-sovereignty (structural); resource_grouping permitted+policy restriction; policy_collection always permitted; see [universal-groups](universal-groups.md) (GRP-012) |
 | 3 | When a Tenant is decommissioned, what happens to its resources and group memberships? | Lifecycle management | ✅ Resolved — four-phase staged decommission: pre-validation → resource decommission → membership cleanup → audit archival; child groups must be resolved first; audit records never destroyed. Tenant **payload** data is erased by **crypto-shredding** (destroying the per-tenant key material — the top-rung `store_per_tenant_zone` / BYOK companion) or **exported on request** (GDPR Art. 17 erasure / Art. 20 portability), squaring data-subject rights with the immutable audit ledger; see [universal-groups](universal-groups.md) (GRP-013) and `docs/research/tenancy-model-prior-art.md` |
-| 4 | Should Resource Groups support time-bounded membership — a resource belongs to a group for a defined period? | Operational flexibility | ✅ Resolved — valid_from/expires_at already in Universal Group Model; on_expiry (remove/notify/suspend_member); Lifecycle Constraint Enforcer handles; MEMBERSHIP_EXPIRE audit record (MEMBER_REMOVE only on actual removal); see [universal-groups](universal-groups.md) (GRP-014) |
-| 5 | How are group-level policies inherited by nested child groups — is inheritance opt-in or opt-out? | Policy model | ✅ Resolved — kind-specific and profile-governed; tenant_boundary: `opt_out` or `opt_in`, set by the profile; federation always opt_in; composite opt_out; see [universal-groups](universal-groups.md) (GRP-015) |
+| 4 | Should Resource Groups support time-bounded membership — a resource belongs to a group for a defined period? | Operational flexibility | Withdrawn — a grouping has no member records to expire; GRP-014 is retired ([universal-groups](universal-groups.md) §9a.4) |
+| 5 | How are group-level policies inherited by nested child groups — is inheritance opt-in or opt-out? | Policy model | ✅ Resolved — kind-specific and profile-governed; tenant_boundary: `opt_out` or `opt_in`, set by the profile; federation always opt_in; see [universal-groups](universal-groups.md) (GRP-015) |
 
 ---
 

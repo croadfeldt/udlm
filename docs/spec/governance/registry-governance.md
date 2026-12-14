@@ -204,7 +204,7 @@ deprecation_lifecycle_policies:
 
   REG-DP-003:
     name: "Default migration window after retirement"
-    value: P90D           # 90 days after retirement — implementations enter DEPRECATED_RUNTIME
+    value: P90D           # a 90-day migration window opens at retirement
     override: allow
 
   REG-DP-004:
@@ -221,7 +221,8 @@ deprecation_lifecycle_policies:
   REG-DP-006:
     name: "Behavior on retirement — existing implementations"
     value: deprecated_runtime_state
-    # Existing implementations enter DEPRECATED_RUNTIME state:
+    # Existing implementations are flagged as running on a retired type (a status
+    # condition, never a lifecycle_state value — data-model-core §3):
     # - Eligible for: modify, decommission, drift detection
     # - Not eligible for: rehydration using deprecated type
     # - Not automatically destroyed
@@ -235,7 +236,7 @@ deprecation_lifecycle_policies:
 
 ### 5.2 Deprecation Lifecycle Flow
 
-```
+```text
 Resource Type in active status
   │
   ▼  Deprecation proposal (P30D review)
@@ -253,15 +254,15 @@ Status: deprecated
   │  - Provider implementations: remain valid
   │
   ▼  Retirement (status: retired)
-  │  Existing implementations → DEPRECATED_RUNTIME state
+  │  Existing implementations flagged as running on a retired type
   │  New requests → rejected (REG-DP-005)
   │
   ▼  Migration window (P90D — per REG-DP-003)
   │  Organizations migrate implementations to successor type
-  │  DEPRECATED_RUNTIME entities can be decommissioned or migrated
+  │  Flagged entities can be decommissioned or migrated
   │
   ▼  Post-migration window
-     DEPRECATED_RUNTIME entities remain operational but unsupported
+     Flagged entities remain operational but unsupported
      Drift detection: continues but remediation is manual
 ```
 
@@ -524,7 +525,7 @@ registry gates emit, so that the recording story is uniform rather than per-gate
 | `REG-DP-003` | Default migration window after retirement: P90D. Overridable. |
 | `REG-DP-004` | Deprecation notices must declare a successor type or explicit migration guidance. Overridable. |
 | `REG-DP-005` | Retired resource types reject new requests. Not overridable — structural. |
-| `REG-DP-006` | Existing implementations of retired types enter DEPRECATED_RUNTIME state — eligible for modify and decommission, not rehydration. Overridable. |
+| `REG-DP-006` | Existing implementations of retired types are flagged as running on a retired type, by a condition on `status.conditions` — eligible for modify and decommission, not rehydration. Overridable. |
 | `REG-DP-007` | Emergency deprecation minimum migration window: P30D. Not overridable — floor cannot be removed. |
 
 ---

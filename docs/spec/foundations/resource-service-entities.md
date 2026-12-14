@@ -125,11 +125,11 @@ Ownership can move to a new Tenant. The hardware supply chain is the canonical c
 
 A colocation-style split — the allocatee runs the device's business operations while the original owner **retains lifecycle management** — is *not* a transfer at all. It is a standard `allocation`/`shareable`, where ownership and lifecycle stay with the provider and the consumer holds the operating stake.
 
-Transfer is governed and recorded immutably in the transfer provenance record (the ownership-transfer count is unlimited by default, each recorded with a monotonic `sequence` and a mandatory reason):
+Transfer is governed and recorded immutably in the transfer provenance record (the ownership-transfer count is unlimited by default, each recorded with a mandatory reason; a transfer's ordinal is derived from the audit trail, never stored, §9e):
 
 ```yaml
+# illustrative: the transfer record's shape, not schema-checked
 ownership_transfer:
-  sequence: <transfer number — 1 for first transfer, 2 for second, etc.>
   from_tenant_uuid: <uuid of transferring tenant>
   to_tenant_uuid: <uuid of receiving tenant>
   transfer_timestamp: <ISO 8601>
@@ -548,7 +548,7 @@ The following are **non-overridable UDLM substrate rules** that apply to all Res
 
 | Rule | Statement |
 |--------|------|
-| `RSE-001` | Every Resource/Service Entity must belong to exactly one Tenant. |
+| `RSE-001` | *(pointer — not a separate rule)* The one-tenant rule is `TEN-001` ([resource-grouping](resource-grouping.md) §2.2), its single definition. |
 | `RSE-002` | Every Resource/Service Entity must have a UUID. |
 | `RSE-003` | Every Resource/Service Entity must have a complete provenance chain. |
 | `RSE-004` | Realized State payloads must be complete — not a status code. |
@@ -748,7 +748,7 @@ policy:
 
 | Rule | Statement |
 |--------|------|
-| `RSE-014` | Ownership transfer count is unlimited by default. Policy may declare a maximum transfer count per resource type. Each transfer is immutably recorded with a monotonically incrementing transfer_number and mandatory reason field. |
+| `RSE-014` | Ownership transfer count is unlimited by default. Policy may declare a maximum transfer count per resource type. Each transfer is an audited record with a mandatory reason. Its ordinal is derived from the audit trail, never stored. |
 | `RSE-015` | A bare-metal class declares `ownership_model: whole_allocation`. Placement holds are exclusive. Providers must report the server's physical identity in the realized payload and notify of any sharing attempt. |
 | `RSE-016` | Capacity confidence ratings trigger policy-governed automatic actions. The active profile sets the action per confidence level, for example a Mode 1 dynamic capacity query on LOW; UDLM sets none. |
 | `RSE-017` | Every Job must declare `max_execution_time` (ENT-002). This field is mandatory. Execution time is enforced by the substrate-required Lifecycle Constraint Enforcer. Profile governs the default `on_max_exceeded` action. |

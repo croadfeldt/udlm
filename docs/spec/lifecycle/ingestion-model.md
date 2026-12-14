@@ -42,11 +42,15 @@ All sources follow the same pattern: ingest, enrich, and promote. The same data 
 
 ---
 
-## 3. Ingestion Lifecycle States
+## 3. Ingestion Conditions
 
-Entities going through ingestion follow a distinct mini-lifecycle before entering the standard entity lifecycle:
+Brownfield ingestion is the `adoption` operation (policy-contract §2.2): a policy decides whether the
+observation counts and who owns it, a provider claims it, and a candidate intent is run dry, approved
+and converged. `INGESTED`, `ENRICHING` and `PROMOTED` are condition types on the entity's
+`status.conditions` that track that progress. They are never values of `lifecycle_state`
+(data-model-core §3: it is the only lifecycle enum).
 
-```
+```text
 INGESTED
   │  Entity exists in the substrate. Minimal metadata. Tenant may be __transitional__.
   │  Action: enrich — add business data, assign relationships, assign real Tenant
@@ -56,19 +60,19 @@ ENRICHING
   │  Action: complete enrichment, satisfy governance requirements
   ▼
 PROMOTED
-  │  All required fields present. Governance satisfied. Full lifecycle assumed.
+  │  All required fields present. Governance satisfied. Adoption approved.
   ▼
-OPERATIONAL  (standard entity lifecycle from here)
+lifecycle_state: Realized  (the standard lifecycle from here; the ingestion conditions clear)
 ```
 
-### 3.1 State Behavior
+### 3.1 What each condition allows
 
-| State | Tenant | New Requests Can Use? | Parent for Allocations? | New Relationships? |
+| Condition | Tenant | New Requests Can Use? | Parent for Allocations? | New Relationships? |
 |-------|--------|----------------------|------------------------|-------------------|
 | `INGESTED` | `__transitional__` or assigned | No | No | Informational only |
-| `ENRICHING` | Assigned | No | No | Operational (read-only) |
+| `ENRICHING` | Assigned | No | No | Informational only |
 | `PROMOTED` | Assigned | Yes | Yes | All types |
-| `OPERATIONAL` | Assigned | Yes | Yes | All types |
+| none (`Realized`) | Assigned | Yes | Yes | All types |
 
 ### 3.2 Promotion Requirements
 
@@ -141,15 +145,15 @@ and the enrichment history **is** the seal sequence.
 
 When an entity is ingested, the implementation attempts auto-assignment to a real Tenant using the following signal taxonomy (closed substrate vocabulary):
 
-| Signal | Confidence | Description |
-|--------|-----------|-------------|
-| Explicit ownership metadata | High | Business unit, cost center, or team tag on the resource maps unambiguously to a Tenant |
-| Resource group membership | High | Resource belongs to a group that maps to a known Tenant |
-| Request history | High | Legacy record identifies the requesting team, which maps to a Tenant |
-| Network / location context | Medium | Resource's location, VLAN, or network segment maps to a Tenant by convention |
-| Naming convention | Medium | Resource name matches a known Tenant naming pattern |
-| Provider context | Medium | Resource was provisioned by a known provider associated with a Tenant |
-| No signal found | Low | No auto-assignment possible — entity goes to `__transitional__` |
+| Signal | Token | Confidence | Description |
+|--------|-------|-----------|-------------|
+| Explicit ownership metadata | `explicit_tenant_tag` | High | Business unit, cost center, or team tag on the resource maps unambiguously to a Tenant |
+| Resource group membership | `resource_group` | High | Resource belongs to a group that maps to a known Tenant |
+| Request history | `request_history` | High | Legacy record identifies the requesting team, which maps to a Tenant |
+| Network / location context | `network_context` | Medium | Resource's location, VLAN, or network segment maps to a Tenant by convention |
+| Naming convention | `naming_convention` | Medium | Resource name matches a known Tenant naming pattern |
+| Provider context | `provider_context` | Medium | Resource was provisioned by a known provider associated with a Tenant |
+| No signal found | `default_tenant` | Low | No auto-assignment possible — entity goes to `__transitional__` |
 
 Multiple signals can be combined. If signals conflict, the higher-confidence signal wins and the conflict is recorded in the admitting seal with `ingestion_confidence: medium` regardless of individual signal strengths.
 
@@ -184,7 +188,7 @@ Service Provider performs discovery scan
   │  The implementation creates entity stubs with:
   │    - New UUID (implementation-assigned)
   │    - ingestion_source: brownfield_discovery
-  │    - State: INGESTED
+  │    - Condition: INGESTED
   │    - Tenant: __transitional__ (pending enrichment)
   │    - an admitting seal that cites the Discovered-state reference (§5)
   │
@@ -196,13 +200,13 @@ Service Provider performs discovery scan
   │
   ▼  Promotion
   │  Review and authorization by responsible actor
-  │  State: ENRICHING → PROMOTED
+  │  Condition: ENRICHING → PROMOTED (adoption approved, policy-contract §2.2)
   │  The implementation assumes lifecycle ownership:
   │    - Discovered State record becomes the initial Realized State
-  │    - Entity enters standard lifecycle (OPERATIONAL)
+  │    - The ingestion conditions clear; lifecycle_state is Realized
   │    - Drift detection active from this point forward
   │
-  ▼  OPERATIONAL
+  ▼  Realized
      The implementation now manages the full lifecycle of this previously unmanaged entity
 ```
 
@@ -230,7 +234,7 @@ Ingestion interacts with the Four States model as follows:
 | Brownfield Discovery | Discovered → Realized | Discovered State is promoted to Realized State at promotion |
 | Manual Import | None initially | Entity stub created; no prior state records; Realized State created at promotion from import data |
 
-In all cases: once an entity reaches `PROMOTED`, it has a Realized State record and full Four States tracking begins.
+In all cases: once an entity is marked `PROMOTED`, it has a Realized State record and full Four States tracking begins.
 
 ---
 
@@ -239,11 +243,11 @@ In all cases: once an entity reaches `PROMOTED`, it has a Realized State record 
 | Rule | Statement |
 |------|-----------|
 | `ING-001` | Every entity ingested must be assigned to exactly one Tenant — either a real Tenant or `__transitional__` — before it is eligible for new requests. |
-| `ING-002` | Entities in `INGESTED` or `ENRICHING` state may not be the parent resource for a new allocated resource claim. |
+| `ING-002` | Entities with an `INGESTED` or `ENRICHING` condition may not be the parent resource for a new allocated resource claim. |
 | `ING-003` | The `__transitional__` Tenant is system-managed — cannot be deleted, renamed, or used for new resource provisioning. |
 | `ING-004` | Every ingested entity must carry an `ingestion_record` in its provenance chain. |
 | `ING-005` | Entities in `__transitional__` beyond `max_residency_days` must trigger the configured escalation action. |
-| `ING-006` | A brownfield entity may not be promoted to `PROMOTED` state without explicit actor authorization. |
+| `ING-006` | A brownfield entity may not be marked `PROMOTED` without explicit actor authorization. |
 | `ING-007` | At promotion, the Discovered State record must be promoted to Realized State — this is the moment the implementation assumes lifecycle ownership. |
 | `ING-012` | Ingestion signal priority order is declared in a platform domain layer and configurable per deployment. `explicit_tenant_tag` always has highest priority. `default_tenant` always has lowest priority. Middle signals are reorderable. |
 | `ING-013` | Bulk entity promotion is supported with profile-governed maximum batch sizes and approval requirements. Preview required before confirmation. Rollback window applies. Single `BULK_PROMOTE` audit record with full member list. |

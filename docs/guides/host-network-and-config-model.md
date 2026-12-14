@@ -62,6 +62,18 @@ Field shape follows the RFC 8344/NMstate convergent form (`address` CIDR + `allo
 discriminator). **A static DHCP reservation is just `allocation: static`** bound to an interface — not a
 new type. This matches RFC 8344 `origin=static`, NetBox `status=reserved`, Redfish `AddressOrigin=Static`.
 
+**One vocabulary for how an address is assigned.** The terms are RFC 8344's `origin`, as
+`IPAddress.allocation` carries them. A pool's `allocation_mode` and a subnet's
+`address_assignment` say how addresses are handed out; each maps onto the origin the resulting
+`IPAddress` carries:
+
+| `IPAddressPool.allocation_mode` | `Subnet.address_assignment` | `IPAddress.allocation` (RFC 8344 origin) |
+|---|---|---|
+| `static` (reserved ahead of time) | `static`, or `pool` from a static pool | `static` |
+| `dynamic` (leased on request) | `dhcp`, or `pool` from a dynamic pool | `dhcp` |
+| — (not handed out from a pool) | `slaac` | `link_layer` or `random` |
+| `mixed` | `pool` | per address: `static` or `dhcp` |
+
 ### 3. NetworkManager config → **`ConnectionProfile`, adopting NMstate by reference (Tier 2)**
 This is the one added type (`registry/classes/resource/network/connection-profile/_base.yaml`). Its body
 **conforms to the NMstate interface schema** rather than re-inventing fields: `state`,

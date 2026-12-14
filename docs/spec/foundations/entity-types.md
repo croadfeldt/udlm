@@ -101,7 +101,7 @@ The field set is not incidental — each group exists to serve a specific capabi
 # illustrative: shape of the record, not schema-checked
 resource_entity:
   # Identity
-  uuid: <uuid>                          # stable across full lifecycle including rehydration
+  uuid: <uuid>                          # stable across the lifecycle; a rebuild is a new entity (RHY-005)
   handle: <string>                      # human-readable stable identifier
   resource_type: <fqn>                  # e.g., Machine.VM
   resource_type_spec_version: <semver>
@@ -315,7 +315,7 @@ These invariants apply to all entity types without exception:
 
 | Invariant | Rule |
 |-----------|------|
-| UUID stability | An entity's UUID never changes across its full lifecycle, including rehydration and provider migration |
+| UUID stability | An entity's UUID never changes across its lifecycle, including a restore in place, a hardware swap in place and an ownership transfer. A rebuild after the original is gone is a new entity with a new UUID, traceable by lineage (RHY-005) |
 | Single Tenant ownership | Every Resource and Process is owned by exactly one Tenant at all times |
 | Composite constituent ownership | A Composite's constituents are owned individually — the composite UUID does not override constituent Tenant ownership |
 | Immutable Realized State | Realized State events are append-only; a new event is created for every state change |
@@ -352,7 +352,7 @@ conformant implementation guarantees, not runtime governance policy.
 | `ENT-003` | Processes must record all affected entity UUIDs if any infrastructure modifications are made during execution |
 | `ENT-004` | Composite aggregate constituent health is carried on the `composite_health` axis (a status/conditions overlay — data-model-core §3): healthy only when all required constituents are operational. DEGRADED/degraded is a health-axis value, never a lifecycle_state — the lifecycle enum is unchanged for composites |
 | `ENT-005` | PENDING_REVIEW is a valid Resource **condition** (`status.conditions`, data-model-core §3 — not a `lifecycle_state`) requiring human resolution — it is never an error state and never automatically resolved |
-| `ENT-006` | The entity UUID is immutable across the full entity lifecycle including rehydration, provider migration, and ownership transfer |
+| `ENT-006` | The entity UUID is immutable across the entity's lifecycle, including a restore in place, a hardware swap in place, a change of provider-side identifier and an ownership transfer. A rebuild is a new entity (RHY-005) |
 
 ---
 

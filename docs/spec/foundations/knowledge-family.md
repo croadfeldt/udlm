@@ -25,7 +25,8 @@ canonical, against a backdrop of what is **observed** in the field.
 ## 2. Lifecycle archetype — curation (the family's four-state interpretation)
 
 Every Knowledge entity is UDLM Data and exists in the four states; the family interprets
-them for curated knowledge:
+them for curated knowledge. The curation state is the `curation_state` property, and it has one
+home there; the four state records carry it as below:
 
 | UDLM state | Knowledge interpretation | Storage semantics |
 |------------|--------------------------|-------------------|

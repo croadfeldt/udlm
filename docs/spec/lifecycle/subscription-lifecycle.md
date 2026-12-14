@@ -24,8 +24,9 @@ A subscription manages the lifecycle of the **binding** — what the consumer is
 A Subscription follows every universal Data property defined in [foundations.md](../foundations/foundations.md):
 
 - **UUID** — stable across full lifecycle
-- **Type** — `dcm.subscription` (registered in the Resource Type Registry)
-- **Lifecycle** — the four states, like every entity (see Section 4)
+- **Kind** — a binding artifact, not an entity type: it has no class in `registry/classes/` and no
+  type id (§2.2)
+- **Lifecycle** — recorded in the four states, as all Data is (see Section 4)
 - **Identity, version and status** — handle, version, status (layering-and-versioning §4b)
 - **Provenance** — field-level lineage on every modification
 - **Data classification** — per-field classification, inherited from managed entities and subscription terms
@@ -179,9 +180,9 @@ Catalog items that only support one-time requests simply omit `subscription_tier
 
 ## 4. Subscription lifecycle
 
-A subscription is an entity, so its lifecycle is the four states: its intent, the request the
-control plane assembled, what the provider realized, and what discovery observed, ending in
-Decommissioned. Two other things change over a subscription's life, and each has its own home. None
+A subscription is a binding artifact, not an entity (§2.2). As Data it is still recorded in the four
+states: its intent, the request the control plane assembled, what the provider realized, and what
+discovery observed, ending in Decommissioned. Two other things change over a subscription's life, and each has its own home. None
 of them is a second status field (core tenet T7: every field earns its place).
 
 | What changes | Where it lives |

@@ -24,7 +24,11 @@ Audit, Provenance, and Observability are three distinct but related capabilities
 
 ### 2.1 Definition
 
-Provenance is the structural data-lineage mechanism embedded in every field of every managed payload. It is not a separate system — it is part of the data itself. Every field that can be created or modified by any process carries provenance metadata alongside its value.
+Provenance is the structural data-lineage mechanism embedded in every field of every managed payload. Every field that can be created or modified by any process carries provenance metadata alongside its value.
+
+**Which carrier holds today.** Today the per-field `provenance` block on a state record is what
+TRN-001 and its gate read. ADR-059 moves lineage to the sealed ledger; until the receipt shape exists,
+the block stays, and it is the home.
 
 Provenance answers: "where did this value come from, what modified it, and why?"
 
@@ -40,8 +44,8 @@ vocabulary (`layer | policy | actor | provider | discovery | rehydration | overr
 consumer acts as an authenticated `actor`). Override-control metadata is the Layering §5a
 model. Neither shape is restated here — the schema binds.
 
-> **Supersession (ADR-059).** In-record provenance is superseded by the `udlm_provenance`
-> seal facet on the sealed ledger; it retires when the receipt shape lands. Audit's
+> **Supersession (ADR-059).** In-record provenance will be superseded by the `udlm_provenance`
+> seal facet on the sealed ledger; it retires when the receipt shape lands, not before. Audit's
 > consumption moves with it — the ledger, not the record, is where history claims live.
 
 ### 2.3 Provenance Obligations
