@@ -12,6 +12,7 @@ uncovered:
 - Database
 - DirectoryService
 - FileShare
+- FirmwareRelease
 - GPU
 - Grouping
 - Grouping.Authorization
@@ -36,6 +37,7 @@ uncovered:
 - NetworkInterface
 - NetworkSwitch
 - PowerFeed
+- Printer
 - Processor
 - SoftwareImage
 - SoftwarePackage

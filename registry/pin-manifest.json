@@ -861,6 +861,13 @@
    "0.7.5": "sha256:584148b5ad706994abba8633abe6b48cfc803d29aaee163a7b52ef8fc6dd4d29"
   }
  },
+ "type:FirmwareRelease": {
+  "current": "0.2.0",
+  "path": "registry/classes/knowledge/firmware-release/_base.yaml",
+  "versions": {
+   "0.2.0": "sha256:3bd4b6628373eaa75b6721d52f324a7e6c71039b63d3bfa804acf7e8c78100f0"
+  }
+ },
  "type:GPU": {
   "current": "0.8.5",
   "path": "registry/classes/resource/hardware/gpu/_base.yaml",
@@ -1688,6 +1695,13 @@
    "0.9.2": "sha256:ceb2b3359dd8b70e16759ccaa0c0d8d2da9f72902e9bfcc9d2d04058570929bc"
   }
  },
+ "type:Printer": {
+  "current": "0.1.0",
+  "path": "registry/classes/resource/hardware/printer/_base.yaml",
+  "versions": {
+   "0.1.0": "sha256:e444be244ff4ed7eeb070c6ca9295f03b8c681e54c11e0649b40fb7970bde545"
+  }
+ },
  "type:Process": {
   "current": "1.0.0",
   "path": "registry/classes/process.yaml",
@@ -1804,10 +1818,11 @@
   }
  },
  "type:SoftwareBillOfMaterials": {
-  "current": "0.1.0",
+  "current": "0.3.0",
   "path": "registry/classes/knowledge/software-bill-of-materials/_base.yaml",
   "versions": {
-   "0.1.0": "sha256:412e31e1a18bca31620942fb16fdc08f067fd7f707f76e3119adf6ece4b3c89a"
+   "0.1.0": "sha256:412e31e1a18bca31620942fb16fdc08f067fd7f707f76e3119adf6ece4b3c89a",
+   "0.3.0": "sha256:a6c256d5206493e9af05dcf0d5adf31ea2571b49ac0f15f70cb9fc66dab9b2e2"
   }
  },
  "type:SoftwareImage": {
@@ -1826,7 +1841,7 @@
   }
  },
  "type:SoftwarePackage": {
-  "current": "0.5.0",
+  "current": "0.6.0",
   "path": "registry/classes/knowledge/software-package/_base.yaml",
   "versions": {
    "0.1.0": "sha256:40f7c35de3837300c7ba68155f09d3b381f397c08131d117ffd059bc92c60e6e",
@@ -1837,7 +1852,8 @@
    "0.4.0": "sha256:829ec6560225d1da9df42cda1fb5b76b673d37c28b084f3149ff3d60b13532ec",
    "0.4.1": "sha256:af51243c5d2c2bb5c805ae81a5ff38c390debcb9504f3505813e4581defd12f1",
    "0.4.2": "sha256:8923f35aaf377ed08b0335b806a194f5f227cf67666a83f80e77a4e09dc2a9f3",
-   "0.5.0": "sha256:6ae869c68411ca1bfd75f13bd6dc652442c35ca85138df8b6df859a805e75b1e"
+   "0.5.0": "sha256:6ae869c68411ca1bfd75f13bd6dc652442c35ca85138df8b6df859a805e75b1e",
+   "0.6.0": "sha256:c0cb73514504b8a1e1fe034be18a2dacacf93181c6a69c8d77e1b5e9c69ba4d1"
   }
  },
  "type:SovereigntyZone": {
@@ -2167,13 +2183,14 @@
   }
  },
  "type:VexStatement": {
-  "current": "0.1.3",
+  "current": "0.2.0",
   "path": "registry/classes/knowledge/vex-statement/_base.yaml",
   "versions": {
    "0.1.0": "sha256:c29e11113f762bce379dce4475ee0ea21b15cdf12b2520fde4453b366c52d23a",
    "0.1.1": "sha256:08b17964bd0741bae2b0f19a83e82f9b170f167c68cb6a65a94a6f2bd0b84832",
    "0.1.2": "sha256:9350d30fce519e70ec45fa6270e1a6718e526de010db3de5f3768ee23284f9ad",
-   "0.1.3": "sha256:e5395413ce4da6ceea95e02b566956e22f67ca1054bc417e005075673dde2b86"
+   "0.1.3": "sha256:e5395413ce4da6ceea95e02b566956e22f67ca1054bc417e005075673dde2b86",
+   "0.2.0": "sha256:f11eb4e9badcef653ce6b9e17a5ac2e56e8f80524f3b21cb91c7dc3910baae33"
   }
  },
  "type:VirtualNetwork": {
@@ -2189,7 +2206,7 @@
   }
  },
  "type:Volume": {
-  "current": "0.19.1",
+  "current": "0.20.0",
   "path": "registry/classes/resource/storage/volume/_base.yaml",
   "versions": {
    "0.12.0": "sha256:3e5b1467f4a935805834d1d916acdabdd32886a4e411038ff3067fe2767971a5",
@@ -2205,13 +2222,15 @@
    "0.18.0": "sha256:88925abe1df3b9a1d8e13f64fd0c18ed6fa09287be154683c155f4331ec2d34c",
    "0.18.1": "sha256:6133184e6afabd81b5b1603b64bf1674fbddaf8f2077fefb1227f1e8bac86742",
    "0.19.0": "sha256:0de38d5e756a94718c4808a8801b76baa93ce9c3cccef416f07eb83d8e53c3de",
-   "0.19.1": "sha256:23b71033559049eb8feea5b6fc85813cd59fa267b875d1e1f0be2c78e469932b"
+   "0.19.1": "sha256:23b71033559049eb8feea5b6fc85813cd59fa267b875d1e1f0be2c78e469932b",
+   "0.20.0": "sha256:fe03d3085a1c3a9a24999e90b69d89d95d60261cf29e858a9fd724ec57184bb3"
   }
  },
  "type:Volume.ZFS": {
-  "current": "0.9.1",
+  "current": "0.10.0",
   "path": "registry/classes/resource/storage/volume/zfs.yaml",
   "versions": {
+   "0.10.0": "sha256:ec8d4ab66e95e2a80c497d8036736c01f4ebd7d66dfde3093e56948ba942701b",
    "0.6.0": "sha256:57a6f528b74a7ae69b5757a16f6420270964d8aedbd5f7ea8cf488c542f33f03",
    "0.6.1": "sha256:b70071f0fb36bdafc012ce0e23d032a75a67ac75d4f8e6c8a3edbe92d95faf46",
    "0.7.0": "sha256:71f3668118597b4bbf729060d602392459ca691a4714dc172f55026f9ed6ed71",
@@ -2233,7 +2252,7 @@
   }
  },
  "type:Vulnerability": {
-  "current": "0.3.3",
+  "current": "0.4.0",
   "path": "registry/classes/knowledge/vulnerability/_base.yaml",
   "versions": {
    "0.1.1": "sha256:16e6e1c0de0d263e087a6a86de8f362198fb88af06f303725fe8bbbad82f4684",
@@ -2242,7 +2261,8 @@
    "0.3.0": "sha256:e951b0e702b5cbc1d3cedcb652b29d531b7b23524e895ba404179218e02b290e",
    "0.3.1": "sha256:116b921c31fb3919d3c62dc8e906ecf51afaf8d9ee93e3a4dbc645b21b0ee9b6",
    "0.3.2": "sha256:020e5bcfe976036912ab033a2b2c4855a5540d677370cec3ff525f2edec29dde",
-   "0.3.3": "sha256:586aa0d70a064ddeb4558cd9909e7a0ce5d4c3f085808267c94516dcec61bea0"
+   "0.3.3": "sha256:586aa0d70a064ddeb4558cd9909e7a0ce5d4c3f085808267c94516dcec61bea0",
+   "0.4.0": "sha256:a05b79bce9884bd50d3586aa357e899fe083b0588298e76ca095f87d662da0fe"
   }
  },
  "type:WirelessAccessPoint": {

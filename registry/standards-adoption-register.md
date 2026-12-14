@@ -100,6 +100,10 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 **Covers:** `IEEE 802.11` · **Body:** IEEE · **Since:** 2026-11-06T18:00:00Z · **Where:** WirelessAccessPoint — what an access point is; the class carries the device as an asset and leaves what it broadcasts to the provider.
 **Why:** the one definition of a wireless LAN access point; every vendor's AP implements it, which is what makes the class a Base (CLS-002). *Alternatives:* none. **License:** IEEE — reference_only (vocabulary referenced, text not reproduced).
 
+### Internet Printing Protocol — RFC 8011, PWG 5100.13 — CANONICAL
+**Covers:** `RFC 8011` `PWG 5100.13` · **Body:** IETF, IEEE-ISTO Printer Working Group · **Since:** 2026-11-19T22:00:00Z. **Where:** Printer. RFC 8011 gives the Printer object and its make, model and name. PWG 5100.13 gives `printer_uuid` and the value of `firmware_version`. The class carries the device as an asset and leaves queues, jobs and supplies to the provider.
+**Why:** IPP is how a network printer describes itself, whoever made it, which is what makes the class a Base (CLS-002). A probe reads identity and firmware with one request and no vendor tool. *Alternatives:* the Printer MIB (RFC 3805) over SNMP states the same facts, but SNMP is often off and carries no UUID (PRIOR-ART). A vendor's management API is mechanism, not contract. **License:** IETF Trust — compatible_reference; PWG — reference_only (vocabulary referenced, text not reproduced).
+
 ### IETF YANG models — RFC 8343, RFC 8345 — CANONICAL
 **Covers:** `RFC 8343` `RFC 8345` · **Body:** IETF · **Since:** 2026-07-04T19:10:59Z / 2026-07-04T20:12:42Z · **Where:** `lower_layer` + `parent_device` relation names (8343 `lower-layer-if`; parent_device is a declared 1→N refinement), `supporting_node` (8345), topology node/termination-point grounding for Switch, DEP-006's leafref degrade semantics.
 **Why:** interface stacking and overlay/underlay topology are *already standardized* by the IETF network-management models; adopting their names makes our records legible to anyone who knows YANG. *Alternatives:* invention (rejected). **License:** IETF Trust — compatible_reference.
@@ -191,6 +195,10 @@ not) · `RETIRED` (was adopted, withdrawn) · `REJECTED` (evaluated, not adopted
 ### OSV Schema — CANONICAL
 **Covers:** `OSV Schema` `OSV` · **Body:** OpenSSF · **Since:** registered 2026-07-25 (Vulnerability `adopts[]`). · **Where:** Vulnerability — the interchange record shape.
 **Why:** the open vulnerability interchange record the ecosystem converged on. Apache-2.0, compatible_reference.
+
+### Vulnerability sources — OpenVEX, CVE Record Format, NVD CVE API, CSAF, VERS — CANONICAL
+**Covers:** `OpenVEX` `CVE Record Format` `NVD CVE API` `CSAF` `VERS` · **Body:** OpenSSF (OpenVEX), the CVE Program (CVE JSON 5), NIST (NVD), OASIS (CSAF 2.0), the Package-URL project (VERS) · **Since:** 2026-11-20 (row 179; Vulnerability and VexStatement `adopts[]`). OpenVEX came with VexStatement 0.1.0 and is registered here. · **Where:** Vulnerability `applicability`, which copies what the CVE record, NVD, CSAF and OSV say an advisory applies to. VexStatement, whose shared statuses and justification labels are OpenVEX's. VERS is the one form every source's version bounds are written in.
+**Why:** sources say different things about what an advisory applies to, each in its own format. UDLM keeps each source's words, so a policy decides what they mean and no vocabulary is lost in translation. VERS is the range form CSAF 2.0 recommends, and every bound NVD, the CVE record and OSV state has a VERS spelling. *Alternatives:* translating each source into one status at intake (rejected: the translation is a decision, and it belongs to policy); OSV ranges as the common form (rejected: OSV has no start-excluding bound, which NVD uses). **License:** OpenVEX, VERS — compatible_reference (Apache-2.0, MIT); NVD — public domain; CSAF — OASIS, compatible_reference; CVE record — CVE Terms of Use, reference_only.
 
 ### CVSS — CANONICAL
 **Covers:** `CVSS` · **Body:** FIRST · **Since:** registered 2026-07-25 (Vulnerability `adopts[]`). · **Where:** Vulnerability — severity vector/score, by reference.

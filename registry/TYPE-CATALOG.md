@@ -319,6 +319,29 @@ A file server's sharing surface: the protocol (SMB today, extensible to NFS), th
 - CredentialRef — service credentials (e.g. a keytab), by reference.
 - Machine — machines whose guest mounts an export (their `mounts`, which declare the edge).
 
+## FirmwareRelease
+
+### FirmwareRelease (0.2.0)
+
+**Purpose:** Records a firmware release as a fact — the thing a device runs, and the subject its software bill of materials describes — so one advisory about a release reaches every device that runs it.
+
+One firmware release, identified by who makes it, the device model it is for and its version, each written exactly as a device reports it. It is knowledge about the estate, never provisioned. Nothing ties it to a device by a stored edge: a device already states its maker, its model and the firmware version it runs, and a device that states the same three values runs this release. So twenty switches on one release share one record, and a device that is updated stops matching the old release without anyone editing either record. What is inside the release is not listed here: a SoftwareBillOfMaterials describes it and lists its components, one today for most devices and many where a maker publishes a full list.
+
+**Use when:**
+- You need every device tied to the exact firmware release it runs, deduplicated across the fleet.
+- You need the subject a firmware bill of materials hangs from: release ← document → packages → vulnerabilities.
+
+**Not for:**
+- The device — NetworkSwitch, NetworkGateway, WirelessAccessPoint and the other device classes state the version they run; this is the release as a fact.
+- A container or operating-system image — SoftwareImage, identified by its digest.
+- The firmware file itself — a binary identified by its digest is an image. This record names a release and holds no digest, and one file a maker ships for several models is one release per model.
+- A component inside the release — SoftwarePackage, listed by the release's SoftwareBillOfMaterials.
+- A host's boot firmware settings — the Machine `firmware` element.
+
+**Works with:**
+- NetworkSwitch, NetworkGateway and WirelessAccessPoint — the devices that run a release, matched by the maker, model and firmware version each one states.
+- SoftwareBillOfMaterials — the document that describes the release and lists its components.
+
 ## GPU
 
 ### GPU (0.8.5)
@@ -902,6 +925,27 @@ One source of power feeding equipment. Hosts and switches declare which feed the
 - NetworkSwitch — a UPS-backed switch outlives hosts in a shutdown; connectivity goes last.
 - Job — the shutdown job a feed's on-battery status triggers.
 
+## Printer
+
+### Printer (0.1.0)
+
+**Purpose:** Models a network printer or multifunction device as a managed asset — an embedded computer with its own firmware, so its exposure to an advisory can be judged like any other device's.
+
+One printer or multifunction device: who made it, its model and serial number, the UUID it states for itself, the firmware version it runs and where it stands. It carries no queues, trays, supplies, jobs or scan destinations; those belong to the device and its print service, which is the provider. It enters the model as discovered, from what the device answers when asked to describe itself, and is then claimed and placed like a switch.
+
+**Use when:**
+- You need every device that runs firmware inventoried with its version, so an advisory about that firmware can be matched to the devices that run it.
+- You need the printers on a network recorded with a stated place and owner, the same way switches and hosts are.
+
+**Not for:**
+- A print server or spooler that runs on a host — a Workload on a Machine.
+- A print queue, a job or a driver — provider configuration, not a UDLM entity.
+- The network interfaces of the printer — not modeled in 0.1.0; its address is the management_address output.
+
+**Works with:**
+- Location — where it stands.
+- FirmwareRelease — the firmware it runs, matched by the maker, model and firmware version it states. No edge is stored.
+
 ## Processor
 
 ### Processor (0.7.5)
@@ -924,7 +968,7 @@ One processor as its own record: `cores` (required), `threads`, `architecture`, 
 
 ## SoftwareBillOfMaterials
 
-### SoftwareBillOfMaterials (0.1.0)
+### SoftwareBillOfMaterials (0.3.0)
 
 **Purpose:** Records one software bill of materials — which subject it describes, where the document is kept, and which packages it lists — so what a thing contains is a graph walk and the document stays where it is authoritative.
 
@@ -941,7 +985,7 @@ One bill of materials about one subject: a container image, a machine whose pack
 - The thing described — SoftwareImage, Machine or the device; this is a document about it.
 
 **Works with:**
-- SoftwareImage, Machine, KubernetesCluster, NetworkSwitch, NetworkGateway, BMC — the subjects a document describes.
+- SoftwareImage, FirmwareRelease, Machine, KubernetesCluster, NetworkSwitch, NetworkGateway, BMC — the subjects a document describes.
 - SoftwarePackage — the packages a document lists.
 - Vulnerability — reached through the package, for the walk from an advisory to every subject.
 
@@ -968,7 +1012,7 @@ One image, identified by its content digest (one observed `tag` is recorded, sin
 
 ## SoftwarePackage
 
-### SoftwarePackage (0.5.0)
+### SoftwarePackage (0.6.0)
 
 **Purpose:** Records a software component as one shared fact per package URL, so every bill of materials that lists it points at the same record.
 
@@ -976,15 +1020,16 @@ One component at one version — a library, an application, an operating system 
 
 **Use when:**
 - You need where-do-we-run-version-X-of-library-Y answerable as a graph walk.
-- You need packages linked to the advisories affecting them.
+- You need packages linked to the advisories that name them, through the statements that say so.
 
 **Not for:**
 - The image or host carrying the package — its SoftwareBillOfMaterials lists packages.
-- The advisory itself — Vulnerability; a package is affected_by it.
+- The advisory itself — Vulnerability.
+- Which advisories concern it, and on whose word — VexStatement, one per source.
 
 **Works with:**
 - SoftwareBillOfMaterials — the documents that list this package, each about one image, host or device.
-- Vulnerability — the advisories affecting this package version.
+- VexStatement — each source's statement that a vulnerability concerns this package version.
 
 ## SovereigntyZone
 
@@ -1278,16 +1323,19 @@ The segment itself: its `encapsulation` — spelled `vlan` for an 802.1Q tag, `v
 
 ## VexStatement
 
-### VexStatement (0.1.3)
+### VexStatement (0.2.0)
 
-**Purpose:** Records one exploitability claim about one vulnerability in one package version, with the evidence it rests on, as a fact Product Security can confirm.
+**Purpose:** Records one party's statement about one vulnerability in one package version, in its own words, so a policy can decide what it means.
 
-One statement per (vulnerability, package version). It carries the OpenVEX status (affected, not affected, fixed, under investigation), the standard's justification label when the status is not affected, the basis in plain words, and references to the tests that back it. A harness or a scanner drafts it (the intent record); Product Security confirms it (the realized record). It lives apart from the Vulnerability record because one vulnerability affects many packages.
+One statement per (vulnerability, package version, party). It names the party and the format, keeps the party's own status word for word, and carries one of the four shared VEX statuses where the party's status is one of them. It covers links someone else concluded, such as a supplier's VEX or an SBOM store's finding. A link the estate concludes itself is not stored. It is read from the Vulnerability's `applicability` and the package's purl or CPE. Product Security confirms a statement (the realized record).
 
 **Use when:**
-- An analysis has produced a draft exploitability claim that needs a reviewer before anyone relies on it.
+- A supplier, a scanner, an SBOM store or a test harness says something about a vulnerability in a package, and the claim needs keeping with who made it.
 - A consumer or regulator asks what was verified about a known vulnerability in a shipped package.
-- An SBOM consumer needs the VEX status for a component and the evidence behind it.
+
+**Not for:**
+- Deciding whether something is exposed. That is a policy over these facts (policy-contract.md).
+- What an advisory says it applies to. That is the Vulnerability's `applicability`, one entry per source.
 
 ## VirtualNetwork
 
@@ -1314,7 +1362,7 @@ The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes Net
 
 ## Volume
 
-### Volume (0.19.1)
+### Volume (0.20.0)
 
 **Purpose:** Declares a consumable persistent volume — the block or file storage a workload attaches — independent of what provisions it.
 
@@ -1338,7 +1386,7 @@ The unit of storage a workload asks for and attaches: requested `capacity`, how 
 - Volume — the volume it replicates (`replica_of`), or the replicas that follow it.
 - Database — databases whose data directory it backs.
 
-### Volume.ZFS (0.9.1)
+### Volume.ZFS (0.10.0)
 
 **Purpose:** Models a ZFS dataset or zvol carved from a host-local pool — the mounted filesystem or block device host workloads use.
 
@@ -1380,22 +1428,23 @@ A snapshot of one volume, taken at one moment. It names the volume it copies (`s
 
 ## Vulnerability
 
-### Vulnerability (0.3.3)
+### Vulnerability (0.4.0)
 
 **Purpose:** Records a known vulnerability — CVE, GHSA, or OSV advisory — once, as the shared fact every affected package points at.
 
-One advisory, one record, keyed by its public id (e.g. a CVE id). It carries the working set — `severity`, CVSS score and vector (`cvss`), the weakness class as `cwe`, `affected_ranges` — and points at the full advisory through `references` (URLs) rather than restating it. It is the terminal node of the software-knowledge chain: packages reference it, and impact analysis reverse-walks from here — advisory → packages → images → running containers.
+One advisory, one record, keyed by its public id (e.g. a CVE id). It carries the working set — `severity`, CVSS score and vector (`cvss`), the weakness class as `cwe`, and `applicability`: what each source (the CVE record, NVD, a vendor's CSAF, OSV) says it applies to, word for word — and points at the full advisory through `references` (URLs) rather than restating it. It is the terminal node of the software-knowledge chain: impact analysis walks from here — advisory → the packages its applicability names, and the statements about it → images → running containers.
 
 **Use when:**
 - You need what-in-the-estate-is-exposed-to-this-advisory as a reverse graph walk.
 - You need scanner findings deduplicated onto one record per advisory id, with severity and scoring at hand.
 
 **Not for:**
-- The affected package — SoftwarePackage points here via affected_by.
+- The link to a package. A package is linked when read, by its purl or CPE against `applicability`; a link another party concluded is a VexStatement naming that party.
 - Whether a particular deployment is exploitable — that applicability assessment (the VEX role) is analysis on top, not this record.
 
 **Works with:**
-- SoftwarePackage — the packages affected by this advisory.
+- SoftwarePackage — the packages whose purl or CPE `applicability` names.
+- VexStatement — a party's statement about this advisory and one package version.
 - SoftwareImage — reached transitively for blast radius (advisory → package → image).
 
 ## WirelessAccessPoint
@@ -1445,4 +1494,4 @@ The application layer: the mail service, the registry, model serving — a named
 - CredentialRef — the service's secrets, by reference.
 
 ---
-*69 types; 69 with context, 0 pending.*
+*71 types; 71 with context, 0 pending.*

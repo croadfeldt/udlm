@@ -1,17 +1,17 @@
 {
   "scoreboard": "udlm-model-health/1",
   "totals": {
-    "types": 69,
+    "types": 71,
     "by_family": {
       "Access": 8,
-      "Knowledge": 10,
+      "Knowledge": 11,
       "Process": 3,
-      "Resource": 48
+      "Resource": 49
     }
   },
   "discrimination": {
-    "mutations_attempted": 6438,
-    "mutations_rejected": 6438,
+    "mutations_attempted": 6653,
+    "mutations_rejected": 6653,
     "density": 1.0,
     "findings": 0,
     "per_type": {
@@ -74,6 +74,10 @@
       "FileShare": {
         "attempted": 120,
         "rejected": 120
+      },
+      "FirmwareRelease": {
+        "attempted": 29,
+        "rejected": 29
       },
       "GPU": {
         "attempted": 55,
@@ -187,6 +191,10 @@
         "attempted": 49,
         "rejected": 49
       },
+      "Printer": {
+        "attempted": 49,
+        "rejected": 49
+      },
       "Processor": {
         "attempted": 76,
         "rejected": 76
@@ -260,28 +268,28 @@
         "rejected": 36
       },
       "VexStatement": {
-        "attempted": 60,
-        "rejected": 60
+        "attempted": 96,
+        "rejected": 96
       },
       "VirtualNetwork": {
         "attempted": 57,
         "rejected": 57
       },
       "Volume": {
-        "attempted": 65,
-        "rejected": 65
+        "attempted": 66,
+        "rejected": 66
       },
       "Volume.ZFS": {
-        "attempted": 77,
-        "rejected": 77
+        "attempted": 78,
+        "rejected": 78
       },
       "VolumeSnapshot": {
         "attempted": 24,
         "rejected": 24
       },
       "Vulnerability": {
-        "attempted": 67,
-        "rejected": 67
+        "attempted": 166,
+        "rejected": 166
       },
       "WirelessAccessPoint": {
         "attempted": 54,
@@ -294,8 +302,8 @@
     }
   },
   "strictness": {
-    "strict_specs": 69,
-    "total": 69
+    "strict_specs": 71,
+    "total": 71
   },
   "outputs": {
     "per_type": {
@@ -314,6 +322,7 @@
       "Database": 5,
       "DirectoryService": 3,
       "FileShare": 1,
+      "FirmwareRelease": 0,
       "GPU": 0,
       "Grouping": 0,
       "Grouping.Authorization": 0,
@@ -342,6 +351,7 @@
       "NetworkInterface": 1,
       "NetworkSwitch": 2,
       "PowerFeed": 0,
+      "Printer": 2,
       "Processor": 0,
       "SoftwareBillOfMaterials": 0,
       "SoftwareImage": 0,
@@ -362,8 +372,8 @@
       "VLAN": 1,
       "VexStatement": 0,
       "VirtualNetwork": 1,
-      "Volume": 3,
-      "Volume.ZFS": 4,
+      "Volume": 4,
+      "Volume.ZFS": 5,
       "VolumeSnapshot": 2,
       "Vulnerability": 0,
       "WirelessAccessPoint": 2,
@@ -374,6 +384,7 @@
       "Automation.OSPatch",
       "BMC",
       "BucketClass",
+      "FirmwareRelease",
       "GPU",
       "Grouping",
       "Grouping.Authorization",
@@ -418,22 +429,24 @@
     ]
   },
   "context": {
-    "with_context": 69,
-    "total": 69,
+    "with_context": 71,
+    "total": 71,
     "missing": []
   },
   "relationships": {
     "with_relationships": 56,
-    "total": 69,
+    "total": 71,
     "missing": [
       "Automation",
       "Automation.OSPatch",
       "BucketClass",
+      "FirmwareRelease",
       "Grouping",
       "Grouping.Authorization",
       "Grouping.Tenant",
       "Identity",
       "SoftwareImage",
+      "SoftwarePackage",
       "SovereigntyZone",
       "Template",
       "Template.Application",
@@ -490,6 +503,7 @@
     "uncovered": [
       "Bucket",
       "BucketClass",
+      "FirmwareRelease",
       "Grouping.Authorization",
       "Grouping.Tenant",
       "Identity.Person",
@@ -502,6 +516,7 @@
       "NetworkInterface",
       "NetworkSwitch",
       "PowerFeed",
+      "Printer",
       "Processor",
       "SovereigntyZone",
       "StorageCluster",
@@ -556,6 +571,7 @@
       "DNSZone",
       "DirectoryService",
       "FileShare",
+      "FirmwareRelease",
       "GPU",
       "Grouping",
       "Grouping.Authorization",
@@ -582,6 +598,7 @@
       "NetworkInterface",
       "NetworkSwitch",
       "PowerFeed",
+      "Printer",
       "Processor",
       "SoftwareBillOfMaterials",
       "SoftwareImage",
@@ -608,7 +625,7 @@
       "WirelessAccessPoint",
       "Workload"
     ],
-    "consumed_by_at_least_one": 69
+    "consumed_by_at_least_one": 71
   },
   "expressibility_coverage": {
     "value": null,
