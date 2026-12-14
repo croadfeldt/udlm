@@ -191,7 +191,7 @@ needs_from_implementation:
 # Endpoints (which are required depends on the capabilities declared, §8)
 health_endpoint: "https://<provider>/health"
 
-# Zero trust identity
+# Zero trust identity — required when the declared identity mechanism is mutual TLS (§5)
 certificate:
   pem: <provider-certificate>          # provider's mTLS leaf cert (PEM)
   ca_chain: <ca-chain>                 # issuing chain the control plane pins for this provider
@@ -354,7 +354,7 @@ Outbound interaction (the control plane → Provider):
   6. If DENY: interaction blocked; entity enters PENDING_REVIEW if appropriate
 
 Inbound interaction (Provider → the control plane):
-  1. Authenticate provider identity (mTLS)
+  1. Authenticate provider identity (the declared identity mechanism, §5)
   2. Verify credential scope matches the operation
   3. Accept payload; apply data_classification tags
   4. Store in appropriate store per data_classification
@@ -379,7 +379,7 @@ A credential issued for one operation cannot be used for another; a provider rec
 
 All provider interactions operate under the active zero trust posture. Minimum requirement for all providers at all profiles:
 
-- Mutual TLS authentication on every call (both sides present certificates)
+- Two-factor authentication on every call: an identity factor that binds the caller to its registered identity, and a scoped interaction credential ([provider-callback-auth](provider-callback-auth.md) §1–§6, PCA-001). The mechanism behind each factor is the implementation's choice, declared through schema sharing (PCA-011). Mutual TLS, both sides presenting certificates, is one way to meet the identity factor; signed tokens with replay protection are another. A registration carries `certificate` when the declared mechanism is mutual TLS.
 - Scoped, short-lived interaction credentials (not long-lived API keys)
 - Every call authenticated; no implicit trust from network position or prior calls
 - Certificate rotation on declared interval
@@ -392,15 +392,17 @@ Higher profiles add: certificate pinning, per-message signing, hardware attestat
 
 ## 6. Base Contract — Provider Lifecycle Events
 
-Providers must report changes to the **lifecycle state of the realized resources they host** — drift from requested state, degradation, capacity events, or an unsanctioned out-of-band change — via lifecycle events. (This is why the base registration payload carries no `state` field: realized state is reported through this channel after implementation, not declared at registration.) This is a base contract obligation — not optional:
+Providers must report changes to the **lifecycle state of the realized resources they host** — drift from requested state, an unsanctioned out-of-band change, degradation, health, maintenance, capacity or capability changes, and decommissioning — via lifecycle events. (This is why the base registration payload carries no `state` field: realized state is reported through this channel after implementation, not declared at registration.) This is a base contract obligation — not optional:
 
 ```json
 POST {lifecycle_endpoint}
 {
   "event_uuid": "<uuid>",
-  "event_type": "<event_type>",       // resource.drift_detected | resource.degraded |
-                                      // resource.capacity_changed | resource.unsanctioned_change |
-                                      // resource.decommissioned | provider.capability_changed |
+  "event_type": "<event_type>",       // drift.detected (incl. an unsanctioned out-of-band change) |
+                                      // entity.degraded | entity.health_changed |
+                                      // entity.decommissioning | entity.decommissioned |
+                                      // maintenance.scheduled | maintenance.started | maintenance.completed |
+                                      // provider.degraded | provider.capacity_changed | provider.capability_changed |
                                       // reservation.ttl_changed | reservation.expired   (§6a two-phase realization)
   "provider_uuid": "<uuid>",
   "affected_entity_uuids": ["<uuid>"],
@@ -409,7 +411,7 @@ POST {lifecycle_endpoint}
 }
 ```
 
-`event_type` draws from the substrate event vocabulary; the full schema for each type is in the [event catalog](event-catalog.md). the control plane reconciles the reported state against the entity's requested state and drives drift/degradation handling from there.
+`event_type` is a name from the [event catalog](event-catalog.md), which holds each type's urgency and payload (EVT-006 — a name outside the catalog is non-standard). This list is the one set a provider reports on this channel; resource-service-entities §7.2 cites it. the control plane reconciles the reported state against the entity's requested state and drives drift/degradation handling from there.
 
 ---
 
@@ -613,7 +615,7 @@ eligibility:                             # declared constraints; policy resolves
 
 Rules:
 - **Availability is provider-authoritative; cost is not.** A provider declares no cost: cost is referenced, never modeled (ADR-COST-001), so a provider cannot under-declare cost to win placement. Advertised **inventory + capacity** are authoritative for *what exists and how much is free*. They are **bounded**, though: the control plane cross-checks against realized state. Over-advertising (claiming free capacity that isn't) is a **drift finding**, not a silent win.
-- **Refreshed, not static.** Capacity changes are pushed via the `resource.capacity_changed` lifecycle event (§6), so placement reads current free capacity, not registration-time values.
+- **Refreshed, not static.** Capacity changes are pushed via the `provider.capacity_changed` lifecycle event (§6), so placement reads current free capacity, not registration-time values.
 - **A policy decides eligibility, not the provider.** The provider *declares* constraints; the **org's policy + Governance-Matrix** resolve which advertised resources a given consumer/zone/tenant may actually select (the "org ratifies" rule). A provider cannot grant itself selection authority by advertising.
 
 **Size-class resolution — `instance_size_catalog` (the abstract↔precise bridge).** When a resource type ships sized-by-class (`instance_size` — ADR-014, `common-elements §2.2`), the class is a *comparable but abstract* vocabulary. To let placement compare an abstract size against a **raw** requirement (or resolve one provider's class against another's), the provider **declares its class → raw mapping** here. The provider is the authority on what *its* `medium` is (ADR-014: the provider owns the concrete mapping):

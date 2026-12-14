@@ -136,7 +136,7 @@ These frameworks drive UDLM profiles, overlays, and policy constraints. UDLM doe
 |-----------|-----------|-------------------|---------------------|
 | **NIST SP 800-53** | Security and Privacy Controls for Information Systems | `fedramp_moderate`, `fedramp_high` | Policy control families mapped to UDLM policy domains; access control, audit, configuration management |
 | **NIST SP 800-63B** | Digital Identity Guidelines | All profiles (AAL setting) | A profile sets the level it requires (`auth.assurance_level`, credentials.md §12.2); MFA requirements per level |
-| **NIST SP 800-207** | Zero Trust Architecture | All profiles | Zero-trust posture setting; five-check boundary model substrate |
+| **NIST SP 800-207** | Zero Trust Architecture | All profiles | Zero-trust posture setting; three-check boundary model substrate |
 | **FedRAMP Moderate** | Federal Risk and Authorization Management Program — Moderate | `fedramp_moderate` overlay | NIST 800-53 Moderate baseline; FIPS 140-3 Level 1+ (140-2 accepted during transition); Federal data handling requirements |
 | **FedRAMP High** | Federal Risk and Authorization Management Program — High | `fedramp_high` overlay | NIST 800-53 High baseline; FIPS 140-3 Level 2+ (140-2 accepted during transition); enhanced audit retention |
 | **DoD IL4** | Department of Defense Impact Level 4 | `dod_il4` overlay | Controlled Unclassified Information; FIPS 140-3 Level 2 (140-2 accepted during transition); hardware attestation; enhanced logging |

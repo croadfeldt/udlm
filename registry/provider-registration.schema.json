@@ -179,8 +179,7 @@
     "capabilities",
     "sovereignty_declaration",
     "accepts_roles",
-    "health_endpoint",
-    "certificate"
+    "health_endpoint"
   ],
   "properties": {
     "record_type": {
@@ -342,7 +341,7 @@
           "description": "The oldest certificate the control plane accepts, as an ISO 8601 duration. An older certificate is flagged at health check."
         }
       },
-      "description": "The provider's zero-trust identity. This is evidence: the control plane verifies it and computes the trust posture in the verdict."
+      "description": "The provider's zero-trust identity when the implementation's declared identity mechanism is mutual TLS (provider-contract.md §5, provider-callback-auth.md PCA-011); a registration under that mechanism MUST carry it. This is evidence: the control plane verifies it and computes the trust posture in the verdict."
     },
     "network_reachability": {
       "type": "object",

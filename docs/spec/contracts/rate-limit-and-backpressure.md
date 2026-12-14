@@ -97,9 +97,12 @@ Soft thresholds enable proactive load shedding. When utilization crosses a soft
 threshold:
 
 1. The implementation SHOULD include an advisory header (HTTP) or envelope field
-   indicating the level. HTTP header: `X-Capacity-Level: warning|critical`.
-2. The implementation MAY emit an audit event `rate_limit.threshold_crossed` for
-   the audit chain.
+   indicating the level. HTTP header: `X-Capacity-Level: warning|critical` (the IETF RateLimit
+   header-fields draft is recorded as prior art in the standards adoption register). On a
+   transport without headers, the advisory carries the code
+   `rate_limit.capacity_warning` (error-model §3.2).
+2. The implementation MAY emit a `rate_limit.threshold_crossed` event
+   ([event catalog](event-catalog.md) §17c).
 3. The consumer SHOULD reduce request rate but is not blocked.
 4. The implementation MUST NOT delay response delivery as a backpressure mechanism
    below the hard limit — only flag it.
@@ -144,7 +147,7 @@ The implementation uses these declarations to:
 
 - Throttle dispatched requests to the provider.
 - Schedule scheduled requests within provider capacity.
-- Surface capacity exhaustion to consumers as `provider.unavailable` (retryable).
+- Surface capacity exhaustion to consumers as `placement.capacity_exhausted` (retryable; error-model §3.2).
 
 A provider that finds itself overloaded MAY respond with `rate_limit.exceeded`
 itself; the implementation treats this as a transient provider failure and

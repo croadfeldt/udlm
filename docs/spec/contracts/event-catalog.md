@@ -20,7 +20,7 @@ events narrate.
 
 ## 1. Base Envelope
 
-Every control-plane event shares a common envelope. Event-specific fields are in the `payload` object.
+Every control-plane event shares a common envelope. Event-specific fields are in the `payload` object. The envelope follows the CloudEvents core as a pattern: each core attribute has a UDLM field, so a binding can carry an event as a CloudEvent (standards adoption register, CloudEvents — PATTERN).
 
 ```yaml
 # illustrative: the event envelope; no registry schema governs events
@@ -69,14 +69,15 @@ links:
 
 | Domain | Events | Description |
 |--------|--------|-------------|
-| `request.*` | 17 | Request pipeline lifecycle |
-| `entity.*` | 13 | Resource entity lifecycle |
+| `request.*` | 19 | Request pipeline lifecycle |
+| `entity.*` | 15 | Resource entity lifecycle |
 | `reservation.*` | 3 | Reservation holds in two-phase realization (§4) |
 | `drift.*` | 4 | Drift detection and resolution |
-| `provider.*` | 5 | Provider registration and health |
+| `provider.*` | 7 | Provider registration, health, capability and capacity |
 | `provider_update.*` | 5 | Provider-initiated update lifecycle |
 | `rehydration.*` | 5 | Entity rehydration lifecycle |
 | `policy.*` | 6 | Policy contribution lifecycle and governance refusals |
+| `override.*` | 3 | Policy override requests and decisions (§9a) |
 | `credential.*` | 4 | Credential lifecycle |
 | `approval.*` | 4 | Approval pipeline |
 | `tier_registry.*` | 4 | Authority tier registry changes |
@@ -86,19 +87,25 @@ links:
 | `allocation.*` | 2 | Resource allocation events |
 | `ingestion.*` | 3 | Brownfield ingestion lifecycle |
 | `governance.*` | 3 | Catalog and profile governance |
-| `security.*` | 1 | Security events |
+| `security.*` | 3 | Security events |
 | `sovereignty.*` | 2 | Sovereignty constraint events |
 | `federation.*` | 1 | Federation tunnel events |
 | `auth.*` | 1 | Authentication provider events |
 | `conformance.*` | 3 | UDLM conformance lifecycle (version deprecation, bundle updates, level changes) |
 | `schema.*` | 1 | Schema bundle updates |
 | `process.*` | 1 | Process Resource execution events (§17a) |
+| `maintenance.*` | 3 | Provider maintenance on the resources it hosts (§17c) |
+| `discovery.*` | 1 | Discovery cycle completion (§17c) |
+| `recovery.*` | 1 | Timeouts that trigger a Recovery Policy (§17c) |
+| `rate_limit.*` | 1 | Rate-limit soft thresholds (§17c) |
+| `registry.*` | 1 | Registry synchronization (§17c) |
+| `information.*` | 5 | Changes to records an Information Provider references (§17c) |
 | `subscription.*` | 15 | Subscription lifecycle (§17b; defined in subscription-lifecycle.md) |
-| `accreditation.*` | 7 | Accreditation verification lifecycle (§20) |
+| `accreditation.*` | 8 | Accreditation verification lifecycle (§20) |
 | `itsm.*` | 3 | ITSM integration record lifecycle (§21) |
 | `group.*` | 4 | grouping lifecycle (appendix) |
 | `authorization.*` | 1 | Cross-tenant authorization events (appendix) |
-| **Total** | **124** | across 29 domains |
+| **Total** | **148** | across 36 domains |
 
 ---
 
@@ -123,6 +130,8 @@ links:
 | `request.progress_updated` | info | Provider sent interim progress update; constituent_status updated |
 | `request.pending_dependency` | info | A request waits for a request it depends on (request-dependency-graph); queryable and cancellable, no own timeout |
 | `request.schedule_deadline_missed` | high | A scheduled request's `not_after` deadline passed before dispatch; terminal (scheduled-requests) |
+| `request.policy_blocked` | high | A policy blocked the request and no automatic resolution applied; the request takes the `POLICY_BLOCKED` outcome (policy-contract §18.8) |
+| `request.resolution_chosen` | info | The consumer chose how to resolve a blocked request: modify, request override, cancel or escalate (policy-contract §18.8) |
 
 ### 3.1 Payload Schemas
 
@@ -189,6 +198,8 @@ payload:
 |-----------|---------|---------|
 | `entity.realized` | medium | Entity first realized; Realized State written |
 | `entity.state_changed` | medium | Entity lifecycle state transition. |
+| `entity.degraded` | high | The hosting provider reports a realized resource degraded but still operating (provider-contract §6) |
+| `entity.health_changed` | medium | The hosting provider reports a change in a realized resource's health (provider-contract §6) |
 | `entity.modified` | info | Entity fields updated (Day-2 operation) |
 | `entity.ttl_warning` | medium | TTL expires within declared warning window |
 | `entity.ttl_expired` | high | TTL reached; expiry action triggered |
@@ -197,7 +208,7 @@ payload:
 | `reservation.expiry_unconfirmed` | critical | **control-plane-authored backstop:** the hold's TTL lapsed and the provider did **not** emit `reservation.expired` within `reservation_reconcile_grace`. The control plane emits this, force-resolves via `RELEASE_AND_NOTIFY_AFFECTED`, and flags provider non-conformance |
 | `entity.suspended` | high | Entity entered SUSPENDED state |
 | `entity.resumed` | medium | Entity exited SUSPENDED state |
-| `entity.decommissioning` | medium | Decommission pipeline initiated |
+| `entity.decommissioning` | medium | Decommission initiated, by the pipeline or by the hosting provider's notice that it is retiring the underlying resource |
 | `entity.decommissioned` | low | Entity fully decommissioned; resources released. |
 | `entity.decommission_deferred` | medium | Decommission blocked by active stakes |
 | `entity.ownership_transferred` | medium | Ownership moved to a different Tenant |
@@ -345,6 +356,8 @@ payload:
 | `provider.healthy` | info | Provider health check returned healthy after unhealthy period |
 | `provider.unhealthy` | high | Provider health check failed |
 | `provider.degraded` | high | Provider reporting degraded capacity |
+| `provider.capability_changed` | medium | A provider's declared capabilities or a capability version changed; accreditation bindings are re-evaluated (accreditation-and-authorization-matrix §3.3) |
+| `provider.capacity_changed` | info | A provider pushed a change to its free capacity, so placement reads current values (provider-contract §6, §8) |
 
 ### 6.1 Payload Schemas
 
@@ -460,6 +473,18 @@ payload:
   diverged: <bool>
   divergence_detail: <string | null>
 ```
+
+---
+
+## 9a. Override Events (`override.*`)
+
+The override flow itself is control-plane (policy-contract §18.9); these are the events it publishes.
+
+| Event Type | Urgency | Trigger |
+|-----------|---------|---------|
+| `override.requested` | medium | A consumer requested an override for a blocked request; the request enters `PENDING_OVERRIDE` |
+| `override.approved` | medium | An approver approved the override; the pipeline resumes from the blocked stage |
+| `override.rejected` | medium | An approver rejected the override, or its window lapsed |
 
 ---
 
@@ -620,7 +645,7 @@ payload:
 | Event Type | Urgency | Trigger |
 |-----------|---------|---------|
 | `dependency.state_changed` | medium | A dependency entity changed state; dependents may be affected |
-| `dependency.drift_detected` | warning (declared edge missing in observed) / info (others) | Observed dependency set returned by a Service Provider's introspection endpoint differs from the declared dependency graph for the same entity. See [Service Dependencies](../foundations/service-dependencies.md) §3a.4. |
+| `dependency.drift_detected` | medium (declared edge missing in observed) / info (others) | Observed dependency set returned by a Service Provider's introspection endpoint differs from the declared dependency graph for the same entity. See [Service Dependencies](../foundations/service-dependencies.md) §3a.4. |
 | `stakeholder.resource_decommissioning` | medium | Resource this actor has a stake in is being decommissioned |
 | `allocation.pool_capacity_low` | high | Allocation pool approaching capacity limit |
 | `allocation.released` | info | Allocation returned to pool |
@@ -800,6 +825,8 @@ payload:
 | Event Type | Urgency | Trigger |
 |-----------|---------|---------|
 | `security.unsanctioned_provider_write` | critical | Provider wrote to an entity without a corresponding Requested State record |
+| `security.credential_compromised` | critical | An implementation or provider reports a credential compromised; emergency rotation follows (credentials §5) |
+| `security.anomalous_usage_detected` | critical | An unusual access pattern was detected, including repeated callback scope or IP-binding violations from one provider (provider-callback-auth §6, PCA-004); the provider is suspended |
 | `sovereignty.violation` | critical | Data or operation crossed a declared sovereignty boundary |
 | `sovereignty.migration_required` | high | Entity must migrate to comply with sovereignty constraints |
 | `federation.tunnel_degraded` | high | Federation tunnel to peer control plane degraded or unavailable |
@@ -858,13 +885,33 @@ once, with what fires each and its urgency, in [subscription-lifecycle.md](../li
 under "Changes and policy triggers". They use the standard envelope above. This catalog lists them so the
 index is complete; it does not restate them.
 
+## 17c. Operational Events
+
+Events that the policy, provider and governance pages name for provider maintenance, discovery,
+recovery, rate limits, registry synchronization and Information Providers.
+
+| Event Type | Urgency | Trigger |
+|-----------|---------|---------|
+| `maintenance.scheduled` | medium | A provider declared a planned maintenance window for resources it hosts |
+| `maintenance.started` | medium | The provider's maintenance began |
+| `maintenance.completed` | info | The provider's maintenance ended |
+| `discovery.cycle_complete` | info | A discovery cycle finished; its audit record is a `DISCOVER` action (operational-models §4.6) |
+| `recovery.timeout_fired` | high | An assembly, dispatch or reserve-query timeout fired and its Recovery Policy was triggered (operational-models §2, §5) |
+| `rate_limit.threshold_crossed` | low | Utilization crossed a declared soft threshold (rate-limit-and-backpressure §4) |
+| `registry.sync_completed` | info | An air-gapped deployment imported a signed registry update bundle (registry-governance §6.3) |
+| `information.record_deactivated` | medium | An Information Provider deactivated a record the control plane references; the reference status is updated and policy evaluates |
+| `information.record_merged` | medium | Two referenced records merged; the reference's `external_uuid` may change |
+| `information.record_split` | medium | One referenced record split into several; policy decides which applies |
+| `information.record_uuid_changed` | medium | A referenced record's identifier changed in the external system; every reference is re-verified |
+| `information.record_updated` | info | Standard field values of a referenced record changed |
+
 ## 18. Rules
 
 | Rule | Statement |
 |------|-----------|
 | `EVT-001` | Every event must include the base envelope fields (`event_uuid`, `event_type`, `event_schema_version`, `timestamp`, `implementation_version`, `implementation_instance_uuid`, `urgency`). Events omitting required envelope fields are invalid and must not be published. |
 | `EVT-002` | `event_uuid` is the idempotency key. Consumers must treat duplicate `event_uuid` values as already-processed. The control plane may re-deliver events on failure; this is not a bug. |
-| `EVT-003` | `timestamp` is sourced from the Commit Log Stage 1 write and **inherits the Commit Log's RFC 3339 UTC 'Z' microsecond-precision instant** (universal-audit §7) — one cross-store precision, no re-stamping. It represents when the event was authoritatively recorded, not when it was delivered. |
+| `EVT-003` | `timestamp` is sourced from the Commit Log Stage 1 write and **inherits the Commit Log's RFC 3339 UTC 'Z' microsecond-precision instant** (universal-audit §7) — one cross-store precision, no re-stamping, never truncated in transit ([time-and-clock](time-and-clock.md) §2). It represents when the event was authoritatively recorded, not when it was delivered. |
 | `EVT-004` | `event_schema_version` must increment on any breaking change to a payload schema. Adding optional fields is not a breaking change. Removing fields, changing field types, or changing field semantics are breaking changes. |
 | `EVT-005` | Events with `urgency: critical` must be delivered via the push channel if the notification service supports it, regardless of consumer subscription preferences. |
 | `EVT-006` | This catalog is the authoritative source for event type names. Any event type not in this catalog is non-standard. Non-standard events may be published by providers or extensions but must use a reverse-DNS prefix (e.g. `com.acme.custom_event`). |
@@ -881,12 +928,13 @@ request.placement_complete request.dispatched           request.compound_assembl
 request.dependencies_resolved  request.realized          request.failed
 request.gating_rejected    request.cancelled            request.progress_updated
 request.pending_dependency request.schedule_deadline_missed
+request.policy_blocked     request.resolution_chosen
 
 entity.realized            entity.state_changed         entity.modified
 entity.ttl_warning         entity.ttl_expired           entity.suspended
 entity.resumed             entity.decommissioning       entity.decommissioned
 entity.decommission_deferred   entity.ownership_transferred  entity.pending_review
-entity.expired
+entity.expired             entity.degraded              entity.health_changed
 
 reservation.ttl_changed    reservation.expired          reservation.expiry_unconfirmed
 
@@ -895,6 +943,7 @@ drift.escalated
 
 provider.registered        provider.deregistered        provider.healthy
 provider.unhealthy         provider.degraded
+provider.capability_changed  provider.capacity_changed
 
 provider_update.submitted  provider_update.requires_approval  provider_update.approved
 provider_update.rejected   provider_update.auto_approved
@@ -904,6 +953,8 @@ rehydration.completed      rehydration.blocked
 
 policy.activated           policy.deactivated           policy.evaluated
 policy.shadow_result       policy.sovereignty_egress_denied  policy.field_scope_violation
+
+override.requested         override.approved            override.rejected
 
 credential.rotating        credential.revoked           credential.idle
 credential.expired
@@ -925,7 +976,8 @@ ingestion.transitional_created  ingestion.enriched      ingestion.promotion_appr
 governance.catalog_item_deprecated  governance.profile_changed
 governance.policy_trust_elevated
 
-security.unsanctioned_provider_write
+security.unsanctioned_provider_write  security.credential_compromised
+security.anomalous_usage_detected
 sovereignty.violation      sovereignty.migration_required
 federation.tunnel_degraded
 auth.provider_failover
@@ -936,11 +988,18 @@ schema.bundle_updated
 
 process.timeout
 
+maintenance.scheduled      maintenance.started          maintenance.completed
+discovery.cycle_complete   recovery.timeout_fired       rate_limit.threshold_crossed
+registry.sync_completed
+information.record_deactivated  information.record_merged  information.record_split
+information.record_uuid_changed information.record_updated
+
 subscription.*             (15 events, §17b; named in subscription-lifecycle.md)
 
 accreditation.verified     accreditation.status_changed accreditation.registry_mismatch
 accreditation.verification_stale  accreditation.document_expired
 accreditation.contract_event      accreditation.expiry_approaching
+accreditation.gap_detected
 
 itsm.record_created        itsm.record_updated          itsm.record_failed
 
@@ -949,7 +1008,7 @@ group.membership_expired
 authorization.granted
 ```
 
-**Total: 124 event types across 29 domains.** The index (§2), this total, and the quick reference above agree.
+**Total: 148 event types across 36 domains.** The index (§2), this total, and the quick reference above agree.
 
 ---
 
@@ -969,6 +1028,7 @@ of a registered accreditation produces a result or requires attention.
 | `accreditation.document_expired` | high | Evidence document (SOC 2 report, AoC) is older than `max_age` threshold — new document required |
 | `accreditation.contract_event` | varies | Contract management webhook received (BAA signed, amended, or terminated) |
 | `accreditation.expiry_approaching` | medium | Approaching `expires_at` within `renewal_warning_before` window (automated complement to TTL-based check) |
+| `accreditation.gap_detected` | high | A required accreditation is missing, expired or revoked and an interaction was denied; the owner and platform admin are notified (accreditation-and-authorization-matrix §3.5) |
 
 ### 20.1 Payload Schemas
 
@@ -1053,13 +1113,13 @@ payload:
 
 ### Additional Event Types
 
-| Event Type | Description | Key Fields | Consumers |
-|------------|-------------|-----------|----------|
-| `group.deleted` | A grouping has been deleted | entity_uuid, from_state, to_state (where applicable) | LCM, AUD, OBS |
-| `group.member_added` | A member (actor or entity) has been added to a grouping | entity_uuid, from_state, to_state (where applicable) | LCM, AUD, OBS |
-| `group.member_removed` | A member (actor or entity) has been removed from a grouping (actual removal only) | entity_uuid, group_uuid, member_uuid | LCM, AUD, OBS |
-| `group.membership_expired` | A time-bounded group membership reached expires_at ([universal-groups](../foundations/universal-groups.md) §9a.4, GRP-014) — distinct from removal: the `notify`/`suspend_member` on_expiry actions emit ONLY this event; the `remove` action additionally emits `group.member_removed` | group_uuid, member_uuid, expires_at, on_expiry action taken | LCM, AUD, OBS |
-| `authorization.granted` | A cross-tenant authorization has been granted | entity_uuid, from_state, to_state (where applicable) | LCM, AUD, OBS |
+| Event Type | Urgency | Description | Key Fields | Consumers |
+|------------|---------|-------------|-----------|----------|
+| `group.deleted` | low | A grouping has been deleted | group_uuid, from_state, to_state | LCM, AUD, OBS |
+| `group.member_added` | low | A member (actor or entity) has been added to a grouping | group_uuid, member_uuid, expires_at (if time-bounded) | LCM, AUD, OBS |
+| `group.member_removed` | low | A member (actor or entity) has been removed from a grouping (actual removal only) | entity_uuid, group_uuid, member_uuid | LCM, AUD, OBS |
+| `group.membership_expired` | low | A time-bounded group membership reached expires_at ([universal-groups](../foundations/universal-groups.md) §9a.4, GRP-014) — distinct from removal: the `notify`/`suspend_member` on_expiry actions emit ONLY this event; the `remove` action additionally emits `group.member_removed` | group_uuid, member_uuid, expires_at, on_expiry action taken | LCM, AUD, OBS |
+| `authorization.granted` | low | A cross-tenant authorization has been granted | authorization_uuid, grantor_tenant_uuid, grantee_tenant_uuid | LCM, AUD, OBS |
 
 ---
 

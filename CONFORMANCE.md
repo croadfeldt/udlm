@@ -323,7 +323,7 @@ gates here.
 
 | Rule | Tested by | Requirement |
 |---|---|---|
-| `WIR-007` | artifact | All wire timestamps are RFC 3339 instants normalized to UTC with a `Z` suffix, seconds precision minimum; sub-second precision is permitted, and the producing clock is attributed via the nearest `time_source` |
+| `WIR-007` | artifact | All wire timestamps are RFC 3339 instants normalized to UTC with a `Z` suffix, seconds precision minimum; sub-second precision is permitted and is never truncated in transit (time-and-clock §2), and the producing clock is attributed via the nearest `time_source` |
 | `WIR-008` | runtime | A `max_divergence` bound is **in effect and declared** — the profile adopts one by reference (`time-and-clock.md` §6), and an implementation MAY declare its own — and the implementation enforces the bound it declared: provider-supplied artifacts beyond it are rejected with `validation.timestamp_skew_exceeded`, peer-supplied ones are audited and the source flagged (§6) |
 | `WIR-009` | runtime | A timestamp beyond the declared bound **in the future** is rejected (`time-and-clock.md` §6) |
 | `WIR-010` | runtime | Leap-second strategy declared (monotonic clock required; smear recommended) per [`time-and-clock.md`](docs/spec/contracts/time-and-clock.md) §8 |

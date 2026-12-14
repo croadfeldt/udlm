@@ -231,7 +231,7 @@ Accreditation submitted
       Accreditor or Platform Admin revokes
       status → revoked
       All active provider interactions using this accreditation suspended
-      notification.accreditation_revoked → Platform Admin (urgency: critical)
+      accreditation.status_changed (to_status: revoked) → Platform Admin (urgency: critical)
 ```
 
 ### 3.5 Accreditation Gap (Closed Vocabulary)
@@ -374,7 +374,7 @@ data_authorization_matrix:
       on_missing_accreditation: DENY_CAPABILITY
 
     - capability: EXPORT_TO_EXTERNAL_SYSTEM
-      data_classification: [phi, restricted, sovereign]
+      data_classification: [phi, restricted]   # sovereign never reaches an external system (GMX-004)
       required_accreditation_type: regulatory_certification
       on_missing_accreditation: DENY_CAPABILITY
 
@@ -462,7 +462,7 @@ Outbound interaction assembled (peer → Provider OR peer → peer)
   │     If stripped field is required for service → escalate to DENY_REQUEST
   │
   ├── DENY_REQUEST → block interaction; entity enters PENDING_REVIEW
-  │     notification.accreditation_gap dispatched to owner + platform admin
+  │     accreditation.gap_detected → owner + platform admin
   │
   └── WARN_AND_ALLOW → proceed but write ACCREDITATION_ADVISORY audit record
                        (only where the active profile permits it)
@@ -478,17 +478,17 @@ Outbound interaction assembled (peer → Provider OR peer → peer)
 
 Zero trust in UDLM is not a network topology — it is a **per-interaction verification discipline** applied at every call, every event, every tunnel message.
 
-### 5.2 The Five-Check Boundary Model (Substrate Contract)
+### 5.2 The Three-Check Boundary Model (Substrate Contract)
 
-Every interaction boundary MUST apply the following five checks in sequence. All five MUST pass:
+Every interaction boundary MUST apply the following three checks in sequence. All three MUST pass. Accreditation, data and action, and sovereignty are not separate gates: they are axes of the one Governance Matrix evaluation in Check 3 (§4.4, GMX-001, GMX-009).
 
 ```
 Interaction attempt
   │
   ▼ Check 1: Identity Verification
-  │   mTLS certificate verification (mutual — both sides present certificates)
-  │   Certificate chain validation against registered trust anchor
-  │   Certificate not in revocation list
+  │   Identity factor verified by the declared mechanism (PCA-011),
+  │     e.g. mutual TLS: both certificates, chain to a registered trust anchor,
+  │     neither revoked
   │   Hardware attestation (where the posture is hardware_attested)
   │   → FAIL: connection refused; IDENTITY_VERIFICATION_FAILED audit record
   │
@@ -499,26 +499,18 @@ Interaction attempt
   │   Does the scope match the minimum necessary for this call?
   │   → FAIL: 403 Forbidden; AUTHORIZATION_DENIED audit record
   │
-  ▼ Check 3: Accreditation Check
-  │   Does the target hold the required accreditation for the data classifications present?
-  │   Is the accreditation current and not suspended?
-  │   → FAIL: ACCREDITATION_GAP; recovery policy evaluates response
-  │
-  ▼ Check 4: Data/Capability Matrix Check
-  │   Is each field permitted to cross this boundary?
-  │   Is each capability permitted for this data classification?
-  │   → FAIL: FIELD_STRIPPED or DENY_REQUEST per matrix declaration
-  │
-  ▼ Check 5: Sovereignty Check
-  │   Is the target endpoint within the sovereignty boundary?
-  │   Does the interaction violate any sovereignty constraints?
-  │   → FAIL: SOVEREIGNTY_VIOLATION; platform admin notified
+  ▼ Check 3: Governance Matrix evaluation (governance-matrix §4)
+  │   Axes: the target's accreditations (current, not suspended) for the data
+  │   classifications present; each field and action against this boundary;
+  │   the sovereignty boundary and its constraints
+  │   → FAIL: the matrix decision (DENY, STRIP_FIELD or REDACT); a missing
+  │     accreditation also opens an accreditation gap (§3.5)
   │
   ▼ All checks pass → interaction proceeds
   │
   └── Audit record written regardless of outcome:
         INTERACTION_AUTHORIZED or INTERACTION_DENIED_{CHECK}
-        All five check results recorded
+        All three check results recorded
         Credential UUID, interaction UUID for correlation
 ```
 
@@ -560,7 +552,7 @@ zero_trust_policy_group:
 
 ### 6.1 Federation Tunnel as a Zero Trust Boundary
 
-A federation tunnel between peer implementations is a **mutually authenticated, encrypted, scoped channel** where both sides verify each other on every interaction. It is not a VPN — it does not establish perimeter trust. Every message crossing the tunnel is authenticated, authorized, and subject to the five-check model.
+A federation tunnel between peer implementations is a **mutually authenticated, encrypted, scoped channel** where both sides verify each other on every interaction. It is not a VPN — it does not establish perimeter trust. Every message crossing the tunnel is authenticated, authorized, and subject to the three-check model (§5.2).
 
 **"Zero trust to any outside peer/provider"** is implemented by: the remote peer has no implicit access to local resources. Every cross-instance operation requires a scoped federation credential. The tunnel establishes secure transport — it does not establish trust.
 
@@ -669,7 +661,7 @@ A profile binds three settings here. UDLM sets none of them.
 
 What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
-One constraint holds under every profile: **sovereign-classified data MUST NEVER cross any boundary**, not to providers, not to federation tunnels, not to notification services with external endpoints (ZT-003). The Data/Capability Matrix enforces it as a `hard_constraint: true` rule that no policy can override.
+One constraint holds under every profile: **data classified `sovereign` or `classified` MUST NEVER cross a federation tunnel or reach an external provider** (ZT-003, GMX-004). A provider inside the zone that holds a `sovereign_authorization` may host it. The Data/Capability Matrix enforces it as a `hard_constraint: true` rule that no policy can override.
 
 ---
 
@@ -677,9 +669,9 @@ One constraint holds under every profile: **sovereign-classified data MUST NEVER
 
 | Rule | Statement |
 |------|-----------|
-| `ZT-001` | Network position grants zero trust. Every interaction is subject to the five-check model regardless of the caller's network location. |
+| `ZT-001` | Network position grants no trust. Every interaction is subject to the three-check model (§5.2) regardless of the caller's network location. |
 | `ZT-002` | All substrate-managed interaction credentials are scoped, short-lived, and non-transferable. Credential lifetime is profile-governed. |
-| `ZT-003` | Data classified as `sovereign` or `classified` never crosses any interaction boundary (provider dispatch, federation tunnel, notification delivery). This is a hard constraint enforced by the Data/Capability Matrix, not a configurable policy. |
+| `ZT-003` | Data classified as `sovereign` or `classified` never crosses a federation tunnel or reaches an external provider (GMX-004). A provider inside the zone that holds a `sovereign_authorization` may host it. This is a hard constraint enforced by the Governance Matrix, not a configurable policy. |
 | `ZT-004` | Federation tunnels use mutual TLS with certificate pinning and per-message signing. A tunnel establishes secure transport, not implicit trust. |
 | `ZT-005` | Every interaction boundary check produces an audit record regardless of outcome. A denied interaction is audited as rigorously as a permitted one. |
 | `ACC-001` | Accreditations are first-class artifacts. They follow the standard lifecycle (developing → proposed → active → deprecated → retired) and are subject to substrate governance. |

@@ -22,12 +22,10 @@ end to end.
 
 ## The flow
 
-The loop runs **assemble → validate → enrich → placement**, then round again — until every policy is
-valid and complete. Layer assembly, transformation, validation and enrichment all happen *before*
-placement; placement is the **last step of an iteration**, and what it chooses is data the earlier steps
-have not seen. There is no separate post-placement phase: **the post-placement work is the next
-iteration.** Only once it converges does each component validate and reserve, and only when every
-component holds does anything commit.
+Each pass runs assembly, the pre-placement policies, placement, then the post-placement policies, which
+see the chosen provider (layering-and-versioning §6, steps 2 to 7). If a post-placement policy changes the
+payload, the pass runs again. Only once nothing changes does each component validate and reserve, and only
+when every component holds does anything commit.
 
 ```mermaid
 flowchart TD
@@ -36,10 +34,10 @@ flowchart TD
   subgraph CONV["POLICY APPLICATION — re-entrant until convergence"]
     direction TB
     A["Assemble<br/>layers merge; every field records where it came from"]
-    A --> PO["Policies<br/>transform · validate · comply"]
-    PO --> EN["Enrich<br/>add what a provider will need"]
-    EN --> PL["Placement<br/>narrow to eligible providers, select one (OSAC)"]
-    PL -->|"not yet converged — round again on placement-informed data"| A
+    A --> PO["Pre-placement policies<br/>transform · validate · comply"]
+    PO --> PL["Placement<br/>narrow to eligible providers, select one (OSAC)"]
+    PL --> EN["Post-placement policies<br/>enrich with what the chosen provider needs"]
+    EN -->|"payload changed — round again"| A
   end
 
   I -.->|"stored on receipt, never modified"| DI[("Intent state")]
@@ -68,7 +66,7 @@ flowchart TD
 
 **Why the loop matters.** A single forward pass cannot work: a policy that depends on *where* a resource
 lands can only be satisfied once a placement exists, and satisfying it can invalidate the placement that
-produced it. So the payload goes round again rather than through a separate post-placement stage. The
+produced it. So a post-placement policy that changes the payload sends it round again. The
 loop is bounded — the convergence limit is an engine parameter, and failure to converge is a full conflict
 report, never a silent best-effort ([ADR-006](../adr/ADR-006-convergence-control-model.md): convergence is
 bounded and a non-convergence is a reported conflict).

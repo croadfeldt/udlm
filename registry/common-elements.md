@@ -286,7 +286,7 @@ enforced by pattern in both schemas.
 ### 8.1 Timestamps
 
 - **Format:** RFC 3339 (the internet profile of ISO 8601), **normalized to UTC** with the `Z`
-  designator, seconds precision minimum: `2026-07-05T21:18:04Z`. Local offsets, date-only
+  designator, seconds precision minimum: `2026-07-05T21:18:04Z`. Sub-second precision is permitted and is never truncated in transit (time-and-clock §2). Local offsets, date-only
   values, and zone-less times are non-conformant — the schemas reject them.
 - **Source of time (`time_source`):** a timestamp without clock attribution is a claim, not
   evidence. State snapshots carry `time_source` naming the producing clock — host + sync

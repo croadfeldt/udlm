@@ -75,22 +75,27 @@ timeout_declarations:
 
 ### 2.2 Timeout Audit Record (Wire Contract)
 
-Every timeout produces an audit record. The shape is normative:
+Every timeout produces an audit record (`registry/audit-record.schema.json`). A timeout is a
+`STATE_TRANSITION`; which timeout fired goes in `action_detail` (universal-audit §4, AUD-007). The
+`recovery.timeout_fired` event accompanies it (event catalog §17c).
 
 ```yaml
-audit_record:
-  action: ASSEMBLY_TIMEOUT | DISPATCH_TIMEOUT | RESERVE_QUERY_TIMEOUT
-  actor:
-    type: system
-    system_actor:
-      component: <implementation-named component>
-      trigger: timeout
+# schema: audit-record.schema.json (excerpt; record_uuid, record_timestamp and sequence_uuid omitted)
+record_type: audit_record
+action: STATE_TRANSITION
+actor:
+  immediate:
+    type: system_component
+subject:
   entity_uuid: <uuid>
-  details:
-    timeout_duration: <configured duration>
-    actual_elapsed: <ISO 8601 duration>
-    step_at_timeout: <step name>
-    recovery_policy_triggered: <policy uuid>
+  entity_type: resource_entity
+action_detail:
+  component: <implementation-named component>
+  timeout: assembly | dispatch | reserve_query
+  timeout_duration: <configured duration>
+  actual_elapsed: <ISO 8601 duration>
+  step_at_timeout: <step name>
+  recovery_policy_triggered: <policy uuid>
 ```
 
 ---
@@ -111,7 +116,7 @@ Consumer submits cancellation
   │   No provider interaction required
   │   Intent State record marked CANCELLED
   │   Entity enters CANCELLED state (terminal)
-  │   Audit: REQUEST_CANCELLED
+  │   Audit: action STATE_TRANSITION (to cancelled)
   │   Recovery Policy: not triggered (clean cancel)
   │
   └── Response: 200 OK { "status": "CANCELLED" }
@@ -301,22 +306,28 @@ The substrate defines a closed priority vocabulary. Implementations MUST honor t
 
 ### 4.6 Discovery Audit Record (Wire Contract)
 
-Every discovery cycle produces an audit record. Shape is normative:
+Every discovery cycle produces an audit record (`registry/audit-record.schema.json`). A cycle is a
+`DISCOVER`; its outcome goes in `action_detail` (universal-audit §4, AUD-007). A completed cycle also
+emits `discovery.cycle_complete` (event catalog §17c).
 
 ```yaml
-audit_record:
-  action: DISCOVERY_CYCLE_COMPLETED | DISCOVERY_CYCLE_FAILED
-  actor:
-    type: system
-    system_actor:
-      component: <implementation-named component>
-      trigger: scheduled | event_triggered | on_demand
-      trigger_event_uuid: <uuid|null>
-  entity_uuid: <uuid|null>          # null for batch discovery
-  details:
-    entities_discovered: 47
-    new_entities_found: 2           # brownfield candidates
-    duration: PT8S
+# schema: audit-record.schema.json (excerpt; record_uuid, record_timestamp and sequence_uuid omitted)
+record_type: audit_record
+action: DISCOVER
+actor:
+  immediate:
+    type: system_component
+subject:
+  entity_uuid: <uuid>               # the entity, or the provider for a batch cycle
+  entity_type: resource_entity      # provider for a batch cycle
+action_detail:
+  component: <implementation-named component>
+  outcome: completed | failed
+  trigger: scheduled | event_triggered | on_demand
+  trigger_event_uuid: <uuid|null>
+  entities_discovered: 47
+  new_entities_found: 2             # brownfield candidates
+  duration: PT8S
 ```
 
 ---

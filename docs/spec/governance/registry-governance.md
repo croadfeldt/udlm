@@ -352,7 +352,7 @@ internal_registry_registration:
 
 ### 6.3 Signed Bundle Model (Air-Gapped Updates) — Contract
 
-```
+```text
 Online workstation (with registry access)
   │
   Pull registry delta since last sync
@@ -365,7 +365,7 @@ Air-gapped deployment
   │
   Verify signature against organization public key
   Import bundle → update local registry
-  Emit: registry.sync_completed audit event
+  Emit: registry.sync_completed event (event catalog §17c); write the audit record
 ```
 
 ---

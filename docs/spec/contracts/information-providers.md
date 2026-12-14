@@ -71,16 +71,16 @@ capacity_registration:
 ### 4.5 Lifecycle Event Contract
 Same model as Service Providers. Information Providers have a contractual obligation to notify the control plane when records they have provided references for change status. The control plane receives the notification and updates the external entity reference record accordingly.
 
-**Reportable event types for Information Providers:**
+**Reportable event types for Information Providers** (names and urgencies from the [event catalog](event-catalog.md) §6 and §17c):
 
 | Event Type | Description | Control-plane response |
 |------------|-------------|--------------|
-| `RECORD_DEACTIVATED` | A referenced record has been deactivated | Update reference status, Policy Engine evaluation |
-| `RECORD_MERGED` | Two records merged — UUID may change | Update external_uuid in reference record |
-| `RECORD_SPLIT` | One record split into multiple | Policy Engine evaluation — which new record applies? |
-| `UUID_CHANGED` | Record UUID changed in external system | Update external_uuid, re-verify all references |
-| `DATA_UPDATED` | Standard field values changed | Update last_verified, notify relationships |
-| `PROVIDER_DEGRADED` | Provider is degraded but operational | The control plane flags affected references for on-demand verification |
+| `information.record_deactivated` | A referenced record has been deactivated | Update reference status, Policy Engine evaluation |
+| `information.record_merged` | Two records merged — UUID may change | Update external_uuid in reference record |
+| `information.record_split` | One record split into multiple | Policy Engine evaluation — which new record applies? |
+| `information.record_uuid_changed` | Record UUID changed in external system | Update external_uuid, re-verify all references |
+| `information.record_updated` | Standard field values changed | Update last_verified, notify relationships |
+| `provider.degraded` | Provider is degraded but operational | The control plane flags affected references for on-demand verification |
 
 ### 4.6 Naturalization/Denaturalization Contract
 Information Providers translate their native data format (HR system JSON, finance system XML, LDAP records, REST APIs) into the control plane unified data model format. The translation is the provider's responsibility — the control plane always receives data in control-plane format.

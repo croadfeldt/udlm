@@ -37,10 +37,12 @@ A conformant implementation MUST:
   permitted only in UI rendering, converted to UTC before persistence or transport.
 - Encode timestamps as **ISO 8601 / RFC 3339** with explicit `Z`. Example:
   `2026-05-26T14:32:18.456Z`.
-- Use **millisecond precision** on the wire. Higher precision MAY be kept
-  internally but MUST be truncated to milliseconds when emitted (finer accuracy
-  than milliseconds is carried by the sync-capability attestation, §6, not by
-  wire timestamps).
+- Carry **seconds precision at least**. Sub-second precision is permitted, and a
+  timestamp is **never truncated in transit**: a peer passes on the precision it
+  received (WIR-007). The commit log records microseconds (universal-audit §7), and
+  an event inherits that instant (EVT-003); truncating it would reorder the log.
+  Clock *accuracy* is carried by the sync-capability attestation (§6), not by the
+  number of digits. This is the one precision rule; other pages cite it.
 - NEVER use Unix epoch seconds, fractional days, or other non-ISO encodings on the wire.
 
 A **UUIDv7** identifier is itself a conformant time source at millisecond resolution: per RFC 9562 it embeds
@@ -53,10 +55,10 @@ source (not sub-millisecond — §4).
 
 | Field type | Required precision | Wire format example |
 |---|---|---|
-| Event timestamps | Millisecond | `2026-05-26T14:32:18.456Z` |
-| Audit record timestamps | Millisecond | `2026-05-26T14:32:18.456Z` |
-| Lifecycle state transitions | Millisecond | `2026-05-26T14:32:18.456Z` |
-| Scheduled request times (`not_before`, etc.) | Second (millis permitted) | `2026-05-26T15:00:00Z` |
+| Event timestamps | Second minimum; inherits the commit-log instant (EVT-003) | `2026-05-26T14:32:18.456123Z` |
+| Audit record timestamps | Second minimum; commit-log entries carry microseconds | `2026-05-26T14:32:18.456123Z` |
+| Lifecycle state transitions | Second minimum (finer permitted) | `2026-05-26T14:32:18.456Z` |
+| Scheduled request times (`not_before`, etc.) | Second minimum (finer permitted) | `2026-05-26T15:00:00Z` |
 | Date-only fields (rare) | Day | `2026-05-26` |
 
 Peers MUST reject timestamps lacking timezone indication or failing ISO 8601
@@ -216,7 +218,7 @@ wall-clock adjustment. So this
 section is about **clock accuracy**, not order. It deliberately does **not** require a specific
 leap-handling strategy, for two reasons. There is no interoperable standard for one (smearing schemes
 differ across public-cloud providers). A peer's choice is also not observable on the wire (timestamps
-are millisecond UTC either way, §2).
+are UTC either way, §2).
 
 A conformant implementation MUST:
 - Keep its clock **UTC-traceable** across a leap-second event — it stays within its profile's
@@ -246,7 +248,7 @@ A conformant implementation MUST:
 - Reject non-UTC timestamps, and timestamps lacking explicit timezone, at ingest.
 - Reject timestamps whose divergence exceeds the **applicable profile bound** (§6),
   categorized per §6.4.
-- Truncate or reject sub-millisecond precision on the wire.
+- Keep the precision a timestamp arrived with; never truncate it in transit (§2).
 - Reconstruct total order from hash links + `sequence_uuid` **without** relying on
   wall-clock comparison (§4).
 - Keep the clock UTC-traceable (within the profile bound) through leap events, and declare its

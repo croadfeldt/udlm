@@ -381,15 +381,16 @@ On detection of a compromise or security event, the implementation MUST trigger 
 - Compliance-class Validation Policy firing for this entity type audited against the event
 - Platform admin notified regardless of profile
 
-Closed substrate vocabulary for emergency rotation triggers:
+Events that trigger emergency rotation (names from the [event catalog](../contracts/event-catalog.md)):
 
 ```
 security.credential_compromised      # implementation or provider reports compromise
 security.anomalous_usage_detected    # unusual access pattern detected
-actor.deprovisioned                  # actor removed; all their credentials revoked
-provider.deregistered                # provider leaving; all its interaction creds revoked
-accreditation.revoked                # provider accreditation revoked; creds reassessed
+accreditation.status_changed         # to_status: revoked — provider accreditation revoked; creds reassessed
 ```
+
+An actor's deprovisioning and a provider's deregistration revoke credentials outright; they are
+revocation triggers (§6.1), not rotation triggers.
 
 ---
 

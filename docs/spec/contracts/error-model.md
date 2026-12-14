@@ -118,6 +118,7 @@ Every conformant implementation MUST recognize and may emit these codes:
 | `validation.timestamp_skew_exceeded` | yes (after clock sync) | 400 |
 | `validation.error_envelope_malformed` | no | 400 |
 | `validation.layer_limit_exceeded` | no | 422 |
+| `validation.idempotency_key_mismatch` | no | 422 |
 | `lifecycle.invalid_transition` | no | 409 |
 | `lifecycle.terminal_state` | no | 409 |
 | `lifecycle.dependency_unsatisfied` | yes (when dependency resolves) | 409 |
@@ -127,6 +128,7 @@ Every conformant implementation MUST recognize and may emit these codes:
 | `credential.revoked` | no | 401 |
 | `system.transient` | yes | 503 |
 | `system.unavailable` | yes | 503 |
+| `system.retry_budget_exhausted` | no | 503 |
 | `timeout.deadline_exceeded` | yes (with caution) | 504 |
 | `schema.version_incompatible` | no | 409 |
 | `schema.unknown_type` | no | 422 |
@@ -138,6 +140,7 @@ Every conformant implementation MUST recognize and may emit these codes:
 | `placement.capacity_exhausted` | yes | 503 |
 | `placement.locality_unsatisfiable` | no | 409 |
 | `placement.capability_mismatch` | no | 422 |
+| `policy.denied` | no | 403 |
 | `policy.sovereignty_egress_denied` | no | 403 |
 | `policy.field_scope_violation` | no | 403 |
 | `policy.promotion_diff_unapproved` | no | 409 |

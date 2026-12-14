@@ -152,7 +152,7 @@ The implementation MUST emit a `request.schedule_deadline_missed` event when a `
 | `SCH-003` | Requests that fail dispatch-time policy re-evaluation enter FAILED state with `failure_reason: schedule_policy_rejection`. Consumers receive a `request.failed` event with the rejection detail. |
 | `SCH-004` | Scheduled requests are cancellable at any time before dispatch. Once the implementation has accepted the dispatch handoff (status moves beyond SCHEDULED), cancellation follows the standard cancellation model. |
 | `SCH-005` | If `not_after` is set and passes without dispatch, the request enters FAILED state with `failure_reason: schedule_deadline_missed`. No retry is attempted. |
-| `SCH-006` | Maintenance Windows are platform-level or tenant-scoped artifacts requiring platform admin approval. Window schedules are versioned artifacts subject to the standard substrate lifecycle. |
+| `SCH-006` | A Maintenance Window is a platform-level or tenant-scoped artifact. A policy decides who may approve one (DPO-007). Window schedules are versioned artifacts subject to the standard substrate lifecycle. |
 
 ---
 

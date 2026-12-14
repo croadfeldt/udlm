@@ -329,19 +329,19 @@ provider_denial:
 
 Any provider event that affects Resource/Service Entity availability or operational characteristics MUST be reported to the implementation immediately. Providers have a contractual obligation to report these events — this is non-negotiable.
 
-**Reportable Event Types (closed substrate vocabulary):**
+**Reportable event types.** The names are the [event catalog](../contracts/event-catalog.md)'s; provider-contract §6 holds the one list a provider reports on its lifecycle channel.
 
 | Event Type | Description |
 |------------|-------------|
-| `CAPACITY_CHANGE` | Available capacity increased or decreased |
-| `DEGRADATION` | Underlying resource is degraded |
-| `MAINTENANCE_SCHEDULED` | Planned maintenance window declared |
-| `MAINTENANCE_STARTED` | Maintenance has begun |
-| `MAINTENANCE_COMPLETED` | Maintenance completed |
-| `UNSANCTIONED_CHANGE` | Change occurred that was not initiated by the implementation |
-| `ENTITY_HEALTH_CHANGE` | Entity health status changed |
-| `PROVIDER_DEGRADATION` | Provider itself is degraded |
-| `DECOMMISSION_NOTICE` | Provider is decommissioning underlying resource |
+| `provider.capacity_changed` | Available capacity increased or decreased |
+| `entity.degraded` | Underlying resource is degraded |
+| `maintenance.scheduled` | Planned maintenance window declared |
+| `maintenance.started` | Maintenance has begun |
+| `maintenance.completed` | Maintenance completed |
+| `drift.detected` | Change occurred that was not initiated by the implementation |
+| `entity.health_changed` | Entity health status changed |
+| `provider.degraded` | Provider itself is degraded |
+| `entity.decommissioning` | Provider is decommissioning underlying resource |
 
 **Event Payload Format (substrate-normative):**
 All provider lifecycle events must be reported in unified data model format:
@@ -462,17 +462,22 @@ This pre-authorization pattern allows providers to implement auto-scaling, auto-
 
 ### 7a.6 Mechanism Mapping (Substrate Table)
 
-| Event Type | Mechanism | Realized Store Updated? |
-|------------|-----------|------------------------|
-| `CAPACITY_CHANGE` | Lifecycle event | No |
-| `DEGRADATION` | Lifecycle event | No |
-| `MAINTENANCE_SCHEDULED` | Lifecycle event | No |
-| `MAINTENANCE_CHANGE` | **Provider Update Notification** | Yes (if approved) |
-| `AUTO_SCALE` | **Provider Update Notification** | Yes (if approved) |
-| `AUTO_HEAL` | **Provider Update Notification** | Yes (if approved) |
-| `UNSANCTIONED_CHANGE` | Lifecycle event (no notification) | No (drift, not update) |
-| `ENTITY_HEALTH_CHANGE` | Lifecycle event | No |
-| `DECOMMISSION_NOTICE` | Lifecycle event | No |
+A provider reports through one of two mechanisms. A lifecycle event never updates the Realized Store:
+
+| Lifecycle event (§7.2) | Realized Store updated? |
+|------------------------|------------------------|
+| `provider.capacity_changed`, `entity.degraded`, `entity.health_changed`, `provider.degraded` | No |
+| `maintenance.scheduled`, `maintenance.started`, `maintenance.completed` | No |
+| `entity.decommissioning` | No |
+| `drift.detected` (an unsanctioned change; no notification) | No — drift, not an update |
+
+A Provider Update Notification updates it only once approved (RSE-011):
+
+| `notification_type` (§7a) | Realized Store updated? |
+|---------------------------|------------------------|
+| `authorized_change` | Yes, if approved |
+| `maintenance_change` | Yes, if approved |
+| `auto_scale` | Yes, if approved |
 
 ### 7a.7 Rules
 

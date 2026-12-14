@@ -534,7 +534,7 @@ For each resource in the Tenant:
 - Orphaned child groups must have been resolved in Phase 1
 
 **Phase 4 — Audit record archival:**
-All audit records enter `all_retired` retention_status. They are **never destroyed** as part of Tenant decommission. Post-lifecycle retention clock starts per governing policy.
+Once every entity an audit record references is terminal, its derived retention status is `all_retired` (universal-audit §6.1). Audit records are **never destroyed** as part of Tenant decommission. Post-lifecycle retention clock starts per governing policy.
 
 ### 9a.4 Time-Bounded Group Membership (Q38)
 

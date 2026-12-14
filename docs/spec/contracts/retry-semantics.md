@@ -40,7 +40,8 @@ error-code definitions.
 
 Retried operations MUST be idempotent across attempts. The contract:
 
-1. The retried request MUST reuse the **original `Idempotency-Key`** (for an event, the
+1. The retried request MUST reuse the **original `Idempotency-Key`** (the header of the IETF draft
+   draft-ietf-httpapi-idempotency-key-header; for an event, the
    `event_uuid` that EVT-002 in [`event-catalog.md`](event-catalog.md) makes its idempotency key).
 2. The receiving peer MUST recognize the repeated key and:
 

@@ -15,7 +15,7 @@
 The Universal Audit Model defines the **unconditional obligation** for every control-plane component to record every change to every artifact in a uniform, tamper-evident, retention-governed audit trail. No change is silent. No change is exempt.
 
 **The four required fields for every audit record:**
-- **Date and time** — when the change occurred (RFC 3339, normalized to UTC `Z`; millisecond precision permitted — `registry/common-elements.md` §8.1)
+- **Date and time** — when the change occurred (RFC 3339, normalized to UTC `Z`; seconds at least, finer permitted and never truncated in transit — [time-and-clock](time-and-clock.md) §2)
 - **Who** — the complete actor chain (immediate actor + human authorization chain)
 - **What** — the subject of the change (entity UUID, type, handle)
 - **Action** — what happened (closed vocabulary — not free text)
@@ -46,7 +46,7 @@ audit_record:
   # IDENTITY — immutable once written
   record_uuid: <uuid v7>
   sequence_uuid: <uuid v7 — position in the stream, required (time-and-clock §4)>
-  record_timestamp: <RFC 3339 UTC 'Z', millisecond precision permitted — when the change occurred (common-elements §8.1)>
+  record_timestamp: <RFC 3339 UTC 'Z', seconds at least, finer permitted (time-and-clock §2) — when the change occurred>
   implementation_version: <version of the implementation that produced this record>
 
   # WHO — composite actor chain
@@ -155,18 +155,14 @@ audit_record:
     profile_active: <handle of active Profile at time of change>
     tags: [...]   # arbitrary searchable tags
 
-  # RETENTION
+  # RETENTION — what the record references; nothing here changes after the record is sealed
   retention:
     referenced_entities:
       - entity_uuid: <uuid>
         entity_type: <type>
-        last_known_state: <state — updated by control-plane lifecycle events>
-    retention_status: <live|all_retired|policy_governed>
-    # live:           at least one referenced entity is non-retired — retain unconditionally
-    # all_retired:    all referenced entities have reached terminal state
-    # policy_governed: apply governing_policy after all_retired
-    governing_policy_uuid: <uuid>
-    retain_until: <RFC 3339 UTC 'Z' — null if live; calculated when status becomes policy_governed>
+  # The retention status (live | all_retired | policy_governed) and the retain-until instant are
+  # not stored. They are derived at query time from the referenced entities' current lifecycle
+  # state and the governing retention policy (§6.1).
 
   # INTEGRITY — RFC 9162 Merkle model (§8; [D2]/AUD-006)
   integrity:
@@ -182,7 +178,7 @@ audit_record:
 
 ## 4. Action Vocabulary
 
-The `action` field uses a GOVERNED vocabulary — `registry/taxonomies/action.yaml`, the single declaration the audit record, the audit leaf and the governance matrix all resolve against. Free-text actions remain invalid and rejected at write time (AUD-007); an estate MAY extend the vocabulary under that root, entering `proposed` and promoted by the same curation ladder a standard term used. What the audit SHOWS and what a policy PERMITS are the same terms because they are the same source.
+The `action` field uses a GOVERNED vocabulary — `registry/taxonomies/action.yaml`, the single declaration the audit record, the audit leaf and the governance matrix all resolve against. The vocabulary is closed: free-text actions and terms outside it are invalid and rejected at write time (AUD-007), and the audit record schema enforces the list. A case without its own term uses the nearest one and puts the specifics in `action_detail` — a timeout is `STATE_TRANSITION`, a discovery cycle is `DISCOVER` (operational-models §2.2, §4.6). What the audit SHOWS and what a policy PERMITS are the same terms because they are the same source.
 
 | Action | Applies To | Description |
 |--------|-----------|-------------|
@@ -278,22 +274,19 @@ actor:
 
 Audit records are retained based on the lifecycle state of all referenced entities — not on a fixed time schedule.
 
+The retention status is derived, never stored. A sealed record is a Merkle leaf (§8), so a field
+that changed after sealing would break its own leaf hash (AUD-002, AUD-006). The record names the
+entities it references; the audit store reads their current lifecycle state when it answers a
+query or runs a retention sweep:
+
 ```
-Audit record created
-  │  retention_status: live (all referenced entities tracked)
-  │
-  ▼  [continuous monitoring]
-  │
-  As referenced entities change state:
-  │  the control plane updates last_known_state on each referenced_entity
-  │  When all reach terminal state → retention_status: all_retired
-  │
-  ▼  retention_status: all_retired
-  │  Governing policy determines retain_until date
-  │  retention_status: policy_governed
-  │
-  ▼  retain_until reached
-     Audit record eligible for destruction / archival
+retention status, derived at query time
+  live             at least one referenced entity is not in a terminal state
+  all_retired      every referenced entity is in a terminal state
+  policy_governed  all_retired, and the governing retention policy (§6.2) sets the
+                   retain-until instant, counted from the last entity's retirement
+
+retain-until reached → the record is eligible for destruction or archival
 ```
 
 ### 6.2 Post-Lifecycle Retention Options
@@ -309,7 +302,7 @@ A profile sets the retention (`audit.retention`) and may forbid `destroy_immedia
 
 ### 6.3 Retention Shorter Than Referenced Entity Lifetime
 
-This cannot happen. While any referenced entity is live, `retention_status: live` and the record is retained unconditionally. The retention policy only applies **after** all referenced entities reach terminal state. A 90-day retention policy means "90 days after the last referenced entity is retired" — not "90 days after creation."
+This cannot happen. While any referenced entity is live, the derived retention status is `live` and the record is retained unconditionally. The retention policy only applies **after** all referenced entities reach terminal state. A 90-day retention policy means "90 days after the last referenced entity is retired" — not "90 days after creation."
 
 ---
 
@@ -490,13 +483,13 @@ them; how it exposes them (the API surface) is implementation control-plane, not
 | Rule | Statement |
 |------|-----------|
 | `AUD-001` | Every modification to any control-plane artifact must produce a Commit Log entry synchronously before the operation returns success. Commit Log write failure aborts the operation — no silent unaudited changes. |
-| `AUD-002` | Audit records are append-only and immutable. No audit record may be modified or deleted while retention_status is `live` or `policy_governed`. |
-| `AUD-003` | Audit records must survive at least as long as any referenced entity is in a non-retired/non-decommissioned state (retention_status: live). |
+| `AUD-002` | Audit records are append-only and immutable. No field of a sealed record changes; the retention status is derived at query time (§6.1), not stored. No audit record may be deleted while its retention status is `live` or `policy_governed`. |
+| `AUD-003` | Audit records must survive at least as long as any referenced entity is in a non-retired/non-decommissioned state (derived retention status `live`, §6.1). |
 | `AUD-004` | A policy decides post-lifecycle retention. Default is `retain_for: P7Y` after all referenced entities reach terminal state. |
 | `AUD-005` | The actor field must identify both the immediate actor and the authorized_by human actor chain to the extent traceable. |
 | `AUD-006` | Audit records form a Merkle tree (RFC 9162 pattern). Each leaf carries a signature from the producing service and a payload hash linking it to adjacent leaves in the request chain. |
-| `AUD-007` | The action field must use the closed vocabulary — free-text action fields are invalid and must be rejected at write time. |
-| `AUD-008` | Audit Store implementations must support queries by: entity_uuid, actor_uuid, action, timestamp range, tenant_uuid, request_uuid, leaf_index, and retention_status. |
+| `AUD-007` | The action field must use a term of the closed action vocabulary (§4). Free text, or a term outside the vocabulary, is invalid and must be rejected at write time. |
+| `AUD-008` | Audit Store implementations must support queries by: entity_uuid, actor_uuid, action, timestamp range, tenant_uuid, request_uuid, leaf_index, and derived retention status (§6.1). |
 | `AUD-009` | Every commit-log entry must be delivered to the audit store with retry; an entry may only be cleared after both (a) the audit store confirms receipt AND (b) the entry has aged beyond the commit-log retention window. (The delivery/forward process is an implementation concern.) |
 | `AUD-010` | Merkle-tree verification (inclusion, consistency, request-chain proofs) must be available as a first-class operation; verification failures trigger immediate security alerts. |
 | `AUD-011` | On restart, an implementation must replay all `status: pending_forward` commit-log entries before accepting new operations. |
@@ -588,7 +581,7 @@ System actor records are full audit records — they appear in all queries and c
 
 ### 10.4 Distributed Audit Integrity
 
-In distributed control-plane deployments (hub, regional and sovereign instances), each instance maintains its own independent Merkle tree. Federation-level integrity is provided by daily Merkle root proofs.
+In distributed control-plane deployments (hub, regional and sovereign instances), each instance maintains its own independent Merkle tree. UDLM fixes the invariant, not the topology: each instance's tree is verifiable on its own, and divergence between instances is detectable and attributable to a signed identity. Mutual signed checkpoints ([time-and-clock](time-and-clock.md) §5, Certificate-Transparency cross-witnessing) meet it; a hub that collects and signs every instance's root is one deployment of that pattern, not a requirement.
 
 ```yaml
 # illustrative: the per-instance tree model; no registry schema governs it
@@ -596,19 +589,10 @@ distributed_audit_trees:
   model: per_instance               # each control-plane instance has its own Merkle tree
   instance_tree:
     tree_id: <instance-uuid>        # tree scoped to this instance
-
-  federation_integrity_proof:
-    enabled: true
-    schedule: "0 0 * * *"           # daily
-    mechanism: merkle_root
-    # The hub instance collects the Merkle roots from all regional instances
-    # Computes Merkle root → stores as federation_integrity_record
-    # Any integrity break in any instance is detectable against this root
-    stored_at: hub_audit_store
-    signed_by: hub_service_account
+  checkpoint: registry/log-checkpoint.schema.json   # signed root + high-water mark (time-and-clock §5)
 ```
 
-**Cross-instance queries:** Records from different trees are presented as parallel trees with cross-references via `correlation_id`. Not merged into a single chain — each instance's chain remains independently verifiable. Federation-level verification requires connectivity to the hub instance; per-instance verification is always available locally.
+**Cross-instance queries:** Records from different trees are presented as parallel trees with cross-references via `correlation_id`. Not merged into a single chain — each instance's chain remains independently verifiable. Per-instance verification is always available locally; cross-instance verification checks the signed checkpoints peers hold for each other.
 
 ### 10.5 Rules (`AUD-*`)
 
@@ -617,7 +601,7 @@ distributed_audit_trees:
 | `AUD-020` | Merkle-tree integrity verification operates at three levels: continuous (leaf hashed and inserted on every write), scheduled sweep (weekly to every 6 hours per profile), and on-demand (operator-triggered for any time range). Verification failure triggers a security alert and integrity incident. New audit writes continue — halting writes is itself a security risk. |
 | `AUD-021` | The Commit Log has configurable maximum capacity with a declared overflow policy, `alert_and_continue` or `reject_new_ops`, which the active profile sets. Backpressure alerts fire at 75% and 90% capacity. Records older than P7D trigger escalation regardless of capacity. |
 | `AUD-016` | Audit records for system-initiated changes use the nested actor shape (AUD-005): actor.immediate.type: system_component, with the control-plane component and its trigger in action_detail, and an authorized_by chain naming the authorizing policy. System actor records are full audit records appearing in all queries and compliance reports. actor.immediate.type (single vocabulary: human, service_account, system_component, policy, provider, scheduled_job) enables filtering between human-, service-account-, and system-initiated changes. |
-| `AUD-017` | In distributed control-plane deployments, each instance maintains its own independent Merkle tree scoped to that instance. Federation-level integrity is maintained via daily Merkle root proofs computed from all instance chain tips, stored at the hub instance. Cross-instance audit queries present parallel chains with cross-references via correlation_id. |
+| `AUD-017` | In distributed control-plane deployments, each instance maintains its own independent Merkle tree scoped to that instance. Each tree MUST be verifiable on its own, and divergence between instances MUST be detectable and attributable to a signed identity (time-and-clock §5). The topology that meets this is the implementation's. Cross-instance audit queries present parallel chains with cross-references via correlation_id. |
 
 ## 11. Audit vs Observability — The Definitive Distinction
 

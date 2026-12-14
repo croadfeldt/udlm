@@ -163,7 +163,7 @@ The substrate compares observed dependencies against the declared graph attached
 
 | Case | Meaning | Default substrate action |
 |------|---------|--------------------------|
-| Declared edge present, observed edge missing | Provider lost or never wired the dependency, or cannot introspect it | `dependency.drift_detected` event (warning); audit record |
+| Declared edge present, observed edge missing | Provider lost or never wired the dependency, or cannot introspect it | `dependency.drift_detected` event (medium); audit record |
 | Declared edge absent, observed edge present | Resource has acquired an out-of-band dependency the catalog did not anticipate | `dependency.drift_detected` event (info); operator review |
 | Both present, `requirement` disagrees | Provider classifies the requirement differently than the spec | `dependency.drift_detected` event (info) |
 | Both present, agree | No drift | No event |
