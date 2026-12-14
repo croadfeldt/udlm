@@ -1422,7 +1422,7 @@ One physical access point: chassis identity keyed by its chassis MAC, its manage
 
 ## Workload
 
-### Workload (0.12.0)
+### Workload (0.12.1)
 
 **Purpose:** Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.
 
