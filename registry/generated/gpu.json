@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/GPU/0.8.5",
+  "$id": "https://udlm.dev/registry/udlm/1.0/GPU/0.8.5.json",
   "conforms_to": "udlm/1.0",
   "uuid": "7456b9f8-f215-4b75-ae6a-edd8cc854949",
   "resource_type": "GPU",

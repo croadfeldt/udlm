@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://udlm.dev/registry/composition.schema.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/composition.schema.json",
   "title": "UDLM Composition Shape",
   "description": "The shape of a composition — constituents and how much it exposes — held once for anything composing to reference. A catalog item is a PROVIDER CLASS (maintainer ruling 2026-08-09: 'a catalog_item is a consumable class defined by the providers or some 3rd party entity ... it could be a template, it could be a single resource class'). It belongs to the class layer, not a record kind. Definitions only: identity, tenancy and lifecycle belong to whatever carries it.",
   "$defs": {

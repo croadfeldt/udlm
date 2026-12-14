@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/LogShipper.Syslog/0.2.2",
+  "$id": "https://udlm.dev/registry/udlm/1.0/LogShipper.Syslog/0.2.2.json",
   "conforms_to": "udlm/1.0",
   "uuid": "08b6eafd-abae-4c69-ac70-aff7d87778a8",
   "resource_type": "LogShipper.Syslog",

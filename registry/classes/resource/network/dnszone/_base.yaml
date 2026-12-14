@@ -1,4 +1,4 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/DNSZone/0.7.2
+$id: https://udlm.dev/registry/udlm/1.0/class/DNSZone/0.7.2.json
 conforms_to: udlm/1.0
 uuid: 8661d9e8-4688-486b-8bd7-be7465c3e4a5
 record_type: class

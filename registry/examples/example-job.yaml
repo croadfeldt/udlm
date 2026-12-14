@@ -8,7 +8,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/nightly-backup
 at: '2026-07-07T01:55:00Z'
 time_source: example clock, NTP-synced
@@ -32,7 +32,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/nightly-backup
 at: '2026-07-07T01:55:00Z'
 time_source: example clock, NTP-synced
@@ -71,7 +71,7 @@ tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Job
 type_version: 1.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Job/1.0.0.json
 handle: cexample/jobs/nightly-backup
 at: '2026-07-07T02:12:05Z'
 time_source: example clock, NTP-synced

@@ -1,5 +1,5 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/DHCPScope/0.10.2",
+  "$id": "https://udlm.dev/registry/udlm/1.0/DHCPScope/0.10.2.json",
   "conforms_to": "udlm/1.0",
   "uuid": "c71a7ad9-23ea-40fe-a07d-ee088a20cf42",
   "resource_type": "DHCPScope",

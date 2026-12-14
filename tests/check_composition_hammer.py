@@ -47,7 +47,7 @@ def item(constituents, n=0):
     thing the model actually has rather than the retired record kind."""
     return {
         "$id": "https://udlm.dev/registry/udlm/0.1/class/"
-                 "Template.Application.CompositionHammer/1.0.0",
+                 "Template.Application.CompositionHammer/1.0.0.json",
         "record_type": "class",
         "uuid": det_uuid(n),
         "conforms_to": "udlm/0.1",

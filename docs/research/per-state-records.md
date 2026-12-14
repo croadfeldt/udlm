@@ -112,7 +112,7 @@ requested_ref: 019215a8-2b1d-7c4a-8e33-6f2a9d4c1b77
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 resource_type: Compute.VM
 type_version: 1.5.4
-type_ref: https://udlm.dev/registry/udlm/0.1/class/Compute.VM/1.5.4
+type_ref: https://udlm.dev/registry/udlm/0.1/class/Compute.VM/1.5.4.json
 provider: lab/providers/libvirt-host-a
 at: "2026-09-03T14:03:40Z"
 time_source: provider-callback
