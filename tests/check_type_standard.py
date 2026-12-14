@@ -42,6 +42,7 @@ SCHEMA_KEYWORDS = {
     "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",
     "minItems", "maxItems", "uniqueItems", "propertyNames", "patternProperties", "$ref",
     "title", "examples", "deprecated", "readOnly", "sensitive", "x-udlm", "x-extensible-enum", "x-standard",
+    "target",
 }
 ADOPT_TOKENS = re.compile(r"\bADOPT\b|\badopts\b|\bOCI\b|\bpurl\b|\bSPDX\b|\bCycloneDX\b|\bOSV\b|\bCVSS\b|\bRedfish\b|\bSCIM\b|\bTOSCA\b", re.I)
 

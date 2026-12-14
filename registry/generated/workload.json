@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.12.0",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.12.1",
   "conforms_to": "udlm/1.0",
   "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd",
   "resource_type": "Workload",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "Workload",
-          "version": "0.12.0",
+          "version": "0.12.1",
           "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd"
         }
       ]
@@ -57,7 +57,8 @@
             },
             "container_ref": {
               "description": "Reference to Container — the container realizing this constituent. Common-elements Reference shape (handle string or {uuid, handle} object); resolvable and policy-walkable, never an opaque string.",
-              "$ref": "../common-elements.schema.json#/$defs/Reference"
+              "$ref": "../common-elements.schema.json#/$defs/Reference",
+              "target": "Container"
             },
             "host": {
               "type": "string",

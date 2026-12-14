@@ -76,6 +76,11 @@ revision exactness pins with `@version` or `@sha256:<hex>` — ADR-051's grammar
 the URL's pin axis. A federated target carries its authority (`//state.mn/estate/…`, ADR-038 §10),
 and a type constraint rides as a query term (`?resource_type==Machine.VM`).
 
+The class a `Reference` points at is declared where the reference is held, not only in prose: a schema
+node that carries the `Reference` `$ref` states the target as `target` — a class or family name
+(`Machine` covers `Machine.VM`). The declaration is data, so a gate can prove a walk step that follows
+the reference against the class it names (service-dependencies §6.5).
+
 ```yaml
 definition_ref: cexample/automation/nightly-backup-playbook      # authored by handle
 targets:
