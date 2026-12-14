@@ -42,7 +42,7 @@ SCHEMA = os.path.join(REPO, "registry", "state-record.schema.json")
 _P = r"^\s*(?:-\s*)?"
 _EDGE = r"(depends_on|contained_by|binds_to|references)"
 RETIRED_FIELDS = [
-    (re.compile(_P + r"relationship_types?\s*:"),   "use `edge_type` (+ `strength`) and a declared `relation` name"),
+    (re.compile(_P + r"relationship_types?\s*:"),   "use `edge_type` (+ `requirement`) and a declared `relation` name"),
     (re.compile(_P + r"relationship_nature\s*:"),   "nature is derived from `edge_type` — drop the field (entity-relationships.md §4)"),
     # ANY authored `nature:` is retired, not only the three known readings. The value-scoped form
     # missed `nature: context` in ADR-054 for two weeks — an INVENTED fourth nature, which is worse
@@ -57,8 +57,8 @@ RETIRED_FIELDS = [
     # edge-field `kind:` is retired → `edge_type` (ADR-026). Value-scoped so source.kind is safe.
     (re.compile(_P + r"kinds?\s*:\s*[\[<]?\s*" + _EDGE),
                                                     "the edge field `kind` is retired — use `edge_type` (ADR-026)"),
-    (re.compile(_P + r"dependency_type\s*:"),       "use `strength` (hard|soft); `conditional` is a construction "
-                                                    "predicate, not a strength (service-dependencies.md §4)"),
+    (re.compile(_P + r"dependency_type\s*:"),       "use `requirement` (needs|wants|uses); `conditional` is a "
+                                                    "construction predicate, not a requirement (service-dependencies.md §4)"),
     # Stored shape is retired: Atomic/Composite is derived (`has_constituents`), not an `entity_type`
     # field (ADR-027 addendum, 2026-07-20). Value-scoped so unrelated *_entity_type fields are safe.
     (re.compile(_P + r"entity_type\s*:\s*(<?\s*)?(Atomic|Composite)\b"),

@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/DHCPScope/0.10.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/DHCPScope/0.11.0.json
 conforms_to: udlm/1.0
 uuid: c71a7ad9-23ea-40fe-a07d-ee088a20cf42
 record_type: class
 class: base
 resource_type: DHCPScope
-version: 0.10.2
+version: 0.11.0
 family: Resource
 status: active
 filed_under:
@@ -96,11 +96,15 @@ outputs:
       records (DCM ADR-023); a DHCP provider renders its reservations/leases from this set.'
 relationships:
   - edge_type: depends_on
+    requirement: needs
+    min_satisfied: 1
     target: Machine.BareMetalHost
     cardinality: 0..n
     name: dhcp_server_host
     description: Host(s) running the DHCP server(s) serving this scope (e.g. an HA pair).
   - edge_type: depends_on
+    requirement: needs
+    min_satisfied: 1
     target: Machine.VM
     cardinality: 0..n
     name: dhcp_server_vm

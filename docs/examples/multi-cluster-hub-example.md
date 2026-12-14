@@ -18,7 +18,7 @@ target, ordering in `edge_type`, names only where they add information).
 
 ```yaml
 # hub-prod — runs on cluster-mgmt; it can be moved, so it depends on the cluster and is not inside it
-- edge_type: depends_on        # ordering: cluster-mgmt must outlive hub-prod (absent strength = hard)
+- edge_type: depends_on        # ordering: cluster-mgmt must outlive hub-prod (`needs`, from the class)
   relation: runs_on
   target_handle: cluster-mgmt
 
@@ -28,8 +28,7 @@ target, ordering in `edge_type`, names only where they add information).
 
 # cluster-edge-1 — imported (OCM ManagedCluster semantics)
 - edge_type: depends_on        # ordering only; an imported cluster SURVIVES hub loss
-  strength: soft               # degrade-don't-break (DEP-006)
-  target_handle: hub-prod
+  target_handle: hub-prod      # `uses`, from the class: degrade-don't-break (DEP-006)
 
 # cluster-mgmt — ALSO managed by the hub it hosts (the self-managed pattern)
 - edge_type: references        # NON-ordering by rule: an ordering edge here would close a
@@ -42,7 +41,7 @@ target, ordering in `edge_type`, names only where they add information).
 Walking only the ordering edges (`contained_by`/`depends_on`): shutdown =
 `cluster-hcp-a` → `cluster-edge-1`'s management detach → `hub-prod` → `cluster-mgmt`.
 No cycle exists to break, because the reflexive management edge never entered the ordering graph.
-Startup is the reverse; `cluster-edge-1` starts independently (soft) and re-attaches when the hub
+Startup is the reverse; `cluster-edge-1` starts independently (`uses`) and re-attaches when the hub
 returns.
 
 ## The outputs a binder consumes
@@ -56,6 +55,6 @@ spoke-provisioning request binds on `hub_ready`; a fleet dashboard binds `manage
 
 `hub-prod`'s intent store lives on `cluster-mgmt` — the cluster it manages. Rehydrating the hub
 after losing that cluster means replaying hub intent from the estate (the repo, not the hub) and
-re-adopting the surviving spokes: `cluster-edge-1` re-attaches (soft edge, nothing lost);
+re-adopting the surviving spokes: `cluster-edge-1` re-attaches (`uses` edge, nothing lost);
 `cluster-hcp-a` is gone with its control plane and rebuilds from *its* intent. The corpus UC
 `multi-cluster/self-managed-hub-rehydration` validates exactly this.

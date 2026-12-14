@@ -2,7 +2,7 @@ must_reject:
   rule: RHY-007
   gate: schema
   expect_path: $.dependencies[0]
-  because: A discovered record whose observed edge carries a declared strength. A probe saw that the VM is on this
+  because: A discovered record whose observed edge carries a declared requirement. A probe saw that the VM is on this
     host; it cannot see whether the VM is allowed to run without it. That is a declaration of placement, carried on the
     requested record, and of the provider, carried on the realized one. Accepting it here would let a sweep write
     declared semantics into the one record that holds only what was seen, and drift (the comparison of the two lists)
@@ -29,5 +29,5 @@ record:
       target_key:
         scheme: smbios_uuid
         value: 3f6b1a2c-9d4e-4b7f-8a1c-2e5d7f9b0c43
-      strength: hard
+      requirement: needs
   __schema__: state-record.schema.json

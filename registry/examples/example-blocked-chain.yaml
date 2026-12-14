@@ -76,7 +76,7 @@ fields:
 record_type: requested_record
 state: Requested
 entity_uuid: b7baccf6-8c86-4a75-88df-d37e1c454be2
-record_uuid: 01a1a8c2-79d7-7003-8003-000000000003
+record_uuid: 01a272bf-34c2-750b-9e17-8da2f2f5ac7d
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Container
@@ -98,7 +98,6 @@ intent_ref: 01a1a8c2-79d3-7002-8002-000000000002
 root_request_uuid: 01a1a8c2-79d7-7003-8003-000000000003
 dependencies:
   - edge_type: depends_on
-    strength: hard
     target_uuid: 36e9e2a4-385c-4efc-8ac6-2e4a1f0c0c36
     target_handle: cexample/storage/orders-data
     relation: mounts
@@ -111,7 +110,7 @@ status:
       blocked_on: udlm://estate/cexample/storage/orders-data
       last_transition_time: '2026-08-10T09:00:06Z'
 supersedes:
-  - 01a178b9-c150-7002-8002-000000000002
+  - 01a1a8c2-79d7-7003-8003-000000000003
 
 ---
 record_type: intent_record
@@ -136,7 +135,7 @@ supersedes:
 record_type: requested_record
 state: Requested
 entity_uuid: 38d2232e-3ab6-4853-80b3-5fd09f2b84c0
-record_uuid: 01a1a8c2-79dc-7005-8005-000000000005
+record_uuid: 01a272bf-34c4-7279-baa1-521de9fa00cd
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Workload
@@ -157,7 +156,6 @@ intent_ref: 01a1a8c2-79d9-7004-8004-000000000004
 root_request_uuid: 01a1a8c2-79dc-7005-8005-000000000005
 dependencies:
   - edge_type: depends_on
-    strength: hard
     target_uuid: b7baccf6-8c86-4a75-88df-d37e1c454be2
     target_handle: cexample/app/orders-api
     relation: runs_on
@@ -170,4 +168,4 @@ status:
       blocked_on: udlm://estate/cexample/app/orders-api
       last_transition_time: '2026-08-10T09:00:07Z'
 supersedes:
-  - 01a178b9-c538-7003-8003-000000000003
+  - 01a1a8c2-79dc-7005-8005-000000000005

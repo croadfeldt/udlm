@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Capability/0.5.2.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Capability/0.6.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "1d8e581f-71a1-4023-aaba-2d581a02da0e",
   "resource_type": "Capability",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "family": "Knowledge",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "Capability",
-          "version": "0.5.2",
+          "version": "0.6.0",
           "uuid": "1d8e581f-71a1-4023-aaba-2d581a02da0e"
         }
       ]
@@ -64,6 +64,7 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
       "target": "Capability",
       "cardinality": "0..n",
       "description": "This capability depends on another capability (capability-map edge). Forms an acyclic capability DAG; traversal/ordering is Policy."

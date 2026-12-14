@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/DirectoryService/0.8.6.json
+$id: https://udlm.dev/registry/udlm/1.0/class/DirectoryService/0.9.0.json
 conforms_to: udlm/1.0
 uuid: b5a74015-f60e-49ff-9ff8-c704152cb958
 record_type: class
 class: base
 resource_type: DirectoryService
-version: 0.8.6
+version: 0.9.0
 family: Resource
 status: active
 filed_under:
@@ -92,10 +92,13 @@ relationships:
     name: metal_host
     description: The bare-metal host the directory server runs on.
   - edge_type: depends_on
+    requirement: wants
     target: DirectoryService
     cardinality: 0..n
-    name: replication_peer
-    description: Replication peers (a replica depends_on its primary/peers).
+    name: replicates_with
+    description: 'One replication agreement: the replica it was seeded from. One edge per agreement, never one
+      each way, so an agreement is never a cycle. That two replicas are peers is derived from the directory they
+      share, never declared (register rows 198 and 199).'
 adopts:
   - standard: RFC-4511
     version: '4511'
@@ -133,5 +136,5 @@ context:
   works_with:
     - Machine.VM / Machine.BareMetalHost — where the directory runs.
     - IdentityGroup — external groups sourced from this directory.
-    - Workload — services requiring the directory, with hard/soft strength.
+    - Workload — services that use the directory.
     - DNSZone — zones served when DNS is directory-integrated.

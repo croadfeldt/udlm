@@ -639,21 +639,22 @@ payload:
 
 #### `dependency.drift_detected`
 ```yaml
+# illustrative: a dependency drift event, declared and observed requirement side by side
 payload:
   entity_uuid: <uuid>                # entity whose graph was compared
   reported_by_provider_uuid: <uuid>
   observed_at: <RFC 3339 UTC 'Z'>
   drift_cases:                       # one entry per differing edge
-    - case: declared_missing_in_observed | observed_missing_in_declared | strength_mismatch
+    - case: declared_missing_in_observed | observed_missing_in_declared | requirement_mismatch
       edge_ref:
         from_entity_uuid: <uuid>
         to_entity_ref: <object>      # entity_uuid or external_handle
       declared:
         present: <bool>
-        strength: <string|null>
+        requirement: <needs|wants|uses|null>   # depends_on only (service-dependencies §4)
       observed:
         present: <bool>
-        strength: <string|null>
+        requirement: <needs|wants|uses|null>
         observation_method: <string|null>
         confidence: <string|null>
   recommended_action: review | reintrospect | none

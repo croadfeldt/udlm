@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/DHCPScope/0.10.2.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/DHCPScope/0.11.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "c71a7ad9-23ea-40fe-a07d-ee088a20cf42",
   "resource_type": "DHCPScope",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "DHCPScope",
-          "version": "0.10.2",
+          "version": "0.11.0",
           "uuid": "c71a7ad9-23ea-40fe-a07d-ee088a20cf42"
         }
       ]
@@ -112,6 +112,8 @@
   "relationships": [
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
+      "min_satisfied": 1,
       "target": "Machine.BareMetalHost",
       "cardinality": "0..n",
       "name": "dhcp_server_host",
@@ -119,6 +121,8 @@
     },
     {
       "edge_type": "depends_on",
+      "requirement": "needs",
+      "min_satisfied": 1,
       "target": "Machine.VM",
       "cardinality": "0..n",
       "name": "dhcp_server_vm",

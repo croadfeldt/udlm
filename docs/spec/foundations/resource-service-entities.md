@@ -533,7 +533,7 @@ See [Entity Relationships](entity-relationships.md) for the complete relationshi
 dependencies:
   - target_uuid: <uuid of the related entity>   # resolved from target_handle at reserve
     edge_type: <depends_on|contained_by|binds_to|references>
-    strength: <hard|soft>          # depends_on only
+    requirement: <needs|wants|uses> # depends_on only; stated only to differ from the class (DEP-021)
     relation: <declared relation name (common-elements §9)>
     target_field: <field>          # binds_to only
     # nature (constituent|operational|informational) is derived from edge_type — entity-relationships §4

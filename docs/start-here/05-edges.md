@@ -11,8 +11,11 @@ graph is the edges.
    - `edge_type`: one of four words. `depends_on` (needs it to run), `contained_by` (lives inside
      it), `binds_to` (takes a value from it), `references` (points at it, nothing more).
    - `target_uuid` and `target_handle`: the other thing's identity, and its readable name.
-   - `strength`: on a `depends_on` edge, whether the VM waits. `hard` means it needs the target to
-     function. `soft` means it would like it, and never waits or fails for it.
+   - `requirement` (not on these edges): on a `depends_on` edge, what the VM asks of the target.
+     `needs` means it can't work without it, so the target is built first and waited for. `wants`
+     means it works without it, but the target is brought up with it. `uses` means it uses the target
+     if it's there, and never waits or fails for it. The class declares the value, and a record
+     states it only to differ. So the volume edge here carries none: the VM class says `needs`.
    - `resolved_at`: when the link was made.
 2. Look at the third edge. It takes the IP address's `address` (`target_field`) and puts it in
    `outputs.primary_ip` (`bound_field`). That is how an output on one thing becomes an input on

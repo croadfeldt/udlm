@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/2.1.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/3.0.0.json
 conforms_to: udlm/1.0
 uuid: 3909934c-4b06-48ae-9431-a19083e59a6c
 record_type: class
 class: base
 resource_type: KubernetesCluster
 short_name: K8sCluster
-version: 2.1.0
+version: 3.0.0
 family: Resource
 status: active
 filed_under:
@@ -69,6 +69,7 @@ immutable:
   - network.service_cidr
 relationships:
   - edge_type: depends_on
+    requirement: needs
     target: VirtualNetwork
     cardinality: 0..1
     description: Realized onto a virtual network.
@@ -77,14 +78,17 @@ relationships:
     cardinality: 0..1
     description: 'Provisioned and managed by a hub — a Workload of service_kind fleet_manager (hosted control planes):
       the hub has lifecycle authority — hosted control planes run inside it. For imported clusters use the depends_on
-      (soft) edge instead. Unnamed per ADR-043.'
+      edge (`uses`) instead. Unnamed per ADR-043.'
   - edge_type: depends_on
+    requirement: uses
     target: Workload
     cardinality: 0..1
     description: 'Imported/adopted into a hub''s fleet (OCM ManagedCluster semantics): managed, not contained —
-      strength soft because an imported cluster survives hub loss (degrade-don''t-break). Mutually exclusive with
+      `uses` because an imported cluster survives hub loss (degrade-don''t-break). Mutually exclusive with
       the contained_by hub edge per cluster-hub pair; unnamed per ADR-043 — the typed target is the context.'
   - edge_type: depends_on
+    requirement: needs
+    min_satisfied: majority
     target: Machine
     name: control_plane
     cardinality: 0..n
@@ -145,4 +149,4 @@ context:
     - VirtualNetwork — the network the cluster is realized onto.
     - Container — the workloads scheduled onto the cluster.
     - 'Workload (service_kind fleet_manager) — the fleet manager above this cluster: contained_by when hub-provisioned,
-      depends_on (soft) when imported.'
+      depends_on (`uses`) when imported.'

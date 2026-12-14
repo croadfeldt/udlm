@@ -60,7 +60,7 @@ import check_dispatch_slice as DSP  # noqa: E402
 
 STATE_KINDS = ("intent_record", "requested_record", "realized_record", "discovered_record")
 RULES = ["schema", "INT-001", "INT-002", "TRN-001", "TRN-002", "TRN-003", "FUL-001", "FUL-002", "FUL-003",
-         "DSP-002", "DSP-003", "DSP-004", "payload.fields", "payload.outputs"]
+         "DSP-002", "DSP-003", "DSP-004", "DEP-021", "payload.fields", "payload.outputs"]
 SCHEMA_BOUND = {"CLS-010", "DEP-015", "RHY-007", "WIR-001", "WIR-002", "WIR-003", "WIR-007"}
 
 
@@ -130,6 +130,41 @@ def class_validators():
     return out
 
 
+_RELS = None
+
+
+def class_relationships():
+    """resource_type -> its compiled `depends_on` relationships, from the served class specs."""
+    global _RELS
+    if _RELS is None:
+        _RELS = {}
+        for p in sorted(glob.glob(os.path.join(REG, "generated", "*.json"))):
+            d = json.load(open(p, encoding="utf-8"))
+            if d.get("resource_type"):
+                _RELS[d["resource_type"]] = [r for r in d.get("relationships") or [] if r.get("edge_type") == "depends_on"]
+    return _RELS
+
+
+def requirement_findings(d, rt_of):
+    """DEP-021: a record states an edge's `requirement` only to differ from its class relationship's.
+    The edge is matched by its `relation` name when it has one, else by its target's class. An edge the
+    class doesn't declare may state any value: there is nothing to repeat."""
+    out = []
+    rels = class_relationships().get(d.get("resource_type")) or []
+    for i, e in enumerate(d.get("dependencies") or []):
+        if e.get("edge_type") != "depends_on" or "requirement" not in e:
+            continue
+        if e.get("relation"):
+            match = [r for r in rels if r.get("name") == e["relation"]]
+        else:
+            trt = rt_of.get(e.get("target_uuid")) or ""
+            match = [r for r in rels if trt == r["target"] or trt.startswith(r["target"] + ".")]
+        if match and all(r.get("requirement") == e["requirement"] for r in match):
+            out.append(f"dependencies/{i}: requirement {e['requirement']!r} repeats the class relationship's value; "
+                       f"it is read from the class and never stored twice — drop it")
+    return out
+
+
 # ---------------------------------------------------------------- the suite
 
 def run(records, rv=None, cv=None):
@@ -148,6 +183,7 @@ def run(records, rv=None, cv=None):
         if v.get("handle"):
             ful_index.setdefault(FUL._tail(v["handle"]), v)
     dsp_index = DSP.load_index()
+    rt_of = {d.get("entity_uuid"): d.get("resource_type") for d, _ in records if d.get("entity_uuid")}
 
     for d, where in records:
         head = d.get("record_uuid") not in superseded
@@ -188,6 +224,11 @@ def run(records, rv=None, cv=None):
                     checked[r] += 1
                 for f in DSP.judge(d, dsp_index, where):
                     fails.append((f.split()[0], where, f.split(" ", 2)[-1]))
+            # DEP-021
+            if d.get("dependencies"):
+                checked["DEP-021"] += 1
+                for f in requirement_findings(d, rt_of):
+                    fails.append(("DEP-021", where, f))
             # payload — at the class version the record pins
             rt, pinned = d.get("resource_type"), str(d.get("type_version"))
             if rt in cv and str(cv[rt][0]) == pinned:

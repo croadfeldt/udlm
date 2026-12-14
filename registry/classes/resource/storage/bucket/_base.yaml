@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Bucket/0.1.1.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Bucket/0.2.0.json
 conforms_to: udlm/1.0
 uuid: 14e37a32-1ed6-401c-a447-ddb8594ae3d1
 record_type: class
 class: base
 resource_type: Bucket
-version: 0.1.1
+version: 0.2.0
 family: Resource
 status: active
 filed_under:
@@ -79,6 +79,7 @@ relationships:
     cardinality: 1..1
     description: The class that provisions this bucket (spec.bucket_class names it).
   - edge_type: depends_on
+    requirement: needs
     target: StorageCluster
     name: provisioned_by
     cardinality: 0..1

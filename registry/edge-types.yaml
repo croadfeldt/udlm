@@ -29,22 +29,23 @@
 #   walk.cascades    a teardown of B reaches A along this edge whether or not A declared more
 #   walk.terminates  the walk stops here: pointing at something is not needing it
 #
-# Strength is read the same way on every walk (row 187; service-dependencies §4, §6.4): it says only
-# whether the dependent waits. A `soft` depends_on is not followed, so it never brings its target into
-# a walk; when both ends are already in the walk it orders them, and its target's failure or absence
-# never holds or fails the dependent. An absent strength reads as hard. The order a
+# A `depends_on` is read by its requirement (row 199; service-dependencies §4, §6.4), the same way
+# on every walk. A needs walk follows `needs` and `wants`: a wanted target is brought in and tried,
+# and the dependent never waits past its wait budget for it. It does not follow `uses`, which never
+# brings its target into a walk and orders its ends only when both are already in it. A dependents
+# walk follows only `needs`: what merely wants or uses B carries on without it. The order a
 # walk yields is topological: in a needs walk a node's step is one more than the highest step of
 # what it needs, and step 0 needs nothing else in the closure; a dependents walk is the reverse.
 # A cycle is DEP-002: its members get no step and are reported, never silently ordered.
 
 record_type: edge_type_registry
-version: 1.2.0
+version: 2.0.0
 
 edge_types:
   - edge_type: depends_on
     inverse: required_by
     description: A operationally requires B to function; deriving the inverse, B is required_by A.
-    walk: {needs: true, dependents: true, cascades: false, terminates: false}
+    walk: {needs: true, dependents: true, cascades: false, terminates: false}   # per requirement, above
   - edge_type: references
     inverse: referenced_by
     description: A points at B (a classified, dereferenceable reference, ADR-054); B is referenced_by A.

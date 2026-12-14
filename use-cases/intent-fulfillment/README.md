@@ -10,8 +10,8 @@ window**, extending the dependency concept the registry already ships.
 The model, in one breath. A dependency edge carries a **nature**:
 
 - **operational** — a Realized-layer coupling ("can't function without"): directional, cascades
-  down the operational chain on failure, independents proceed. This is what today's
-  `dependencies[].strength: hard|soft` describes.
+  down the operational chain on failure, independents proceed. This is what a `depends_on` edge's
+  `requirement` (`needs` | `wants` | `uses`, service-dependencies §4) describes.
 - **request** — an Intent/Requested-layer coupling ("want these as a unit"): mutual-capable,
   binds at request time, so it yields BOTH atomic faces from one nature — **hold-all** activation
   and **cancel-all** on failure.
@@ -34,8 +34,9 @@ cancelled→dependency_cancelled).
   legitimately — the nature is what differs.
 - **The window** (005): the same transient member at `w=0` (fail-fast), `w=N` (converge-then-give-up),
   and `w=∞` (defer) — the sole converge-vs-fail-fast dial.
-- **Soft never blocks** (006): a soft operational dependency (DNS) unrealized → the container
-  converges degraded and surfaced, not blocked — the hard/soft strength read through the nature.
+- **`uses` never blocks** (006): an operational dependency the container only `uses` (DNS) is
+  unrealized → the container converges degraded and surfaced, not blocked — the requirement read
+  through the nature.
 - **Persistence** (007): a blocked_transient member and its operational dependents converge later
   via reconciliation, no re-request, traceable to the original intent.
 - **Surfacing is mandatory** (008, 009 — must-reject): a chain failure that names only the
@@ -46,7 +47,7 @@ cancelled→dependency_cancelled).
 
 `lifecycle_state` (Intent→Requested→Realized — where the request/operational natures bind),
 ADR-011 (validate-and-reserve — the reservation-not-activation the request nature relies on), the
-reconciliation loop (`reserve→recompute-dependents`), `dependencies[].strength` (hard|soft), and
+reconciliation loop (`reserve→recompute-dependents`), `dependencies[].requirement` (`needs` | `wants` | `uses`), and
 `DEGRADED`/`partial_delivery` (provider-contract).
 
 The **complete permutation matrix** these cases sample from — nature × member-status × window —

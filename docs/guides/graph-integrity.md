@@ -1,8 +1,9 @@
 # Graph integrity — acyclicity and the dependency-cycle diagnostic
 
 **What this settles:** the ordering graph the estate forms has one hard invariant: no cycle made
-only of `hard` edges. A cycle with a `soft` edge in it is allowed, is reported as `degraded`, and a
-policy decides what to do. A violation is **first-class, exposed data**, not a
+only of `needs` edges (`contained_by` and `binds_to` are always `needs`). A cycle with a `wants` or
+`uses` edge in it is allowed, is reported as `degraded`, and a policy decides what to do
+(service-dependencies §4, register row 199). A violation is **first-class, exposed data**, not a
 buried resolver error. This defines the invariant, the `DependencyCycle` diagnostic UDLM exposes, and
 how a policy responds to it. The control plane computes it (DCM, the example implementation, in its
 dependency-resolution architecture); UDLM owns the shape and the invariant.
@@ -11,10 +12,10 @@ dependency-resolution architecture); UDLM owns the shape and the invariant.
 
 Every typed dependency edge (`depends_on`, `contained_by`, `binds_to` — the ordering kinds, aligned to
 TOSCA `DependsOn`/`HostedOn`/`BindsTo`) contributes to one directed graph over the estate. That graph
-**must have no all-hard cycle**: an ordered shutdown/startup, an impact/blast-radius traversal, and an implementation
+**must have no all-`needs` cycle**: an ordered shutdown/startup, an impact/blast-radius traversal, and an implementation
 plan all require a topological order, which exists **iff** the graph is a DAG. A cycle means no such
-order exists — the estate cannot be safely sequenced. A soft edge in the cycle is the place to break
-it. The absence of an all-hard cycle is therefore a modeled invariant of
+order exists — the estate cannot be safely sequenced. A `wants` or `uses` edge in the cycle is the place to
+break it. The absence of an all-`needs` cycle is therefore a modeled invariant of
 the estate, not an implementation detail of any one consumer.
 
 This is not new graph theory — we adopt the standard result (a finite digraph is topologically
@@ -74,12 +75,12 @@ same first-class, referenceable shape as any other finding the platform acts on:
 | `contributing_mechanisms[]` | which insertion mechanisms (authored / discovered / derived / provider / policy) contributed the edges — a cycle's *provenance* |
 | `detector` | which detector/graph produced it (authored graph vs the effective graph with derived edges) |
 
-**Severity is a property of the cycle, derived from edge strength** — it is not a fixed error level:
+**Severity is a property of the cycle, derived from the edges' requirement** — it is not a fixed error level:
 
-- **`blocking`** — every edge in the cycle is `hard`. No safe order exists; the estate cannot realize
+- **`blocking`** — every edge in the cycle is `needs`. No safe order exists; the estate cannot realize
   or sequence. This is the deny-by-default case.
-- **`degraded`** — at least one edge in the cycle is `soft`. The cycle is *breakable*: dropping the
-  soft edge yields a valid order, at the cost of that (non-load-bearing) dependency. Orderable, but
+- **`degraded`** — at least one edge in the cycle is `wants` or `uses`. The cycle is *breakable*:
+  dropping that edge yields a valid order, at the cost of that (non-load-bearing) dependency. Orderable, but
   flagged so the relaxation is a recorded decision, not a silent one.
 
 Provenance matters as much as membership. An *authored ⇄ authored* cycle is an estate-authoring
@@ -95,7 +96,7 @@ specific resource. Same cycle shape, very different remediation — so the mecha
   the diagnostics (DCM: dependency-resolution — cycle detection is a core, always-run step).
 - **Policy (DCM policy engine).** `DependencyCycle` findings are **policy inputs**. A `Policy` record
   matches on the graph-integrity attributes below and decides the response — deny admission, quarantine
-  the members, warn, or auto-relax a soft edge with a recorded resolution. The response is *authored*,
+  the members, warn, or auto-relax a `wants` or `uses` edge with a recorded resolution. The response is *authored*,
   so an operator sets how strict an estate is, rather than the engine hard-coding it.
 
 Policy facts a `match.facts` list may name (`registry/taxonomies/policy-fact.yaml`): `graph.has_cycle` (bool), `graph.cycle_severity`
@@ -112,7 +113,7 @@ Example policy intents this enables (authored as records, not code):
 
 The invariant is what every graph consumer already relies on — ordered shutdown/startup, topology
 rendering, blast-radius. Exposing its violation as severity-ranked, provenance-tagged, policy-governed
-data turns "the estate won't order" from an opaque dead end into an actionable signal. Reference
-implementations today: the estate CI's **CYCLE-001** gate (fails the build on any ordering cycle and
-prints the chain; it does not read `strength` yet, so it treats a degraded cycle as blocking)
-and the estate-explorer `/api/order` `cycles[]` output.
+data turns "the estate won't order" from an opaque dead end into an actionable signal. Two reference
+implementations exist today. The estate CI's **CYCLE-001** gate fails the build on any ordering cycle
+and prints the chain. It does not read the edge requirement yet, so it treats a degraded cycle as
+blocking. The estate-explorer reports cycles in its `/api/order` `cycles[]` output.
