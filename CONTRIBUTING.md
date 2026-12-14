@@ -150,12 +150,15 @@ gate below and prints the judgment checklist. The full procedure is in [`docs/gu
 **Automated (CI).**
 - **Valid by construction** — `registry/tools/validate.py` + `tests/validate_registry.py` (`ADOPT-001`,
   `$id`↔version). Every class, served spec and worked example passes.
-- **Rule-IDs — naming + registry (ADR-028)** — every normative rule carries a `PREFIX-NNN` ID.
+- **Rule-IDs — naming + registry (ADR-028)** — every rule a record, class or peer must satisfy carries a
+  `PREFIX-NNN` ID, stated in a spec table. A check on the repository itself (`GEN-001`, `COV-002`) is
+  named in its gate and listed under `gate_ids`, not registered as a rule.
   **One prefix = one family = one home file**, and the prefix is **registered in
   `registry/rule-id-registry.yaml` before use**. IDs are immutable once published (retire + supersede,
   never repoint). A family that legitimately spans files uses `additional_homes` (sanctioned
   co-definition), never a duplicate ID. `check_single_source.py` (registry-backed, CI-wired) fails on an
-  unregistered prefix, a definition outside its home, or a colliding ID.
+  unregistered prefix, a definition outside its home, a colliding ID, or a gate id defined as a rule. It
+  reads rule-table rows, not citations.
 - **Single source** — `check_single_source.py` + `check_definition_single_source.py`: one rule / one
   definition, **one home, one ID; reference, never restate** (`SPEC-DESIGN §33`). A duplicate definition is
   a build failure, not a style note.

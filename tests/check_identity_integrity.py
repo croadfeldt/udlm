@@ -4,9 +4,9 @@ immutable records supersede, never edit.
 
 This gate replaced tests/check_uuid_rotation.py when ADR-051 retired the rotating-uuid
 doctrine — the checks inverted: a changed document must now KEEP its uuid and bump its
-version. Documents classify into two families by `record_type` (immutable record streams vs
-mutable-in-place definitions; docs without a record_type — type specs, providers, profiles,
-groups — are mutable). Rule matrix, each rule with an in-memory negative in `--self-test`:
+version. Documents sort into two families by `record_type`: write-once records and definitions
+edited in place. The two lists below name every type; a document with no `record_type` is a
+definition. Rule matrix, each rule with an in-memory negative in `--self-test`:
 
   R1a  mutable doc changed vs base but its uuid moved          -> FAIL (identity is frozen)
   R1b  mutable doc changed vs base but version did not advance -> FAIL (publish law: content
@@ -29,6 +29,9 @@ groups — are mutable). Rule matrix, each rule with an in-memory negative in `-
        standing still. Two of these sat on main passing every gate — a `$id` says 0.3.0 while
        `version` says 0.3.1 — and a consumer pinning by `$id` resolves a version the record
        does not claim to be.
+  R8   a document's `record_type` is in neither list          -> FAIL. An unknown type would
+       be treated as editable in place, so a write-once record of a new type would get no edit or
+       delete protection with every gate green (12-04 sweep ruling 4).
 
 Scope: every registry/**/*.{json,yaml} document. Multi-document YAML streams are handled
 per-document (load_all — the old gate's single-doc load was a latent bug). New files are
@@ -64,20 +67,32 @@ IMMUTABLE_RECORD_TYPES = {
     # One record per lifecycle state (ruling 071): each is written once by one party and replaced
     # by a successor naming it in `supersedes` — the supersession chain four-states.md §2.3 asks for.
     "intent_record", "requested_record", "realized_record", "discovered_record",
+    # Each records one decision at one point (12-04 sweep ruling 4): a verdict on a registration,
+    # the evidence a promotion rested on, a transparency-log checkpoint. A later decision is a new
+    # record, never an edit to the old one.
+    "registration_verdict", "promotion_evidence", "log_checkpoint",
 }
-KNOWN_MUTABLE_RECORD_TYPES = {"policy", "policy_configuration", "catalog_item"}
+KNOWN_MUTABLE_RECORD_TYPES = {
+    "policy", "policy_configuration", "class", "profile", "composition", "provider_registration",
+    "conformance_declaration",
+    # The registries a gate reads: edited in place and versioned like any definition.
+    "walk_registry", "edge_type_registry", "two_way_relationship_registry",
+}
 STATE_RECORD_TYPES = {"intent_record", "requested_record", "realized_record", "discovered_record"}
 
 
 def classify(doc, warns=None, rel=""):
-    """'immutable' | 'mutable'. Unknown instance record_type => mutable + warning."""
+    """'immutable' | 'mutable'. An unknown record_type is refused by R8 (check_known_type)."""
+    return "immutable" if doc.get("record_type") in IMMUTABLE_RECORD_TYPES else "mutable"
+
+
+def check_known_type(doc, rel, fails):
+    """R8 — every record_type is in one of the two lists. Needs no base ref."""
     rt = doc.get("record_type")
-    if rt in IMMUTABLE_RECORD_TYPES:
-        return "immutable"
-    if rt is not None and rt not in KNOWN_MUTABLE_RECORD_TYPES and warns is not None:
-        warns.append(f"{rel}: unknown record_type {rt!r} — classified mutable; register it "
-                     f"in tests/check_identity_integrity.py if that is wrong")
-    return "mutable"
+    if rt is not None and rt not in IMMUTABLE_RECORD_TYPES and rt not in KNOWN_MUTABLE_RECORD_TYPES:
+        fails.append(f"{rel}: R8 unknown record_type {rt!r} — add it to IMMUTABLE_RECORD_TYPES or "
+                     f"KNOWN_MUTABLE_RECORD_TYPES in tests/check_identity_integrity.py; until then "
+                     f"the gate cannot tell whether an edit to it is legal")
 
 
 def _semver(v):
@@ -377,6 +392,8 @@ def main():
         current_files[rel] = docs
         for d in docs:
             check_id_version_agreement(d, rel, fails)      # R7 — needs no base ref
+            if isinstance(d, dict):
+                check_known_type(d, rel, fails)            # R8 — needs no base ref
             for u, where in _identity_uuids(d, rel):
                 if u in seen:
                     fails.append(f"{where}: R3 uuid {u[:13]}… duplicates {seen[u]} — an "
@@ -451,6 +468,19 @@ def self_test():
                                 "version": "0.3.1"}, "probe", _f)
     clean("R7 a $id with no version tail encodes nothing to disagree", _f)
     U3 = "33333333-3333-4333-8333-333333333333"
+
+    # R8 — a record_type in neither list is refused; a known one passes
+    _f = []
+    check_known_type({"record_type": "probe_unknown_record"}, "probe", _f)
+    case("R8 unknown record_type refused", _f, "R8")
+    _f = []
+    check_known_type({"record_type": "class"}, "probe", _f)
+    clean("R8 a listed record_type passes", _f)
+    # a write-once type from ruling 4 is protected like any record stream
+    f, w = [], []
+    check_pair("x.yaml", {"record_type": "registration_verdict", "uuid": U1, "a": 1},
+               {"record_type": "registration_verdict", "uuid": U1, "a": 2}, f, w)
+    case("R4a registration_verdict edited in place refused", f, "R4a")
 
     # R1a — mutable changed + uuid moved
     f, w = [], []

@@ -27,7 +27,8 @@ it finds (intent, requested, realized, discovered):
 The schema and payload checks are named for what they check, not given rule IDs: they bind rules defined
 elsewhere (the schema carries CLS-010, DEP-015, RHY-007 and the WIR rules; a class carries its elements).
 
-Exit 0 = no failures. `--report FILE` writes the result as JSON, for the conformance declaration.
+Exit 0 = no failures. `--report FILE` writes the result as JSON, for the conformance declaration. The report
+counts records, heads and judged payloads per class (`by_class`), the evidence GRD-003 asks of a promotion.
 `--self-test` runs the suite over this repository's worked records (all must pass), checks that every rule
 the suite applies has at least one must-reject case, and runs every must-reject case
 bound to a rule the suite applies (each must be refused for the rule it names).
@@ -168,10 +169,15 @@ def requirement_findings(d, rt_of):
 # ---------------------------------------------------------------- the suite
 
 def run(records, rv=None, cv=None):
-    """{"failures": [(rule, where, detail)], "warnings": [...], "checked": {rule: n}}."""
+    """{"failures": [...], "warnings": [...], "checked": {rule: n}, "by_class": {resource_type: counts}}.
+
+    `by_class` counts, per class, the records read, the stream heads among them, and the heads whose
+    payload was judged at the pinned version. GRD-003 (stable needs a report that judged at least ten
+    records of the part) is read off `judged` (12-04 sweep ruling 4)."""
     rv = rv or record_validator()
     cv = cv if cv is not None else class_validators()
     fails, warns, checked = [], [], {r: 0 for r in RULES}
+    by_class = {}
     by_uuid = {}
     for d, _ in records:
         by_uuid.setdefault(d.get("record_uuid"), d)
@@ -187,6 +193,9 @@ def run(records, rv=None, cv=None):
 
     for d, where in records:
         head = d.get("record_uuid") not in superseded
+        counts = by_class.setdefault(d.get("resource_type") or "<none>", {"records": 0, "heads": 0, "judged": 0})
+        counts["records"] += 1
+        counts["heads"] += head
         # schema — heads only; a superseded record is history, judged by its chain
         if head:
             checked["schema"] += 1
@@ -233,6 +242,7 @@ def run(records, rv=None, cv=None):
             rt, pinned = d.get("resource_type"), str(d.get("type_version"))
             if rt in cv and str(cv[rt][0]) == pinned:
                 _, fv, ov = cv[rt]
+                counts["judged"] += 1
                 if isinstance(d.get("fields"), dict):
                     checked["payload.fields"] += 1
                     for e in fv.iter_errors(d["fields"]):
@@ -244,7 +254,7 @@ def run(records, rv=None, cv=None):
             elif rt:
                 warns.append(("payload.unjudged", where, f"{rt} {pinned}: this registry serves "
                                                 f"{cv[rt][0] if rt in cv else 'no such class'}; payload not judged"))
-    return {"failures": fails, "warnings": warns, "checked": checked}
+    return {"failures": fails, "warnings": warns, "checked": checked, "by_class": by_class}
 
 
 def udlm_ref():
@@ -264,6 +274,13 @@ def self_test():
     ex = load_tree([os.path.join(REG, "examples")])
     res = run(ex, rv, cv)
     problems = [f"worked record refused: {r} {w}: {d}" for r, w, d in res["failures"]]
+    # The per-class count must account for every record, and must count a judged payload: a count
+    # that reads zero everywhere would let a report claim GRD-003's ten records without showing them.
+    bc = res["by_class"]
+    if sum(c["records"] for c in bc.values()) != len(ex):
+        problems.append(f"by_class counts {sum(c['records'] for c in bc.values())} records, the tree holds {len(ex)}")
+    if not any(c["judged"] for c in bc.values()):
+        problems.append("by_class reports no judged payload for any class over the worked records")
     n_cases, covered = 0, set()
     for p in sorted(glob.glob(os.path.join(REG, "examples", "must-reject", "*.yaml"))):
         case = yaml.safe_load(open(p, encoding="utf-8")) or {}
@@ -322,12 +339,15 @@ def main():
         print(f"  {r:16} {'FAIL' if n else 'pass'}  {res['checked'][r]} checked{f', {n} failed' if n else ''}")
         for w, dtl in by_rule.get(r, [])[:10]:
             print(f"             {w}: {dtl}")
+    for rt, c in sorted(res["by_class"].items()):
+        print(f"  {rt:40} {c['records']} records, {c['heads']} heads, {c['judged']} judged")
     if res["warnings"]:
         print(f"  {len(res['warnings'])} warning(s): records pinning a class version this registry does not serve (payload.unjudged)")
     if args.report:
         with open(args.report, "w", encoding="utf-8") as fh:
             json.dump({"suite": "udlm-conformance", "suite_version": SUITE_VERSION, "udlm_ref": udlm_ref(),
                        "roots": args.roots, "records": len(records), "heads": heads, "checked": res["checked"],
+                       "by_class": res["by_class"],
                        "failures": [{"rule": r, "where": w, "detail": dtl} for r, w, dtl in res["failures"]],
                        "warnings": [{"rule": r, "where": w, "detail": dtl} for r, w, dtl in res["warnings"]]},
                       fh, indent=2)

@@ -33,8 +33,11 @@ PREFIX-SUB-NNN        REG-DP-002        (a hyphen-segmented sub-series; leading 
 2. **Definitions live only in the home.** A rule *definition* is a Markdown table row whose first
    cell is the ID (`| `PFX-NNN` | … |`). Those rows may appear **only** in the prefix's registered
    `home`. Everywhere else the ID is a **citation** (`see PFX-NNN`) — never a redefinition.
-3. **Register before you mint.** A new prefix MUST be added to `rule-id-registry.yaml` before use.
-   An unregistered prefix, or a definition outside its home, fails CI.
+3. **Register before you mint.** A new prefix for a rule a record, class or peer must satisfy MUST be
+   added to `rule-id-registry.yaml` before use. A prefix defined in a spec table and not registered,
+   or a definition outside its home, fails CI. An id a gate defines for a check on this repository
+   (`GEN`, `COV`, `VOC`) is listed under `gate_ids` with its gate; it has no spec home, and defining
+   it in a spec table fails CI. The gate reads table rows, not citations.
 4. **IDs are immutable once published.** A live ID is never reused or repointed to a different
    rule — **retire and supersede** instead (the same immutability UDLM applies to versioned data).
    Retired numbers are not reused.

@@ -97,8 +97,9 @@ From the day this document merges:
   (ruling 4); WP0 decides that per row and records it.
 - Adding things (an optional field, a class, an edge, an output) is never a blocker. Adding is no
   harder after 1.0, so it waits.
-- Until the tag, breaking changes still take a minor bump (the pre-1.0 rule). That rule ends at
-  the tag.
+- A class whose own version is `0.x` takes a minor bump for a breaking change, before and after
+  the tag; a class at `1.x` or above takes a major (`registry/VERSIONING.md`, "Classes still at
+  `0.x`"; 12-04 sweep ruling 28).
 - Additive work raised during the freeze goes up as a draft PR that says it is waiting on this
   section, until the maintainer rules on it (first case: volume replication, #689).
 

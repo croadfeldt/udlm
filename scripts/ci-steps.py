@@ -33,7 +33,7 @@ NAMES = {
     "python3 tests/check_tier_state_conflation.py": "no definition tier described as a state (TIER-001)",
     "python3 tests/check_duplicate_yaml_keys.py": "no duplicate YAML mapping keys (DUP-001)",
     "python3 tests/check_precedence_ladders.py": "no third ordering ladder (LAD-001)",
-    "python3 tests/check_integrity_chain.py": "declared integrity chains verify (INT-001/002/003)",
+    "python3 tests/check_integrity_chain.py": "declared integrity chains verify (INT-001, INT-003)",
     "python3 tests/check_state_records_only.py": "one record per state, never a folded record (RHY-006)",
     "python3 tests/check_transition_provenance.py": "transition provenance: every difference attributed (TRN-001/002/003)",
     "python3 tests/check_entity_views.py": "every shipped entity folds into a valid view (EVW-001)",

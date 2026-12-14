@@ -5,13 +5,20 @@
 #
 # One prefix = one rule family = one home file. A rule DEFINITION (a `| `PFX-NNN` | … |` table
 # row) may appear ONLY in that prefix's `home`; every other mention is a citation. To add a
-# rule family, register its prefix here first — an unregistered prefix fails CI.
+# rule family, register its prefix here first: a prefix DEFINED in a spec rule table and not
+# registered here fails CI. The gate reads rule-table rows; it does not read citations.
+#
+# Who must satisfy the rule decides where it goes (12-04 sweep ruling 33). A rule a record, class or
+# peer must satisfy is a `prefixes` entry, stated in a spec table in its home. An id a gate defines
+# for a check on this repository itself is a `gate_ids` entry: named with its gate, exempt from the
+# home rule, and refused if a spec table ever defines it as a rule. Ids from the control plane's
+# own documents (ADS, REF, GUI, PROF, POL-016, POL-019) are neither, and are cited as such.
 #
 # `baseline_spread` grandfathers a prefix that today is still defined in more than its home
 # (the dedup debt from 2026-07-15 / the ADR-027 collisions). These are burned down in the
 # follow-up renumber PR; a baseline that no longer spreads is reported stale.
 
-version: "1.0.17"
+version: "1.1.0"
 
 prefixes:
   - prefix: GRD
@@ -295,3 +302,39 @@ prefixes:
     home: registry/ENTITY-VIEW.md
     domain: The computed entity view — built from per-state records, never stored, valid against entity-view.schema.json
     status: active
+  - prefix: INT
+    name: Integrity chain
+    home: docs/spec/contracts/audit-provenance-observability.md
+    domain: A declared integrity head recomputes, a superseding record chains to the head it supersedes, and the block is well-formed
+    status: active
+  - prefix: FUL
+    name: Fulfillment conditions
+    home: docs/spec/foundations/service-dependencies.md
+    domain: A blocked member uses a governed condition type, names its immediate blocker, and its chain of blockers reaches a root (DEP-017)
+    status: active
+  - prefix: PFACT
+    name: Policy facts
+    home: docs/spec/contracts/policy-contract.md
+    domain: Every fact a policy references resolves in the policy-fact taxonomy, and the taxonomy stays reachable
+    status: active
+  - prefix: PBND
+    name: Policy boundary
+    home: docs/spec/contracts/policy-contract.md
+    domain: The engine's language stays out of UDLM — no operator vocabulary, no boolean composition, declared facts, a named engine dialect
+    status: active
+
+# Ids a gate defines for a check on this repository itself. Not rules: no spec home, and a spec table
+# that defines one as a rule fails CI. Each names the gate that prints it; the gate must exist and use it.
+gate_ids:
+  - {prefix: GEN, gate: registry/tools/generate_class_specs.py, checks: "generated specs match the classes and registry/generated/ holds nothing else"}
+  - {prefix: STA, gate: tests/check_status_claims.py, checks: "a done-mark cites an artifact that exists"}
+  - {prefix: STB, gate: tests/check_stability.py, checks: "every part of the spec says how stable it is"}
+  - {prefix: COV, gate: registry/tools/spec_coverage.py, checks: "coverage blocks resolve and the backlog matches the tree"}
+  - {prefix: EXG, gate: tests/check_spec_examples.py, checks: "every class ships a validating example"}
+  - {prefix: ADOPT, gate: tests/validate_registry.py, checks: "every adopted standard has an adoption-register entry"}
+  - {prefix: GRAPH, gate: tests/check_graph_integrity.py, checks: "the class relationship graph is navigable both ways"}
+  - {prefix: VOC, gate: tests/check_single_source.py, checks: "each closed vocabulary is declared once"}
+  - {prefix: NDF, gate: tests/check_no_shipped_defaults.py, checks: "UDLM ships no defaults"}
+  - {prefix: TRI, gate: tests/check_triad_coherence.py, checks: "a capability, an action and a thing each reach the other two"}
+  - {prefix: CLS-PATH, gate: tests/check_class_paths.py, checks: "a class file sits at the path its name gives"}
+  - {prefix: LSK, gate: tests/check_class_liskov.py, checks: "a child class only narrows its parent"}

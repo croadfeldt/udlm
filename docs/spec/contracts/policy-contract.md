@@ -1296,6 +1296,21 @@ For a single request, all active matching policies at all domain levels evaluate
 | `POL-014` | A profile turns a policy configuration on or off and holds no values for it. Each value has one home, the configuration. |
 | `POL-015` | A `proposed` policy is provisional logic. Only a `proposed` configuration may pin it, so it runs in shadow mode and applies nowhere until the policy is `active`. |
 
+### 20.1 The policy-fact and boundary rules (`PFACT-*`, `PBND-*`)
+
+These say what a policy record may name, and keep the engine's language out of UDLM (ADR-065: UDLM
+specifies the policy contract, not a policy language). The policy authoring guide
+(`docs/authoring/policy.md`) shows each in use.
+
+| Rule | Statement |
+|--------|------|
+| `PFACT-001` | Every fact a policy references resolves to a canonical term in the `policy-fact` taxonomy (`registry/taxonomies/policy-fact.yaml`), or to a dot-path under one of its open subtrees (`request-payload`: any spec dot-path; `reserved`: `reserved.<component>.<fact>`). A fact that resolves to neither binds the policy to data the model does not carry. Gate: `tests/check_policy_facts.py`. |
+| `PFACT-002` | The `policy-fact` taxonomy stays reachable: every term's parent exists, and every term other than the root sits under exactly one of the match sources of §2.1. The source subtree is what tells an engine where to bind the fact. Gate: `tests/check_policy_facts.py`. |
+| `PBND-001` | The policy schema carries no predicate-operator vocabulary. A comparison-operator list on a match or condition surface is the engine's language, not UDLM's. Gate: `tests/check_policy_boundary.py`. |
+| `PBND-002` | The policy schema carries no boolean-composition surface (`condition_logic`, `all_of`, `any_of`). How predicates combine is the engine's. Gate: `tests/check_policy_boundary.py`. |
+| `PBND-003` | A policy's `match` declares the facts it reads, and every declared fact resolves (PFACT-001). Gate: `tests/check_policy_boundary.py`. |
+| `PBND-004` | A policy rule names its engine dialect as a canonical term in the `policy-engine` taxonomy (`registry/taxonomies/policy-engine.yaml`), so a peer can refuse a dialect it cannot evaluate rather than guess. The vocabulary is open: a new engine is a taxonomy contribution, not a spec change. Gate: `tests/check_policy_boundary.py`. |
+
 ---
 
 *Part of the UDLM specification. For contributions see [CONTRIBUTING.md](../../../CONTRIBUTING.md).*

@@ -79,13 +79,16 @@ the thing to be absent, and say why in `reason` (required for security-relevant 
    ```
 4. **Respect the composition rule.** A profile **may not weaken** what a profile it composes
    marks `required` — you cannot compose `fsi` and turn its attestation `off`. The validator
-   refuses it (`registry/tools/validate.py` `check_profile`). If you need a weaker posture,
+   refuses it (`registry/tools/validate.py` `check_profile`). It finds a composed profile by
+   handle in `registry/examples/` and in each path you give it with `--profiles PATH`; a
+   composed profile it cannot find is a failure, not a skip. If you need a weaker posture,
    compose a lower built-in instead of weakening a higher one.
 5. **Identity and versioning.** Mint a UUIDv4 and take a handle in your own namespace
    (`acme/profile/regulated-eu` — never `udlm/…`, which is the substrate's). Start at `1.0.0` and
    version it like any artifact: a published (identity, version) pair is immutable, so any change
    ships a bump (`registry/VERSIONING.md`).
-6. **Validate.** `python3 registry/tools/validate.py` — the profile must validate against
+6. **Validate.** `python3 registry/tools/validate.py --profiles <your profiles>` — the profile
+   and every profile it composes must be on that path or in `registry/examples/`. It must validate against
    `profile.schema.json` and pass `check_profile` (URF-parseable refs, `off` reasons on
    security-relevant entries, no weakening on composition). `bash scripts/signoff.sh` runs
    everything CI will.
@@ -105,7 +108,7 @@ is a question you ask the deployment, not the registry.
 | Validates against `profile.schema.json` | `registry/tools/validate.py` |
 | Every `contains[].ref` / `composes[]` entry is a parseable URF reference | `check_profile` + `tests/check_urf.py` |
 | Every `off` on a security-relevant artifact carries a `reason` | `check_profile` |
-| No entry weakens a composed profile's `required` | `check_profile` |
+| No entry weakens a composed profile's `required`; every composed profile is found | `check_profile` + must-reject cases 055, 056 |
 | A published (identity, version) is never re-published with different bytes | `tests/check_identity_integrity.py` |
 
 ## 6. A worked pointer

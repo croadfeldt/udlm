@@ -1,6 +1,7 @@
 # UDLM 0.1 — Scope, Use-Case Coverage, and Exit Criteria
 
-**Normative** — the committed definition of the 0.1 release surface.
+**Historical** — what UDLM 0.1 set out to cover, as of the 1.0 lockdown plan (2026-10-28). It binds
+nothing; the path to 1.0 is [`UDLM-1.0-LOCKDOWN.md`](UDLM-1.0-LOCKDOWN.md) (12-04 sweep ruling 35).
 **What this settles:** what UDLM 0.1 *is* for the September release. That is the data/contract
 surface that enables the 21 release use cases, what is deliberately **deferred**, the **exit criteria**
 that gate the `0.1 → 1.0` tag, and the **profile posture** (implement against dev/eval; architect for
@@ -158,8 +159,8 @@ The surface is complete (§3–§4). Remaining before the tag (`VERSIONING.md` "
 
 ## 7. The 0.1 surface (inventory)
 
-- The resource types in the registry: 71 classes (`registry/MODEL-HEALTH.md`, `registry/stability.yaml`, row 133).
-- 27 record schemas.
+- The resource types in the registry: 71 served types from 75 class files, and 30 schemas, as of the
+  rc1 cut (`registry/stability.yaml`, row 133).
 - The contracts listed in §5 and §6.
 - The prose ADRs in `docs/adr/` (see `docs/adr/README.md`) + JSON DecisionRecords.
 - The docs/spec foundations, lifecycle, governance and principles doc set.

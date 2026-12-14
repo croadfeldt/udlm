@@ -202,7 +202,7 @@ The infrastructure types, the usage group each is filed under, and the standard 
 | `PowerFeed` | power, facility | Redfish DCIM `Circuit`/`PowerDistribution` + NUT (UPS) | power source; the graph root of a site |
 
 The binding adoption verdicts are each type's `adopts[]` and `standards-adoption-register.md`; the design
-input behind this table is `resource-type-data-sources.md`.
+input behind this table is `docs/research/resource-type-data-sources.md` (historical).
 
 Authoring follows the registry process (`docs/spec/governance/registry-governance.md` §3, `CONTRIBUTING.md`):
 each type validates against the meta-schema (`tools/validate.py`), ships ≥1 worked example and records

@@ -22,10 +22,11 @@ The edges are read from the classes (registry/classes/), where they are authored
 edges is refused: it would prove nothing and report success.
 
 Usage: check_graph_integrity.py                      judge the registry
-       check_graph_integrity.py --emit               also write the materialized two-sided graph
        check_graph_integrity.py --require-no-same-fact   also refuse a pair listed as `same_fact`
        check_graph_integrity.py --self-test          break the registry in each way above and
                                                      require a refusal
+
+Exit 0 = the graph holds; 1 = at least one refusal.
 """
 import copy
 import glob
@@ -268,14 +269,6 @@ def main():
     listing = load(os.path.join(ROOT, TWO_WAY))
     fails, two_sided, same = judge(classes, inv, schema_enum, listing,
                                    "--require-no-same-fact" in sys.argv)
-
-    if "--emit" in sys.argv and not fails:
-        out = os.path.join(ROOT, "registry", "generated", "dependency-graph.json")
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        json.dump({"nodes": sorted(classes),
-                   "edges": [{"from": a, "edge": e, "to": b} for a, e, b in sorted(two_sided)]},
-                  open(out, "w"), indent=2)
-        print(f"wrote {os.path.relpath(out, ROOT)}")
 
     for f in fails:
         print("FAIL " + f)

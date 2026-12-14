@@ -43,8 +43,7 @@ import entity_view as _ev  # the merged read model, computed from per-state reco
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCAN_ROOTS = [os.path.join(ROOT, "registry", "examples"),
-              os.path.join(ROOT, "registry", "instances")]
+SCAN_ROOTS = [os.path.join(ROOT, "registry", "examples")]
 
 # The closed family (DEP-017). `refused` is the root of a chain; the other three are links in one.
 INHERITED = {"blocked_transient", "blocked_permanent", "dependency_cancelled"}

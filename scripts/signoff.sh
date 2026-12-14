@@ -79,7 +79,7 @@ cat <<'EOF'
   [ ] Adopt tools by reference (T8): wrap a mature tool as a Provider, don't reimplement
   [ ] Data point earns its keep: has a real consumer OR is a derived predicate (no duplicate data)
   [ ] Written for engineers: no internal/session refs, no PII/colleague names, references carry their gist
-  [ ] Naming: canonical terms only (docs/spec/principles/naming-charter.md); no unratified renames
+  [ ] Naming: canonical terms only (GLOSSARY.md, registry/naming-conventions.md); no unratified renames
   [ ] Sizing: <=2-3k lines, one subject; split if larger
   [ ] Document the why: rationale in the repo (design note / tenet / ADR), not just the diff
   [ ] Git hygiene: rebased on freshly-fetched origin/main

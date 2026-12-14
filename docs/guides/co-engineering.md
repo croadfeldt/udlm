@@ -55,7 +55,8 @@ python3 tests/conformance.py path/to/your/records --report conformance-report.js
 ```
 
 Exit 0 means every rule held. The report names the suite version, the UDLM commit, the
-records and heads it read, and a count per rule. Keep the report: it is the evidence a part needs to be
+records and heads it read, a count per rule, and per class the records, heads and judged payloads
+(`by_class`). Keep the report: it is the evidence a part needs to be
 promoted ([`graduation.md`](../spec/governance/graduation.md) §2), and it is what your conformance
 declaration cites. Pin the UDLM commit you validate against; move the pin on purpose.
 

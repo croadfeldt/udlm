@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every declared `integrity` head verifies (INT-001/002/003).
+"""Every declared `integrity` head verifies (INT-001, INT-003; audit-provenance-observability §2.6).
 
 ADR-059 gave the working record a resource chain: `integrity.head` over the record's canonical bytes,
 linking the previous version's head, so a record can answer *"have I been altered"* **without any
@@ -10,12 +10,16 @@ A chain nothing recomputes is decoration, and worse than none: it looks like evi
 
   INT-001  a declared `head` recomputes from the record's current bytes and its claimed `previous`.
            This is what catches a record edited after sealing.
-  INT-002  the block is well-formed — a named `algorithm`, and `previous` PRESENT (null means chain
+  INT-003  the block is well-formed — a named `algorithm`, and `previous` PRESENT (null means chain
            root; absent means a link never stated, and a verifier that conflated them would read
            every truncation as a fresh start).
-  INT-003  the chain's rule and the identity digest's rule agree about a record's bytes. Both are
-           the RFC 8785 subset in `generate_pin_manifest`; a second canonicalizer would eventually
-           disagree, silently, in a way indistinguishable from tampering.
+
+INT-002 (a superseding record chains to the head it supersedes) is judged by the conformance suite,
+which holds the whole record set. The rules are stated in audit-provenance-observability §2.6.
+
+Gate self-checks (INT-SELF, not spec rules): the chain's rule and the identity digest's rule agree
+about a record's bytes. Both are the RFC 8785 subset in `generate_pin_manifest`; a second
+canonicalizer would eventually disagree, silently, in a way indistinguishable from tampering.
 
 **Opt-in, deliberately.** A record with no `integrity` block is unchained and passes. UDLM ships the
 mechanism; whether an estate chains a given record is the estate's call — the same split that makes
@@ -62,12 +66,12 @@ def main():
         integ = doc["integrity"]
 
         if "previous" not in integ:
-            fails.append(f"INT-002 {where}: `previous` is absent. Null means chain ROOT; absent "
+            fails.append(f"INT-003 {where}: `previous` is absent. Null means chain ROOT; absent "
                          f"means a link that was never stated, and treating them alike would read "
                          f"every truncation as a fresh start")
             continue
         if integ.get("algorithm") not in IC.ALGORITHMS:
-            fails.append(f"INT-002 {where}: algorithm {integ.get('algorithm')!r} is not one of "
+            fails.append(f"INT-003 {where}: algorithm {integ.get('algorithm')!r} is not one of "
                          f"{sorted(IC.ALGORITHMS)} — a head cannot be checked without the rule that made it")
             continue
 
@@ -75,13 +79,13 @@ def main():
         if not ok:
             fails.append(f"INT-001 {where}: {detail}")
 
-    # INT-003 — the chain and the identity digest must canonicalize the same way. Asserted by
+    # INT-SELF — the chain and the identity digest must canonicalize the same way. Asserted by
     # construction (one module) and CHECKED, because "we reuse it" is a claim about an import that
     # a refactor can quietly falsify.
     import generate_pin_manifest as _pin
     probe = {"b": 2, "a": 1, "n": [3, {"z": 0, "y": 1}]}
     if _pin.jcs_bytes(probe) != IC._pin.jcs_bytes(probe):
-        fails.append("INT-003 the chain and the identity digest are not using the same "
+        fails.append("INT-SELF the chain and the identity digest are not using the same "
                      "canonicalizer — two rules for a record's bytes will disagree eventually, "
                      "and the disagreement is indistinguishable from tampering")
 

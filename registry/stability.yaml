@@ -493,9 +493,6 @@ parts:
   - part: doc:principles/design-priorities.md
     stability: reference
     why: states no rule
-  - part: doc:principles/naming-charter.md
-    stability: experimental
-    why: candidate — normative and exercised; stable once used and validated (row 144)
   - part: doc:principles/portable-values.md
     stability: experimental
     why: candidate — normative and exercised; stable once used and validated (row 144)

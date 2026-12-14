@@ -58,7 +58,6 @@ Rule-ID families (`INF-*`, `ENT-*`, `DPO-*`, …) each belong to exactly one fil
 - **`adopted-standards.md`** — how external standards enter (the *Adopt* disposition). *Owns:* the absorb/embed/adopt test + adoption constructs.
 - **`data-contracts.md`** — the data-contract principle + the four persistent domains. *Owns:* `DSC-001–DSC-007` (persistence).
 - **`portable-values.md`** — how a portable value is shaped. *Owns:* `PVD-001–PVD-002`.
-- **`naming-charter.md`** (PROPOSED) — the canonical vocabulary and the renames still open.
 
 ## `docs/spec/governance/`
 
@@ -89,10 +88,9 @@ Rule-ID families (`INF-*`, `ENT-*`, `DPO-*`, …) each belong to exactly one fil
 - **`common-elements.md`** — *Owns:* canonical shared shapes reused across types (`REL-*` shared elements, common patterns).
 - **`SPEC-DESIGN-REQUIREMENTS.md`** — *Owns:* the resource-type-spec rubric (MUST/SHOULD), including rule 33, the single-source rule, and `DRV-*` (compute, never store).
 - **`standards-adoption-register.md`** — *Owns:* the per-standard adoption decision + license verdict (`ADOPT-001`). The single home for license verdicts.
-- **`resource-type-data-sources.md`** — per-type "what it adopts by reference" mapping (design input; license verdicts defer to the register).
 - **`state-record.schema.json`** — *normative*. *Owns:* the per-state record shape (ruling 071; four-states.md §2.7): one envelope, four kinds (`intent_record`, `requested_record`, `realized_record`, `discovered_record`), one author each. The stored form of an entity's states.
 - **`ENTITY-VIEW.md`** — the entity view (the merged read model) in prose: assembled from the per-state records (ruling 071), never written; `drift` and `ownership` are gone from it. *Owns:* `EVW-*`.
-- **`UDLM-0.1-SCOPE.md`** — *normative*. The 0.1 scope and the 21 release use cases.
+- **`UDLM-0.1-SCOPE.md`** — *historical*. What 0.1 set out to cover and its 21 release use cases; binds nothing.
 - **`UDLM-1.0-LOCKDOWN.md`** — *normative*. *Owns:* what 1.0 promises and the exit criteria for the `udlm/1.0` tag. It replaces the exit criteria in `UDLM-0.1-SCOPE.md` §5.
 - **`README.md`** — registry overview.
 
@@ -140,6 +138,8 @@ Rule-ID families (`INF-*`, `ENT-*`, `DPO-*`, …) each belong to exactly one fil
 - **`docs/examples/keeping-software-knowledge-current.md`** — blueprint: the loop and the eight checks that keep bills of materials, packages, advisories and exploitability statements true, built on declared observation expectations (ADR-048).
 - **`docs/research/architecture-as-code-ingestion.md`** — research: mapping CALM/LikeC4 architecture-as-code into UDLM edges.
 - **`docs/research/likec4-and-udlm.md`** — research: LikeC4 view layer over UDLM data.
+- **`docs/research/naming-charter.md`** — historical: the naming proposal for a pre-0.1 freeze. The glossary of record is `GLOSSARY.md`.
+- **`docs/research/resource-type-data-sources.md`** — historical: the 2026-06 survey of what each infrastructure type would adopt. Each class's `adopts[]` and the adoption register bind.
 - **`docs/research/platform-fidelity-program.md`** — research: a discovery sweep observes facts today's classes cannot hold (no platform has a Provider Class; observed facts have no outputs); the platform-by-platform program that closes it, with the decisions it needs.
 - **`docs/guides/engineering-handoff.md`** — the engineering handoff: where to start, what is experimental, what is known open, how to check your work.
 - **`registry/rule-id-naming.md`** — the rule-ID naming rules behind the registry (ADR-028).

@@ -40,7 +40,7 @@ The recurring review findings, distilled. A good PR self-checks these in its *Wh
 - **Written for engineers** (DOC-001, `CONTRIBUTING.md`). Audience is engineering teams. **Strip internal
   working-context — session/working-set labels, private ticket numbers, colleague names, internal tool
   artifacts.** Every reference carries its gist in one line. Concise; no duplication.
-- **Naming.** Canonical terms only (`docs/spec/principles/naming-charter.md`); no unratified renames.
+- **Naming.** Canonical terms only (`GLOSSARY.md`, `registry/naming-conventions.md`); no unratified renames.
 - **Sizing.** ≤ 2–3k lines, one complete subject; split larger changes along logical boundaries.
 - **Document the why.** Rationale lives in the repo (design note / tenet / ADR), not just the diff.
 - **Git hygiene.** Rebased on a **freshly-fetched** `origin/main` (fetch before any `reset --hard`).

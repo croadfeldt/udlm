@@ -26,7 +26,7 @@ registry/         Resource-type registry + the meta-schema + the definition RULE
   classes/<family>/…/_base.yaml  ← ALL definitions (ADR-061 index-file hierarchy); flat specs are
                                    GENERATED projections in registry/generated/ (never authored)
   common-elements.md             ← canonical shared shapes (Quantity, ComputeResources, Identity, …)
-  resource-type-data-sources.md  ← which industry standard each type adopts, + license verdicts
+  standards-adoption-register.md ← which standard each class adopts, + license verdicts
 use-cases/        the CI-consumed coverage corpus · tests/ the gates · scripts/ signoff
 ```
 
@@ -67,8 +67,8 @@ use-cases/        the CI-consumed coverage corpus · tests/ the gates · scripts
   following `registry/naming-conventions.md` and the registry process (`docs/spec/governance/registry-governance.md` §3,
   `CONTRIBUTING.md`); the generator emits the flat spec into `registry/generated/`; fill
   `adopts[]` with source+license; reuse common-elements; ship ≥1 worked example; never inline
-  vendor-exclusive fields. The standard each type adopts is tabulated in
-  `registry/resource-type-data-sources.md`.
+  vendor-exclusive fields. The standard each type adopts is recorded in its `adopts[]` and in
+  `registry/standards-adoption-register.md`.
 
 ## Isolation (where things live)
 

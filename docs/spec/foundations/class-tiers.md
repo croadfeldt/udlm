@@ -149,7 +149,7 @@ Four words name four different things:
   is declared on the Provider Class: what the provider **requires** to realize a request is an element it
   adds with `optional: false`; what it **supports**, the values and ranges on offer, is `supports` on the
   element. `schema` says what is valid and stays portable. `supports` says what is offered here; it
-  may narrow the schema and never exceeds it. A child's clauses sit inside its parent's (`LSK-001`).
+  may narrow the schema and never exceeds it. A child's clauses sit inside its parent's (gate id `LSK-001`, `tests/check_class_liskov.py`).
 - A **request** is the offer with its ranges collapsed: each range becomes one selected value, or
   nothing where the element is optional. Layers and policies perform the collapse until every range is a
   value, which is what makes placement eligibility computable: a provider is eligible exactly when every
@@ -221,7 +221,7 @@ the tree alone.
 | `CLS-010` | **A class is filed, not nested.** A Base MAY declare `filed_under`: a set of canonical terms of the usage-group taxonomy (`registry/taxonomies/usage-group.yaml`). Types and Provider Classes inherit their Base's filing and MUST NOT declare one. No record of any kind carries `filed_under`; a record's groups resolve through `resource_type` to the class's current filing. A filing is organization: adding or removing one bumps no version and changes no digest (identity-excluded). Gate: `tests/check_class_groups.py`. |
 | `CLS-011` | **Link count is at least one.** Every instantiable Base of a family with a group level (Resource, Access) names at least one usage group. Gate: `tests/check_class_groups.py`. |
 | `CLS-012` | **Delimiters are never shared.** `.` separates tiers and nothing else; `/` locates and never names. A group MUST NOT appear in a class name (`Storage.StorageCluster` is refused: it reads as Base.Type). A Base name stands alone; where a widely used standard spells it, that spelling wins. |
-| `CLS-013` | **One hosting directory, many views.** A Base's file sits in exactly one group directory, `registry/classes/<family>/<group>/<class>/`, and that group is one of its filings (`CLS-PATH-001`); every other filing is a generated view under `registry/generated/groups/`. Moving a home is a `git mv`, never a record change. |
+| `CLS-013` | **One hosting directory, many views.** A Base's file sits in exactly one group directory, `registry/classes/<family>/<group>/<class>/`, and that group is one of its filings (gate id `CLS-PATH-001`, `tests/check_class_paths.py`); every other filing is a generated view under `registry/generated/groups/`. Moving a home is a `git mv`, never a record change. |
 
 ## 9. Conformance
 

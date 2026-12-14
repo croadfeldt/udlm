@@ -18,6 +18,10 @@ docs/internal/ excluded), FAILS on:
                     set of files and a set collapses two rows in one file to a single entry.
   - REGISTRY      — the registry itself is malformed (schema-invalid, duplicate prefix,
                     or a `home` path that does not exist).
+  - GATE-ID       — a `gate_ids` entry (an id a gate defines for a check on this repository, not a
+                    rule) names a gate that does not exist or never prints the id, collides with a
+                    registered rule prefix, or is defined as a rule in a spec table. A gate id is
+                    exempt from the home rule only while it stays a gate id (12-04 sweep ruling 33).
 
 **The vocabulary arm (VOC-*).** SPEC-DESIGN §33 reads "every normative rule, VOCABULARY, or
 wire-shape is defined in exactly one file" — and until 2026-08-11 this check read only the rule half,
@@ -254,6 +258,9 @@ def _check_projection(members, src, where, gen):
     return []
 
 
+_gate_ids = []
+
+
 def load_registry():
     """Return (entries, errors). Validates against the schema when jsonschema is available."""
     errors = []
@@ -277,6 +284,8 @@ def load_registry():
         pass  # jsonschema optional locally; CI installs it
 
     entries = (reg or {}).get("prefixes", [])
+    global _gate_ids
+    _gate_ids = (reg or {}).get("gate_ids", [])
     seen = set()
     for e in entries:
         pfx = e.get("prefix")
@@ -291,6 +300,29 @@ def load_registry():
                 if not os.path.exists(os.path.join(REPO, f)):
                     errors.append(f"registry: prefix '{pfx}' {field} '{f}' does not exist")
     return entries, errors
+
+
+def check_gate_ids(gate_ids, registered, defined):
+    """GATE-ID failures. `registered` is the set of rule prefixes; `defined` maps each full id
+    defined in a spec table to its files."""
+    fails, seen = [], set()
+    for g in gate_ids:
+        pfx, gate = g.get("prefix"), g.get("gate", "")
+        if pfx in seen:
+            fails.append(f"GATE-ID {pfx}: listed twice")
+        seen.add(pfx)
+        if pfx in registered:
+            fails.append(f"GATE-ID {pfx}: is also a registered rule prefix — it is one or the other")
+        path = os.path.join(REPO, gate)
+        if not os.path.exists(path):
+            fails.append(f"GATE-ID {pfx}: gate {gate} does not exist")
+        elif not re.search(rf"\b{re.escape(pfx)}-\d", open(path, encoding="utf-8").read()):
+            fails.append(f"GATE-ID {pfx}: gate {gate} never uses an id {pfx}-NNN")
+        for full, files in defined.items():
+            if re.fullmatch(rf"{re.escape(pfx)}-\d{{2,3}}(?:\.\d{{1,2}})?", full):
+                fails.append(f"GATE-ID {full}: defined as a rule in {', '.join(sorted(files))}, but "
+                             f"{pfx} is a gate id — register it as a rule family or cite it with its gate")
+    return fails
 
 
 def spec_md_files():
@@ -311,6 +343,7 @@ def main():
         return 1
 
     home = {e["prefix"]: e["home"] for e in entries}
+    gate_ids = _gate_ids
     baseline = {e["prefix"]: set(e.get("baseline_spread", [])) for e in entries}
     # additional_homes: SANCTIONED co-definition files (a family deliberately spans >1 doc
     # with a coordinated number space and no duplicate ID — see rule-id-naming.md). Unlike
@@ -403,6 +436,12 @@ def main():
         fail = True
     for e in reg_errors:
         print(f"  ✗ {e}"); fail = True
+    gate_fails = check_gate_ids(gate_ids, set(home), defined)
+    if gate_fails:
+        print("\nGATE-ID violations (an id a gate defines for itself must stay a gate id):")
+        for m in gate_fails:
+            print(f"  ✗ {m}")
+        fail = True
     if unregistered:
         print("\nUNREGISTERED prefixes (add to registry/rule-id-registry.yaml before use):")
         for p in unregistered:
@@ -439,6 +478,18 @@ def main():
         fail = True
     if not _check_projection(frozenset(("a",)), "p", "/enum", "registry/no-such-file.yaml"):
         print("FAIL [VOC-SELF] VOC-003 cannot detect a missing source")
+        fail = True
+    # GATE-ID arms, each on a planted break.
+    gate = "tests/check_single_source.py"
+    for bad, why in (([{"prefix": "ZZQ", "gate": "tests/no-such-gate.py"}], {}),
+                     ([{"prefix": "ZZQ", "gate": gate}], {}),
+                     ([{"prefix": "VOC", "gate": gate}], {"VOC-001": {"docs/spec/x.md"}}),
+                     ([{"prefix": "ENT", "gate": gate}], {})):
+        if not check_gate_ids(bad, {"ENT"}, why):
+            print(f"FAIL [GATE-ID-SELF] accepted {bad[0]} with definitions {why}")
+            fail = True
+    if check_gate_ids([{"prefix": "VOC", "gate": gate}], {"ENT"}, {}):
+        print("FAIL [GATE-ID-SELF] refused a valid gate id")
         fail = True
 
     if fail:

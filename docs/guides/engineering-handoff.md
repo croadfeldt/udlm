@@ -83,8 +83,10 @@ Nothing here blocks building; each is a place where you may hit an edge and shou
 - **Rulings waiting.** Where a page and a schema disagree and the repository cannot say which is
   right, the question goes to the maintainer as an open issue. A ruling lands as a register row, and
   the change that applies it follows.
-- **Coverage backlog.** Most classes have no `coverage:` block yet. The backlog is
-  `registry/spec-coverage-backlog.yaml`, and it only shrinks.
+- **Coverage backlog.** Most classes have no `coverage:` block yet: 62 of 75 on 2026-12-14
+  (`registry/tools/spec_coverage.py --check` prints today's count). The backlog is
+  `registry/spec-coverage-backlog.yaml`. COV-002 lets a new class join it visibly in its diff, so it
+  can grow.
 - **Layers are designed, not exercised.** Seven layer types, precedence, bounds and lineage are
   specified and gated, and no assembly run has used them. Yours would be the first.
 - **Profiles are mechanism only.** The six postures live in a separate repository; this one says

@@ -95,7 +95,7 @@ reference-data.
   "last_transition_time": "<rfc3339>", "reason": "...", "message": "..." }
 ```
 `status[].conditions[]` is the canonical realized/discovered signal across all types
-(see `registry/resource-type-data-sources.md` §3 — adopt the OSAC envelope).
+(the survey behind this, now historical: `docs/research/resource-type-data-sources.md` §3).
 
 ### 2.7 `Timestamp`
 RFC 3339 string. A state record's own instant is `at`; a condition carries `last_transition_time`.
@@ -122,7 +122,7 @@ shape inline rather than by `$ref`. Outputs are consistently `snake_case` (`ip_a
 
 ## 4. New types — apply the sweep up front
 
-The infrastructure types in `resource-type-data-sources.md` MUST use these canonical elements:
+The infrastructure types surveyed in `docs/research/resource-type-data-sources.md` MUST use these canonical elements:
 `Machine.BareMetalHost` discovered inventory → `ComputeResources` + `Quantity` (RAM) + `StorageCapacity`
 (disks); `StorageCluster` capacity → `Quantity`; `AddressService`/`NetworkGateway` → `cidr`/`ip_family`;
 every type's status → `Condition[]`. Vendor-exclusive elements (BMC-specific extensions, vendor SNMP MIBs)

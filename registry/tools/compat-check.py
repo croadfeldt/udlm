@@ -141,9 +141,9 @@ def main() -> int:
         print(f"{old['resource_type']}: {old['version']} -> {new['version']}")
         print(f"\nFAIL: the version went backwards ({old['version']} -> {new['version']}).")
         return 1
-    # Pre-1.0 relaxation (semver 0.x; UDLM 1.0 not yet cut): a 0.x type is not yet
-    # backward-compat-committed, so a breaking (MAJOR-classified) change is permitted under a MINOR
-    # bump until 1.0. The classification is still computed and printed so the break stays VISIBLE and
+    # The 0.x relaxation follows the CLASS's own major, not the spec's (VERSIONING.md "Classes still
+    # at 0.x"; 12-04 sweep ruling 28): a 0.x type is not yet backward-compat-committed, so a breaking
+    # (MAJOR-classified) change is permitted under a MINOR bump, before or after the udlm/1.0 tag. The classification is still computed and printed so the break stays VISIBLE and
     # can be denoted in migration_guidance; only the enforced bar is relaxed. Once a type reaches 1.x
     # the full MAJOR bar applies again.
     pre_1_0 = int(str(new["version"]).split(".")[0]) == 0
@@ -159,7 +159,7 @@ def main() -> int:
               f"(declared {old['version']} -> {new['version']}).")
         return 1
     if enforced != required:
-        print("\nOK (pre-1.0): a MAJOR-classified change is allowed under a MINOR bump until 1.0 — "
+        print("\nOK (class at 0.x): a MAJOR-classified change is allowed under a MINOR bump while the class is 0.x — "
               "denote it in migration_guidance if it is a real incompatibility.")
         return 0
     print("\nOK: declared version bump is sufficient.")

@@ -42,8 +42,8 @@ something engineering acceptance confers (#217). Since then the decisions were r
 in the register (47 of 49 ADRs Accepted), and the estate consumed the model end to end as its proving
 ground. That is the acceptance the July ruling asked for. #217 closes with the cut.
 
-**The pre-1.0 bump floor (one rule, gate-enforced):** a MAJOR-classified (breaking) change is
-accepted under a **MINOR** bump until 1.0 — never under a REVISION. This is exactly what
+**The 0.x bump floor (one rule, gate-enforced):** a MAJOR-classified (breaking) change is
+accepted under a **MINOR** bump while the class's own version is `0.x` — never under a REVISION. This is exactly what
 `tests/ci_compat_gate.py` enforces ("MAJOR relaxed to MINOR"); any prose stating the bump a
 breaking change requires must cite this floor, not post-1.0 MAJOR semantics. Bumping an entity
 to `1.0.0` is never the remedy for a breaking change — 1.0 is earned by the stability
@@ -267,18 +267,13 @@ This is not a precedent. Every later change to the URL form, or to anything else
 follows the publish law above. The exemption is inert once the base carries the new form: undoing the
 rewrite on a document that already has it cannot reproduce a digest the base recorded.
 
-## Pre-1.0 versioning discipline
+## Classes still at `0.x`
 
-While the spec is `0.x` the surface is still being **defined**, so changes are *expansion of the v0.x
-surface*, not refinement of a released contract (see "Spec status" above).
-
-**Pre-1.0 we do NOT follow the full versioning rules above.** Those rules (MAJOR for breaking changes + deprecation window) are the *post-1.0* discipline that protects consumers
-pinned to a released contract — which don't exist yet. While `0.x`:
-
-- Versions still **advance** (we bump the REVISION) so a reader can tell a definition changed, **but a
-  `0.x` REVISION/MINOR MAY carry backward-incompatible (breaking) changes** that post-1.0 would require
-  a MAJOR + deprecation. No deprecation ceremony is performed pre-1.0; the version bump and the
-  compat gate's priced diff are the record of the change.
+A class whose own version is `0.x` may ship a breaking change under a MINOR bump, never under a
+REVISION (`registry/tools/compat-check.py`, "MAJOR relaxed to MINOR"). The gate reads the class's own
+major, not the spec's. A class at `1.x` or above needs a MAJOR for a breaking change, before or after
+the `udlm/1.0` tag. A class at `0.x` keeps the relaxation after the tag (12-04 sweep ruling 28). A `0.x`
+class has no deprecation window; the bump and the gate's printed diff are the record of the change.
 
 
 ## Serialization — JSON **and** YAML, natively

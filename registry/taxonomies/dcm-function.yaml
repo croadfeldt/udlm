@@ -1,8 +1,8 @@
 # The `dcm-function` taxonomy (seed) — the control plane's function catalog and the RBAC bridge (`Grouping` subject_bindings + the function-capability matrix).
 #
 # The governed catalog of the control plane's administrative FUNCTIONS (permission verbs), harvested from the
-# per-endpoint `Role:` gates in dcm-admin-api-spec and the prose gates (SCH-006, FCM-001, GUI-006/007,
-# ATM-005, POL-016/019). Each entry is a TaxonomyTerm; the `dcm-function` ROOT subtree is disjoint from
+# per-endpoint `Role:` gates in dcm-admin-api-spec and the prose gates (UDLM's SCH-006, FCM-001 and ATM-005;
+# GUI-006/007 and POL-016/019 are ids in the control plane's documents, not in this repository). Each entry is a TaxonomyTerm; the `dcm-function` ROOT subtree is disjoint from
 # access-role / provider-capability. A role is granted a set of these functions by the
 # FunctionCapabilityMatrix, and the control plane's Admin API `Role:` gates resolve to these terms. Default-deny:
 # a function is inaccessible unless a role granting it is assigned to the actor.

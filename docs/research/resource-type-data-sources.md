@@ -1,10 +1,14 @@
 # Resource-Type Data Sources — what each infrastructure type adopts by reference
 
-**Design input**, not contract — the binding adoption verdicts live in each type's `adopts[]` and the [standards-adoption-register](standards-adoption-register.md).
-**Related:** [docs/spec/principles/adopted-standards.md](../docs/spec/principles/adopted-standards.md) (the
-absorb/adopt disposition) · [registry/standards-catalog.md](standards-catalog.md) (the
-authoritative standards list) · [registry/resource-type-spec.schema.json](resource-type-spec.schema.json)
-(`spec`/`outputs`/`relationships` shape) · [../docs/research/osac-better-together.md](../docs/research/osac-better-together.md)
+> **Historical design input (2026-06-26).** The survey behind the infrastructure classes. The binding
+> verdicts are each class's `adopts[]` and the
+> [standards adoption register](../../registry/standards-adoption-register.md); where this page differs,
+> they win. Retired here from `registry/` by 12-04 sweep ruling 35.
+
+**Related:** [docs/spec/principles/adopted-standards.md](../spec/principles/adopted-standards.md) (the
+absorb/adopt disposition) · [registry/standards-catalog.md](../../registry/standards-catalog.md) (the
+authoritative standards list) · [registry/resource-type-spec.schema.json](../../registry/resource-type-spec.schema.json)
+(`spec`/`outputs`/`relationships` shape) · [osac-better-together.md](osac-better-together.md)
 
 ## 1. Purpose
 
@@ -45,7 +49,7 @@ is `{ id, metadata, spec, status }` with `status.conditions[]` (Kubernetes-style
 `IMMUTABLE/REQUIRED` field-behavior, and an `owner-reference` annotation = `contained_by`. This lines up
 1:1 with UDLM Intent/Requested/Realized/Discovered and the `resource-type-spec.schema.json`
 `spec`/`outputs`/`relationships` model. **Recommendation: adopt the OSAC envelope + field-behavior
-vocabulary as the cross-cutting convention** (see [../docs/research/osac-better-together.md](../docs/research/osac-better-together.md)),
+vocabulary as the cross-cutting convention** (see [../docs/research/osac-better-together.md](osac-better-together.md)),
 and take OSAC **VM** (`ComputeInstance`) and **Cluster** (`ClusterSpec`) nearly verbatim.
 
 ## 4. Per-type sources & disposition
@@ -80,24 +84,7 @@ UDLM has the hooks to encode this without new machinery:
   **vendor-extension slot**. Vendor-specific elements live here, marked portability-affecting, surfaced
   to policy — the model stays referenceable AND extensible (ties to the vendor/custom extension model).
 
-## 6. New entries proposed for `registry/standards-catalog.md`
-
-These resource-domain standards are not yet in the catalog. Proposed additions (all **Tier 2** record
-schemas unless noted), to be merged into a new "Resource Domain Standards" section:
-
-| Standard | Use in UDLM | Obligation |
-|---|---|---|
-| **DMTF Redfish** (`ComputerSystem`, `PowerSubsystem`/`PowerSupply`) | Bare-metal out-of-band inventory + power; PowerFeed telemetry | Informative |
-| **Metal3 `BareMetalHost`** (metal3.io/v1alpha1) | Declarative bare-metal provision intent + discovered `status.hardware` | Informative |
-| **Rook `CephCluster`** (ceph.rook.io/v1) + `ceph -s` | Ceph storage-cluster spec + health/topology status | Informative |
-| **ISC Kea `Dhcp4`** | DHCP service intent (subnets/pools/reservations/options) | Informative |
-| **IETF DNS** (RFC 1035, RFC 3596 AAAA) | DNS zone records (A/AAAA/PTR/CNAME/NS/SOA) | Normative for DNS records |
-| **NUT variable namespace** | UPS/PowerFeed device telemetry (`ups.status`, `battery.*`, `input.*`) | Informative |
-| **Kubernetes Gateway API** (gateway.networking.k8s.io/v1) | L4–L7 gateway/edge vocabulary | Informative |
-
-(RFC 4511 LDAP and RFC 4512 directory model are already cataloged under Identity §1.1/§2.)
-
-## 7. Source provenance & license compatibility (per SPEC-DESIGN-REQUIREMENTS §22–23)
+## 6. Source provenance & license compatibility (per SPEC-DESIGN-REQUIREMENTS §22–23)
 
 Every adopted source carries its license + a compatibility verdict against UDLM's **Apache-2.0**.
 Verdicts: `compatible_vendor` = Apache-2.0-compatible, text may even be vendored (absorb-safe);
@@ -107,7 +94,7 @@ Because adoption references vocabulary (field names = facts) and never restates 
 `reference_only` sources are safe to adopt — the verdict guards against *copying*.
 
 **Authority note.** The single authoritative home for each source's license verdict is
-[`standards-adoption-register.md`](standards-adoption-register.md) (`ADOPT-001`, normative). The table
+[`standards-adoption-register.md`](../../registry/standards-adoption-register.md) (`ADOPT-001`, normative). The table
 below is **working design input** — a convenience snapshot while the types are defined. Where it and the
 register differ, the **register wins**; a row here that is not yet in the register is a TODO to register
 it, not a second verdict.
@@ -132,8 +119,5 @@ it, not a second verdict.
 | IETF RFC 8345 (ietf-network-topology) | IETF Trust (BSD-like reuse) | compatible_reference | node / termination-point / link vocabulary — facts (NetworkSwitch, connects_to) |
 | k8snetworkplumbingwg NetworkAttachmentDefinition | Apache-2.0 | compatible_reference | attachable-network concept (VirtualNetwork) |
 | libvirt network XML docs | **LGPL-2.1+** | **reference_only** | forward-mode *vocabulary* only; don't vendor libvirt docs/text |
-
-**TODO when defining the types:** verify the two `**verify**` licenses (the OSAC and heatmiser repos) and
-record the confirmed value in each type's `adopts[]` entry.
 
 **Volume** (2026-07-07, #271) — Kubernetes PersistentVolumeClaim/CSI + SNIA Swordfish Volume; the consumable volume distinct from StorageCluster (the cluster provisioner) and the host-local StoragePool/Dataset layer.

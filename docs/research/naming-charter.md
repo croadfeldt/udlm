@@ -1,9 +1,13 @@
-# UDLM Naming Charter (Proposed)
+# UDLM Naming Charter (historical proposal)
 
-> **Status: Proposed — a straw man for engineering review.** The goal is **one cohesive naming pass before
-> the 0.1 tag, then a freeze.** This charter proposes the canonical vocabulary, shows how the axes relate,
-> and batches the renames still outstanding. It binds nothing until ratified. Opinionated on purpose — react
-> to it, don't start from a blank page.
+> **Historical — a proposal that was never ratified.** It planned one naming pass before the 0.1 tag, then a
+> freeze; that window closed with `udlm/1.0-rc1` (2026-11-04). It binds nothing. The glossary of record is
+> [`GLOSSARY.md`](../../GLOSSARY.md); naming rules are in
+> [`registry/naming-conventions.md`](../../registry/naming-conventions.md). Retired here from
+> `docs/spec/principles/` by 12-04 sweep ruling 35. Its two open questions (Blueprint for the Pattern tier;
+> the three senses of "consumer") are tracked as issues, not here.
+>
+> The proposal as written follows.
 
 ## Why now
 
@@ -41,7 +45,8 @@ ordered within a single record.
 ## The classification axes (proposed — collapse the overlap)
 
 The core simplification: **`nature` is the one fundamental axis; `family` and `archetype` are a view and a
-preset over it, not parallel classifications.** Today three fields draw nearly the same partition.
+preset over it, not parallel classifications.** Today one field (`family`) and one derived view (`lifecycle_archetype`) draw the partition. This charter
+proposed a third word, `nature`, to replace both.
 
 ```mermaid
 flowchart TD
@@ -153,7 +158,7 @@ charter is to land on names that match how teams already speak, then freeze.
 The scoped-Class paradigm (ADR-038) and the policy-firewall (ADR-041) introduced canonical terms the freeze must cover — captured here so the pass is complete:
 
 - **Base / Type / Provider Class** · **`SharedDataElement`** — the scoped resource-type meta-model (subsumes the retired `provider_extensions` and the Vendor.Type fork).
-- **authority** (the addressing/routing namespace) · **references-context edge** (a classified, dereferenceable edge — the former `reference_data` layer, retired) · **`covers` / `applies_on` / `from_layers`** (layer→request injection scoping).
+- **authority** (the addressing/routing namespace) · **references-context edge** (a classified, dereferenceable edge, ADR-054) · **`covers` / `applies_on` / `from_layers`** (layer→request injection scoping).
 - **information firewall** / **guard** · **structural vs value policy** · **egress / ingress** mediation — the policy-flow vocabulary (ADR-041).
 - **Knowledge classes** `SoftwareImage` / `SoftwareBillOfMaterials` / `SoftwarePackage` / `Vulnerability` — the SBOM/CVE knowledge domain.
 

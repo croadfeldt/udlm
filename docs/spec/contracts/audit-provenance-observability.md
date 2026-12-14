@@ -113,9 +113,24 @@ transition consumed. Only provenance says who changed what. The integrity chain 
 | `TRN-002` | **A reference to a sealed record carries its head.** When the referenced record carries `integrity`, the referencing record carries `intent_ref_head` (requested) or `requested_ref_head` (realized) equal to the referenced record's `integrity.head`, so the transition is bound to bytes and verifiable with no other record in hand. When the referenced record is unsealed the head field is absent. |
 | `TRN-003` | **A reference resolves to the right record.** `intent_ref` names an `intent_record` and `requested_ref` a `requested_record`, each with the same `entity_uuid` as the referencing record, and each present in the store the referencing record is in. A reference that resolves to nothing, to another kind, or to another entity is a broken map. |
 
-Enforced on every record set the registry ships: the gate scans `registry/examples/` and
-`registry/instances/`. The estate and the control plane run the same gate over the records they write. Known debt in
+Enforced on every record set the registry ships: the gate scans `registry/examples/`. The estate and the control plane run the same gate over the records they write. Known debt in
 the shipped examples is listed in `tests/transition_provenance_baseline.txt`, which only shrinks.
+
+### 2.6 The integrity chain (INT)
+
+A record may carry an `integrity` block (ADR-059: the working record and its provenance chains). Its
+`head` is SHA-256 over the RFC 8785 form of the record without the block, with `previous` folded in;
+`previous` is the head of the version this record supersedes in the same state stream. The block is
+optional: an unsealed record passes. What is not optional is that a declared chain be real.
+
+| Rule | Statement |
+|---|---|
+| `INT-001` | **A declared head recomputes.** When a record carries `integrity`, its `head` equals the head recomputed from the record's current bytes and its stated `previous`. A record edited after sealing fails. |
+| `INT-002` | **A superseding record chains to the head it supersedes.** When a sealed record names a predecessor in `supersedes`, its `integrity.previous` equals that predecessor's `integrity.head`. A dropped or reordered version fails. |
+| `INT-003` | **The block is well-formed.** `algorithm` names a construction a verifier knows (`sha256_jcs`; `sha256-jcs` is the same construction under its pre-row-120 spelling), and `previous` is present: `null` marks the chain's root, and an absent `previous` is a link never stated. |
+
+Gates: `tests/check_integrity_chain.py` (INT-001, INT-003) over the registry's records, and the
+conformance suite `tests/conformance.py` (INT-001, INT-002) over an implementation's records.
 
 ---
 

@@ -79,7 +79,7 @@ self-checks them in its *Why*; the reviewer confirms. The tenets live in
   (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and `example.com`/`example.org` names — never real
   host, site, or network identifiers. A gate scans for this.
 - **Settled vocabulary only.** Use the agreed, canonical terms; a term a ruling has retired must not
-  reappear in living text. (Naming authority: [`docs/spec/principles/naming-charter.md`](../spec/principles/naming-charter.md).)
+  reappear in living text. (Naming authority: [`GLOSSARY.md`](../../GLOSSARY.md) and [`registry/naming-conventions.md`](../../registry/naming-conventions.md).)
 
 ## Getting started
 
