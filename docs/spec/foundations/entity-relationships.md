@@ -41,7 +41,7 @@ substrate resolves `target_uuid` at reserve. The uuid never has to be known in a
 
 ```yaml
 # schema: state-record.schema.json
-# Authored — a VM's intent, by handle (no uuids yet). Three edge_types at work:
+# Authored — a VM's intent, by handle (no uuids yet). Two edge_types at work:
 dependencies:
   - target_handle: "storage/primary"     # its boot disk
     edge_type: depends_on
@@ -52,10 +52,9 @@ dependencies:
     edge_type: references                # informational (derived) — no lifecycle coupling
     relation: business_unit
 
-  - target_handle: "vm/db-replica-b"     # equal HA partner
+  - target_handle: "observability/log-sink"  # where it ships logs
     edge_type: depends_on
-    strength: soft                       # would like it; never blocks (service-dependencies §4)
-    relation: cluster_peer
+    strength: soft                       # would like it; never holds or fails the VM (service-dependencies §4)
 
 # Resolved — the same edges at reserve, uuids filled in:
 dependencies:
@@ -88,7 +87,8 @@ Three cases look like exceptions and are not:
 
 - **A composite lists its constituents**, and a constituent carries no back-reference
   ([entity-types](entity-types.md) §2.2). The composite is the dependent.
-- **Peers** each declare an edge to the other (§5). Those are two facts, one per member.
+- **Peers** declare no edge to each other. Each declares its edge to the parent they share, and that
+  two members are peers is derived from that (§5).
 - **A symmetric link**, `connects_to` (`registry/common-elements.md` §7a), is declared once from
   either end. Neither end is the dependent.
 
@@ -145,7 +145,7 @@ combinations are not representable. The recurring patterns:
 | Core constituent (VM ↔ its boot disk) | `constituents[]` / `contained_by` | `constituent` | required |
 | Operational dependency (incl. cross-tenant allocation) | `edge_type: depends_on` + `strength: hard\|soft` | `operational` | required |
 | Business context (Business Unit, Cost Center, Owner) | `edge_type: references` | `informational` | none |
-| Cluster members / HA partners | mutual `edge_type: depends_on`, one edge per direction, each with the strength its side warrants and a declared `relation` (e.g. `peer_of`). Both `hard` is a cycle with no order (ERL-003) | `operational` | per side |
+| Cluster members / HA partners | each member's edge to the parent they share (a cluster, an HA group, a pool); no edge joins members. That two members are peers is derived from the shared parent, never stored (DRV-001) | per edge_type | per edge_type |
 | Component management authority | a declared `relation` (e.g. `manages`) refining `depends_on` or `contained_by` | per edge_type | required |
 | Physical place (a host in a rack, a rack in a site) | `edge_type: contained_by` + `relation: located_in` to a `Location`; a Location nests in its parent the same way | `constituent` | none: a place does not destroy what stands in it |
 | Capacity carved from a pool (a volume in a pool, a pool in a cluster) | `edge_type: contained_by` + `relation: pool` on the volume; `relation: cluster` on the pool | `constituent` | required: the pool encapsulates the volume |
