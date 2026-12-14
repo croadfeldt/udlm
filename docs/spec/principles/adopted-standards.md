@@ -159,7 +159,7 @@ intersection and acts — this is the only "logic" in the model, and it lives in
    `preferred` if inside the overlap). Record the effective version.
 2. **Translate** — no direct overlap, but a deterministic mapping exists between a supported version and
    a required one (e.g. provider emits FOCUS 1.2, consumer needs 1.4; allocation columns are derivable
-   or null-filled). Policy performs the translation — **transformation is Policy (T2)** — preferably by
+   or null-filled). A policy performs the translation (T2: transformation and enrichment are Policy) — preferably by
    reference to the standard's own published migration, never via an evaluator embedded in the data.
 3. **Reject** — no overlap and no translation path → the binding is non-conformant; surfaced, not
    silently dropped.
@@ -224,7 +224,7 @@ gates the register step. This is the end-to-end process the pieces above assume.
 
 **B. Bump the version of an adopted standard.**
 1. Update the requirement/support ranges (§3.3, §3.2) — the data only declares versions.
-2. **Negotiation is Policy** (§4): the control plane resolves requirement ∩ support and Accepts / Translates / Rejects at bind time; the effective version is recorded as provenance. No spec change is needed for a peer to run a different in-range version.
+2. **A policy negotiates** (§4): the control plane resolves requirement ∩ support and Accepts / Translates / Rejects at bind time; the effective version is recorded as provenance. No spec change is needed for a peer to run a different in-range version.
 3. If the *adopted range itself* changes (drop an old major, add a new one), amend the register entry — **append, don't rewrite** (statuses reuse DecisionRecord curation states).
 
 **C. Replace or retire a standard** (e.g. the bespoke error envelope → RFC 9457).

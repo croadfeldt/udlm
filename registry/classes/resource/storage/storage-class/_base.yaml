@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/StorageClass/0.11.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/StorageClass/0.12.0.json
 conforms_to: udlm/1.0
 uuid: 8bca0919-e6b1-483a-8b46-841cea6e4b6f
 record_type: class
 class: base
 resource_type: StorageClass
-version: 0.11.0
+version: 0.12.0
 family: Resource
 status: active
 filed_under:
@@ -39,15 +39,14 @@ elements:
     scope: StorageClass
     optional: true
     state: canonical
-    description: 'What happens to the underlying storage when a volume is released: Retain, Delete or Recycle.'
+    description: 'What happens to the underlying storage when a volume is released: Retain or Delete. Kubernetes allows only these two on a StorageClass.'
     schema:
       type: string
       x-standard: "Kubernetes:storage/v1 StorageClass.reclaimPolicy"
       enum:
         - Retain
         - Delete
-        - Recycle
-      description: 'What happens to the underlying storage when a volume is released: Retain, Delete or Recycle.'
+      description: 'What happens to the underlying storage when a volume is released: Retain or Delete. Kubernetes allows only these two on a StorageClass.'
   - element: volume_binding_mode
     scope: StorageClass
     optional: true

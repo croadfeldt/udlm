@@ -63,7 +63,7 @@ here. Provider scope is the last resort, not the default.
 
 **Search first — reuse before you author.** Before defining anything, look for an element that already exists.
 The canonical shapes live in **`registry/common-elements.md`** (`common-elements.schema.json#/$defs/<Name>` —
-`Quantity`, `ComputeResources`, `Reference`, `Condition`, …), and any element already declared at **Base or Type
+`quantity`, `ComputeResources`, `Reference`, `disk`, …), and any element already declared at **Base or Type
 scope** on your resource is equally reusable. Reuse joins on **`(scope, name, schema)`** (ADR-038), so filter
 by:
 - **scope** — prefer the **highest** applicable (Base ▷ Type ▷ Provider); an existing higher-scope element is the

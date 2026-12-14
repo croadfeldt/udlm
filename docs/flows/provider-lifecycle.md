@@ -571,7 +571,6 @@ realized:
 
 outputs:
   hostname: "vm-0042.tenant-alpha-prod.k8s-east.example"
-  primary_ip: "192.0.2.42"
   provider_handle: "k8s-prod-east/tenant-alpha-prod/vm-0042"
 
 relationships_created:

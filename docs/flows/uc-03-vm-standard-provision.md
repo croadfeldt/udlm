@@ -9,7 +9,7 @@
 ## What this adds over request-realization
 - **Nothing new about assembly or placement.** Standard profile, one eligible provider (`single_eligible`): placement has one candidate and enrichment fills the provider's required fields as always.
 - **Intent is the build instruction.** The declared size, OS image and network *are* what the provider builds. No host, disk path or native placement leaks into the intent; a `Machine.VM` is portable intent, not a provider-native handle.
-- **The record is the read surface.** The realized record carries the fields as built and the outputs other things bind to (four-states §2.7). The class declares outputs such as `primary_ip`, `hostname`, `target_segment`, `realized_volumes`, `observed_run_state` and `provider_handle`. Nothing is inferred provider-side.
+- **The record is the read surface.** The realized record carries the fields as built and the outputs other things bind to (four-states §2.7). The class declares outputs such as `hostname`, `target_segment`, `realized_volumes`, `observed_run_state` and `provider_handle`. Nothing is inferred provider-side.
 - **Consumers bind on outputs.** Something downstream that needs the VM running binds on `observed_run_state` through a `binds_to` edge, and the contract checks the binding. Nobody polls the hypervisor.
 - **Replay is rehydration.** The same intent, replayed against any eligible provider, rebuilds the VM ([four-states §5](../spec/foundations/four-states.md)).
 

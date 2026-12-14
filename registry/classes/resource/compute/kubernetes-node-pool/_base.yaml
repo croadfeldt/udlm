@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesNodePool/1.2.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesNodePool/2.0.0.json
 conforms_to: udlm/1.0
 uuid: ff7f0b01-d451-4aed-89da-83117923820f
 record_type: class
 class: base
 resource_type: KubernetesNodePool
 short_name: K8sNodePool
-version: 1.2.2
+version: 2.0.0
 family: Resource
 status: active
 filed_under:
@@ -30,7 +30,7 @@ elements:
       description: The pool name, unique within the cluster.
   - element: cluster_ref
     scope: KubernetesNodePool
-    optional: true
+    optional: false
     state: canonical
     description: Reference to the KubernetesCluster this pool belongs to.
     schema:
@@ -59,7 +59,7 @@ elements:
     scope: KubernetesNodePool
     optional: true
     state: canonical
-    description: 'The disks every node in the pool gets, in the shared `disk` shape Machine uses (common-elements §2.6):
+    description: 'The disks every node in the pool gets, in the shared `disk` shape Machine uses (common-elements §2.3):
       a `name`, a `size`, an optional `storage_tier` and a `role`, `boot` for the disk the node OS runs from. Cloud node
       pools expose one size per node (GKE diskSizeGb, EKS volume size, AKS osDiskSizeGB), which is a one-entry list
       with role `boot`; Cluster API infrastructure templates carry a disk list. Row 117 (#650).'

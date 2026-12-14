@@ -10,8 +10,8 @@ A type that needs a shared concept references the canonical shape here rather th
 
 - **Field names:** `snake_case` (canonical data model + AEP-conformant; `guest_os`, `cluster_ref`, `ip_address`, `api_url`) — naming-conventions.md §4.
 - **Class names:** `Base[.Type[.Provider]]`, vendor-neutral (SPEC-DESIGN-REQUIREMENTS §6; naming-conventions.md §1).
-- **Quantities:** an explicit unit in the value, never a bare number whose unit is implied by the field
-  name (so memory is `"16GB"`, not `memoryGib: 16`). One `Quantity` pattern, registry-wide.
+- **Quantities:** the unit travels in the value; a size with no unit is bytes (so memory is `"16GB"`, not
+  `memoryGib: 16`). One `quantity` pattern, registry-wide.
 - **Time:** RFC 3339 / ISO 8601 strings.
 - **Enums:** the canonical token set (below) — no per-type synonyms.
 
@@ -22,17 +22,17 @@ A type that needs a shared concept references the canonical shape here rather th
 > version. A type `$ref`s a shape (`common-elements.schema.json#/$defs/<Name>`) rather than reinventing
 > it; this section is the prose companion (the §3 normalization plan's step 1 is now done).
 
-### 2.1 `Quantity`
-A magnitude + explicit unit as one string. Pattern `^[0-9]+(\.[0-9]+)?(m|[KMGTPE]i?B?)?$` — the
-Kubernetes `resource.Quantity` form: decimal SI (`K/M/G/T/P/E`), binary (`Ki/Mi/Gi/Ti/Pi/Ei`), optional
-trailing `B` (`MB`/`GiB`), or milli (`m`). Covers every existing type's memory/storage/capacity usage.
-Use for memory, storage, bandwidth, power (`"650W"`), etc.
+### 2.1 `quantity`
+A size as one string: a number, an optional decimal part and an optional unit. Pattern
+`^[0-9]+(\.[0-9]+)?([kKMGTPE]i?)?B?$`: SI (`k`, `M`, `G`, `T`, `P`, `E`) or binary (`Ki` to `Ei`), with or
+without a trailing `B` (`16Gi`, `1TB`, `500GiB`). No unit means bytes. Every size in the model `$ref`s it
+(row 097). A CPU amount uses `cpu_quantity`: a number, or a string such as `500m`. Power is not a quantity.
 
 ### 2.2 `ComputeResources`  *(the keystone; how each class declares it is in §3)*
 ```json
 { "instance_size": "medium",          // OR provider-neutral size class (see below)
   "cpu":    { "count": 8 },
-  "memory": { "size": "32GB" } }      // Quantity
+  "memory": { "size": "32GB" } }      // quantity
 ```
 `KubernetesNodePool` uses it by `$ref` (`node_resources`); `Machine` and `Database` state the same
 shape inline (§3). `vcpu`/`cores`/`memory_gib` are **non-canonical synonyms** — normalize to
@@ -47,20 +47,19 @@ point:
   "roughly this big"), so consumer intent is portable and a workload can move between compatible providers
   without re-sizing. This is UDLM providing *conformity between providers*, not a free string.
 - **The provider owns the concrete mapping.** *How* `medium` resolves to cores/RAM, or to a `db.r5.large`, is
-  the **provider's** to define at naturalization (DCM ADR-023) — UDLM does not fix the resource math.
+  the **provider's** to define at naturalization (core tenet T9) — UDLM does not fix the resource math.
 
 So UDLM carries the comparable *shape* (the class vocabulary + its ordering); the provider fills the concrete
 *definition*. This lets a type ship sized-by-class (the common shape for managed databases, VMs, node pools)
 portably, without UDLM prescribing a fixed resource math.
 
-### 2.3 `StorageCapacity` / disk
-```json
-{ "size": "200GB", "storage_class": "ceph-rbd" }   // size is a Quantity
-```
+### 2.3 `disk`
+`common-elements.schema.json#/$defs/disk`: one disk as portable intent — `name`, `size` (a `quantity`),
+optional `storage_tier` and `role`. Declared once; Machine `disks` and KubernetesNodePool `node_disks` are
+lists of it (rows 112, 117). The provider's chosen storage class is a realized fact, never intent.
 
 ### 2.4 Network
 - `cidr`: a CIDR string (`"192.0.2.0/24"`).
-- `disk` (`common-elements.schema.json#/$defs/disk`): one disk as portable intent — `name`, `size`, optional `storage_tier` and `role`. Declared once; Machine `disks` and KubernetesNodePool `node_disks` are lists of it (rows 112, 117).
 - `ip_family`: enum `{ ipv4, ipv6 }`, the one family of an address, pool, subnet or DHCP scope. `ip_families`: enum `{ ipv4, ipv6, dual }`, for a thing that may carry both, such as a gateway (row 102).
 - `ip_address` (`common-elements.schema.json#/$defs/ip_address`): one IPv4 or IPv6 address as a string.
 - `mac_address` (`common-elements.schema.json#/$defs/mac_address`): one 48-bit MAC address as a string: six colon-separated pairs or twelve bare hex digits, in any case. Hyphens and dots are refused. A provider reports the form it read. Comparison and natural keys use the canonical form, lowercase with colons (RHY-009).
@@ -89,13 +88,9 @@ resolved_ref:  uuid/4c1f8e2a-9b3d-4a67-8c2e-d51f097b3a44@sha256:…   # after re
 Distinct from a `data_reference` (`registry/data-reference.schema.json`), which points at immutable
 reference-data.
 
-### 2.6 `Condition` (status)  *(adopt OSAC/K8s vocabulary)*
-```json
-{ "type": "Ready", "status": "True|False|Unknown",
-  "last_transition_time": "<rfc3339>", "reason": "...", "message": "..." }
-```
-`status[].conditions[]` is the canonical realized/discovered signal across all types
-(see `registry/resource-type-data-sources.md` §3 — adopt the OSAC envelope).
+### 2.6 Status conditions
+A status condition belongs to the state record, not to a class: `status.conditions[]` in
+`registry/state-record.schema.json`. No class declares its own condition shape.
 
 ### 2.7 `Timestamp`
 RFC 3339 string. A state record's own instant is `at`; a condition carries `last_transition_time`.
@@ -106,7 +101,7 @@ How the classes express the shared compute shape today:
 
 | Class | compute sizing | naming notes |
 |---|---|---|
-| `Machine` (and `Machine.VM`, `Machine.BareMetalHost`) | `cpu.count` + `memory.size` (Quantity) + `disks[]` | the canonical names, declared as elements |
+| `Machine` (and `Machine.VM`, `Machine.BareMetalHost`) | `cpu.count` + `memory.size` (`quantity`) + `disks[]` | the canonical names, declared as elements |
 | `KubernetesNodePool` | `node_resources` — `$defs/ComputeResources` per pool record (the cluster carries no pools — ruling 072) | uses the shared shape by `$ref` |
 | `Database` | `resources` — an object in the shared compute shape, declared inline | the canonical names, not a `$ref` |
 | `IPAddress` | — | `ip_family`, the canonical name |
@@ -116,16 +111,15 @@ shape inline rather than by `$ref`. Outputs are consistently `snake_case` (`ip_a
 `console_url`/`connection_string`).
 
 **Normalization plan (additive, MINOR bumps; no breaking renames until a MAJOR):**
-1. Define `ComputeResources` + `Quantity` + `ip_family` here (this doc) and as `$defs` the type specs `$ref`. **Quantity is done** (row 097): `common-elements.schema.json#/$defs/quantity` for every size and `#/$defs/cpu_quantity` for every CPU request; no class declares a size pattern of its own, except an offer that narrows one (Template.Application.AcmeThreeTier). **UUIDs are done** (row 098): every uuid field `$ref`s `#/$defs/uuid_v4` or `#/$defs/uuid_v7`, by the version rule in identifier-scheme §2.1.
+1. Define `ComputeResources` + `quantity` + `ip_family` here (this doc) and as `$defs` the type specs `$ref`. **Quantity is done** (row 097): `common-elements.schema.json#/$defs/quantity` for every size and `#/$defs/cpu_quantity` for every CPU request; no class declares a size pattern of its own, except an offer that narrows one (Template.Application.AcmeThreeTier). **UUIDs are done** (row 098): every uuid field `$ref`s `#/$defs/uuid_v4` or `#/$defs/uuid_v7`, by the version rule in identifier-scheme §2.1.
 2. New types use the canonical shapes from day one.
 3. A class that declares a shared shape inline moves to the `$ref` at its next MINOR.
 
 ## 4. New types — apply the sweep up front
 
-The infrastructure types in `resource-type-data-sources.md` MUST use these canonical elements:
-`Machine.BareMetalHost` discovered inventory → `ComputeResources` + `Quantity` (RAM) + `StorageCapacity`
-(disks); `StorageCluster` capacity → `Quantity`; `AddressService`/`NetworkGateway` → `cidr`/`ip_family`;
-every type's status → `Condition[]`. Vendor-exclusive elements (BMC-specific extensions, vendor SNMP MIBs)
+The infrastructure types in `resource-type-data-sources.md` use these canonical elements:
+`Machine.BareMetalHost` discovered inventory → `ComputeResources` + `quantity` (RAM) + `disk` (disks);
+`StorageCluster` capacity → `quantity`; `AddressService`/`NetworkGateway` → `cidr`/`ip_family`. Vendor-exclusive elements (BMC-specific extensions, vendor SNMP MIBs)
 stay out of the portable spec (SPEC-DESIGN-REQUIREMENTS §17) and live only in the extension surface.
 
 ## 5. Component granularity — data element *and* entity (both)

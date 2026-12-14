@@ -272,9 +272,9 @@ UDLM defines seven layer types (`registry/layer.schema.json` `layer_type`): six 
 
 **Scope:** **Must be type-scoped.** A Service Layer without a declared Resource Type scope is invalid. The scope inheritance behavior is configurable per Service Layer declaration.
 
-**Type scope declaration:** `resource_type` names the one type the layer is scoped to; `covers`
-(a URF filter, §3.8) targets more than one type, for example a Base and every class beneath it.
-When both are present they must agree.
+**Type scope declaration:** `resource_type` names one type and reaches that type and the classes
+beneath it: it is `covers: estate?resource_type==X.*` (§3.8). A layer that must reach exactly one
+type, and none beneath it, says so with `covers`. When both are present they must agree.
 
 **Ownership:** Service Providers or service domain teams. Stored in Service Layer SCM (source control management). Registered with the control plane as part of Service Provider registration.
 
@@ -296,7 +296,7 @@ When both are present they must agree.
 
 - Network port configuration layer for `NetworkInterface`
 
-- CL Web Service Data Layer for `Machine.VM` (exact scope)
+- CL Web Service Data Layer for `Machine.VM`
 
 - General compute placement layer for `Machine.VM` and descendants
 
@@ -1541,7 +1541,7 @@ Service Layers must declare a Resource Type scope. The Request Payload Processor
 
 - A Service Layer whose `resource_type` (or `covers` filter, §3.8) does not match the request Resource Type is excluded from the merge
 
-- A Service Layer scoped by `resource_type` matches that one type; one scoped by `covers` matches every type its filter names, for example a Base and every class beneath it
+- A Service Layer scoped by `resource_type` matches that type and the classes beneath it; one scoped by `covers` matches exactly the types its filter names
 
 - A Service Layer with neither `resource_type` nor `covers` is invalid and must be rejected
 
@@ -1679,7 +1679,7 @@ policy:
 
 | Rule | Statement |
 |--------|------|
-| `LAY-001` | A request layer may decline layers with `skip`, and every skip states its reason in `skip_reason`. The control plane refuses a skip without a reason, and records the skip and its reason in the audit record. Compliance-class Validation Policies may declare specific layers non-skippable. Skipped layers produce no fields in the assembled payload. |
+| `LAY-001` | A request layer may decline layers with `skip`, and every skip states its reason in `skip_reason`. The layer schema requires `skip_reason` whenever `skip` is present, and the control plane refuses a skip without a reason, and records the skip and its reason in the audit record. Compliance-class Validation Policies may declare specific layers non-skippable. Skipped layers produce no fields in the assembled payload. |
 | `LAY-002` | Service Layers are independently versioned artifacts. Service Providers declare layer compatibility using semver constraints. Service Layer Cache entries carry the layer version and are invalidated when the registered version changes. |
 | `LAY-003` | A layer applies where `covers` and `applies_on` say it does; both are declared, and the resolution records which layers were considered and which applied. There is no `activation_condition`: a condition on request data is a policy decision, and the policy engine owns its own comparison language (ADR-065; #392). |
 | `LAY-004` | Each service dependency executes its own independent layer chain during assembly. Dependencies inherit the parent's resolved placement and identity fields as declared by the Resource Type Specification. Dependencies do not inherit parent consumer declarations, resource-type-specific layers, or provider_specific layers. Layer exclusions may be declared per-dependency. |

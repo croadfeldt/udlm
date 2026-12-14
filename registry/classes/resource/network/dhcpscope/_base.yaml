@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/DHCPScope/0.11.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/DHCPScope/0.12.0.json
 conforms_to: udlm/1.0
 uuid: c71a7ad9-23ea-40fe-a07d-ee088a20cf42
 record_type: class
 class: base
 resource_type: DHCPScope
-version: 0.11.0
+version: 0.12.0
 family: Resource
 status: active
 filed_under:
@@ -93,22 +93,15 @@ outputs:
     type: array
     description: 'DERIVED — not authored here. A projection of every IPAddress(allocation: static) bound to a NetworkInterface
       (its MAC) contained by a host (its hostname), within this scope. The reservation truth lives on the IPAddress
-      records (DCM ADR-023); a DHCP provider renders its reservations/leases from this set.'
+      records, and this list is derived from them (DRV-001: derive, don''t store); a DHCP provider renders its reservations/leases from this set.'
 relationships:
   - edge_type: depends_on
     requirement: needs
-    min_satisfied: 1
-    target: Machine.BareMetalHost
-    cardinality: 0..n
-    name: dhcp_server_host
-    description: Host(s) running the DHCP server(s) serving this scope (e.g. an HA pair).
-  - edge_type: depends_on
-    requirement: needs
-    min_satisfied: 1
-    target: Machine.VM
-    cardinality: 0..n
-    name: dhcp_server_vm
-    description: DHCP server(s) hosted on VMs.
+    target: AddressService
+    cardinality: 0..1
+    name: served_by
+    description: served_by — the AddressService that serves this scope. The scope names no host; the service says
+      where it runs, including an HA pair.
 adopts:
   - standard: RFC-2131
     version: '2131'
@@ -146,5 +139,4 @@ context:
     - One address or reservation — IPAddress with static allocation; it projects into the scope.
   works_with:
     - IPAddress — the address records whose static allocations project into reservations.
-    - AddressService — the operated service serving this scope.
-    - Machine.BareMetalHost / Machine.VM — the servers the scope is served from.
+    - AddressService — the operated service serving this scope, and the one record that says where it runs.

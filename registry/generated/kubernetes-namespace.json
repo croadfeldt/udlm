@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesNamespace/1.2.2.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesNamespace/2.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "ae8d0510-221a-4500-b201-3b3e429c34e8",
   "resource_type": "KubernetesNamespace",
-  "version": "1.2.2",
+  "version": "2.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "KubernetesNamespace",
-          "version": "1.2.2",
+          "version": "2.0.0",
           "uuid": "ae8d0510-221a-4500-b201-3b3e429c34e8"
         }
       ]
@@ -80,6 +80,7 @@
       }
     },
     "required": [
+      "cluster_ref",
       "name"
     ],
     "examples": [

@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine/3.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine/4.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9",
   "resource_type": "Machine",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -20,7 +20,7 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "3.0.0",
+          "version": "4.0.0",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         }
       ]
@@ -40,7 +40,7 @@
           "count": {
             "type": "integer",
             "minimum": 1,
-            "description": "Total virtual CPUs. The provider naturalizes this to its native cpu model (a KubeVirt domain cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (DCM ADR-023)."
+            "description": "Total virtual CPUs. The provider naturalizes this to its native cpu model (a KubeVirt domain cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (core tenet T9 — the provider naturalizes; the model never does)."
           },
           "sockets": {
             "type": "integer",
@@ -396,10 +396,6 @@
     "provider_handle": {
       "type": "string",
       "description": "The provider-native identifier of the realized machine (opaque; correlation and operations only — never a portable reference). Promoted from Machine.VM: every form has one."
-    },
-    "primary_ip": {
-      "type": "string",
-      "description": "The primary or management address of the booted machine — the single address most bindings want. Promoted from Machine.VM: a bare-metal host and an LPAR have one once booted."
     },
     "hostname": {
       "type": "string",

@@ -93,30 +93,31 @@ left implicit: without it, a catalog item cannot state what the System is requir
 Each constituent in the composition definition declares:
 
 ```yaml
+# illustrative: a template's constituents; the declaration shape is registry/composition.schema.json
 constituents:
   - component_id: vm           # local identifier within this composite
     resource_type: Machine.VM
     provided_by: external      # placement selects the provider
     depends_on: []
-    required_for_delivery: required
+    failure_effect: required
 
   - component_id: ip
     resource_type: IPAddress
     provided_by: external
     depends_on: []
-    required_for_delivery: required
+    failure_effect: required
 
   - component_id: dns
     resource_type: DNSZone
     provided_by: self          # registering provider fulfills directly
     depends_on: [vm, ip]
-    required_for_delivery: required
+    failure_effect: required
 
   - component_id: lb
     resource_type: LoadBalancer
     provided_by: self
     depends_on: [vm, ip]
-    required_for_delivery: partial
+    failure_effect: partial
 ```
 
 Field semantics:
@@ -129,7 +130,7 @@ Field semantics:
 
 - **`depends_on`** — Component IDs whose realized state must exist before this constituent can be dispatched. The dependency graph is constructed from these declarations.
 
-- **`required_for_delivery`** — See §2.4.
+- **`failure_effect`** — See §2.4.
 
 ### 2.2 provided_by Declaration
 
@@ -152,7 +153,7 @@ The dependency graph drives:
 
 The control plane detects cycles at registration time and rejects the composition definition.
 
-### 2.4 required_for_delivery Classification
+### 2.4 failure_effect Classification
 
 Each constituent declares how its failure affects the composite outcome:
 
@@ -169,10 +170,11 @@ declaration shape (`service-dependencies.md` §14 and `operational-models.md` §
 §6, governed by Recovery Policy (CMP-005).
 
 ```yaml
+# illustrative: the constituent declaration; registry/composition.schema.json is the shape
 service_component:
   id: vm
   resource_type: Machine.VM
-  required_for_delivery: <required|partial|optional>   # §2.4 — the one enum
+  failure_effect: <required|partial|optional>   # §2.4 — the one enum
 
   compensation_on_failure: <decommission_immediately|release_allocation|skip|notify>
   # decommission_immediately: decommission this component as part of rollback
@@ -201,7 +203,7 @@ partial_delivery_policy:
 
 **Compensation semantics** (stated once): compensation executes in reverse dependency order, highest
 `compensation_order` first. A compensation-step failure enters `COMPENSATION_FAILED` and triggers immediate
-orphan detection (runtime detail: operational-models §6.3). `required_for_delivery: partial` constituents are
+orphan detection (runtime detail: operational-models §6.3). `failure_effect: partial` constituents are
 not compensation-triggering — their failure yields a `DEGRADED` composite (§2.4, CMP-004).
 
 ### 2.5 Interop — the control plane's catalog model
@@ -325,7 +327,7 @@ In opaque and selective modes, internal-only constituent UUIDs follow the same r
 
 A composite decommission triggers per-constituent decommission in dependency-reverse order. The control plane dispatches standard decommission calls to each constituent's provider (the registering provider for `self` constituents, the placed provider for `external` constituents). Decommission failures invoke standard Recovery Policy.
 
-In transparent or selective mode, a constituent can be decommissioned independently of the composite, but only if the constituent's `required_for_delivery` is `optional`. Decommissioning a `required` constituent independently is rejected; the composite must be decommissioned as a whole.
+In transparent or selective mode, a constituent can be decommissioned independently of the composite, but only if the constituent's `failure_effect` is `optional`. Decommissioning a `required` constituent independently is rejected; the composite must be decommissioned as a whole.
 
 ---
 
@@ -412,6 +414,7 @@ The only data-model-relevant rule for scoring a composite is the **bottleneck ru
 A Composite Service registration consists of:
 
 ```yaml
+# illustrative: a template's constituents; the declaration shape is registry/composition.schema.json
 registration:
   catalog_ref: Template.Application.WebApp/v2
   composite_definition:
@@ -424,7 +427,7 @@ registration:
         resource_type: Machine.VM
         provided_by: external
         depends_on: []
-        required_for_delivery: required
+        failure_effect: required
       - ...
   metadata:
     description: "..."
@@ -498,7 +501,7 @@ producer re-versions — would make the catalog's contents depend on when they w
 | `CMP-001` | A Composite Service's `self` constituents are dispatched using the standard Services API. The registering provider receives a standard constituent payload and returns a standard realized state. No special dispatch protocol exists for composite constituents. |
 | `CMP-002` | Constituent execution ordering is derived from the `depends_on` declaration by the control plane. The registering provider does not sequence constituent dispatch. |
 | `CMP-003` | Parallelism in constituent execution is derived from the dependency graph. Constituents with no unresolved dependencies execute concurrently within the control plane's standard pipeline. The registering provider does not manage this. |
-| `CMP-004` | Composite status determination (`OPERATIONAL` / `DEGRADED` / `FAILED`) is performed by the control plane based on constituent outcomes and `required_for_delivery` classifications. |
+| `CMP-004` | Composite status determination (`OPERATIONAL` / `DEGRADED` / `FAILED`) is performed by the control plane based on constituent outcomes and `failure_effect` classifications. |
 | `CMP-005` | Recovery Policy governs all constituent failure handling and compensation. The Composite Service definition does not make recovery decisions. The registering provider implements standard decommission handling for `self` constituents when a decommission payload arrives. |
 | `CMP-006` | `provided_by: external` constituents are placed by the placement using standard placement rules. The Composite Service definition does not influence external constituent provider selection. |
 | `CMP-007` | In transparent composition visibility mode, constituent entity UUIDs are `deterministic_uuid(parent_composite_uuid + component_id)` — stable across rehydration. |

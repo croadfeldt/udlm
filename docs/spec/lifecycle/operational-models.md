@@ -627,7 +627,7 @@ Multiple recovery policies for the same trigger at the same domain level
 
 ### 6.1 Compensation Declaration (reference)
 
-The declaration shape — `required_for_delivery: required|partial|optional`, `compensation_on_failure`,
+The declaration shape — `failure_effect: required|partial|optional`, `compensation_on_failure`,
 `compensation_order`, `partial_delivery_policy` — has one home:
 [template-composition-model](../foundations/template-composition-model.md) §2.4/§2.4a. This section owns only the
 **runtime**: execution order (§6.2) and compensation failure (§6.3). In the worked example below, `vm` was

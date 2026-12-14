@@ -19,7 +19,7 @@ The complete layer structure, field by field and with an example that validates 
 validated in CI, are in `registry/examples/`: a base layer (`example-layer-base.yaml`), a core layer
 with `limits` (`example-layer-limits-baseline.yaml`), a layer that `extends` several others
 (`example-layer-extends-multi.yaml`), a request layer using `from_layers` and `skip`
-(`example-layer-request-scoped.yaml`), and reference-data layers
+(`example-layer-request-scoped-1.0.2.yaml`), and reference-data layers
 (`example-reference-data-network-zone.yaml`).
 
 ---

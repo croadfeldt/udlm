@@ -1,0 +1,43 @@
+must_reject:
+  rule: ERL-005
+  gate: conformance
+  expect_path: $.fields.role
+  because: >-
+    A second address on app-01's interface also says `role: primary`. The worked address
+    lab/net/ip/app-01-primary is already app-01's primary address (example-vm-app01-primary-address-records).
+    A machine has at most one primary address, so a consumer walking machine, interface, address finds exactly
+    one, and a binding to "the primary address" is never ambiguous.
+record:
+  record_type: discovered_record
+  state: Discovered
+  record_uuid: 01a2754b-ca8f-7bb3-b232-2f945a263f75
+  entity_uuid: 67bd6bb5-fe1c-445d-97dc-8d3433fc28b7
+  tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+  conforms_to: udlm/1.0
+  resource_type: IPAddress
+  type_version: 0.16.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/IPAddress/0.16.0.json
+  handle: lab/net/ip/app-01-second
+  generation: 1
+  origin: discovered_derived
+  at: '2026-09-03T14:18:00Z'
+  time_source: discovery-sweep
+  provider: lab/providers/libvirt-host-a
+  fields:
+    address: 192.0.2.56/24
+    ip_family: ipv4
+    allocation: static
+    role: primary
+  correlation_ids:
+    - scheme: provider_id
+      value: libvirt-host-a/app-01/eth0/192.0.2.56
+  matched_by:
+    - provider_id
+  dependencies:
+    - edge_type: references
+      target_uuid: 4fb9779c-4e81-49ba-bfce-49847c1d0370
+      target_handle: lab/vm/app-01/eth0
+      target_key:
+        scheme: mac
+        value: 52:54:00:ab:12:34
+      resolved_at: '2026-09-03T14:18:00Z'

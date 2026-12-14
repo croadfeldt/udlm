@@ -80,7 +80,7 @@ The worked policy is `registry/examples/example-policy-layer-limit.yaml`.
 | A layer that declares bounds | `registry/examples/example-layer-limits-baseline.yaml` |
 | A layer that extends two parents, one conditionally | `registry/examples/example-layer-extends-multi.yaml` |
 | An organisation customisation layer | `registry/examples/example-layer-intermediate.yaml` |
-| A request-scoped layer | `registry/examples/example-layer-request-scoped.yaml` |
+| A request-scoped layer | `registry/examples/example-layer-request-scoped-1.0.2.yaml` |
 | A layer that references governed data | `registry/examples/example-layer-referencing.yaml` |
 
 ## 5. Run the gates

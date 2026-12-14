@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.14.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.15.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd",
   "resource_type": "Workload",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "Workload",
-          "version": "0.14.0",
+          "version": "0.15.0",
           "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd"
         }
       ]
@@ -59,9 +59,9 @@
               "description": "Reference to Container — the container realizing this constituent. Common-elements Reference shape (handle string or {uuid, handle} object); resolvable and policy-walkable, never an opaque string.",
               "$ref": "../common-elements.schema.json#/$defs/Reference"
             },
-            "host": {
-              "type": "string",
-              "description": "handle of the host/VM the systemd units run on (form=systemd)."
+            "host_ref": {
+              "description": "Reference to the Machine the systemd units run on (form=systemd). Common-elements Reference shape, like `container_ref`; a field that names another entity is a Reference (register row 101).",
+              "$ref": "../common-elements.schema.json#/$defs/Reference"
             },
             "units": {
               "type": "array",
@@ -264,7 +264,7 @@
       "edge_type": "references",
       "target": "CredentialRef",
       "cardinality": "0..n",
-      "description": "Secrets consumed by the service's constituents — no secret material inline (DCM ADR-023)."
+      "description": "Secrets consumed by the service's constituents — no secret material inline (credentials §3.2 — a credential is a reference, never a value)."
     }
   ],
   "adopts": [
@@ -304,7 +304,7 @@
   ],
   "context": {
     "purpose": "Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.",
-    "plain_description": "The application layer: the mail service, the registry, model serving — a named service, classified by its required `service_kind` (application, infrastructure_daemon, database, and kin), composed of `constituents` that each declare their `form`: a `container` constituent references its container record via `container_ref`; a `systemd` constituent names its `host` and `units`. It declares what the service needs — a database, a directory, name service, storage, another service, each dependency hard or soft — which is what makes infrastructure-daemons-stop-after-applications derivable. `exposure` states the names and visibility it asks for; the `endpoints` output says where the provider put it; readiness is a status condition.",
+    "plain_description": "The application layer: the mail service, the registry, model serving — a named service, classified by its required `service_kind` (application, infrastructure_daemon, database, and kin), composed of `constituents` that each declare their `form`: a `container` constituent references its container record via `container_ref`; a `systemd` constituent names its host by reference (`host_ref`) and its `units`. It declares what the service needs — a database, a directory, name service, storage, another service, each one it needs, wants or uses — which is what makes infrastructure-daemons-stop-after-applications derivable. `exposure` states the names and visibility it asks for; the `endpoints` output says where the provider put it; readiness is a status condition.",
     "use_when": [
       "You need an application composed of several workloads treated as one node with one dependency surface.",
       "You need service-to-service and service-to-infrastructure dependencies (`needs`, `wants`, `uses`) to drive shutdown/startup order.",

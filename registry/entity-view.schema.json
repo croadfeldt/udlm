@@ -469,7 +469,6 @@
             "ip_addresses": [
               "192.0.2.55"
             ],
-            "primary_ip": "192.0.2.55",
             "hostname": "app-01.lab.example",
             "mac_addresses": [
               "52:54:00:ab:12:34"
@@ -811,11 +810,11 @@
           "resolved_at": "2026-09-03T14:03:40Z"
         },
         {
-          "edge_type": "depends_on",
+          "edge_type": "binds_to",
           "target_uuid": "a1c3e5f7-9b0d-4c2e-8f6a-0c2d4e6a8b93",
           "target_handle": "lab/net/ip/192.0.2.55",
           "target_field": "address",
-          "bound_field": "outputs.primary_ip",
+          "bound_field": "outputs.ip_addresses",
           "resolved_at": "2026-09-03T14:03:40Z"
         }
       ],

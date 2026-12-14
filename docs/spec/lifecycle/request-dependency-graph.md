@@ -27,6 +27,7 @@ Composite service composition handles this when a platform team has pre-defined 
 A Request Dependency Group is a consumer-declared set of requests with ordering constraints between them. The structure below is normative.
 
 ```yaml
+# illustrative: a request dependency group
 request_dependency_group:
   group_uuid: <uuid>
   group_handle: "three-tier-app-deploy"   # optional, consumer-defined
@@ -35,20 +36,26 @@ request_dependency_group:
     - request_uuid: <uuid>               # database VM
       depends_on: []                     # no dependencies — dispatches immediately
 
+    - request_uuid: <uuid>               # the database VM's primary address (IPAddress, role: primary)
+      depends_on: []
+
     - request_uuid: <uuid>               # application VM
       depends_on:
-        - request_uuid: <db_request_uuid>
-          wait_for: realized             # dispatch only after db is REALIZED
+        - request_uuid: <db_address_request_uuid>
+          wait_for: realized             # dispatch only after the address is REALIZED
           inject_fields:                 # optional: inject realized fields into this request
-            - from_field: "realized_fields.primary_ip"
+            - from_field: "realized_fields.address"   # an address is its own record, not a machine output
               to_field: "fields.db_host"
+
+    - request_uuid: <uuid>               # the application VM's primary address
+      depends_on: []
 
     - request_uuid: <uuid>               # load balancer
       depends_on:
-        - request_uuid: <app_request_uuid>
+        - request_uuid: <app_address_request_uuid>
           wait_for: realized
           inject_fields:
-            - from_field: "realized_fields.primary_ip"
+            - from_field: "realized_fields.address"
               to_field: "fields.backend_hosts[0]"
 
   # Group-level options

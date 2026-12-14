@@ -127,7 +127,7 @@ terms:
   - term: automation
     root: usage-group
     parent: usage-group
-    curation_state: canonical
+    curation_state: proposed
     definition: >-
       Things that run on behalf of the control plane — jobs, automation runs.
 

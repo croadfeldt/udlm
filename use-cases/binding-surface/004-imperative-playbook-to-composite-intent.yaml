@@ -8,7 +8,7 @@ scenario:
     play) with a single Composite catalog item. The probe that produced this case validated a
     real playbook against the registry: the composite expresses the workload in a quarter of
     the volume, and three playbook fragilities disappear structurally — the DNS record binds to
-    the VM's declared primary_ip output instead of repeating the address as a literal, the
+    the address record's declared address output instead of repeating the address as a literal, the
     guest image becomes a deferred-resolution vocabulary reference instead of runtime directory
     grepping, and disk placement becomes storage-class tier intent instead of a filesystem
     path with a migrate-later comment. Intent elements the model could not carry (vCPU
@@ -25,7 +25,7 @@ scenario:
   success_criteria:
   - The composite validates against the catalog-item contract and every constituent's
     spec_defaults validate against its type's spec at full depth
-  - The DNS record's data arrives via a binding to the VM's declared primary_ip output and is
+  - The DNS record's data arrives via a binding to the address record's declared address output and is
     rejected if the output is not declared
   - The guest image is a deferred-resolution reference; the intent document contains no
     runtime discovery logic

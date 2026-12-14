@@ -11,28 +11,28 @@
     },
     {
       "class": "KubernetesCluster",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "instantiable": true,
       "path": "registry/classes/resource/compute/kubernetes-cluster/_base.yaml",
       "types": []
     },
     {
       "class": "KubernetesNamespace",
-      "version": "1.2.2",
+      "version": "2.0.0",
       "instantiable": true,
       "path": "registry/classes/resource/compute/kubernetes-namespace/_base.yaml",
       "types": []
     },
     {
       "class": "KubernetesNodePool",
-      "version": "1.2.2",
+      "version": "2.0.0",
       "instantiable": true,
       "path": "registry/classes/resource/compute/kubernetes-node-pool/_base.yaml",
       "types": []
     },
     {
       "class": "Machine",
-      "version": "3.0.0",
+      "version": "4.0.0",
       "instantiable": true,
       "path": "registry/classes/resource/compute/machine/_base.yaml",
       "types": [

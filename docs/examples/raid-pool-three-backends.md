@@ -10,7 +10,7 @@ native vocabulary kept authoritative, canonical mapping for cross-backend querie
 resource_type: StoragePool
 spec:
   pool_kind: zfs
-  vdevs:
+  redundancy_groups:
     - type: raidz2                 # native term, authoritative
       raid_type: RAID6             # canonical mapping: RAID6-CLASS tolerance, not "is RAID6"
       members: [sd-a, sd-b, sd-c, sd-d, sd-e, sd-f]   # References -> StorageDevice
@@ -24,22 +24,22 @@ spec:
 ```yaml
 spec:
   pool_kind: md
-  vdevs:
+  redundancy_groups:
     - type: raid1
       raid_type: RAID1
-      members: [nvme0, nvme1]      # the md array IS one vdev; datasets above are LVM LVs
+      members: [nvme0, nvme1]      # the md array IS one redundancy group; volumes above are LVM LVs
 ```
 
 ## 2a. raid10 — one topology, both personas
 
-The vdev tree is recursive (members are drives **or child vdevs**), so composed layouts model
+The redundancy-group tree is recursive (members are drives **or child groups**), so composed layouts model
 faithfully in either idiom:
 
 ```yaml
 # ZFS persona — the pool stripes across top-level vdevs implicitly (zpool semantics):
 spec:
   pool_kind: zfs
-  vdevs:
+  redundancy_groups:
     - {type: mirror, raid_type: RAID1, members: [sd-a, sd-b]}
     - {type: mirror, raid_type: RAID1, members: [sd-c, sd-d]}
   # [mirror, mirror] at top level IS raid10 — no explicit stripe wrapper, exactly as zpool models it.
@@ -49,7 +49,7 @@ spec:
 # Hardware-RAID persona — the controller's explicit stripe-of-mirrors tree:
 spec:
   pool_kind: hardware_raid
-  vdevs:
+  redundancy_groups:
     - type: raid10
       raid_type: RAID10
       members:
@@ -67,7 +67,7 @@ survivability within mirrors — so both personas report the same honest number.
 # contained_by -> the Machine.BareMetalHost; lifecycle Intent BEFORE the host provisions
 spec:
   pool_kind: hardware_raid
-  vdevs:
+  redundancy_groups:
     - type: raid10
       raid_type: RAID10
       members: [ctrl-disk-0, ctrl-disk-1, ctrl-disk-2, ctrl-disk-3]
@@ -81,12 +81,12 @@ provisioning-intent surface: image/root-hints/boot, with storage topology living
 
 ```yaml
 # Pool-wide spares (ZFS spares / controller global) — a top-level spare group:
-vdevs:
+redundancy_groups:
   - {type: raidz2, raid_type: RAID6, members: [sd-a, sd-b, sd-c, sd-d, sd-e, sd-f]}
-  - {type: spare, members: [sd-g, sd-h]}          # claimable by any protected vdev in the pool
+  - {type: spare, members: [sd-g, sd-h]}          # claimable by any protected group in the pool
 
-# Dedicated spare (mdadm per-array / controller dedicated) — nested inside the vdev it serves:
-vdevs:
+# Dedicated spare (mdadm per-array / controller dedicated) — nested inside the group it serves:
+redundancy_groups:
   - type: mirror
     raid_type: RAID1
     members:
@@ -95,7 +95,7 @@ vdevs:
       - {type: spare, members: [nvme2]}           # standby for THIS mirror only
 
 # draid — spare capacity is woven in; no physical spare device:
-vdevs:
+redundancy_groups:
   - {type: draid, distributed_spares: 2, members: [sd-a, sd-b, sd-c, sd-d, sd-e, sd-f, sd-g, sd-h]}
 ```
 
@@ -107,8 +107,8 @@ tolerance after resilver, it never adds tolerance now, so it is deliberately not
 
 ## What every backend gets for free
 
-- **Blast radius as a graph walk:** members are References to `StorageDevice` — a dead
-  drive's inbound edges are the affected vdevs, whose pools, whose datasets.
+- **Blast radius from the members:** members are References to `StorageDevice`, so the pools
+  whose redundancy groups name a dead drive are the affected pools, and their volumes follow.
 - **Degradation as drift:** `redundancy_status` and `fault_tolerance_remaining` outputs — a
   degraded mirror publishes `fault_tolerance_remaining: 0`, the number an operator acts on.
 - **Cross-backend queries:** `raid_type` (Swordfish RAIDType) answers "everything with ≥2-failure

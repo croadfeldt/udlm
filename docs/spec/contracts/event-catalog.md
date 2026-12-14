@@ -149,6 +149,7 @@ payload:
 
 #### `request.requires_approval`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   request_uuid: <uuid>
   approval_uuid: <uuid>
@@ -156,7 +157,7 @@ payload:
   required_tier_gravity: routine | elevated | critical
   risk_score: <0-100>
   window_expires_at: <RFC 3339 UTC 'Z'>
-  dcmgroup_uuid: <uuid | null>       # non-null for authorized tier
+  group_uuid: <uuid | null>          # non-null for authorized tier
   quorum_required: <N | null>
 ```
 
@@ -248,6 +249,7 @@ payload:
 
 #### `reservation.expiry_unconfirmed`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 # control-plane-authored backstop when a provider misses its required reservation.expired (provider-contract §6a).
 payload:
   reservation_hold_uuid: <uuid>
@@ -257,7 +259,7 @@ payload:
   grace_elapsed: <ISO 8601 duration>    # reservation_reconcile_grace waited before the control plane acted
   recovery_action: RELEASE_AND_NOTIFY_AFFECTED
   affected_holds: [<reservation_hold_uuid>, ...]  # dependent holds explicitly released
-  authored_by: dcm                      # provenance — the control plane, not the provider
+  authored_by: control_plane            # provenance — the control plane, not the provider
 ```
 
 #### `entity.decommissioning` / `entity.decommissioned`
@@ -519,6 +521,7 @@ payload:
 
 #### `approval.decision_recorded`
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 payload:
   approval_uuid: <uuid>
   subject_type: request | policy_contribution | provider_registration | federation_contribution
@@ -526,7 +529,7 @@ payload:
   required_tier: reviewed | verified | authorized | <custom>
   decision: approve | reject
   voter_uuid: <uuid>
-  recorded_via: dcm_admin_ui | servicenow | jira | slack_bot | api_direct | other
+  recorded_via: admin_ui | servicenow | jira | slack_bot | api_direct | other
   votes_recorded: <int>
   quorum_required: <int | null>
   quorum_reached: <bool>
@@ -973,6 +976,7 @@ of a registered accreditation produces a result or requires attention.
 ### 20.1 Payload Schemas
 
 ```yaml
+# illustrative: event payload fields; no registry schema governs events
 # accreditation.status_changed — the most critical event
 accreditation.status_changed:
   accreditation_uuid: <uuid>
@@ -1003,7 +1007,7 @@ accreditation.contract_event:
   contract_event_type: signed | amended | terminated | renewal_due | renewed
   contract_id: <string>
   effective_date: <RFC 3339 UTC 'Z'>
-  dcm_action_taken: activated | pending_review | revoked | none
+  action_taken: activated | pending_review | revoked | none
 ```
 
 ### 20.2 Rules (`EVT-ACM-*`)

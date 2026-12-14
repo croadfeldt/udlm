@@ -20,13 +20,15 @@
 # an indirection standing in for the scoping the model already has. The reference here is in the
 # SCOPING, which is what makes it able to narrow anything.
 record_type: layer
-uuid: 6ae1c40f-9d38-4b52-8c07-1f2a5b83e6d4
+uuid: 1b55be81-d967-4b73-a59b-96e39ff62319
+supersedes:
+  - 2cad95fb-2891-4e9e-88e9-5bbd948dc69d
 handle: request/frontend/web-01-provision
-conforms_to: udlm/0.1
+conforms_to: udlm/1.0
 name: Frontend web-01 provisioning request
 description: A consumer's direct declaration for one host, narrowing which platform layers assemble
   into it.
-version: 1.0.0
+version: 1.0.2
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 status:
   state: active
@@ -52,6 +54,9 @@ from_layers: estate?domain==platform
 # Skipping the app-profile layer here is the freely-skippable case: this host is web-tier by label,
 # so `covers: estate?labels.app_tier==web` matches it, and the consumer is declining the default.
 skip: estate?handle==platform/app-profiles/web-tier
+# A skip states its reason (LAY-001); the layer schema refuses a `skip` without `skip_reason`
+# (register row 202). Version 1.0.2 is this example reissued with its reason; 1.0.0 and 1.0.1 are retired.
+skip_reason: web-01 serves a static maintenance page and needs none of the web-tier app profile's defaults.
 
 fields:
   hostname: web-01

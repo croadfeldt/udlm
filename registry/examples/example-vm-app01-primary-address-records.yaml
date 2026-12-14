@@ -1,0 +1,67 @@
+# asserts: ERL-005
+# proves: which address is a machine's primary one is a fact on the address record, not a copy on the machine. A sweep reads the guest's interface and its address; the address says `role: primary`, and a consumer finds app-01's primary address by walking machine, interface, address. A second primary address reaching the same machine is refused (must-reject 055).
+# The interface and the address of the VM in example-vm-app01-realized-record.
+record_type: discovered_record
+state: Discovered
+record_uuid: 01a2754b-ca8f-79c1-87c5-d9b707a4efbe
+entity_uuid: 4fb9779c-4e81-49ba-bfce-49847c1d0370
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: NetworkInterface
+type_version: 0.17.3
+type_ref: https://udlm.dev/registry/udlm/1.0/NetworkInterface/0.17.3.json
+handle: lab/vm/app-01/eth0
+generation: 1
+origin: discovered_derived
+at: '2026-09-03T14:18:00Z'
+time_source: discovery-sweep
+provider: lab/providers/libvirt-host-a
+fields:
+  device_class: virtual
+correlation_ids:
+  - scheme: mac
+    value: 52:54:00:ab:12:34
+matched_by:
+  - mac
+dependencies:
+  - edge_type: contained_by
+    target_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
+    target_handle: lab/vm/app-01
+    target_key:
+      scheme: libvirt_domain_uuid
+      value: 4e2a7c19-6b3d-4f8e-a1c5-9d0b2e7f3a64
+    resolved_at: '2026-09-03T14:18:00Z'
+---
+record_type: discovered_record
+state: Discovered
+record_uuid: 01a2754b-ca8f-72b6-8d3c-80e32596911b
+entity_uuid: a1c3e5f7-9b0d-4c2e-8f6a-0c2d4e6a8b93
+tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
+conforms_to: udlm/1.0
+resource_type: IPAddress
+type_version: 0.16.0
+type_ref: https://udlm.dev/registry/udlm/1.0/IPAddress/0.16.0.json
+handle: lab/net/ip/app-01-primary
+generation: 1
+origin: discovered_derived
+at: '2026-09-03T14:18:00Z'
+time_source: discovery-sweep
+provider: lab/providers/libvirt-host-a
+fields:
+  address: 192.0.2.55/24
+  ip_family: ipv4
+  allocation: static
+  role: primary
+correlation_ids:
+  - scheme: provider_id
+    value: libvirt-host-a/app-01/eth0/192.0.2.55
+matched_by:
+  - provider_id
+dependencies:
+  - edge_type: references
+    target_uuid: 4fb9779c-4e81-49ba-bfce-49847c1d0370
+    target_handle: lab/vm/app-01/eth0
+    target_key:
+      scheme: mac
+      value: 52:54:00:ab:12:34
+    resolved_at: '2026-09-03T14:18:00Z'

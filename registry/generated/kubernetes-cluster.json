@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/3.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/3.0.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "3909934c-4b06-48ae-9431-a19083e59a6c",
   "resource_type": "KubernetesCluster",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "KubernetesCluster",
-          "version": "3.0.0",
+          "version": "3.0.1",
           "uuid": "3909934c-4b06-48ae-9431-a19083e59a6c"
         }
       ]
@@ -159,7 +159,7 @@
     "plain_description": "The request for a control plane: which release and what internal network ranges it uses. The nodes come as separate KubernetesNodePool orders contained by the cluster, so a cluster with its pools is a composition of records, never one record. A provider (e.g. hosted control planes behind a management hub) turns this into a running cluster and publishes back the API URL, console URL, and admin access that everything deployed onto the cluster then uses. Namespaces, quotas, node pools, and workloads all hang off a cluster record.",
     "use_when": [
       "You need to request a new Kubernetes cluster with a declared release rather than hand-building one; the pools follow as KubernetesNodePool orders.",
-      "You need cluster-scoped resources (namespaces, node pools, storage classes) to have a single parent record they cannot outlive."
+      "You need cluster-scoped resources (namespaces, node pools) to have a single parent record they cannot outlive."
     ],
     "not_for": [
       "A distributed storage cluster (Ceph and kin) — that is StorageCluster; this type is the container-orchestration platform.",

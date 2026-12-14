@@ -60,7 +60,7 @@ assembly:                                         # the non-dispatched section (
     - { field: memory, source: {kind: layer, id: <uuid>}, attempted_value: "32GB",
         disposition: overridden, reason: "tenant cap layer set 16GB", at: "2026-07-07T…Z" }
   excluded_layers:
-    - { layer_uuid: <uuid>, reason: activation_condition_false }
+    - { layer_uuid: <uuid>, reason: type_scope_mismatch }
 ```
 
 **Cascade / precedence:** field-level path **>** section-level prefix **>** record default (`execution`). One rule.

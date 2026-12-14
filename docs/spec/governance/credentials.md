@@ -81,7 +81,7 @@ The implementation **selects** among providers declaring the needed `credential_
 
 | Credential Type | Resource Type | Use Case | Typical Lifetime | Rotation Trigger |
 |----------------|--------------|----------|-----------------|-----------------|
-| `control_plane_interaction` | — | Component-to-provider auth for internal interactions | PT15M–PT1H (profile-governed) | Automatic; pre-expiry |
+| `control_plane_interaction` | — | Component-to-provider auth for internal interactions | PT15M–PT1H (profile-governed) | None; a new one per interaction |
 | `api_key` | `CredentialRef` (`api_key`) | Programmatic consumer access | PT24H–P30D (configurable) | Scheduled or event-triggered |
 | `jwt` | `CredentialRef` (`jwt`) | JSON Web Token with claims, issued by auth_provider | Short-lived | Per claim policy |
 | `x509_certificate` | `CredentialRef` (`x509_certificate`) | mTLS identity for providers and components | P30D–P365D | P14D before expiry |
@@ -321,7 +321,7 @@ Rotation is the primary mechanism for maintaining credential hygiene. The substr
 | Trigger | Description | Default behavior |
 |---------|-------------|-----------------|
 | `scheduled` | Regular rotation on a declared schedule | Most credential types; interval is credential-type specific |
-| `pre_expiry` | Rotation initiated before the current credential expires | x509: P14D before expiry; ssh_key: P7D; control_plane_interaction: PT5M |
+| `pre_expiry` | Rotation initiated before the current credential expires | x509: P14D before expiry; ssh_key: P7D. An interaction credential is never rotated: each interaction gets a new one |
 | `provider_initiated` | Credential Provider notifies the implementation of a rotation requirement | Handled via provider update notification model |
 | `security_event` | Rotation triggered by a security signal (compromise, anomaly, policy change) | Immediate; see §5.4 |
 | `actor_request` | Consumer requests rotation of their own credential | Subject to rate limiting and policy |
@@ -346,7 +346,6 @@ Rotation initiated (by any trigger):
   │
   ▼ Transition window: both credentials valid
   │   Window duration: P1D for consumer credentials (default)
-  │                    PT5M for control_plane_interaction credentials
   │                    P7D for x509_certificate credentials
   │   Configurable per credential type in Credential Provider registration
   │

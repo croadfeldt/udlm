@@ -1,14 +1,14 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/StoragePool/0.8.1.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/StoragePool/0.9.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "643156a0-5c7b-4fa7-bcfb-089c0a06d520",
   "resource_type": "StoragePool",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
     "display_name": "Storage Pool",
-    "description": "A host-local pool of physical drives aggregated into redundancy-protected capacity that volumes are carved from. A Base by the Base test: SNIA Swordfish StoragePool abstracts over every host-local redundancy group (ZFS zpool, md array, LVM VG, controller virtual disk), so any of them fills an order for protected capacity of a given kind (CLS-002). The backend is `pool_kind`, never the type name. It owns the vdev topology, so ordering holds: a pool stops after its volumes and before its drives.",
+    "description": "A host-local pool of physical drives aggregated into redundancy-protected capacity that volumes are carved from. A Base by the Base test: SNIA Swordfish StoragePool abstracts over every host-local redundancy group (ZFS zpool, md array, LVM VG, controller virtual disk), so any of them fills an order for protected capacity of a given kind (CLS-002). The backend is `pool_kind`, never the type name. It owns the redundancy topology, and a pool stops after the volumes carved from it.",
     "maintainer": "udlm-registry",
     "origination_timestamp": "2026-07-13T00:00:00Z",
     "generated": true,
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "StoragePool",
-          "version": "0.8.1",
+          "version": "0.9.0",
           "uuid": "643156a0-5c7b-4fa7-bcfb-089c0a06d520"
         }
       ]
@@ -50,11 +50,11 @@
         },
         "description": "Pool capacity: `size`, as a quantity."
       },
-      "vdevs": {
+      "redundancy_groups": {
         "type": "array",
-        "description": "The redundancy topology as a tree. Each top-level entry is a vdev: `members` are drives (References to StorageDevice) or child vdevs, `type` the backend's native protection (mirror, raidz2, stripe, …), `raid_type` the Swordfish mapping. How top-level vdevs combine is the backend's semantic: zfs stripes across them, lvm allocates per VG policy, a hardware controller never combines independent virtual disks (two VDs are two pools). A top-level `spare` group is pool-wide; one nested in a vdev is dedicated to it.",
+        "description": "The redundancy topology as a tree of redundancy groups (Swordfish's term; a ZFS vdev, an md array, a controller virtual disk). A group's `members` are drives or child groups; `type` is the native protection, `raid_type` its Swordfish mapping. How top-level groups combine is the backend's semantic: zfs stripes across them; a controller never combines two virtual disks.",
         "items": {
-          "$ref": "#/$defs/vdev"
+          "$ref": "#/$defs/redundancy_group"
         }
       },
       "properties": {
@@ -69,12 +69,12 @@
       "pool_kind"
     ],
     "$defs": {
-      "vdev": {
+      "redundancy_group": {
         "type": "object",
         "required": [
           "type"
         ],
-        "description": "A redundancy group. RECURSIVE: members are device references OR child vdevs, so composed topologies model as trees — raid10 as an explicit stripe of mirrors {type: stripe, members: [mirror(a,b), mirror(c,d)]} or as a mirror of stripes; under zfs the same layout may be expressed as multiple top-level mirror vdevs because ZFS's OWN aggregation semantic dynamic-stripes top-level vdevs (backend semantic, not a type rule). Fault tolerance composes through the tree (min across striped children; per-group survivability for mirrors/parity) SPARES: a {type: spare} group is scoped by TREE POSITION — at the pool's top level it is pool-wide (ZFS spares, a controller's global spare); nested inside a protected vdev it is dedicated to that vdev (mdadm per-array, controller dedicated). A device MAY appear in multiple pools' spare groups simultaneously (controller global spares serve many virtual disks = many Pools): exclusivity applies to ACTIVE membership only, and standby claims resolve first-come.",
+        "description": "A redundancy group. RECURSIVE: members are device references OR child groups, so composed topologies model as trees — raid10 as an explicit stripe of mirrors {type: stripe, members: [mirror(a,b), mirror(c,d)]} or as a mirror of stripes; under zfs the same layout may be expressed as multiple top-level mirror groups because ZFS's OWN aggregation semantic dynamic-stripes top-level vdevs (backend semantic, not a type rule). Fault tolerance composes through the tree (min across striped children; per-group survivability for mirrors/parity) SPARES: a {type: spare} group is scoped by TREE POSITION — at the pool's top level it is pool-wide (ZFS spares, a controller's global spare); nested inside a protected group it is dedicated to that group (mdadm per-array, controller dedicated). A device MAY appear in multiple pools' spare groups simultaneously (controller global spares serve many virtual disks = many Pools): exclusivity applies to ACTIVE membership only, and standby claims resolve first-come.",
         "properties": {
           "type": {
             "type": "string",
@@ -95,7 +95,7 @@
               "log",
               "spare"
             ],
-            "description": "The NATIVE protection term for this vdev/group — authoritative, in the backend's own vocabulary (raidz2 is not RAID6 and is never renamed into it).",
+            "description": "The NATIVE protection term for this group — authoritative, in the backend's own vocabulary (raidz2 is not RAID6 and is never renamed into it).",
             "x-extensible-enum": true
           },
           "raid_type": {
@@ -121,17 +121,17 @@
               "oneOf": [
                 {
                   "type": "string",
-                  "description": "A member drive of this vdev — a common-elements Reference to StorageDevice (handle string or {uuid, handle} object). Members as references make disk-failure blast radius a graph walk: a dead drive's inbound edges ARE the affected pools."
+                  "description": "A member drive of this group — a common-elements Reference to StorageDevice (handle string or {uuid, handle} object). A member is a field reference, not an edge."
                 },
                 {
-                  "$ref": "#/$defs/vdev"
+                  "$ref": "#/$defs/redundancy_group"
                 }
               ]
             }
           },
           "distributed_spares": {
             "type": "integer",
-            "description": "draid only: spare CAPACITY woven into the vdev (draid2:...:2s) — no physical spare device exists; rebuild is distributed. Mutually exclusive with member spare groups inside this vdev."
+            "description": "draid only: spare CAPACITY woven into the group (draid2:...:2s) — no physical spare device exists; rebuild is distributed. Mutually exclusive with member spare groups inside this group."
           }
         }
       }
@@ -142,7 +142,7 @@
         "capacity": {
           "size": "32TiB"
         },
-        "vdevs": [
+        "redundancy_groups": [
           {
             "type": "raidz2",
             "raid_type": "RAID6",
@@ -177,11 +177,11 @@
     },
     "redundancy_status": {
       "type": "string",
-      "description": "healthy | degraded | failed — the pool-level protection state (rollup of vdev states); the binding-friendly form of the degraded flag."
+      "description": "healthy | degraded | failed — the pool-level protection state (rollup of group states); the binding-friendly form of the degraded flag."
     },
     "fault_tolerance_remaining": {
       "type": "integer",
-      "description": "How many further member failures the pool survives right now — composed through the vdev TREE (min across striped children; per-group survivability for mirrors/parity). 0 on a degraded mirror = the next failure means the next member failure loses data."
+      "description": "How many further member failures the pool survives right now — composed through the group TREE (min across striped children; per-group survivability for mirrors/parity). 0 on a degraded mirror = the next failure means the next member failure loses data."
     },
     "spares_available": {
       "type": "integer",
@@ -219,7 +219,7 @@
       "standard": "SNIA-Swordfish",
       "version": "1.2",
       "standard_name": "StoragePool",
-      "role": "capacity + data-protection alignment (StoragePool; RAIDType is the canonical cross-backend protection vocabulary vdevs[].raid_type maps to)",
+      "role": "capacity + data-protection alignment (StoragePool; RAIDType is the canonical cross-backend protection vocabulary redundancy_groups[].raid_type maps to)",
       "source": "https://www.snia.org/forums/smi/swordfish",
       "license": "SNIA",
       "license_compatibility": "compatible_reference",
@@ -230,10 +230,10 @@
     "storage"
   ],
   "context": {
-    "purpose": "Models a host-local aggregation of physical drives into redundancy-protected capacity that datasets are carved from.",
-    "plain_description": "The generic redundancy group — one shape for every backend, named by the required `pool_kind` (`zfs` for a zpool, `md` for an md array, `hardware_raid` for a controller virtual disk, `lvm` for a VG, `btrfs`): a set of drives on one host grouped into `vdevs`, each vdev carrying a protection scheme spelled `type` (mirror, raidz, stripe). The vdev topology is why the type exists — a flat dataset-on-host edge would lose which drives protect which data and how many failures the pool survives. It sits between the physical drives below and the datasets above, and orders accordingly: a pool stops after its datasets and before its drives.",
+    "purpose": "Models a host-local aggregation of physical drives into redundancy-protected capacity that volumes are carved from.",
+    "plain_description": "The generic redundancy group — one shape for every backend, named by the required `pool_kind` (`zfs` for a zpool, `md` for an md array, `hardware_raid` for a controller virtual disk, `lvm` for a VG, `btrfs`): a set of drives on one host grouped into `redundancy_groups`, each carrying a protection scheme spelled `type` (mirror, raidz, stripe). The group topology is why the type exists — a flat volume-on-host edge would lose which drives protect which data and how many failures the pool survives. Its members name the drives below it, and the volumes above it are carved from it; a pool stops after its volumes.",
     "use_when": [
-      "You need the drive → vdev → pool → dataset chain explicit so drive failures and maintenance map to affected data.",
+      "You need the drive → redundancy group → pool → volume chain explicit so drive failures and maintenance map to affected data.",
       "You need host-local capacity facts (usable after redundancy, degraded state) as data.",
       "You have RAID anywhere — firmware, mdadm, zpool — and want one reusable model for it (declared hardware-RAID pools drive controller config at bare-metal provision time)."
     ],
@@ -245,8 +245,8 @@
     ],
     "works_with": [
       "Machine.BareMetalHost — the host whose drives form the pool.",
-      "Volume.ZFS — the datasets carved from the pool.",
-      "StorageDevice — the physical member drives of the vdevs."
+      "Volume.ZFS — the volumes carved from the pool.",
+      "StorageDevice — the physical member drives of the redundancy groups."
     ]
   }
 }

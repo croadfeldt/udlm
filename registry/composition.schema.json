@@ -100,7 +100,7 @@
               "partial",
               "optional"
             ],
-            "description": "How this constituent's failure affects the composite outcome — the §2.4 required_for_delivery classification (template-composition-model.md): required = halt + compensate (composite FAILED); partial = record, continue (composite DEGRADED); optional = note, ignore. Evaluated by the control plane, never by the registering provider (CMP-004)."
+            "description": "How this constituent's failure affects the composite outcome — the §2.4 failure_effect classification (template-composition-model.md): required = halt + compensate (composite FAILED); partial = record, continue (composite DEGRADED); optional = note, ignore. Evaluated by the control plane, never by the registering provider (CMP-004)."
           },
           "spec_defaults": {
             "type": "object",

@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Location/0.6.4.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Location/0.7.0.json
 conforms_to: udlm/1.0
 uuid: 545ae44a-fa98-4e7c-a0d6-1cbabaa4903b
 record_type: class
 class: base
 resource_type: Location
-version: 0.6.4
+version: 0.7.0
 family: Resource
 status: active
 filed_under:
@@ -57,8 +57,8 @@ relationships:
   - edge_type: contained_by
     target: Location
     cardinality: 0..1
-    name: within
-    description: The parent place this location nests inside (bench within room within site).
+    name: located_in
+    description: located_in — the parent place this location nests inside (bench within room within site).
 adopts:
   - standard: Redfish
     version: '>=2023.1'
@@ -86,6 +86,6 @@ context:
     - Power sources — PowerFeed, referenced per host, not per location.
   works_with:
     - Location — the parent place this one nests inside.
-    - Machine.BareMetalHost, NetworkSwitch, PowerFeed, UPS — the equipment that declares its location by a
-      located_in edge; nothing is placed by inference from power or network.
+    - Machine.BareMetalHost, NetworkSwitch, NetworkGateway, WirelessAccessPoint, Printer, PowerFeed, UPS — the
+      equipment that declares its location by a located_in edge; nothing is placed by inference from power or network.
     - Topology — the failure-domain view of the same physical reality.

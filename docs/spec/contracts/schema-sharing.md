@@ -63,7 +63,7 @@ JSON Schema 2020-12.
 ## 3. Schema bundle
 
 A peer publishes its schemas as a **schema bundle**: a versioned collection
-that catalogs all its declared types and extensions.
+that catalogs the types and extensions it adds to the core. It does not re-publish the core (§10).
 
 ### Bundle structure
 
@@ -79,8 +79,7 @@ that catalogs all its declared types and extensions.
   "published_at": "2026-05-26T14:32:18Z",
   "manifest": {
     "entity_types": [
-      { "id": "Machine.VM", "version": "2.4.1", "schema_url": "/schemas/entity_types/Machine.VM/2.4.1" },
-      { "id": "IPAddress", "version": "0.14.1", "schema_url": "/schemas/entity_types/IPAddress/0.14.1" }
+      { "id": "Machine.VM.Acme", "version": "1.2.0", "schema_url": "/schemas/entity_types/Machine.VM.Acme/1.2.0" }
     ],
     "event_types": [
       { "id": "com.example.request_scheduled", "version": "1.0.0", "schema_url": "/schemas/event_types/com.example.request_scheduled/1.0.0" }

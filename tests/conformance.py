@@ -20,6 +20,8 @@ it finds (intent, requested, realized, discovered):
               of blockers can be walked to a root.
   DSP-002/003/004  a requested record carries a dispatch receipt, and what it admits is the class's
               execution elements or explicitly granted.
+  ERL-005     a machine has at most one primary address: walking from each IPAddress whose `role` is
+              `primary`, through the interface it attaches to, to the machine that interface is in.
   payload     a head's fields (and a realized or discovered head's outputs) validate at depth against the
               class at the version the record pins; a version this registry does not serve is a warning
               (payload.unjudged): the payload cannot be judged, not judged wrong.
@@ -60,7 +62,7 @@ import check_dispatch_slice as DSP  # noqa: E402
 
 STATE_KINDS = ("intent_record", "requested_record", "realized_record", "discovered_record")
 RULES = ["schema", "INT-001", "INT-002", "TRN-001", "TRN-002", "TRN-003", "FUL-001", "FUL-002", "FUL-003",
-         "DSP-002", "DSP-003", "DSP-004", "DEP-021", "payload.fields", "payload.outputs"]
+         "DSP-002", "DSP-003", "DSP-004", "DEP-021", "ERL-005", "payload.fields", "payload.outputs"]
 SCHEMA_BOUND = {"CLS-010", "DEP-015", "RHY-007", "WIR-001", "WIR-002", "WIR-003", "WIR-007"}
 
 
@@ -165,6 +167,30 @@ def requirement_findings(d, rt_of):
     return out
 
 
+def primary_address_findings(heads, rt_of):
+    """ERL-005: a machine has at most one primary address. The walk runs from each IPAddress head whose
+    `role` is `primary`, along its edge to a NetworkInterface, to the entity that interface is `contained_by`.
+    Returns [(where, detail)] for every primary address past the first that reaches one machine."""
+    machine_of = {}
+    for d, _w in heads:
+        if d.get("resource_type") == "NetworkInterface":
+            for e in d.get("dependencies") or []:
+                if e.get("edge_type") == "contained_by" and e.get("target_uuid"):
+                    machine_of.setdefault(d.get("entity_uuid"), e["target_uuid"])
+    seen, out = {}, []
+    for d, where in heads:
+        if d.get("resource_type") != "IPAddress" or (d.get("fields") or {}).get("role") != "primary":
+            continue
+        machines = {machine_of[e["target_uuid"]] for e in d.get("dependencies") or []
+                    if e.get("target_uuid") in machine_of and rt_of.get(e["target_uuid"]) == "NetworkInterface"}
+        for m in sorted(machines):
+            first = seen.setdefault(m, d.get("entity_uuid"))
+            if first != d.get("entity_uuid"):
+                out.append((where, f"a second primary address for machine {m}: address {first} is already "
+                                   f"primary; a machine has at most one"))
+    return out
+
+
 # ---------------------------------------------------------------- the suite
 
 def run(records, rv=None, cv=None):
@@ -244,6 +270,11 @@ def run(records, rv=None, cv=None):
             elif rt:
                 warns.append(("payload.unjudged", where, f"{rt} {pinned}: this registry serves "
                                                 f"{cv[rt][0] if rt in cv else 'no such class'}; payload not judged"))
+    # ERL-005 — across the head records, since the walk spans an address, an interface and a machine
+    heads = [(d, w) for d, w in records if d.get("record_uuid") not in superseded]
+    checked["ERL-005"] += sum(1 for d, _ in heads if d.get("resource_type") == "IPAddress")
+    for where, detail in primary_address_findings(heads, rt_of):
+        fails.append(("ERL-005", where, detail))
     return {"failures": fails, "warnings": warns, "checked": checked}
 
 

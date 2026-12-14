@@ -405,3 +405,13 @@ retired:
   registry/classes/resource/storage/storage-layout/_base.yaml#d8a30490-9b8f-410c-9894-c43eeee43b89: >-
     retired 2026-10-25 — dissolved into Machine 2.4.0 `disks` (row 112); a Volume joins a machine's disk through
     `disk_entry` and the `realizes_disk` edge
+
+  # 2026-12-14 — a layer's `skip` now requires `skip_reason` in the schema (row 202). The request-scoped
+  # example skipped with no reason in both published versions, so both fail the schema. A published layer is
+  # never edited (ADR-051): 1.0.2 is the same example with its reason, superseding 1.0.1.
+  registry/examples/example-layer-request-scoped.yaml: >-
+    layer 6ae1c40f-9d38-4b52-8c07-1f2a5b83e6d4, superseded by 2cad95fb-2891-4e9e-88e9-5bbd948dc69d, then 1b55be81-d967-4b73-a59b-96e39ff62319 — a skip with
+    no reason fails the layer schema (row 202)
+  registry/examples/example-layer-request-scoped-1.0.1.yaml: >-
+    layer 2cad95fb-2891-4e9e-88e9-5bbd948dc69d, superseded by 1b55be81-d967-4b73-a59b-96e39ff62319 (example-layer-request-scoped-1.0.2.yaml) — the same layer
+    with its `skip_reason` (row 202)

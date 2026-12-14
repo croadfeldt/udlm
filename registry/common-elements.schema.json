@@ -4,12 +4,6 @@
   "title": "UDLM Common Elements — canonical shared $defs",
   "description": "Machine-referenceable canonical shapes for concepts reused across resource types (the $defs source for `common-elements.md` §2). A type references a shared shape via `$ref: common-elements.schema.json#/$defs/<Name>` rather than reinventing it — this is what makes the single-source rule enforceable for value shapes (SPEC-DESIGN §33). Prose definitions + the normalization plan live in `registry/common-elements.md`; this file is the normative machine mirror.",
   "$defs": {
-    "Quantity": {
-      "$comment": "common-elements.md §2.1",
-      "type": "string",
-      "pattern": "^[0-9]+(\\.[0-9]+)?(m|[KMGTPE]i?B?)?$",
-      "description": "A magnitude + explicit unit as one string (Kubernetes resource.Quantity form): decimal SI (K/M/G/T/P/E), binary (Ki/Mi/Gi/Ti/Pi/Ei), optional trailing B (MB/GiB), or milli (m). Never a bare number whose unit is implied by the field name. Use for memory, storage, bandwidth, power (\"650W\" — unit carried by the field), etc. Examples: \"32GB\", \"1.5Gi\", \"500m\", \"200GB\", \"100PB\"."
-    },
     "ComputeResources": {
       "$comment": "common-elements.md §2.2 — the compute-sizing keystone",
       "type": "object",
@@ -17,7 +11,7 @@
       "properties": {
         "instance_size": {
           "type": "string",
-          "description": "Provider-neutral, ordinally-comparable size class (e.g. small|medium|large|xlarge) — a portable \"roughly this big\", in place of or alongside explicit cpu/memory. UDLM owns the comparable vocabulary; the provider maps it to concrete cores/RAM at naturalization (DCM ADR-023)."
+          "description": "Provider-neutral, ordinally-comparable size class (e.g. small|medium|large|xlarge) — a portable \"roughly this big\", in place of or alongside explicit cpu/memory. UDLM owns the comparable vocabulary; the provider maps it to concrete cores/RAM at naturalization (core tenet T9)."
         },
         "cpu": {
           "type": "object",
@@ -34,48 +28,10 @@
           "type": "object",
           "properties": {
             "size": {
-              "$ref": "#/$defs/Quantity"
+              "$ref": "#/$defs/quantity"
             }
           },
           "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
-    "StorageCapacity": {
-      "$comment": "common-elements.md §2.3",
-      "type": "object",
-      "description": "A sized storage allocation. `size` is a Quantity; `storage_class` names the provider tier.",
-      "properties": {
-        "size": {
-          "$ref": "#/$defs/Quantity"
-        },
-        "storage_class": {
-          "type": "string",
-          "description": "Provider storage class/tier, e.g. ceph-rbd."
-        }
-      },
-      "additionalProperties": false
-    },
-    "StorageUsage": {
-      "$comment": "common-elements.md §2.3 (usage detail — for pools/datasets/clusters that report utilization)",
-      "type": "object",
-      "description": "Capacity + utilization, all Quantity. Used where a storage type reports allocated/free/usable (pool/dataset/cluster) rather than just a requested size.",
-      "properties": {
-        "size": {
-          "$ref": "#/$defs/Quantity"
-        },
-        "used": {
-          "$ref": "#/$defs/Quantity"
-        },
-        "allocated": {
-          "$ref": "#/$defs/Quantity"
-        },
-        "free": {
-          "$ref": "#/$defs/Quantity"
-        },
-        "usable": {
-          "$ref": "#/$defs/Quantity"
         }
       },
       "additionalProperties": false
@@ -170,40 +126,6 @@
         "severity_number=ge=13;resource.host.name==db-*",
         "attributes.syslog.facility=in=(auth,authpriv)"
       ]
-    },
-    "Condition": {
-      "$comment": "common-elements.md §2.6 (adopts the OSAC/Kubernetes condition envelope)",
-      "type": "object",
-      "description": "A status condition. `status[].conditions[]` is the canonical realized/discovered signal across all types.",
-      "properties": {
-        "type": {
-          "type": "string",
-          "description": "Condition type, e.g. Ready."
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "True",
-            "False",
-            "Unknown"
-          ],
-          "x-standard": "Kubernetes:meta/v1 Condition.status"
-        },
-        "last_transition_time": {
-          "$ref": "#/$defs/Timestamp"
-        },
-        "reason": {
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "type",
-        "status"
-      ],
-      "additionalProperties": false
     },
     "Timestamp": {
       "$comment": "common-elements.md §2.7",
@@ -812,7 +734,7 @@
       "description": "A CPU amount in cores: a number (0.5, 2) or a Kubernetes quantity string (500m for half a core, \"2\"). One home for every CPU request (#638)."
     },
     "disk": {
-      "$comment": "common-elements.md §2.6; born on Machine.disks (row 112), shared with KubernetesNodePool.node_disks (row 117)",
+      "$comment": "common-elements.md §2.3; born on Machine.disks (row 112), shared with KubernetesNodePool.node_disks (row 117)",
       "title": "Disk",
       "type": "object",
       "additionalProperties": false,

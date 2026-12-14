@@ -72,11 +72,11 @@ constituents:
     failure_effect: partial
     depends_on: [game_vm]
     bindings:
-      - from_component: game_vm
-        output: primary_ip
-        to_field: records[0].data                # A record derives from the VM's declared
-                                                 # output — it cannot drift from the real
-                                                 # address the way a hand-authored record can
+      - from_component: dmz_address
+        output: address
+        to_field: records[0].data                # A record derives from the address record's
+                                                 # declared output — it cannot drift from the
+                                                 # real address the way a hand-authored record can
     spec_defaults:
       zone_name: cexample.example
       records:
@@ -98,7 +98,7 @@ constituents:
 
 | Playbook | Intent |
 |---|---|
-| DNS play hand-authors A+PTR with the address repeated as a literal — drift is one edit away | `workload_dns` **binds** to `game_vm`'s declared `primary_ip` output; the record cannot disagree with the realized address |
+| DNS play hand-authors A+PTR with the address repeated as a literal — drift is one edit away | `workload_dns` **binds** to the `dmz_address` record's declared `address` output; the record cannot disagree with the realized address |
 | Image discovered at runtime by fetching and grepping the release directory (respins rename the file) | the `os_image` reference resolves at realization — the vocabulary entry owns "current", the intent stays stable |
 | Disk placed by literal filesystem path, with a comment noting the intended future migration | `storage_tier` carries the tier intent; the migration is a one-line spec edit with version history |
 

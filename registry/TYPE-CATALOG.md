@@ -6,7 +6,7 @@
 
 ## AddressService
 
-### AddressService (0.9.0)
+### AddressService (0.10.0)
 
 **Purpose:** Represents a site's DHCP/DNS service as one operated capability the dependency graph can order around.
 
@@ -213,7 +213,7 @@ A reference to a secret, never the secret. It names the kind of credential (the 
 
 ## DHCPScope
 
-### DHCPScope (0.11.0)
+### DHCPScope (0.12.0)
 
 **Purpose:** Declares a subnet's DHCP configuration — dynamic pools, options, lease time — as the neutral surface any DHCP provider serves.
 
@@ -229,8 +229,7 @@ One subnet's DHCP setup: the required `subnet` CIDR, the dynamic ranges leased f
 
 **Works with:**
 - IPAddress — the address records whose static allocations project into reservations.
-- AddressService — the operated service serving this scope.
-- Machine.BareMetalHost / Machine.VM — the servers the scope is served from.
+- AddressService — the operated service serving this scope, and the one record that says where it runs.
 
 ## DNSZone
 
@@ -254,7 +253,7 @@ One DNS zone — its required `zone_name`, e.g. example.com — with its authori
 
 ## Database
 
-### Database (0.10.2)
+### Database (0.11.0)
 
 **Purpose:** Declares a managed relational database instance and publishes the connection facts other resources bind to.
 
@@ -270,7 +269,7 @@ The request for a database: engine (e.g. postgres), a version that may be concre
 
 **Works with:**
 - Volume — the persistent volume backing the data directory.
-- Machine.VM / KubernetesCluster — where the database runs, when self-hosted.
+- Machine / KubernetesCluster — where the database runs, when self-hosted.
 - Workload / Container — the consumers that bind to its connection outputs.
 
 ## DirectoryService
@@ -298,7 +297,7 @@ The identity directory as a running server: which `protocols` it serves — requ
 
 ## FileShare
 
-### FileShare (0.8.0)
+### FileShare (0.8.1)
 
 **Purpose:** Declares a file-sharing service and its exported shares — who may reach which path over which protocol.
 
@@ -426,7 +425,7 @@ A tenant. A thing belongs to exactly one at a time, and that is a structural loc
 
 ## IPAddress
 
-### IPAddress (0.15.0)
+### IPAddress (0.16.0)
 
 **Purpose:** Makes a single IP address its own record — origin, interface binding, and allocation — so each address fact lives in exactly one place.
 
@@ -435,6 +434,7 @@ One IP address, bound to the interface it is configured on, with how it came to 
 **Use when:**
 - You need address assignments tracked per interface with their `allocation` origin (`static`, `dhcp`, `link_layer`, `random`).
 - You need one authoritative record that DHCP reservation lists and other projections derive from.
+- You need to say which address is a machine's primary one (`role`); bindings read it here.
 
 **Not for:**
 - The range addresses come from — IPAddressPool.
@@ -448,7 +448,7 @@ One IP address, bound to the interface it is configured on, with how it came to 
 
 ## IPAddressPool
 
-### IPAddressPool (0.11.0)
+### IPAddressPool (0.11.1)
 
 **Purpose:** Makes an allocatable IP range a first-class record so allocation ownership and exhaustion are visible facts.
 
@@ -596,7 +596,7 @@ A Job is one run. Starting something means submitting intent for a Job bound to 
 
 ## KubernetesCluster
 
-### KubernetesCluster (3.0.0)
+### KubernetesCluster (3.0.1)
 
 **Purpose:** Declares a managed Kubernetes cluster — release and network ranges — as one provisionable intent; its node pools are KubernetesNodePool records contained by it.
 
@@ -604,7 +604,7 @@ The request for a control plane: which release and what internal network ranges 
 
 **Use when:**
 - You need to request a new Kubernetes cluster with a declared release rather than hand-building one; the pools follow as KubernetesNodePool orders.
-- You need cluster-scoped resources (namespaces, node pools, storage classes) to have a single parent record they cannot outlive.
+- You need cluster-scoped resources (namespaces, node pools) to have a single parent record they cannot outlive.
 
 **Not for:**
 - A distributed storage cluster (Ceph and kin) — that is StorageCluster; this type is the container-orchestration platform.
@@ -619,7 +619,7 @@ The request for a control plane: which release and what internal network ranges 
 
 ## KubernetesNamespace
 
-### KubernetesNamespace (1.2.2)
+### KubernetesNamespace (2.0.0)
 
 **Purpose:** Declares the isolation boundary inside a cluster that workloads are placed into and tenancy binds to.
 
@@ -638,7 +638,7 @@ What Kubernetes calls a Namespace (and some distributions overlay as a project):
 
 ## KubernetesNodePool
 
-### KubernetesNodePool (1.2.2)
+### KubernetesNodePool (2.0.0)
 
 **Purpose:** Declares a homogeneous slice of a cluster's node capacity — shared hardware traits, labels, taints — that placement matches workloads against.
 
@@ -658,7 +658,7 @@ A named group of like nodes in a cluster — its `name` is required: how many (`
 
 ## Location
 
-### Location (0.6.4)
+### Location (0.7.0)
 
 **Purpose:** Names a physical place — site, room, rack, bench — that resources sit in, nesting into a containment hierarchy.
 
@@ -674,7 +674,7 @@ A physical place, at whatever granularity is useful: a site contains rooms, a ro
 
 **Works with:**
 - Location — the parent place this one nests inside.
-- Machine.BareMetalHost, NetworkSwitch, PowerFeed, UPS — the equipment that declares its location by a located_in edge; nothing is placed by inference from power or network.
+- Machine.BareMetalHost, NetworkSwitch, NetworkGateway, WirelessAccessPoint, Printer, PowerFeed, UPS — the equipment that declares its location by a located_in edge; nothing is placed by inference from power or network.
 - Topology — the failure-domain view of the same physical reality.
 
 ## LogShipper
@@ -749,7 +749,7 @@ The request for a log store: how many days to keep messages by default, rules th
 
 ## Machine
 
-### Machine (3.0.0)
+### Machine (4.0.0)
 
 **Purpose:** Declares an OS-bearing machine — an image booted onto cpu, memory, disk and network — without saying whether it is a VM, a bare-metal host or a logical partition.
 
@@ -772,7 +772,7 @@ The most portable way to ask for a machine: how big, what image, which disks, wh
 - CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.
 - KubernetesNodePool — the node pool a worker machine joined (`node_pool`).
 
-### Machine.BareMetalHost (1.0.0)
+### Machine.BareMetalHost (2.0.0)
 
 **Purpose:** Models a physical machine as a managed asset — the box itself, whether or not anything is running on it yet.
 
@@ -795,7 +795,7 @@ One physical server: its identity (serial, model, asset tag), its aggregate capa
 - NetworkInterface, StorageDevice, GPU, BMC — the host's components, as contained records.
 - Machine.VM — the guests the host runs.
 
-### Machine.LPAR (1.0.0)
+### Machine.LPAR (2.0.0)
 
 **Purpose:** Declares a logical partition on a partitioned system as one provisionable Machine.
 
@@ -814,7 +814,7 @@ The request for a slice of a big partitioned server: how much processor capacity
 - Volume — the disks served through virtual I/O.
 - VirtualNetwork — the network a virtual adapter attaches to.
 
-### Machine.VM (5.0.0)
+### Machine.VM (6.0.0)
 
 **Purpose:** Declares a virtual machine — sizing, guest OS, storage requirements, network attachments, placement — as portable intent any virtualization provider can realize.
 
@@ -884,7 +884,7 @@ One network interface, of any kind: device_class says whether it is a physical N
 
 ## NetworkSwitch
 
-### NetworkSwitch (0.13.0)
+### NetworkSwitch (0.14.0)
 
 **Purpose:** Models a physical network switch as a managed asset — the fabric peer of a bare-metal host, with its ports as contained interface records.
 
@@ -1056,7 +1056,7 @@ What a zone name actually means. `eu-west` is Germany and the Netherlands, under
 
 ## StorageClass
 
-### StorageClass (0.11.0)
+### StorageClass (0.12.0)
 
 **Purpose:** Names a storage provisioning policy — provisioner, reclaim, binding mode, capabilities — that volumes request storage by.
 
@@ -1100,7 +1100,7 @@ A multi-node storage system — Ceph is the reference implementation, but the te
 
 ## StorageDevice
 
-### StorageDevice (0.8.5)
+### StorageDevice (0.8.6)
 
 **Purpose:** Inventories a disk/SSD/NVMe — physical drive or virtual disk — with the identity (WWN, serial, bay) that ties failures and replacements to one device.
 
@@ -1116,19 +1116,19 @@ One storage device as a record: its required `capacity` — a whole-number quant
 
 **Works with:**
 - Machine.BareMetalHost — the host the drive is installed in.
-- StoragePool — pools whose vdevs group these drives.
+- StoragePool — pools whose redundancy groups hold these drives.
 - Machine.VM — the guest a virtual disk is presented to.
 
 ## StoragePool
 
-### StoragePool (0.8.1)
+### StoragePool (0.9.0)
 
-**Purpose:** Models a host-local aggregation of physical drives into redundancy-protected capacity that datasets are carved from.
+**Purpose:** Models a host-local aggregation of physical drives into redundancy-protected capacity that volumes are carved from.
 
-The generic redundancy group — one shape for every backend, named by the required `pool_kind` (`zfs` for a zpool, `md` for an md array, `hardware_raid` for a controller virtual disk, `lvm` for a VG, `btrfs`): a set of drives on one host grouped into `vdevs`, each vdev carrying a protection scheme spelled `type` (mirror, raidz, stripe). The vdev topology is why the type exists — a flat dataset-on-host edge would lose which drives protect which data and how many failures the pool survives. It sits between the physical drives below and the datasets above, and orders accordingly: a pool stops after its datasets and before its drives.
+The generic redundancy group — one shape for every backend, named by the required `pool_kind` (`zfs` for a zpool, `md` for an md array, `hardware_raid` for a controller virtual disk, `lvm` for a VG, `btrfs`): a set of drives on one host grouped into `redundancy_groups`, each carrying a protection scheme spelled `type` (mirror, raidz, stripe). The group topology is why the type exists — a flat volume-on-host edge would lose which drives protect which data and how many failures the pool survives. Its members name the drives below it, and the volumes above it are carved from it; a pool stops after its volumes.
 
 **Use when:**
-- You need the drive → vdev → pool → dataset chain explicit so drive failures and maintenance map to affected data.
+- You need the drive → redundancy group → pool → volume chain explicit so drive failures and maintenance map to affected data.
 - You need host-local capacity facts (usable after redundancy, degraded state) as data.
 - You have RAID anywhere — firmware, mdadm, zpool — and want one reusable model for it (declared hardware-RAID pools drive controller config at bare-metal provision time).
 
@@ -1140,8 +1140,8 @@ The generic redundancy group — one shape for every backend, named by the requi
 
 **Works with:**
 - Machine.BareMetalHost — the host whose drives form the pool.
-- Volume.ZFS — the datasets carved from the pool.
-- StorageDevice — the physical member drives of the vdevs.
+- Volume.ZFS — the volumes carved from the pool.
+- StorageDevice — the physical member drives of the redundancy groups.
 
 ## Subnet
 
@@ -1450,7 +1450,7 @@ One advisory, one record, keyed by its public id (e.g. a CVE id). It carries the
 
 ## WirelessAccessPoint
 
-### WirelessAccessPoint (0.2.0)
+### WirelessAccessPoint (0.3.0)
 
 **Purpose:** Models a physical wireless access point as a managed asset — the wireless edge of the fabric, with the switch it hangs off and the place it stands in.
 
@@ -1472,11 +1472,11 @@ One physical access point: chassis identity keyed by its chassis MAC, its manage
 
 ## Workload
 
-### Workload (0.14.0)
+### Workload (0.15.0)
 
 **Purpose:** Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.
 
-The application layer: the mail service, the registry, model serving — a named service, classified by its required `service_kind` (application, infrastructure_daemon, database, and kin), composed of `constituents` that each declare their `form`: a `container` constituent references its container record via `container_ref`; a `systemd` constituent names its `host` and `units`. It declares what the service needs — a database, a directory, name service, storage, another service, each dependency hard or soft — which is what makes infrastructure-daemons-stop-after-applications derivable. `exposure` states the names and visibility it asks for; the `endpoints` output says where the provider put it; readiness is a status condition.
+The application layer: the mail service, the registry, model serving — a named service, classified by its required `service_kind` (application, infrastructure_daemon, database, and kin), composed of `constituents` that each declare their `form`: a `container` constituent references its container record via `container_ref`; a `systemd` constituent names its host by reference (`host_ref`) and its `units`. It declares what the service needs — a database, a directory, name service, storage, another service, each one it needs, wants or uses — which is what makes infrastructure-daemons-stop-after-applications derivable. `exposure` states the names and visibility it asks for; the `endpoints` output says where the provider put it; readiness is a status condition.
 
 **Use when:**
 - You need an application composed of several workloads treated as one node with one dependency surface.

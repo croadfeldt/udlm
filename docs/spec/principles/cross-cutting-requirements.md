@@ -90,7 +90,7 @@ boundaries.
 ## Cross-cutting guardrails
 
 - **G1 — Data, not logic; decouple from runtime.** A spec carries values + declarative constraints;
-  *executable* rules are Policy, *static* values are Layers. Conversion, validation, defaulting, and
+  a policy carries *executable* rules; Layers carry *static* values. Conversion, validation, defaulting, and
   cascade are expressed as evaluable data, **never as a required running controller** (the dominant
   Kubernetes anti-pattern). The model outlives the engine that realizes it.
 - **G2 — No embedded expressions; the contract layer is deterministic.** The
@@ -98,7 +98,7 @@ boundaries.
   expression language). Its cross-cutting force here: a single impure expression would break
   tamper-evident audit (`AUD-002`) and sovereignty (P4). So definition and validation use only
   *declarative* constructs (JSON Schema `if/then` · `dependentSchemas` · `enum` · bounds + markers
-  like `createOnly`). **Transformation/enrichment is Policy, applied by the control plane** and
+  like `createOnly`). **A policy decides transformation and enrichment; the control plane applies it** and
   recorded in the audit log.
 - **G3 — Contract, not parallel implementation.** UDLM defines the *data contract* for provenance,
   dependencies, and policy inputs; **the control plane operationalizes it** (the Merkle audit log, the DAG engine,

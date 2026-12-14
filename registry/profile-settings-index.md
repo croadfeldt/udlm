@@ -13,7 +13,7 @@
 | `credential.rotation`, `credential.min_transition_window`, `credential.value_retrieval_auth_required`, `credential.step_up_sensitive_types`, `credential.audit_every_retrieval`, `credential.idle_detection_threshold`, `credential.ip_binding_required`, `credential.fips_140_level_required`, `credential.revocation_check_frequency`, `credential.revocation_sla` | `docs/spec/governance/credentials.md` §12.1 | rotation, retrieval authentication and audit, idle alert, IP binding, FIPS level, revocation |
 | `auth.assurance_level` | `docs/spec/governance/credentials.md` §12.2 | the NIST SP 800-63B AAL required for credential retrieval |
 | `credential.callback_token_lifetime` | `docs/spec/contracts/provider-callback-auth.md` §5 | provider-callback token lifetime + pre-expiry rotation |
-| `registry.version_policy` (default) | `docs/spec/governance/registry-governance.md` §4.3 | request-time version resolution default (`latest`/`compatible`/`exact`) |
+| `registry.version_policy` (default) | `docs/spec/governance/registry-governance.md` §4.3 | request-time version resolution default (`compatible`/`latest_minor`/`exact`) |
 | `registry.review_period` (by change type) | `docs/spec/governance/registry-governance.md` §3.2 | community review + shadow-validation durations |
 | `registry.deprecation` / sunset window | `docs/spec/governance/registry-governance.md` §5 (`REG-DP-*`) | deprecation notice + tiered sunset periods |
 | `authority.auto_approve_threshold` / approval tier | `docs/spec/governance/authority-tier-model.md` (vocabulary) + `docs/spec/principles/design-priorities.md` | how strict auto-approve is; which tier a decision needs |

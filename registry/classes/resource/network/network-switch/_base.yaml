@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/NetworkSwitch/0.13.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/NetworkSwitch/0.14.0.json
 conforms_to: udlm/1.0
 uuid: beda9f11-d152-4fb3-87c6-0da2e7c185ac
 record_type: class
 class: base
 resource_type: NetworkSwitch
-version: 0.13.0
+version: 0.14.0
 family: Resource
 status: active
 filed_under:
@@ -104,6 +104,7 @@ immutable:
 relationships:
   - edge_type: depends_on
     requirement: needs
+    name: power
     target: PowerFeed
     cardinality: 0..n
     description: Power source(s) the switch draws from; a UPS-backed switch outlives the hosts in a reverse-topo

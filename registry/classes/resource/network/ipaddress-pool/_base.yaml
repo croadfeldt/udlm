@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/IPAddressPool/0.11.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/IPAddressPool/0.11.1.json
 conforms_to: udlm/1.0
 uuid: 00257168-ae65-475c-bf34-f14f2e39f855
 record_type: class
 class: base
 resource_type: IPAddressPool
-version: 0.11.0
+version: 0.11.1
 family: Resource
 status: active
 filed_under:
@@ -122,7 +122,7 @@ adopts:
   - standard: RFC-8344
     version: RFC-8344
     standard_name: ietf-ip (address family / prefix)
-    role: prefix + ip_family shape reused from IPAddress (same family, DCM ADR-023)
+    role: prefix + ip_family shape reused from IPAddress (the same family as IPAddress)
     source: https://www.rfc-editor.org/rfc/rfc8344.html
     license: IETF-Trust
     license_compatibility: compatible_reference

@@ -51,15 +51,16 @@ Three terms here are easy to collide; keep them distinct.
 
 - **Provider capability** — what operation a provider exposes at the unified interface, as **(verb × domain)**:
   a closed-vocabulary verb (`realize_resources`, `serve_data`, `authenticate`, `federate`, `execute_workflows`)
-  scoped to a resource-type **Category** (§2, the domain). Declared explicitly by the provider; organized by
+  scoped to a **domain**: what the verb acts on, a Base or a broader area. Declared explicitly by the provider; organized by
   the governed **provider-capability taxonomy** (a `TaxonomyTerm` subtree under the `provider-capability` root,
   `registry/taxonomies/provider-capability.yaml`). This is **not** the Knowledge-family
   **`Capability [Knowledge]`** — that is the Knowledge family's *architecture-capability* sense ("what an architecture
   provides," `docs/spec/foundations/knowledge-family.md §4.1`), a **disjoint** `TaxonomyTerm` subtree under
   `architecture-capability`. One shared `TaxonomyTerm` **type**, two disjoint subtrees; parent chains never cross.
-- **Capability category** — a **(verb × §2-Category)** term in the provider-capability taxonomy (e.g.
-  `realize_resources/Storage` = *storage-provisioning*). Its domain axis **is** a §2 Category — a capability
-  category composes on the resource-type Category, it does not replace or shadow it. **Non-exclusive**: a
+- **Capability category** — a **(verb × domain)** term in the provider-capability taxonomy (e.g.
+  `realize_resources/Storage` = *storage-provisioning*). Its domain axis names what the verb acts on: a Base
+  (`realize_resources/Machine`) or a broader area (`serve_data/Network`). The terms are listed in
+  `registry/taxonomies/provider-capability.yaml`. **Non-exclusive**: a
   provider occupies every capability category its declared capabilities place it in (an IPAM appliance sits in
   both `realize_resources/Network` and `serve_data/Network`). Always write **"capability category"** — never bare
   "category," which means the §2 resource-type Category. Policy targets a capability category, a capability verb,

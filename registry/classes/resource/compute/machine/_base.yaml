@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine/3.0.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine/4.0.0.json
 conforms_to: udlm/1.0
 uuid: 4b772ff1-1cd0-4d48-99a9-4bb97067a3b9
 record_type: class
 class: base
 resource_type: Machine
-version: 3.0.0
+version: 4.0.0
 family: Resource
 status: active
 filed_under:
@@ -46,7 +46,7 @@ elements:
           type: integer
           minimum: 1
           description: Total virtual CPUs. The provider naturalizes this to its native cpu model (a KubeVirt domain
-            cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (DCM ADR-023).
+            cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (core tenet T9 — the provider naturalizes; the model never does).
         sockets:
           type: integer
           minimum: 1
@@ -128,7 +128,7 @@ elements:
       a governed `storage_tier` and a `role` (`boot` for the OS disk, `data`, `log`). The name is the join key a
       realized Volume binds to through its `disk_entry`, surviving reorder and resize. Embedded here, not a record
       of its own: every platform declares the disk list on the machine and keeps volumes separate (row 112). The
-      entry shape is the shared `disk` (common-elements §2.6).'
+      entry shape is the shared `disk` (common-elements §2.3).'
     schema:
       type: array
       minItems: 1
@@ -366,10 +366,6 @@ outputs:
     type: string
     description: 'The provider-native identifier of the realized machine (opaque; correlation and operations only
       — never a portable reference). Promoted from Machine.VM: every form has one.'
-  primary_ip:
-    type: string
-    description: 'The primary or management address of the booted machine — the single address most bindings want.
-      Promoted from Machine.VM: a bare-metal host and an LPAR have one once booted.'
   hostname:
     type: string
     description: Realized hostname (FQDN where the realm provides one). Promoted from Machine.VM.

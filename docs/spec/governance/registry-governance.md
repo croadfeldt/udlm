@@ -156,13 +156,13 @@ Resource Type Specifications use the two-axis versioning defined once in [`regis
 Version constraints in requests are **strictly enforced** — a conformant implementation MUST NEVER silently resolve to a different version than declared. The resolution policy governs how much flexibility a consumer has; its names map onto the constraint grammar in [`VERSIONING.md`](../../../registry/VERSIONING.md) (`compatible` ≡ `^` same-major, `latest_minor` ≡ `~` same-minor, `exact` ≡ a pinned version) — same concept, this is the request-time selector:
 
 ```yaml
+# illustrative: the request-time version selector
 resource_type_version_constraint:
   resource_type: Machine.VM
-  version_policy: <exact|compatible|latest_minor|latest>
+  version_policy: <exact|compatible|latest_minor>
   # exact:        Must match — "1.2.3" means only 1.2.3
   # compatible:   Same major — "^1.2.3" means >= 1.2.3 < 2.0.0
   # latest_minor: Latest revision of specified minor — "~1.2" means 1.2.x
-  # latest:       Always use the latest active version
   pinned_version: "1.2.3"   # required if version_policy: exact
 ```
 
@@ -170,7 +170,7 @@ resource_type_version_constraint:
 
 ### 4.3 Profile-Governed Version Policy
 
-A profile sets the default `version_policy` (`registry.version_policy`: `latest`, `compatible` or `exact`) that applies when a request names none. UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
+A profile sets the default `version_policy` (`registry.version_policy`: `compatible`, `latest_minor` or `exact`) that applies when a request names none. UDLM sets none. What each standard posture requires is stated by the UDLM Profile Set, not here (row 140: UDLM ships the profile mechanism, not the postures).
 
 ---
 

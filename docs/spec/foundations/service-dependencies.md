@@ -259,7 +259,7 @@ clears on its own; its history stays in the audit trail.
 - **A group** makes several `needs` edges of one relationship count together. A class relationship
   declares `min_satisfied`: a number, or `majority`. The dependent is satisfied when that many of its
   targets are healthy; a failed target is recorded on its own edge and does not block it (DEP-023).
-  A cluster's control plane and a storage cluster's nodes are `majority`; a DHCP scope served by an
+  A cluster's control plane and a storage cluster's nodes are `majority`; an address service run by an
   HA pair is `1`. Solaris SMF's `require_any` is the model.
 
 ### 4.4 Peers and replication
@@ -818,7 +818,7 @@ composite_service_registration:
 ## 14. Composite Service Compensation (reference)
 
 Compensation is declared per constituent as part of the composite definition — not discovered at runtime.
-The declaration shape (`required_for_delivery: required|partial|optional`, `compensation_on_failure`,
+The declaration shape (`failure_effect: required|partial|optional`, `compensation_on_failure`,
 `compensation_order`, `partial_delivery_policy`) and its semantics have **one home**:
 [template-composition-model](template-composition-model.md) §2.4/§2.4a — compensation runs in reverse dependency
 order, highest `compensation_order` first, governed by Recovery Policy (CMP-005). Runtime execution and

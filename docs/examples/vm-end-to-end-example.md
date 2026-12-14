@@ -59,7 +59,6 @@ That is the **entire** graph for one VM: 6 foundational + 4 realized resources, 
 ```yaml
 outputs:
   ip_addresses: ["192.0.2.55"]     # what an LB backend pool or DNS record binds to
-  primary_ip: "192.0.2.55"
   hostname: "vm-app.dmz.example"
   mac_addresses: ["52:54:00:ab:12:34"]
   provider_handle: "vm-app-9f3c"    # opaque provider-native id — correlation only

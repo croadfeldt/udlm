@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesNamespace/1.2.2.json
+$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesNamespace/2.0.0.json
 conforms_to: udlm/1.0
 uuid: ae8d0510-221a-4500-b201-3b3e429c34e8
 record_type: class
 class: base
 resource_type: KubernetesNamespace
 short_name: K8sNamespace
-version: 1.2.2
+version: 2.0.0
 family: Resource
 status: active
 filed_under:
@@ -29,7 +29,7 @@ elements:
       description: The namespace name, unique within the cluster.
   - element: cluster_ref
     scope: KubernetesNamespace
-    optional: true
+    optional: false
     state: canonical
     description: Reference to the KubernetesCluster this namespace lives in.
     schema:

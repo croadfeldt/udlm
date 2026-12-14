@@ -1,11 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Machine.LPAR/1.0.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Machine.LPAR/2.0.0.json
 conforms_to: udlm/1.0
 uuid: 6d2f8c1a-3b47-4e9d-a5c0-8f1e2b7d4a63
 record_type: class
 class: type
 resource_type: Machine.LPAR
 parent: Machine
-version: 1.0.0
+version: 2.0.0
 family: Resource
 status: active
 # OWN-007 — a type-level invariant, not settable per entity.
@@ -120,10 +120,6 @@ relationships:
     target: Machine.BareMetalHost
     cardinality: 1..1
     description: The partitioned system (the frame or CEC) the partition runs on — a managed bare-metal host.
-  - edge_type: references
-    target: Location
-    cardinality: 0..1
-    description: Placement, as for any Machine.
 adopts:
   - standard: Redfish
     version: '2024.4'

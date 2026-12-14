@@ -146,8 +146,8 @@ def _engine_terms():
 # and a conditional dependency's condition are evaluated by DCM's assembly engine, not by a policy
 # engine. They raise the same boundary question — a predicate language living in the data model —
 # but answering it is a separate ruling, not a silent sweep inside a policy PR. Neither is
-# schema-backed (the only schema mention is an exclusion-reason enum VALUE,
-# `activation_condition_false`), so nothing here is load-bearing today. Tracked as its own finding.
+# schema-backed (the exclusion-reason value that named one was removed, register row 202), so nothing
+# here is load-bearing today. Tracked as its own finding.
 OUT_OF_SURFACE = {
     "docs/spec/foundations/layering-and-versioning.md",
     "docs/spec/foundations/layering-and-versioning-annex.md",

@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesNodePool/1.2.2.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesNodePool/2.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "ff7f0b01-d451-4aed-89da-83117923820f",
   "resource_type": "KubernetesNodePool",
-  "version": "1.2.2",
+  "version": "2.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "KubernetesNodePool",
-          "version": "1.2.2",
+          "version": "2.0.0",
           "uuid": "ff7f0b01-d451-4aed-89da-83117923820f"
         }
       ]
@@ -121,6 +121,7 @@
       }
     },
     "required": [
+      "cluster_ref",
       "name"
     ],
     "examples": [

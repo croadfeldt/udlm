@@ -10,8 +10,8 @@
     }
   },
   "discrimination": {
-    "mutations_attempted": 6648,
-    "mutations_rejected": 6648,
+    "mutations_attempted": 6656,
+    "mutations_rejected": 6656,
     "density": 1.0,
     "findings": 0,
     "per_type": {
@@ -96,8 +96,8 @@
         "rejected": 68
       },
       "IPAddress": {
-        "attempted": 29,
-        "rejected": 29
+        "attempted": 37,
+        "rejected": 37
       },
       "IPAddressPool": {
         "attempted": 70,
@@ -132,12 +132,12 @@
         "rejected": 37
       },
       "KubernetesNamespace": {
-        "attempted": 65,
-        "rejected": 65
+        "attempted": 67,
+        "rejected": 67
       },
       "KubernetesNodePool": {
-        "attempted": 182,
-        "rejected": 182
+        "attempted": 184,
+        "rejected": 184
       },
       "Location": {
         "attempted": 24,
@@ -160,20 +160,20 @@
         "rejected": 128
       },
       "Machine": {
-        "attempted": 352,
-        "rejected": 352
-      },
-      "Machine.BareMetalHost": {
         "attempted": 351,
         "rejected": 351
       },
+      "Machine.BareMetalHost": {
+        "attempted": 350,
+        "rejected": 350
+      },
       "Machine.LPAR": {
-        "attempted": 342,
-        "rejected": 342
+        "attempted": 341,
+        "rejected": 341
       },
       "Machine.VM": {
-        "attempted": 415,
-        "rejected": 415
+        "attempted": 414,
+        "rejected": 414
       },
       "NetworkGateway": {
         "attempted": 151,
@@ -343,10 +343,10 @@
       "LogShipper.OTLP": 1,
       "LogShipper.Syslog": 1,
       "LogStore": 1,
-      "Machine": 5,
-      "Machine.BareMetalHost": 8,
-      "Machine.LPAR": 6,
-      "Machine.VM": 8,
+      "Machine": 4,
+      "Machine.BareMetalHost": 7,
+      "Machine.LPAR": 5,
+      "Machine.VM": 7,
       "NetworkGateway": 3,
       "NetworkInterface": 1,
       "NetworkSwitch": 2,

@@ -526,7 +526,7 @@ Interaction attempt
 
 Zero trust requires that credentials are scoped to the minimum necessary operation and expire quickly. The interaction-credential **record and its `scope.operations` vocabulary are defined once in [credentials.md](credentials.md) §3** (`credential_record`, `control_plane_interaction` type) — this section does not restate the wire shape or the operation enum. The zero-trust properties that matter here: the credential is scoped to a single operation + entity + provider, and is **non-transferable** (never delegated or relayed). It MAY be **IP-bound** where the active profile requires it, and it is **short-lived** (see below).
 
-**Credential lifetime is profile-governed and single-sourced.** The `max_lifetime` setting for the interaction credential (and every credential type) is defined once in [`credentials.md`](credentials.md) §12.1, and a profile sets its value; UDLM sets none. Interaction credentials **auto-refresh**, so a short lifetime costs little; a compliance overlay may tighten it further (credentials.md §12.3).
+**Credential lifetime is profile-governed and single-sourced.** The `max_lifetime` setting for the interaction credential (and every credential type) is defined once in [`credentials.md`](credentials.md) §12.1, and a profile sets its value; UDLM sets none. Each interaction gets a new credential, so a short lifetime costs little; a compliance overlay may tighten it further (credentials.md §12.3).
 
 ### 5.4 Zero Trust Posture as a Policy Group Concern Type
 

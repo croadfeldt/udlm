@@ -34,7 +34,7 @@ request-realization first.
 | Flow | What it stages |
 |---|---|
 | [Lifecycle convergence](lifecycle-convergence.md) | The one loop beneath every entity: Intent versus Realized, a gap, and Converge closing it. Realize, reconcile, rehydrate and teardown are one act; archetypes and day-0/1/2 are parameters. |
-| [Request implementation](request-realization.md) | An abstract, portable request becomes a provider-ready one, filled in and checked before anything is created. |
+| [Request realization](request-realization.md) | An abstract, portable request becomes a provider-ready one, filled in and checked before anything is created. |
 | [Provider lifecycle](provider-lifecycle.md) | The provider's side of the same story: register, declare what it needs, get dispatched, report realized state. |
 | [Template assembly](template-assembly.md) | Pattern → Template → System. A reusable design becomes an orderable definition, which becomes a running instance. Two definitions related by `refines`, and one instance that carries the four states (ADR-033, Templates). |
 | [Scoped-Class lifecycle](scoped-class-lifecycle.md) | A Class is authored, extended under the Liskov rule, compiled into the flat spec consumers read, and addressed. |

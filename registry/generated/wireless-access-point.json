@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/WirelessAccessPoint/0.2.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/WirelessAccessPoint/0.3.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "cf800096-18a8-4c68-8900-b5c977a94f12",
   "resource_type": "WirelessAccessPoint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "WirelessAccessPoint",
-          "version": "0.2.0",
+          "version": "0.3.0",
           "uuid": "cf800096-18a8-4c68-8900-b5c977a94f12"
         }
       ]
@@ -80,6 +80,7 @@
     {
       "edge_type": "depends_on",
       "requirement": "needs",
+      "name": "power",
       "target": "PowerFeed",
       "cardinality": "0..n",
       "description": "Power source(s) the access point draws from, when it is not powered over Ethernet by its switch."

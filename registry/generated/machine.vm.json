@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/5.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/6.0.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -20,12 +20,12 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "3.0.0",
+          "version": "4.0.0",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         },
         {
           "class": "Machine.VM",
-          "version": "5.0.0",
+          "version": "6.0.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -48,7 +48,7 @@
           "count": {
             "type": "integer",
             "minimum": 1,
-            "description": "Total virtual CPUs. The provider naturalizes this to its native cpu model (a KubeVirt domain cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (DCM ADR-023)."
+            "description": "Total virtual CPUs. The provider naturalizes this to its native cpu model (a KubeVirt domain cpu, a hypervisor platform's sockets*cores, a public cloud's vCPUs) at realization (core tenet T9 — the provider naturalizes; the model never does)."
           },
           "sockets": {
             "type": "integer",
@@ -451,7 +451,7 @@
                 "target": {
                   "type": "string",
                   "format": "udlm-filter-url",
-                  "description": "The resources to co-locate with or avoid, as a URF filter (identifier-scheme §9) — a handle such as `cexample/vms/web-01`, or a selector such as `estate?labels.tier==web`. Resolved at reserve (DCM ADR-025/AEP-124), so you do not need a UUID in advance."
+                  "description": "The resources to co-locate with or avoid, as a URF filter (identifier-scheme §9) — a handle such as `cexample/vms/web-01`, or a selector such as `estate?labels.tier==web`. Resolved at reserve (entity-relationships §2 — authored by handle, resolved by uuid), so you do not need a UUID in advance."
                 },
                 "rule": {
                   "enum": [
@@ -559,10 +559,6 @@
       "type": "string",
       "description": "The provider-native identifier of the realized VM (opaque; correlation/ops use only — never a portable reference)."
     },
-    "primary_ip": {
-      "type": "string",
-      "description": "The primary/management address — first of ip_addresses; the single-address convenience most bindings want."
-    },
     "hostname": {
       "type": "string",
       "description": "Realized guest hostname (FQDN where the realm provides one)."
@@ -583,7 +579,7 @@
     },
     "target_segment": {
       "type": "string",
-      "description": "Realize-time placement fact (ADR-011 two-phase reserve): a reference to the VLAN segment the reserved/realized placement can reach (adopt-not-absorb — the segment id/encapsulation live on the VLAN). This is the declarable binding source for a fulfillment:provider dependency whose criteria are simply the target segment — e.g. a IPAddress allocated on the reachable segment (DCM ADR-009 §3 worked example: bind target_segment -> the IP request's segment_ref). It is a shared-reference fact, NOT the vNIC/MAC/host-networking (those are the VM provider's own internal facts, never cross-provider criteria)."
+      "description": "Realize-time placement fact (ADR-011 two-phase reserve): a reference to the VLAN segment the reserved/realized placement can reach (adopt-not-absorb — the segment id/encapsulation live on the VLAN). This is the declarable binding source for a fulfillment:provider dependency whose criteria are simply the target segment — e.g. a IPAddress allocated on the reachable segment (bind target_segment to the IP request's segment_ref). It is a shared-reference fact, NOT the vNIC/MAC/host-networking (those are the VM provider's own internal facts, never cross-provider criteria)."
     }
   },
   "immutable": [

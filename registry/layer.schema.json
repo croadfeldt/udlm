@@ -123,7 +123,7 @@
     "skip_reason": {
       "type": "string",
       "minLength": 1,
-      "description": "Why this request declines the layers `skip` names, in the consumer's words. A skip needs a reason: the control plane refuses a skip that states none, at the same step that authorizes it, and records the skip and its reason in the audit record (LAY-001, register row 196)."
+      "description": "Why this request declines the layers `skip` names, in the consumer's words. Required whenever `skip` is present: a layer that skips without a reason fails this schema, and the control plane records the skip and its reason in the audit record (LAY-001, register rows 196 and 202)."
     },
     "precedence_class": {
       "enum": [
@@ -277,6 +277,18 @@
       "then": {
         "required": [
           "reference_data_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "skip"
+        ]
+      },
+      "then": {
+        "required": [
+          "skip_reason"
         ]
       }
     }

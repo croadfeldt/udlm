@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/FileShare/0.8.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/FileShare/0.8.1.json
 conforms_to: udlm/1.0
 uuid: 83f66b92-ad66-4415-aa94-01327dec4f27
 record_type: class
 class: base
 resource_type: FileShare
-version: 0.8.0
+version: 0.8.1
 family: Resource
 status: active
 filed_under:
@@ -80,8 +80,8 @@ elements:
             type: object
             additionalProperties:
               type: string
-            description: 'Provider-passthrough share knobs NOT lifted into typed fields — the basic-scale text passthrough
-              (DCM ADR-023 §6). e.g. {"fruit:time machine": "yes", "inherit acls": "yes"}.'
+            description: 'Provider-passthrough share knobs NOT lifted into typed fields — the basic-scale text passthrough.
+              e.g. {"fruit:time machine": "yes", "inherit acls": "yes"}.'
 spec_examples:
   - protocol: smb
     workgroup: EXAMPLE

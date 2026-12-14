@@ -11,7 +11,7 @@ question: **where does logic live?**
 Above every tenet sits the project's north star (maintainer, enshrined 2026-07-25): **the
 primary goal is removal of toil through enablement.** The model surfaces what changed and what it
 touches, computed from structure and provenance rather than compiled by hand. The organization
-decides its response through declared policy. The platform enables that response — automated,
+decides its response through the policies it declares. The platform enables that response — automated,
 approved, delayed, skipped, or a shape these documents never anticipated. Defaults
 and best practices are provided and advisory; an organization that adds ceremony or complexity
 beyond them is exercising exactly the control the platform exists to enable, and their chosen
@@ -48,7 +48,7 @@ model." Read the row, then the section for the reasoning.
 | Tenet | In one line | So what — for an author / implementer |
 |---|---|---|
 | **T1** custodian, not mutator | the model holds, moves, and versions data; it never transforms it | put transformation in your provider/policy, never in the spec |
-| **T2** transformation is Policy | any enrich / convert / compute is Policy (the control plane), not data | if a field must be *computed*, it's a policy input, not a spec default |
+| **T2** transformation and enrichment are Policy | a policy decides any enrich / convert / compute, run by the control plane; the data never does it | if a field must be *computed*, it's a policy input, not a spec default |
 | **T3** deterministic & reproducible | no embedded expressions; re-validatable years later against the pinned contract | pin the type version; use declarative JSON Schema, never a runtime expression |
 | **T4** flow is relationship | cross-entity data moves by typed reference, not by copying/transforming | wire a `target_field` edge; don't restate another entity's value |
 | **T5** adopt by reference | bring standards in by referencing them; the owner stays authoritative | reference AEP / TOSCA / FOCUS — don't fork or absorb their text |
@@ -69,8 +69,8 @@ boundary, kept out of the substrate for peer portability *and* because only the 
 translation's ramifications (`docs/spec/foundations/context-and-purpose.md` §7.1; DCM ADR-023).
 
 ## T2 — Transformation and enrichment are Policy
-All logic that **derives, computes, modifies, or enriches** data is the **Policy** abstraction's
-responsibility — evaluated and audited by the implementation (the control plane), never embedded in the portable data.
+A policy decides all logic that **derives, computes, modifies, or enriches** data. The implementation
+(the control plane) evaluates and audits it; it is never embedded in the portable data.
 *Layers are data; Policies are logic.* If you find yourself wanting an expression inside the data, you
 want a Policy.
 
@@ -85,7 +85,7 @@ in the audit log** — they never alter the reproducible contract.
 ## T4 — Cross-entity data flow is relationship, not transformation
 Including one entity's realized output in another is a **typed binding over a declared dependency-graph
 edge** — governed, sovereignty-visible *movement* of data, not modification of it. Binding belongs to
-the data model (the edge + typed `outputs`); any *transform* of a bound value is Policy. This is why
+the data model (the edge + typed `outputs`); a policy performs any *transform* of a bound value. This is why
 data inclusion is safe: every cross-entity flow — including one that crosses a sovereignty boundary — is
 an explicit, governable edge, not an opaque expression.
 
@@ -98,8 +98,8 @@ or *embedding* (baking the fields into every entity) duplicates an external syst
 lifecycle — a **T1** breach and the "copy the data in" anti-pattern (`../contracts/information-providers.md`
 §2). The disposition is decided by a test: **absorb only when no credible external standard exists AND
 the data's lifecycle is genuinely UDLM's to custody; otherwise adopt.** Providers declare which standard
-*versions* they support and consumers declare the version they require (both **data**); **negotiating,
-enforcing, and translating between versions is Policy** (T2), and the negotiated effective version is
+*versions* they support and consumers declare the version they require (both **data**); **a policy negotiates,
+enforces, and translates between versions** (T2), and the negotiated effective version is
 recorded as provenance. The full disposition, constructs, and the version-negotiation contract are in
 `adopted-standards.md`. **This is an active review gate, not advice:** redefining a concept a credible
 standard already solves — API versioning, auth/identity, DR objectives (RTO/RPO), health probes — is a
@@ -116,8 +116,8 @@ claim, with **freshness** (a claim un-rehearsed within its cadence goes *stale*)
 failure. The consequence: **a real incident executes an already-validated path — it *validates the
 outcome*, it does not *test an unknown*.** The cadence is driven by the workload's declared *criticality*
 (data, consumer-set); whether to *gate* on stale validation (e.g. refuse to place a critical workload on
-an unproven path) is **Policy** (the control plane). The requirements, criticality, and evidence are **data**; the
-rehearsal *mechanism* is the **provider**; the gating is **Policy**. (UDLM ADR-003.) This is the third
+an unproven path) is for **a policy** to decide (the control plane runs it). The requirements, criticality, and evidence are **data**; the
+rehearsal *mechanism* is the **provider**; **a policy** decides the gating. (UDLM ADR-003.) This is the third
 validation layer — **valid spec** (CONFORMANCE) + **valid data** (valid-by-construction + provenance) +
 **valid process** (this) — over the same evidence/freshness machinery, never a parallel one.
 

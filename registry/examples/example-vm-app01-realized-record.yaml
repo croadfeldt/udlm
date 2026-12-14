@@ -2,9 +2,10 @@
 # proves: what the provider built stands alone — a load balancer or a rebuild reads this and nothing else — and it is sealed (head over the record minus `integrity`, previous null = chain root for this state's stream).
 # Supersedes the prior record of this state (named in `supersedes`): re-bound to the requested record that carries the dispatch receipt.
 # Reissued 2026-12-13 (register row 199): `strength` is retired; an edge's requirement is read from its class. A successor record names the one it replaces in `supersedes`.
+# Reissued 2026-12-14 (register row 202): a machine's primary address is the IPAddress record's `role`, so the address binds into `ip_addresses` and `primary_ip` is gone.
 record_type: realized_record
 state: Realized
-record_uuid: 01a272b6-b23c-70e1-b853-7ddd68856092
+record_uuid: 01a2754b-ca8f-70da-9a15-6bf6cc6590a5
 requested_ref: 01a271b0-9f3c-72df-bd3e-079cd529062f
 requested_ref_head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
@@ -48,7 +49,6 @@ fields:
 outputs:
   ip_addresses:
     - 192.0.2.55
-  primary_ip: 192.0.2.55
   hostname: app-01.lab.example
   mac_addresses:
     - 52:54:00:ab:12:34
@@ -67,7 +67,7 @@ dependencies:
     target_uuid: a1c3e5f7-9b0d-4c2e-8f6a-0c2d4e6a8b93
     target_handle: lab/net/ip/192.0.2.55
     target_field: address
-    bound_field: outputs.primary_ip
+    bound_field: outputs.ip_addresses
     resolved_at: '2026-09-03T14:03:40Z'
 correlation_ids:
   - scheme: libvirt_domain_uuid
@@ -117,13 +117,6 @@ provenance:
       operation_type: set
       sequence: 1
       timestamp: '2026-09-03T14:03:40Z'
-  outputs.primary_ip:
-    - source:
-        kind: provider
-        id: lab/providers/libvirt-host-a
-      operation_type: set
-      sequence: 1
-      timestamp: '2026-09-03T14:03:40Z'
   outputs.hostname:
     - source:
         kind: provider
@@ -146,8 +139,8 @@ provenance:
       sequence: 1
       timestamp: '2026-09-03T14:03:40Z'
 supersedes:
-  - 01a271b0-9f5c-7276-bc91-60c09bd63b13
+  - 01a272b6-b23c-70e1-b853-7ddd68856092
 integrity:
-  head: sha256:48e636db6a102da6a100d5aceb6bf37714a049b37187e69157ebe1732175dfb7
-  previous: sha256:72c7669c81de85b45afd4f2f9f6108510c67036a197934075018b1e9ff696d22
+  head: sha256:4d89a8b376991d6e359f664d43b6c888c280db37fd8217f148ee235a856375b1
+  previous: sha256:48e636db6a102da6a100d5aceb6bf37714a049b37187e69157ebe1732175dfb7
   algorithm: sha256_jcs

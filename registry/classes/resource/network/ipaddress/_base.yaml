@@ -1,10 +1,10 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/IPAddress/0.15.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/IPAddress/0.16.0.json
 conforms_to: udlm/1.0
 uuid: 6b7a4336-da9c-4b42-883d-44c96940f45a
 record_type: class
 class: base
 resource_type: IPAddress
-version: 0.15.0
+version: 0.16.0
 family: Resource
 status: active
 filed_under:
@@ -53,10 +53,26 @@ elements:
         - random
       description: 'Origin (RFC 8344 / NMstate): `static` (a fixed reservation bound to the interface), `dhcp` (leased),
         `link_layer` or `random` (SLAAC, privacy).'
+  - element: role
+    scope: IPAddress
+    optional: true
+    state: canonical
+    description: 'What this address is to the machine it is configured on. `primary` marks the one address most
+      bindings want; a machine has at most one (ERL-005). A consumer finds a machine''s primary address by walking
+      machine, interface, address, and reading the address record whose `role` is `primary`. The machine stores no
+      copy (DRV-001: derive, don''t store).'
+    schema:
+      type: string
+      enum:
+        - primary
+      x-extensible-enum: true
+      description: 'What this address is to the machine it is configured on. `primary` marks the one address most
+        bindings want; a machine has at most one (ERL-005).'
 spec_examples:
   - address: 192.0.2.10/24
     ip_family: ipv4
     allocation: static
+    role: primary
 outputs:
   address:
     type: string
@@ -119,6 +135,7 @@ context:
     - You need address assignments tracked per interface with their `allocation` origin (`static`, `dhcp`, `link_layer`,
       `random`).
     - You need one authoritative record that DHCP reservation lists and other projections derive from.
+    - You need to say which address is a machine's primary one (`role`); bindings read it here.
   not_for:
     - The range addresses come from — IPAddressPool.
     - The subnet's DHCP service configuration — DHCPScope.

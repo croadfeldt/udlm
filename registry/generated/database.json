@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Database/0.10.2.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Database/0.11.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "c199bb49-3ed4-4ed5-a902-2ebccd0a8337",
   "resource_type": "Database",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "Database",
-          "version": "0.10.2",
+          "version": "0.11.0",
           "uuid": "c199bb49-3ed4-4ed5-a902-2ebccd0a8337"
         }
       ]
@@ -44,7 +44,7 @@
         "properties": {
           "instance_size": {
             "type": "string",
-            "description": "Provider-neutral size class (e.g. small|medium|large, or a named profile). Generic sizing INTENT — usable in place of, or alongside, explicit cpu/memory/storage. The PROVIDER reconciles it to concrete resources / its own instance classes at naturalization (DCM ADR-023, provider-naturalization boundary); the substrate and its control plane does NOT define the mapping. A shared sizing option available to any resource type (common-elements §sizing)."
+            "description": "Provider-neutral size class (e.g. small|medium|large, or a named profile). Generic sizing INTENT — usable in place of, or alongside, explicit cpu/memory/storage. The PROVIDER reconciles it to concrete resources / its own instance classes at naturalization (core tenet T9 — the provider naturalizes; the model never does); the substrate and its control plane does NOT define the mapping. A shared sizing option available to any resource type (common-elements §sizing)."
           },
           "cpu": {
             "$ref": "../common-elements.schema.json#/$defs/cpu_quantity",
@@ -111,9 +111,9 @@
     {
       "edge_type": "contained_by",
       "name": "host",
-      "target": "Machine.VM",
+      "target": "Machine",
       "cardinality": "0..1",
-      "description": "The compute host/guest the database runs on, when self-hosted (vs a managed DBaaS provider)."
+      "description": "The machine the database runs on, of any form, when self-hosted (vs a managed DBaaS provider)."
     },
     {
       "edge_type": "contained_by",
@@ -154,7 +154,7 @@
     ],
     "works_with": [
       "Volume — the persistent volume backing the data directory.",
-      "Machine.VM / KubernetesCluster — where the database runs, when self-hosted.",
+      "Machine / KubernetesCluster — where the database runs, when self-hosted.",
       "Workload / Container — the consumers that bind to its connection outputs."
     ]
   }

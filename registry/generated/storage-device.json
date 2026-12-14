@@ -1,9 +1,9 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/StorageDevice/0.8.5.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/StorageDevice/0.8.6.json",
   "conforms_to": "udlm/1.0",
   "uuid": "b9b08521-7927-479c-8671-6d4fdadc9f1b",
   "resource_type": "StorageDevice",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +17,7 @@
       "sources": [
         {
           "class": "StorageDevice",
-          "version": "0.8.5",
+          "version": "0.8.6",
           "uuid": "b9b08521-7927-479c-8671-6d4fdadc9f1b"
         }
       ]
@@ -168,7 +168,7 @@
     ],
     "works_with": [
       "Machine.BareMetalHost — the host the drive is installed in.",
-      "StoragePool — pools whose vdevs group these drives.",
+      "StoragePool — pools whose redundancy groups hold these drives.",
       "Machine.VM — the guest a virtual disk is presented to."
     ]
   }
