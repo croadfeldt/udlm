@@ -328,9 +328,11 @@ def self_test():
     print(("  ok   " if ok else "  FAIL ") + "a version upstream published is served in upstream's bytes, never the marked copy")
     # The same on real data: Machine.VM 2.6.0 as upstream's main holds it.
     try:
+        # published_sources() fetches up/main when it is missing (a CI checkout has only origin), so it runs first.
+        sources = published_sources()
         want = subprocess.run(["git", "-C", ROOT, "show", "up/main:registry/generated/machine.vm.json"],
                               capture_output=True, check=True).stdout
-        entry = next(e for e in published_sources() if e[1].get("resource_type") == "Machine.VM"
+        entry = next(e for e in sources if e[1].get("resource_type") == "Machine.VM"
                      and str(e[1].get("version")) == "2.6.0" and e[0].startswith("upstream:registry/generated/"))
         ok = entry[2] == want and json.loads(want)["version"] == "2.6.0"
     except (subprocess.CalledProcessError, StopIteration, SystemExit) as e:
