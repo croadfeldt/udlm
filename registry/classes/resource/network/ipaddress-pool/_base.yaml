@@ -105,11 +105,12 @@ relationships:
   - edge_type: contained_by
     name: subnet
     target: Subnet
-    cardinality: 1..1
+    cardinality: 0..1
     description: 'The L3 network these ranges carve up. Added 2026-08-10 with Subnet: a pool is an ALLOCATION surface
       (which addresses may be handed out), never the network itself (what the network is, where its gateway is).
       Before the subnet class existed this pool''s own `prefix` was standing in for both, which conflated the two. Every pool carves from one subnet, and its network is read
-      through that subnet, never stated again here (register row 193).'
+      through that subnet, never stated again here (register row 193). The edge stays optional until the next major
+      (row 205), as upstream released it.'
 adopts:
   - standard: RFC-2131
     version: RFC-2131

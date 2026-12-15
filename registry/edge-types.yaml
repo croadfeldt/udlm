@@ -140,6 +140,26 @@ deprecated_forms:
       written: references
       reads_as: references
       why: Row 193 keeps one copy of each fact; the machine now declares the disk it depends on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: Identity.Person
+      target: IdentityGroup
+      written: contained_by
+      reads_as: contained_by
+      why: Row 193 keeps one copy of each fact; the group now lists its members. The old contained_by edge is kept as written and walked as before, until the next major.
+    - declared_on: Identity.ServiceAccount
+      target: IdentityGroup
+      written: contained_by
+      reads_as: contained_by
+      why: Row 193 keeps one copy of each fact; the group now lists its members. The old contained_by edge is kept as written and walked as before, until the next major.
+    - declared_on: IPAddressPool
+      target: VirtualNetwork
+      written: contained_by
+      reads_as: contained_by
+      why: Row 193 reads a pool's network through its subnet. The old contained_by edge is kept as written and walked as before, until the next major.
+    - declared_on: Volume.ZFS
+      target: Machine.BareMetalHost
+      written: contained_by
+      reads_as: contained_by
+      why: Row 193 reads a dataset's host through its pool. The old contained_by edge is kept as written and walked as before, until the next major.
   strength:
     hard: needs
     soft: uses

@@ -164,10 +164,14 @@ row 171 (a parent's bump forced the same level on every child).
   its changed content never claims the published number it still names. A document new on the
   branch starts at `0.1.0`, also marked `unreleased: true`.
 - **A branch is a minor lane.** It may hold anything additive or new, and a breaking change only as
-  its non-breaking half: the new form lands, and the old form stays accepted as a deprecated alias
-  (`registry/edge-types.yaml`, `deprecated_forms`). The removals wait for one major later.
-  `tests/check_upstream_compat.py` compares every served spec with upstream's and refuses a break
-  that no alias covers, except the few listed there as awaiting a ruling.
+  its non-breaking half: the new form lands, and the old form stays accepted. A removed field comes
+  back as an optional field marked deprecated; an old edge form stays a deprecated alias
+  (`registry/edge-types.yaml`, `deprecated_forms`); a field the branch adds is optional until the
+  major. The removals wait for one major later (croadfeldt/udlm#72 lists them).
+  `tests/check_upstream_compat.py` compares every served spec with upstream's, constraints and edge
+  cardinality included, and refuses a break that nothing covers, except the few listed there as
+  awaiting a ruling. `tests/check_upstream_documents.py` validates upstream's own documents with the
+  branch's schemas and refuses a failure it does not list.
 - **The cut assigns one bump per class.** Each changed class takes one bump from its published
   version, sized by the entity-semver table above for everything that changed since then. A fork
   that re-syncs adopts the numbers the cut assigned.

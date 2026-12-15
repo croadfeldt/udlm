@@ -14,6 +14,8 @@ stays canonical: a writer uses it, and a reader turns the old form into it.
       served spec with upstream's (tests/check_upstream_compat.py). These cases change the holder's
       class and keep the VM's fields, so the findings about fields (payload, dispatch) are set aside: a
       case is about the edge.
+  (e) contained_by edges upstream released and row 193 removed (a fact kept in one place). Each is
+      accepted as written and walked as before, until the major bundle (croadfeldt/udlm#72).
 
 These are must-accept cases. Each record is judged by the conformance suite (the record schema
 included) beside the worked examples, and must draw no finding. Then the edge reader
@@ -96,7 +98,10 @@ CASES = [
      for h, t in [("Workload", "Volume"), ("Workload", "Machine.VM"), ("Workload", "Machine.BareMetalHost"),
                   ("Workload", "KubernetesCluster"), ("CredentialRef", "Identity.ServiceAccount"),
                   ("CredentialRef", "Identity.Person"), ("SoftwarePackage", "Vulnerability"),
-                  ("TestEvidence.VulnerabilityCheck", "VexStatement"), ("Volume", "Machine"), ("Volume.ZFS", "Machine")]]
+                  ("TestEvidence.VulnerabilityCheck", "VexStatement"), ("Volume", "Machine"), ("Volume.ZFS", "Machine")]] + [
+    (f"(e) {h} -> {t} as contained_by is accepted and walked as before", case_d(h, "contained_by", t, "contained_by", "needs", True))
+    for h, t in [("Identity.Person", "IdentityGroup"), ("Identity.ServiceAccount", "IdentityGroup"),
+                 ("IPAddressPool", "VirtualNetwork"), ("Volume.ZFS", "Machine.BareMetalHost")]]
 
 
 def accepted(record):

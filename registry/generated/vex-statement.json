@@ -153,11 +153,14 @@
           "$ref": "../common-elements.schema.json#/$defs/Reference"
         },
         "description": "The TestEvidence records the status rests on. A `fixed` or `affected` status with none is a claim, and says so by being empty here."
+      },
+      "document_url": {
+        "type": "string",
+        "description": "Deprecated (row 205). Where the OpenVEX document carrying this statement is published."
       }
     },
     "required": [
       "software_package_ref",
-      "source",
       "vulnerability_ref"
     ],
     "examples": [

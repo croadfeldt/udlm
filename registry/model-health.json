@@ -10,8 +10,8 @@
     }
   },
   "discrimination": {
-    "mutations_attempted": 6648,
-    "mutations_rejected": 6648,
+    "mutations_attempted": 6666,
+    "mutations_rejected": 6666,
     "density": 1.0,
     "findings": 0,
     "per_type": {
@@ -252,8 +252,8 @@
         "rejected": 96
       },
       "TestEvidence.VulnerabilityCheck": {
-        "attempted": 119,
-        "rejected": 119
+        "attempted": 124,
+        "rejected": 124
       },
       "Topology": {
         "attempted": 171,
@@ -268,8 +268,8 @@
         "rejected": 36
       },
       "VexStatement": {
-        "attempted": 96,
-        "rejected": 96
+        "attempted": 99,
+        "rejected": 99
       },
       "VirtualNetwork": {
         "attempted": 57,
@@ -288,8 +288,8 @@
         "rejected": 24
       },
       "Vulnerability": {
-        "attempted": 166,
-        "rejected": 166
+        "attempted": 176,
+        "rejected": 176
       },
       "WirelessAccessPoint": {
         "attempted": 54,
