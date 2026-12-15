@@ -27,7 +27,8 @@ name: A hard provider pin is reviewed, not assumed
 description: >-
   Validation policy — a request carrying a hard `provider_preference` is refused unless the consumer
   has acknowledged what it costs. Worked example (cexample content).
-version: 2.0.0
+version: 1.0.1
+unreleased: true
 status: {state: active}
 policy_type: validation
 policy_class: structural

@@ -9,7 +9,7 @@
   "status": "active",
   "metadata": {
     "display_name": "Container",
-    "description": "A container workload: an image with its resources, environment, mounts and exposed ports, run by a Kubernetes cluster or a host (podman). A Base by the Base test (CLS-002): the OCI image and the Kubernetes core/v1 Container contract are honoured by every container runtime, so any of them fills an order placed here. Secrets are never inline: env and mounts reference a CredentialRef.",
+    "description": "A container workload: an image with its resources, environment, mounts and exposed ports, run by a Kubernetes cluster or a host (podman). A Base by the Base test (CLS-002): the OCI image and the Kubernetes core/v1 Container contract are honoured by every container runtime, so any of them fills an order placed here. Secrets are never inline: env and mounts reference a CredentialRef. Deprecated edge forms: edge-types.yaml (row 205).",
     "maintainer": "udlm-registry",
     "origination_timestamp": "2026-06-17T18:31:11Z",
     "generated": true,

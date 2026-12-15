@@ -939,7 +939,7 @@
               "soft"
             ],
             "deprecated": true,
-            "description": "DEPRECATED (register row 205): the form before row 199, still accepted so a record written then stays valid. `depends_on` only. Read as `requirement`: `hard` is `needs`, `soft` is `uses` (registry/deprecated-edge-forms.yaml). A record states one or the other, never both. Write `requirement`."
+            "description": "DEPRECATED (register row 205): the form before row 199, still accepted so a record written then stays valid. `depends_on` only. Read as `requirement`: `hard` is `needs`, `soft` is `uses` (registry/edge-types.yaml `deprecated_forms`). A record states one or the other, never both. Write `requirement`."
           },
           "relation": {
             "type": "string",

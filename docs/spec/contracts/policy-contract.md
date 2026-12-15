@@ -704,7 +704,7 @@ policy_configuration:
   version: "1.0.0"
   tenant_uuid: <uuid>
 
-  configures: "data-residency-gate@3.0.0"
+  configures: "data-residency-gate@0.1.0"
   parameters:
     classification_levels: [eu_personal]
     allowed_zones: [eu-west, eu-central, eu-north]

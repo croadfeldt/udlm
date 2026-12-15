@@ -11,7 +11,8 @@ name: Data residency — restricted data is realized only in the zones a deploym
 description: Compliance-class validation policy. A request whose data_classification is one a
   deployment restricts may only be realized in a sovereignty zone that deployment allows. Worked
   example (example.com content).
-version: 3.0.0
+version: 0.1.0
+unreleased: true
 status: {state: active}
 policy_type: validation
 policy_class: compliance

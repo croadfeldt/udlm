@@ -39,8 +39,8 @@
 # A cycle is DEP-002: its members get no step and are reported, never silently ordered.
 
 record_type: edge_type_registry
-version: 2.0.0
-
+version: 1.2.0
+unreleased: true
 edge_types:
   - edge_type: depends_on
     inverse: required_by
@@ -58,3 +58,88 @@ edge_types:
     inverse: bound_by
     description: A binds to B at runtime (e.g. a consumed output); B is bound_by A.
     walk: {needs: true, dependents: true, cascades: false, terminates: false}
+
+# Deprecated forms (register row 205). Edge forms that changed before the next release. A record written
+# in an old form is still accepted, and a reader turns it into the new form, so no class needs a major
+# for it. A writer uses the new form; the old one is never written again.
+#
+#   edges     an edge from `declared_on` (or a class beneath it) to `target` (or a class beneath it),
+#             written as `written`, is read as `reads_as` (with `requirement`, when it reads as a
+#             depends_on). A `references` read as a `references` is an edge the class no longer declares:
+#             it is accepted as written and, as before, no walk follows it.
+#   strength  the `strength` an edge carried before row 199, read as the `requirement` it now names.
+#
+# registry/tools/edge_reading.py reads this block; tests/check_deprecated_edge_forms.py proves each form
+# is accepted and read as its new one.
+deprecated_forms:
+  edges:
+    - declared_on: Machine.VM
+      target: IPAddress
+      written: depends_on
+      reads_as: binds_to
+      why: Row 194 made an edge that takes a named output (the address) a binds_to.
+    - declared_on: Machine.VM
+      target: VirtualNetwork
+      written: references
+      reads_as: references
+      why: Row 195 made the network attachment a depends_on. The old references edge is kept as written and
+        is not walked, which is how it behaved before.
+    - declared_on: Container
+      target: Database
+      written: depends_on
+      reads_as: binds_to
+      why: Row 194 made the edge that takes a database's connection_string a binds_to.
+    - declared_on: IdentityEscrow
+      target: Machine.BareMetalHost
+      written: binds_to
+      reads_as: depends_on
+      requirement: uses
+      why: Row 199 made the escrow's host edge a depends_on it uses, so a host decommission never reaches it.
+    - declared_on: Workload
+      target: Volume
+      written: references
+      reads_as: references
+      why: Row 195 made what a workload runs on and its storage a depends_on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: Workload
+      target: Machine.VM
+      written: references
+      reads_as: references
+      why: Row 195 made what a workload runs on and its storage a depends_on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: Workload
+      target: Machine.BareMetalHost
+      written: references
+      reads_as: references
+      why: Row 195 made what a workload runs on and its storage a depends_on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: Workload
+      target: KubernetesCluster
+      written: references
+      reads_as: references
+      why: Row 195 made what a workload runs on and its storage a depends_on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: CredentialRef
+      target: Identity.ServiceAccount
+      written: references
+      reads_as: references
+      why: Row 193 keeps one copy of each fact; the identity side now holds this one. The old references edge is kept as written and is not walked, as before.
+    - declared_on: CredentialRef
+      target: Identity.Person
+      written: references
+      reads_as: references
+      why: Row 193 keeps one copy of each fact; the identity side now holds this one. The old references edge is kept as written and is not walked, as before.
+    - declared_on: SoftwarePackage
+      target: Vulnerability
+      written: references
+      reads_as: references
+      why: Row 179 retired affected_by; a package is linked to an advisory when read. The old references edge is kept as written and is not walked, as before.
+    - declared_on: TestEvidence.VulnerabilityCheck
+      target: VexStatement
+      written: references
+      reads_as: references
+      why: Row 193 keeps one copy of each fact; the VEX statement now names the evidence it rests on. The old references edge is kept as written and is not walked, as before.
+    - declared_on: Volume
+      target: Machine
+      written: references
+      reads_as: references
+      why: Row 193 keeps one copy of each fact; the machine now declares the disk it depends on. The old references edge is kept as written and is not walked, as before.
+  strength:
+    hard: needs
+    soft: uses

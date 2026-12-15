@@ -20,7 +20,8 @@ name: Adoption proceeds only on a clean promotion diff
 description: >-
   Validation policy — a promotion may proceed only when the promotion diff reports no violation.
   When it may run is its configuration's. Worked example (cexample content).
-version: 2.0.0
+version: 0.1.0
+unreleased: true
 status: {state: active}
 policy_type: validation
 policy_class: structural

@@ -32,7 +32,8 @@ description: >-
   Validation policy — a request whose value falls outside any applicable ancestor envelope is
   refused, and the refusal names the binding layer, its owner and the clause. Worked example
   (cexample content).
-version: 2.0.0
+version: 1.0.1
+unreleased: true
 status: {state: active}
 policy_type: validation
 policy_class: structural

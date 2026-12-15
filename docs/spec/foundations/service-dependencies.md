@@ -215,7 +215,7 @@ target its class doesn't declare. Such an edge that states nothing reads as `nee
 `strength: hard` reads as `requirement: needs`, and `strength: soft` as `requirement: uses`; a record
 states one or the other, never both. A Machine.VM `depends_on` an IPAddress reads as `binds_to`. A
 Machine.VM `references` a VirtualNetwork stays a `references`, so no walk follows it. A writer uses
-the new forms. `registry/deprecated-edge-forms.yaml` lists the old ones.
+the new forms. `registry/edge-types.yaml` lists the old ones under `deprecated_forms`.
 
 ### 4.2 What an operation does
 

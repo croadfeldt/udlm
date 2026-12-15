@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Read a record's edge as the model means it, turning a deprecated form into its new one (row 205).
 
-A record states an edge once, in the form its writer knew. Three forms changed before the next
-release, and the old ones stay legal (registry/deprecated-edge-forms.yaml):
+A record states an edge once, in the form its writer knew. Some forms changed before the next
+release, and the old ones stay legal (registry/edge-types.yaml, `deprecated_forms`). Among them:
 
   - a Machine.VM `depends_on` an IPAddress reads as `binds_to` (row 194);
   - a Machine.VM `references` a VirtualNetwork stays a `references`, so no walk follows it (row 195);
@@ -31,7 +31,7 @@ def _registry():
     global _REG
     if _REG is None:
         edges = yaml.safe_load(open(os.path.join(ROOT, "registry", "edge-types.yaml"), encoding="utf-8"))
-        forms = yaml.safe_load(open(os.path.join(ROOT, "registry", "deprecated-edge-forms.yaml"), encoding="utf-8"))
+        forms = edges.get("deprecated_forms") or {}
         rels = {}
         for p in glob.glob(os.path.join(ROOT, "registry", "generated", "*.json")):
             d = json.load(open(p, encoding="utf-8"))
@@ -65,6 +65,8 @@ def read_edge(holder, edge, target_type=None):
             deprecated.append(f"{f['declared_on']} {f['written']} {f['target']} is deprecated; read as "
                               f"{f['reads_as']}. {f['why']}")
             edge_type = f["reads_as"]
+            if f.get("requirement") and "requirement" not in edge and "strength" not in edge:
+                edge = dict(edge, requirement=f["requirement"])
             break
     requirement = None
     if edge_type == "depends_on":

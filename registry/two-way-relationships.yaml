@@ -13,8 +13,8 @@
 # Machine.
 
 record_type: two_way_relationship_registry
-version: 1.2.0
-
+version: 0.1.0
+unreleased: true
 pairs:
   - between: [FileShare, Machine]
     relationships:

@@ -15,10 +15,11 @@ description: >-
   One deployment's values for the adoption evidence gate — a promotion may proceed only inside the
   declared window, is queued during the year-end freeze, and may be expedited only under elevated
   approval. Worked example (cexample content).
-version: 1.0.0
+version: 0.1.0
+unreleased: true
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 status: {state: active}
-configures: adoption-evidence-gate@2.0.0
+configures: adoption-evidence-gate@0.1.0
 domain: platform
 enforcement: hard
 lifecycle_scope:

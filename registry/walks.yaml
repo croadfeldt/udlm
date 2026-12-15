@@ -67,8 +67,8 @@
 # (knowledge-family.md §4.10, row 179).
 
 record_type: walk_registry
-version: 0.6.0
-
+version: 0.1.0
+unreleased: true
 walks:
   - walk: affected
     description: >-

@@ -42,6 +42,11 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
+    "unreleased": {
+      "type": "boolean",
+      "const": true,
+      "description": "Set on a document changed since the version it names was published (register row 205). The version stays the last published one, and the release cut assigns the next. A reader must not take this content as that version. The pin manifest holds no digest for it."
+    },
     "status": {
       "type": "object",
       "additionalProperties": false,

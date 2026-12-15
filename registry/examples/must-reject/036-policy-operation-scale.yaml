@@ -17,7 +17,7 @@ record:
   version: 1.0.0
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   status: {state: active}
-  configures: data-residency-gate@3.0.0
+  configures: data-residency-gate@0.1.0
   parameters:
     classification_levels: [eu_personal]
     allowed_zones: [eu-west]

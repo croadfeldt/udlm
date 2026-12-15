@@ -158,10 +158,16 @@ legally *behind* the current ref, while a pin resolving in no declared ref is re
 Register row 205 (2026-12-14) sets when a class gets a new version. It supersedes the cascade of
 row 171 (a parent's bump forced the same level on every child).
 
-- **A branch carries no version numbers.** A class that changes keeps its last published version
-  and is marked `unreleased: true`. The pin manifest records no digest for it, and the site does not
-  serve it, so its changed content never claims the published number it still names. A class new
-  on the branch starts at `0.1.0`, also marked `unreleased: true`.
+- **A branch carries no version numbers.** A class, or any other versioned document (a policy, a
+  profile, the edge and walk registries), that changes keeps its last published version and is marked
+  `unreleased: true`. The pin manifest records no digest for it, and the site does not serve it, so
+  its changed content never claims the published number it still names. A document new on the
+  branch starts at `0.1.0`, also marked `unreleased: true`.
+- **A branch is a minor lane.** It may hold anything additive or new, and a breaking change only as
+  its non-breaking half: the new form lands, and the old form stays accepted as a deprecated alias
+  (`registry/edge-types.yaml`, `deprecated_forms`). The removals wait for one major later.
+  `tests/check_upstream_compat.py` compares every served spec with upstream's and refuses a break
+  that no alias covers, except the few listed there as awaiting a ruling.
 - **The cut assigns one bump per class.** Each changed class takes one bump from its published
   version, sized by the entity-semver table above for everything that changed since then. A fork
   that re-syncs adopts the numbers the cut assigned.

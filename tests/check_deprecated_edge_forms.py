@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Three old edge forms are still accepted, and each is read as its new form (register row 205).
+"""Old edge forms are still accepted, and each is read as its new form (register row 205).
 
-The fork changed three things an edge record could say. Each would force a major at the next cut if
+The fork changed what an edge record could say. Each would force a major at the next cut if
 an old record stopped validating, so the old form stays legal as a deprecated alias. The new form
 stays canonical: a writer uses it, and a reader turns the old form into it.
 
@@ -10,6 +10,10 @@ stays canonical: a writer uses it, and a reader turns the old form into it.
       not walked, which is how it behaved before row 195.
   (c) `strength: hard` / `strength: soft` on a `depends_on` (row 199 made it `requirement`): read as
       `requirement: needs` / `requirement: uses`.
+  (d) The rest of the list in registry/edge-types.yaml `deprecated_forms`, found by comparing every
+      served spec with upstream's (tests/check_upstream_compat.py). These cases change the holder's
+      class and keep the VM's fields, so the findings about fields (payload, dispatch) are set aside: a
+      case is about the edge.
 
 These are must-accept cases. Each record is judged by the conformance suite (the record schema
 included) beside the worked examples, and must draw no finding. Then the edge reader
@@ -67,12 +71,32 @@ def case_c(strength, requirement, walked):
     return build
 
 
+def case_d(holder, written, target, want_type, want_req, walked):
+    def build():
+        rec = base_record()
+        rec["resource_type"] = holder
+        rec["type_ref"] = rec["type_ref"].replace("/Machine.VM/", f"/{holder}/")
+        rec["dependencies"] = [{"edge_type": written, "target_uuid": OTHER_UUID, "resolved_at": "2026-09-03T14:02:14Z"}]
+        TARGET_TYPES[OTHER_UUID] = target
+        return rec, 0, {"edge_type": want_type, "requirement": want_req, "walked": walked}
+    return build
+
+
+OTHER_UUID = "7b2d4f6a-8c0e-4a1b-9d3f-5e7a9c1b3d5f"
 CASES = [
     ("(a) Machine.VM -> IPAddress as depends_on is read as binds_to", case_a),
     ("(b) Machine.VM -> VirtualNetwork as references is accepted and not walked", case_b),
     ("(c) strength: hard is read as requirement: needs", case_c("hard", "needs", True)),
     ("(c) strength: soft is read as requirement: uses (not walked)", case_c("soft", "uses", False)),
-]
+    ("(d) Container -> Database as depends_on is read as binds_to",
+     case_d("Container", "depends_on", "Database", "binds_to", "needs", True)),
+    ("(d) IdentityEscrow -> Machine.BareMetalHost as binds_to is read as a depends_on it uses",
+     case_d("IdentityEscrow", "binds_to", "Machine.BareMetalHost", "depends_on", "uses", False)),
+] + [(f"(d) {h} -> {t} as references is accepted and not walked", case_d(h, "references", t, "references", None, False))
+     for h, t in [("Workload", "Volume"), ("Workload", "Machine.VM"), ("Workload", "Machine.BareMetalHost"),
+                  ("Workload", "KubernetesCluster"), ("CredentialRef", "Identity.ServiceAccount"),
+                  ("CredentialRef", "Identity.Person"), ("SoftwarePackage", "Vulnerability"),
+                  ("TestEvidence.VulnerabilityCheck", "VexStatement"), ("Volume", "Machine"), ("Volume.ZFS", "Machine")]]
 
 
 def accepted(record):
@@ -81,7 +105,12 @@ def accepted(record):
     warnings.filterwarnings("ignore")
     ex = conformance.load_tree([os.path.join(ROOT, "registry", "examples")])
     return [f"{rule}: {detail}" for rule, where, detail in conformance.run(ex + [(record, "<case>")])["failures"]
-            if where == "<case>"]
+            if where == "<case>" and (record["resource_type"] == "Machine.VM" or not rule.startswith(FIELD_RULES))]
+
+
+# A (d) case keeps the VM's fields under another class, so the rules that judge fields against the class are set
+# aside for it: the payload, and the dispatch receipt (DSP-002/003/004), which lists the fields that crossed.
+FIELD_RULES = ("payload", "DSP-")
 
 
 def read(record, index):

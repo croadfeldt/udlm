@@ -9,7 +9,7 @@
   "status": "active",
   "metadata": {
     "display_name": "Software Package",
-    "description": "A software component as a fact: a library, an application, an operating system or a firmware build. One record per purl, shared by every SoftwareBillOfMaterials that lists it. A Knowledge class: discovered by a scanner sweep, never provider-realized. Package URL, CPE and SPDX/CycloneDX component identity are adopted by reference; the purl is the portable correlation id. Listed by SoftwareBillOfMaterials. A VexStatement links it to a vulnerability (row 179).",
+    "description": "A software component as a fact: a library, an application, an operating system or a firmware build. One record per purl, shared by every SoftwareBillOfMaterials that lists it. A Knowledge class: discovered by a scanner sweep, never provider-realized. Package URL, CPE and SPDX/CycloneDX component identity are adopted by reference; the purl is the portable correlation id. Listed by SoftwareBillOfMaterials. A VexStatement links it to a vulnerability (row 179). Deprecated edge forms: edge-types.yaml (row 205).",
     "maintainer": "udlm-registry",
     "origination_timestamp": "2026-07-22T00:00:00Z",
     "generated": true,

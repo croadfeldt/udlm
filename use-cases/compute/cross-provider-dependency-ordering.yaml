@@ -1,6 +1,7 @@
 uuid: uc-e11cb3ac-1ec8-4e71-8859-d9d3ac246be3
 handle: compute/cross-provider-dependency-ordering
-version: 1.0.1
+version: 1.0.0
+unreleased: true
 scenario:
   description: 'A platform operator requests a VM that declares a depends_on edge to a virtual network owned
     by a different provider (its network_attachment). The control plane converges the two in topological order across the provider

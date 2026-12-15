@@ -211,7 +211,7 @@ def tree_rows():
             continue
         for doc in parse_documents(open(p, encoding="utf-8").read(), p):
             qh = qualified_handle(doc)
-            if qh and not doc.get("unreleased"):     # row 205: an unreleased class has no published bytes
+            if qh and not doc.get("unreleased"):     # row 205: an unreleased document has no published bytes
                 rows.append((qh[0], qh[1], digest(doc), rel, predecessor_digest(doc)))
     return rows
 
@@ -272,18 +272,20 @@ def load_manifest(text):
 
 
 def unreleased_handles():
-    """The handles whose class the tree marks `unreleased: true` (row 205), and any handle renamed into
-    one (registry/renames.yaml). The fork carries no version numbers of its own, so the rows the fork
-    once wrote for these classes are dropped, and only the published rows stay. The append-only check
-    lets these rows go; every other row is still append-only."""
+    """The handles of every document the tree marks `unreleased: true` (row 205), and any handle renamed
+    into one (registry/renames.yaml). A branch carries no version numbers of its own, so the rows it once
+    wrote for these documents are dropped, and only the published rows stay. The append-only check lets
+    these rows go; every other row is still append-only."""
     out, paths = set(), set()
-    for p in glob.glob(os.path.join(ROOT, "registry", "**", "*.yaml"), recursive=True):
+    for p in glob.glob(os.path.join(ROOT, "registry", "**", "*.yaml"), recursive=True) + \
+            glob.glob(os.path.join(ROOT, "registry", "**", "*.json"), recursive=True):
         rel = os.path.relpath(p, ROOT)
-        if (os.sep + "generated" + os.sep) in (os.sep + rel + os.sep):
+        if (os.sep + "generated" + os.sep) in (os.sep + rel + os.sep) or os.path.abspath(p) == MANIFEST:
             continue
         for doc in parse_documents(open(p, encoding="utf-8").read(), p):
-            if doc.get("unreleased") and doc.get("resource_type"):
-                out.add(f"type:{doc['resource_type']}")
+            qh = qualified_handle(doc) if doc.get("unreleased") else None
+            if qh:
+                out.add(qh[0])
                 paths.add(rel)
     renames = os.path.join(ROOT, "registry", "renames.yaml")
     moved = (yaml.safe_load(open(renames, encoding="utf-8")) or {}).get("renames") or {} \
@@ -320,7 +322,7 @@ def main():
         unreleased, renamed_from = unreleased_handles()
         for handle, entry in base.items():
             if handle in unreleased or entry.get("path") in renamed_from:
-                continue                     # row 205: an unreleased class keeps only its published rows
+                continue                     # row 205: an unreleased document keeps only its published rows
             cur = on_disk.get(handle)
             if cur is None:
                 fails.append(f"{handle}: entire entry dropped from the manifest — rows are "
