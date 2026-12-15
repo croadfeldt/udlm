@@ -160,8 +160,9 @@ row 171 (a parent's bump forced the same level on every child).
 
 - **A branch carries no version numbers.** A class, or any other versioned document (a policy, a
   profile, the edge and walk registries), that changes keeps its last published version and is marked
-  `unreleased: true`. The pin manifest records no digest for it, and the site does not serve it, so
-  its changed content never claims the published number it still names. A document new on the
+  `unreleased: true`. The pin manifest records no digest for it, and the site never serves its
+  bytes, so its changed content never claims the published number it still names. Where upstream
+  published that number, the site serves upstream's bytes for it (row 206). A document new on the
   branch starts at `0.1.0`, also marked `unreleased: true`.
 - **A branch is a minor lane.** It may hold anything additive or new, and a breaking change only as
   its non-breaking half: the new form lands, and the old form stays accepted. A removed field comes
