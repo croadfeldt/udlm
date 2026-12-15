@@ -1,11 +1,12 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/3.0.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/KubernetesCluster/2.0.9.json
 conforms_to: udlm/1.0
 uuid: 3909934c-4b06-48ae-9431-a19083e59a6c
 record_type: class
 class: base
 resource_type: KubernetesCluster
 short_name: K8sCluster
-version: 3.0.0
+version: 2.0.9
+unreleased: true
 family: Resource
 status: active
 filed_under:

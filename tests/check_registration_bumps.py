@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """A provider registration that changes what it supports declares a sufficient bump (REG-018).
 
-A provider's bound class versions are its statement of support (VERSIONING.md, "Versions carry down
-the class tree"). The registration is itself a versioned contract (ADR-045 Decision 8), so changing
+Not run in CI: register row 205 moved REG-018 to a later batch (Chris, 2026-12-14).
+
+A provider's bound class versions are its statement of support (VERSIONING.md, "Versions are assigned once,
+at the release cut"). The registration is itself a versioned contract (ADR-045 Decision 8), so changing
 a binding moves the registration's own version:
 
   a binding added, or its version raised   -> at least a MINOR  (the provider honours more)

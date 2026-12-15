@@ -74,14 +74,14 @@ def before_row_190(value):
 
 
 def self_test():
-    spec_url = served_spec("1.0", "Machine.VM", "2.9.0")
-    assert spec_url == "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json"
-    assert parse(spec_url) == {"spec": "1.0", "cls": "Machine.VM", "version": "2.9.0", "definition": False}
+    spec_url = served_spec("1.0", "Machine.VM", "2.6.0")
+    assert spec_url == "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json"
+    assert parse(spec_url) == {"spec": "1.0", "cls": "Machine.VM", "version": "2.6.0", "definition": False}
     defn = class_definition("1.0", "Machine.VM.X", "1.0.0")
     assert parse(defn)["definition"] is True
-    assert parse("https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0") is None, "no suffix is not served"
+    assert parse("https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0") is None, "no suffix is not served"
     assert before_row_190({"$id": spec_url, "n": [defn]}) == {
-        "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0",
+        "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0",
         "n": ["https://udlm.dev/registry/udlm/1.0/class/Machine.VM.X/1.0.0"]}
     assert before_row_190("https://udlm.dev/registry/udlm/1.0/class.schema.json") == \
         "https://udlm.dev/registry/class.schema.json"

@@ -18,7 +18,9 @@ were built from, so drift is measured against the exact contract that produced t
 **The publish law (ADR-051), stated beside the rules it completes:** a published
 (identity, version) pair is immutable. Any content change — semantic, doc-only, anything —
 ships at least a REVISION bump; publishing different bytes under an already-published pair is
-refused (`tests/check_identity_integrity.py` R2, via the pin manifest). The bump *size* is
+refused (`tests/check_identity_integrity.py` R2, via the pin manifest). A class is published only at
+the release cut: until then a changed class keeps its version, marked `unreleased: true`, and is not
+published (row 205, "Versions are assigned once, at the release cut"). The bump *size* is
 classified by the entity-semver table below; the bump *existence* is this law.
 
 ## Spec status — `udlm/1.0`, release candidate
@@ -141,7 +143,7 @@ conversion model: one canonical version per major, declared conversions between 
 downstream registries, external tooling — reference registry entities. **Inside the registry,
 none of this applies to class references** (ADR-045): a Type or Provider Class references its
 parent by handle only and compiles against the release's current version; the registry ref
-(commit) is the sole intra-registry pin. Versions still carry down the tree; see the next section. The revision store behind consumer pins is the
+(commit) is the sole intra-registry pin. A subclass bumps only when its parent's change affects its compatibility; see the next section. The revision store behind consumer pins is the
 registry's git history. A `thing@version` or `thing@sha256:<hex>` pin (ADR-051) resolves within
 the registry ref (or ref range) the consumer declares it consumes. That is how a pin can be
 legally *behind* the current ref, while a pin resolving in no declared ref is refused as unknown.
@@ -151,20 +153,32 @@ legally *behind* the current ref, while a pin resolving in no declared ref is re
   satisfying the constraint.
 - `deprecated` versions resolve only to consumers that pin them; `retired` versions do not resolve.
 
-## Versions carry down the class tree
+## Versions are assigned once, at the release cut
 
-This section amends ADR-045 Decisions 1, 3 and 8 (register row 171, 2026-11-17). ADR-045 had an
-authored class re-version only when its own file changed.
+Register row 205 (2026-12-14) sets when a class gets a new version. It supersedes the cascade of
+row 171 (a parent's bump forced the same level on every child).
 
-- **A class that moves advances every class beneath it.** A descendant's served spec is compiled
-  from its ancestors, so an ancestor's change alters what the descendant's version stands for.
-  Every class beneath a changed class advances by at least the same level: a revision for a
-  revision, a minor for a minor, a major for a major. The level is measured from the
-  descendant's own version on the base branch.
-- **The tooling writes the bumps.** `scripts/regen.sh` runs
-  `registry/tools/propagate_versions.py`, which advances the descendants and moves the examples
-  that pinned their old versions. Nobody hand-lists them. `--check` fails a change that left a
-  descendant behind.
+- **A branch carries no version numbers.** A class, or any other versioned document (a policy, a
+  profile, the edge and walk registries), that changes keeps its last published version and is marked
+  `unreleased: true`. The pin manifest records no digest for it, and the site does not serve it, so
+  its changed content never claims the published number it still names. A document new on the
+  branch starts at `0.1.0`, also marked `unreleased: true`.
+- **A branch is a minor lane.** It may hold anything additive or new, and a breaking change only as
+  its non-breaking half: the new form lands, and the old form stays accepted. A removed field comes
+  back as an optional field marked deprecated; an old edge form stays a deprecated alias
+  (`registry/edge-types.yaml`, `deprecated_forms`); a field the branch adds is optional until the
+  major. The removals wait for one major later (croadfeldt/udlm#72 lists them).
+  `tests/check_upstream_compat.py` compares every served spec with upstream's, constraints and edge
+  cardinality included, and refuses a break that nothing covers, except the few listed there as
+  awaiting a ruling or accepted by Chris for the push. `tests/check_upstream_documents.py` validates upstream's own documents with the
+  branch's schemas and refuses a failure it does not list.
+- **The cut assigns one bump per class.** Each changed class takes one bump from its published
+  version, sized by the entity-semver table above for everything that changed since then. A fork
+  that re-syncs adopts the numbers the cut assigned.
+- **A subclass bumps only when its parent's change affects its compatibility.** A required field
+  added or a field removed does. An optional field added to `Machine` does not bump `Machine.VM`.
+  A served spec compiled from an unreleased ancestor is marked `unreleased: true` too, so the cut
+  sees that it changed and sizes its bump by what the change does to it.
 - **Each descendant version names one version of every ancestor.** The served spec records them
   in `compilation_provenance.sources`. A consumer can tell what `Machine.VM` at a given version
   accepts without knowing a registry commit.
@@ -179,20 +193,19 @@ authored class re-version only when its own file changed.
   ("Version conversion" above).
 - **The compat gate checks the served specs.** `tests/ci_compat_gate.py` compares every changed
   spec under `registry/generated/` with its version on the base branch. One pass covers a class
-  and every class beneath it.
-- **Nothing was re-versioned to catch up.** The rule applies from row 171 on.
+  and every class beneath it. It skips an unreleased spec, which declares no bump.
 
 **What CI refuses.** Each line is a check in `.github/workflows/validate.yml`.
 
 | Refused | Rule | Check |
 |---|---|---|
-| A descendant left behind when its ancestor's version moved | `REG-017` | `registry/tools/propagate_versions.py --check` |
 | A served spec whose change is bigger than its declared bump, or whose version went backwards | `REG-011` | `tests/ci_compat_gate.py` |
 | A provider binding with no version | schema | `registry/provider-registration.schema.json` |
 | A provider binding to a version the registry never published | `REG-014` | `registry/tools/validate.py` |
-| A provider registration that changed a binding without a sufficient bump of its own | `REG-018` | `tests/check_registration_bumps.py` |
 
-Two things are stated and not yet checked. A binding for a Process-family class carries no version
+Row 205 moved two of row 172's checks to a later batch: a descendant left behind its ancestor
+(`REG-017`, now superseded) and a provider registration that changed a binding without a bump of its
+own (`REG-018`). Neither runs in CI. Two more things are stated and not yet checked. A binding for a Process-family class carries no version
 (`execute_workflows.supported_definitions` is a list of names). Nothing compares a record with a
 provider's bound version at placement; that belongs to the control plane.
 
@@ -207,17 +220,11 @@ registration, and it moves when the provider re-registers.
 | `registry/examples/must-reject/042-provider-binding-with-no-version.yaml` | A binding that names no version is refused. |
 | `registry/examples/must-reject/043-provider-binding-to-an-unpublished-version.yaml` | A binding to a version the registry never published is refused. |
 
-**How a bump carries down.** Suppose a change adds an optional element to `Machine`, a minor.
-
-| Class | Before | After | Why |
-|---|---|---|---|
-| `Machine` | 2.8.0 | 2.9.0 | Its own change. |
-| `Machine.VM` | 2.4.2 | 2.5.0 | Follows `Machine` by a minor. |
-| `Machine.BareMetalHost` | 0.18.1 | 0.19.0 | Follows `Machine` by a minor. |
-| `Machine.LPAR` | 0.2.3 | 0.3.0 | Follows `Machine` by a minor. |
-
-A provider bound to `Machine.VM` 2.4.2 is unaffected until it re-registers at 2.5.0. A record
-that states the new element fits only providers bound at 2.5.0 or later.
+**How a cut sizes a subclass.** Suppose the branch adds an optional element to `Machine` and a
+required one to `Machine.VM`. Both are marked `unreleased: true`, and so are the served specs of
+`Machine.BareMetalHost` and `Machine.LPAR`. At the cut, `Machine` takes a minor for its own change and
+`Machine.VM` takes the bump its required element calls for. `Machine.BareMetalHost` and `Machine.LPAR`
+gain only an optional element, which does not affect their compatibility, so they do not bump.
 
 ## Identity, version, digest
 

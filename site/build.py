@@ -2,7 +2,7 @@
 """Build udlm.dev: every published UDLM document at its `$id`, plus a landing page.
 
 The site is the registry, served. Each file is written at the path its `$id` names on udlm.dev, so
-`https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json` is the served spec in
+`https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json` is the served spec in
 registry/generated/, byte for byte in meaning. Nothing is hand-copied, so the site cannot drift from
 the repository (row 190: every served URL ends in its extension, so a static host serves it as JSON).
 
@@ -17,7 +17,8 @@ What is published:
 every version that existed on any commit since then stays published: the build reads them from git
 history as well as from the tree, and a version is never removed. Nothing from before row 190 is
 served. Two commits may not publish one versioned URL with different identity bytes (the publish law,
-ADR-051); the build refuses that. Record schemas and facets are versioned by the spec segment and edited
+ADR-051); the build refuses that. A class or served spec marked `unreleased: true` is never served: it
+names the last published version, and its content is not that version (row 205). Record schemas and facets are versioned by the spec segment and edited
 in place while the spec is 1.0 pre-release, so they are served from the tree as they are now.
 
 A class definition is the authored class record, not a JSON Schema: its `$ref`s are relative to the
@@ -119,6 +120,8 @@ def build(out, entries=None):
         sid = doc.get("$id")
         if not isinstance(sid, str):
             continue                                   # not a published document (no $id)
+        if doc.get("unreleased"):
+            continue        # row 205: unreleased content never claims the published number it still names
         if not sid.startswith(HOST):
             fails.append(f"{rel}: $id {sid!r} is not on {HOST}")
             continue
@@ -223,6 +226,9 @@ def self_test():
          [("registry/generated/probe.json@c1", v1), ("registry/generated/probe.json", dict(v1, coverage=["x"]))], 1, 0),
         ("two files in the tree claiming one URL are refused",
          [("registry/a.schema.json", v1), ("registry/b.schema.json", v1)], 1, 1),
+        ("an unreleased document is not served, even where it names a published version",
+         [("registry/generated/probe.json@c1", v1), ("registry/generated/probe.json", dict(v1, a=9, unreleased=True))],
+         1, 0),
         ("a URL without its extension is refused",
          [("registry/generated/probe.json", dict(v1, **{"$id": sid.format("1.0.0")[:-5]}))], 0, 1),
     ]

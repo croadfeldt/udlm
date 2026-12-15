@@ -5,6 +5,7 @@ record_type: class
 class: base
 resource_type: Printer
 version: 0.1.0
+unreleased: true
 family: Resource
 status: active
 filed_under:

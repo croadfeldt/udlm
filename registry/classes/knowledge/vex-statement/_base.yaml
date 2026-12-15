@@ -1,10 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/VexStatement/0.2.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/VexStatement/0.1.3.json
 conforms_to: udlm/1.0
 uuid: 7d1f4e9a-2c5b-4a8e-b3d6-0f9e8c7b6a51
 record_type: class
 class: base
 resource_type: VexStatement
-version: 0.2.0
+version: 0.1.3
+unreleased: true
 family: Knowledge
 status: active
 metadata:
@@ -36,10 +37,11 @@ elements:
       description: The SoftwarePackage (one record per purl) this statement is about.
   - element: source
     scope: VexStatement
-    optional: false
+    optional: true
     state: proposed
     description: Who states this, in which format, and where it can be read again. Two parties that say different
-      things about the same pair make two statements, and both are kept.
+      things about the same pair make two statements, and both are kept. Write it always; it is optional only
+      because upstream released this class without it, and becomes required at the next major (row 205).
     schema:
       $ref: ../../../common-elements.schema.json#/$defs/vulnerability_source
       description: Who states this, in which format, and where it can be read again. Two parties that say different
@@ -142,6 +144,15 @@ elements:
         $ref: ../../../common-elements.schema.json#/$defs/Reference
       description: The TestEvidence records the status rests on. A `fixed` or `affected` status with none is a claim,
         and says so by being empty here.
+  - element: document_url
+    scope: VexStatement
+    optional: true
+    state: proposed
+    description: Deprecated (register row 205); still accepted. Where the OpenVEX document carrying this statement
+      is published. Records already carry it, so it stays until no record writes it.
+    schema:
+      type: string
+      description: Deprecated (row 205). Where the OpenVEX document carrying this statement is published.
 spec_examples:
   - vulnerability_ref: estate/cexample/knowledge/vulnerability/cve-2024-33664
     software_package_ref: estate/cexample/knowledge/software-package/python-jose-3-4-0

@@ -12,10 +12,11 @@ name: Health data residency — a trial before it is enforced
 description: A second set of values for the data residency gate. Health records and payment data
   may only be realized in two zones. In shadow mode while the tenant reviews what it would
   refuse. Worked example (example.com content).
-version: 1.0.0
+version: 0.1.0
+unreleased: true
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 status: {state: proposed}
-configures: data-residency-gate@3.0.0
+configures: data-residency-gate@0.1.0
 parameters:
   classification_levels: [phi, pci]
   allowed_zones: [eu-west, eu-central]

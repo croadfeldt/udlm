@@ -838,7 +838,7 @@ def _published_versions():
 
 def check_class_bindings(doc):
     """REG-014 at the provider's edge. A binding's version is the provider's statement of support
-    (VERSIONING.md, "Versions carry down the class tree"), so it has to name a version the registry
+    (VERSIONING.md, "Versions are assigned once, at the release cut"), so it has to name a version the registry
     published. A version that is behind is legal. One that was never published says nothing a consumer
     can check, and is refused. So is every binding when the pin manifest cannot answer."""
     published, errors = _published_versions(), []

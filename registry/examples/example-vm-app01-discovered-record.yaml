@@ -1,17 +1,18 @@
 # asserts: RHY-007
 # proves: an edge a sweep observed rides the discovered record — the host probe saw domain app-01 and names the host by the natural key it read (the host's smbios_uuid), resolved to the entity that key matches — and carries none of the declared semantics (no requirement, relation or binding) a probe cannot see. The second edge is the same observation before resolution: the probe read the volume's provider id, no record names it yet, and the edge is written without a target_uuid rather than dropped. The realized record of this entity carries the same `contained_by`; drift is the comparison of the two lists, never a field on either.
-# Repinned to Machine.VM 4.0.0 (2026-12-13): a successor record names the one it replaces in `supersedes`.
+# Repinned to Machine.VM 2.6.0 (2026-12-14), its published version until the release cut (row 205). A successor record names the one it replaces in `supersedes`.
 record_type: discovered_record
 state: Discovered
-record_uuid: 01a271b0-9f6f-7344-a444-209cdc9bb1a1
+record_uuid: 01a27705-443c-70db-a5f9-ed1c79c27929
 supersedes:
+  - 01a271b0-9f6f-7344-a444-209cdc9bb1a1
   - 01a1a8c2-7abb-702b-802b-00000000002b
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 4.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+type_version: 2.6.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json
 handle: lab/vm/app-01
 generation: 1
 origin: discovered_derived

@@ -75,7 +75,7 @@ rule. The schema's `policy_type` enum is the menu: `validation`, `transformation
    `conforms_to`, `name`, `version`, `tenant_uuid` (the platform tenant for a system-domain configuration)
    and `configures`.
 2. **Pin the policy** in `configures`: the policy's handle or `uuid/<v4>`, then `@` and its version
-   (`data-residency-gate@3.0.0`). **POL-012 — a configuration configures exactly one policy, pinned; a new
+   (`data-residency-gate@0.1.0`). **POL-012 — a configuration configures exactly one policy, pinned; a new
    version of the policy reaches a deployment only when the configuration moves the pin.** The schema
    refuses a reference with no pin.
 3. **Give the parameters** the policy declares, in `parameters`. **POL-013 — the parameters satisfy the

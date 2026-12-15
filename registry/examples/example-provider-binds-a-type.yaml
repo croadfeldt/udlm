@@ -1,4 +1,4 @@
-# A PROVIDER THAT BINDS A TYPE, WITH NO PROVIDER CLASS (VERSIONING.md, "Versions carry down the class tree").
+# A PROVIDER THAT BINDS A TYPE, WITH NO PROVIDER CLASS (VERSIONING.md, "Versions are assigned once, at the release cut").
 #
 # This hypervisor needs no data beyond what Machine.VM carries, so it authors no Provider Class (CLS-005).
 # It binds the Type directly. The binding's version is its statement of support: it honours every element

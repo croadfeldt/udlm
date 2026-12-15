@@ -22,7 +22,8 @@ name: Refuse a request that skips any layer
 description: >-
   Validation policy, provisional. A request that declines any applicable layer is refused. It is
   `proposed`, so it runs in shadow mode only. Worked example (cexample content).
-version: 1.0.0
+version: 0.1.0
+unreleased: true
 status: {state: proposed}
 policy_type: validation
 policy_class: structural

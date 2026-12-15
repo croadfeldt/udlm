@@ -1,9 +1,10 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/3.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/KubernetesCluster/2.0.9.json",
   "conforms_to": "udlm/1.0",
   "uuid": "3909934c-4b06-48ae-9431-a19083e59a6c",
   "resource_type": "KubernetesCluster",
-  "version": "3.0.0",
+  "version": "2.0.9",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +18,7 @@
       "sources": [
         {
           "class": "KubernetesCluster",
-          "version": "3.0.0",
+          "version": "2.0.9",
           "uuid": "3909934c-4b06-48ae-9431-a19083e59a6c"
         }
       ]

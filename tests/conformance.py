@@ -312,7 +312,10 @@ def main():
         ap.error("give at least one directory of records, or --self-test")
     records = load_tree(args.roots)
     res = run(records)
-    heads = len(records) - len({u for d, _ in records for u in (d.get("supersedes") or [])})
+    # A head is a record nothing in the tree supersedes. Counted from the records, not from the `supersedes`
+    # lists, because a successor may also name a predecessor the tree does not carry (one only upstream holds).
+    superseded = {u for d, _ in records for u in (d.get("supersedes") or [])}
+    heads = sum(1 for d, _ in records if d.get("record_uuid") not in superseded)
     print(f"UDLM conformance suite {SUITE_VERSION} (udlm {udlm_ref()[:12]}): {len(records)} state records, {heads} heads")
     by_rule = {}
     for r, w, dtl in res["failures"]:

@@ -10,7 +10,9 @@ groups — are mutable). Rule matrix, each rule with an in-memory negative in `-
 
   R1a  mutable doc changed vs base but its uuid moved          -> FAIL (identity is frozen)
   R1b  mutable doc changed vs base but version did not advance -> FAIL (publish law: content
-       change => bump >= REVISION; no comparable version on a changed doc is a warning)
+       change => bump >= REVISION; no comparable version on a changed doc is a warning). A document
+       marked `unreleased: true` is exempt: it keeps its last published version until the release
+       cut assigns the next one (row 205), and the pin manifest holds no row for it (so R2 skips it)
   R2   a (handle, version) recorded in the BASE pin manifest resolves to a different digest
        in the working tree                                     -> FAIL (republication refused)
   R3   a declared identity uuid appears more than once         -> FAIL (never shared/reused)
@@ -176,6 +178,9 @@ def check_pair(rel, old_doc, new_doc, fails, warns):
         fails.append(f"{rel}: R1a uuid changed on a mutable document "
                      f"({old_uuid} -> {new_uuid}) — the uuid is frozen identity (ADR-051); "
                      f"content changes bump the version, never the uuid")
+    if new_doc.get("unreleased"):
+        return  # row 205: a changed document keeps its last published version, marked unreleased; the cut
+                # assigns the next one. The pin manifest holds no row for it, so nothing is republished.
     old_v, new_v = _semver(old_doc.get("version")), _semver(new_doc.get("version"))
     if old_v is None or new_v is None:
         if "$schema" in new_doc or "$schema" in old_doc:
@@ -184,9 +189,10 @@ def check_pair(rel, old_doc, new_doc, fails, warns):
         warns.append(f"{rel}: changed document carries no comparable `version` — the publish "
                      f"law (content change => bump) cannot be verified here")
     elif new_v <= old_v:
+        fix = ("mark it `unreleased: true` and keep its version; the release cut assigns the next one "
+               "(row 205)")
         fails.append(f"{rel}: R1b content changed but version did not advance "
-                     f"({old_doc.get('version')} -> {new_doc.get('version')}) — publish law: "
-                     f"any content change ships a bump (>= REVISION)")
+                     f"({old_doc.get('version')} -> {new_doc.get('version')}) — {fix}")
 
 
 def check_provider(rel, old_doc, new_doc, fails):
@@ -464,6 +470,20 @@ def self_test():
                {"uuid": U1, "version": "1.0.0", "a": 2}, f, w)
     case("R1b unbumped version refused", f, "R1b")
 
+    # row 205 — a changed class marked unreleased keeps its version, even one that moves back
+    f, w = [], []
+    check_pair("x.yaml", {"uuid": U1, "record_type": "class", "version": "5.0.0", "a": 1},
+               {"uuid": U1, "record_type": "class", "version": "2.6.0", "unreleased": True, "a": 2}, f, w)
+    clean("row 205: a changed class marked unreleased needs no bump", f)
+    f, w = [], []
+    check_pair("x.yaml", {"uuid": U1, "record_type": "policy", "version": "2.0.0", "a": 1},
+               {"uuid": U1, "record_type": "policy", "version": "1.0.1", "unreleased": True, "a": 2}, f, w)
+    clean("row 205: any changed document marked unreleased needs no bump", f)
+    f, w = [], []
+    check_pair("x.yaml", {"uuid": U1, "record_type": "class", "version": "1.0.0", "a": 1},
+               {"uuid": U1, "record_type": "class", "version": "1.0.0", "a": 2}, f, w)
+    case("row 205: a changed class with neither a bump nor the marker is refused", f, "R1b")
+
     # legal mutable change — uuid kept, version bumped
     f, w = [], []
     check_pair("x.yaml", {"uuid": U1, "version": "1.0.0", "a": 1},
@@ -503,7 +523,7 @@ def self_test():
     case("R3 shared identity refused (incl. nested provider uuid)", f, "R3")
 
     # Row 190 — a document whose only change is the served-URL rewrite is a re-baseline, not an edit.
-    old_url = "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0"
+    old_url = "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0"
     f, w = [], []
     check_pair("x.yaml", {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url},
                {"record_type": "layer", "uuid": U1, "version": "1.0.0", "type_ref": old_url + ".json"}, f, w)

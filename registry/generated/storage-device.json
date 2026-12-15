@@ -1,9 +1,10 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/StorageDevice/0.8.5.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/StorageDevice/0.8.4.json",
   "conforms_to": "udlm/1.0",
   "uuid": "b9b08521-7927-479c-8671-6d4fdadc9f1b",
   "resource_type": "StorageDevice",
-  "version": "0.8.5",
+  "version": "0.8.4",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +18,7 @@
       "sources": [
         {
           "class": "StorageDevice",
-          "version": "0.8.5",
+          "version": "0.8.4",
           "uuid": "b9b08521-7927-479c-8671-6d4fdadc9f1b"
         }
       ]

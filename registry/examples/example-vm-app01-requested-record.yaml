@@ -1,19 +1,19 @@
 # asserts: ENT-006, TRN-001, TRN-002, DEP-015, DSP-002, DSP-004
 # proves: what policy and layers did to the order is its own record, naming the intent it came from and keeping the entity uuid.
 # Supersedes the prior record of this state (named in `supersedes`): it now carries the dispatch receipt — exactly Machine.VM's elements crossed, nothing granted or stripped (DSP-004).
-# Repinned to Machine.VM 4.0.0 (2026-12-13): a successor record names the one it replaces in `supersedes`.
+# Repinned to Machine.VM 2.6.0 (2026-12-14), its published version until the release cut (row 205). A successor record names the one it replaces in `supersedes`.
 record_type: requested_record
 state: Requested
-record_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
-intent_ref: 01a271b0-9f1f-7461-a80b-a908b53af7c0
-intent_ref_head: sha256:590f584c413e6366eb40e464d4aa65d4e25a28095591212297acc2bde46905b9
-root_request_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
+record_uuid: 01a27705-442f-7550-a45e-d1a130593f86
+intent_ref: 01a27705-4425-7299-9b45-dbca47406b87
+intent_ref_head: sha256:884ff63f4f959e8585f4d9613e4a996e16f07fc03df1a0b0544eb4d5081adc1a
+root_request_uuid: 01a27705-442f-7550-a45e-d1a130593f86
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 4.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+type_version: 2.6.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json
 handle: lab/vm/app-01
 generation: 1
 origin: declared
@@ -165,8 +165,9 @@ dispatch:
   granted: []
   stripped: []
 supersedes:
-  - 01a26686-8b91-7008-8008-000000000008
+  - 01a271b0-9f3c-72df-bd3e-079cd529062f
+  - 01a1a8c2-7ad8-702e-802e-00000000002e
 integrity:
-  head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
-  previous: sha256:27c7c82cc9bcf0bc3f8f35e7b8969472d6e79f431cabe00d6c99c78be936c7b2
+  head: sha256:5da902f49e26bd859ae5bbdadaec9b5ba7fbdda21aca17ec3fed3dfcebaaf7de
+  previous: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
   algorithm: sha256_jcs

@@ -4,6 +4,7 @@
   "uuid": "472b09ae-2918-4a32-9922-7101b5b77b9d",
   "resource_type": "Printer",
   "version": "0.1.0",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {

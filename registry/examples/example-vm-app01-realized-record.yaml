@@ -4,15 +4,15 @@
 # Reissued 2026-12-13 (register row 199): `strength` is retired; an edge's requirement is read from its class. A successor record names the one it replaces in `supersedes`.
 record_type: realized_record
 state: Realized
-record_uuid: 01a272b6-b23c-70e1-b853-7ddd68856092
-requested_ref: 01a271b0-9f3c-72df-bd3e-079cd529062f
-requested_ref_head: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
+record_uuid: 01a27705-4438-7115-9aae-c4df5704050b
+requested_ref: 01a27705-442f-7550-a45e-d1a130593f86
+requested_ref_head: sha256:5da902f49e26bd859ae5bbdadaec9b5ba7fbdda21aca17ec3fed3dfcebaaf7de
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 4.0.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+type_version: 2.6.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json
 handle: lab/vm/app-01
 generation: 1
 origin: declared
@@ -146,8 +146,9 @@ provenance:
       sequence: 1
       timestamp: '2026-09-03T14:03:40Z'
 supersedes:
-  - 01a271b0-9f5c-7276-bc91-60c09bd63b13
+  - 01a272b6-b23c-70e1-b853-7ddd68856092
+  - 01a1a8c2-7acd-702d-802d-00000000002d
 integrity:
-  head: sha256:48e636db6a102da6a100d5aceb6bf37714a049b37187e69157ebe1732175dfb7
-  previous: sha256:72c7669c81de85b45afd4f2f9f6108510c67036a197934075018b1e9ff696d22
+  head: sha256:2e85cf4962112e6771a2deeb615e4545ecdf486ca4457f52c0a3d142aee18a7a
+  previous: sha256:48e636db6a102da6a100d5aceb6bf37714a049b37187e69157ebe1732175dfb7
   algorithm: sha256_jcs

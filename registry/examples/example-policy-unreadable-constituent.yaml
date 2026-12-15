@@ -30,7 +30,8 @@ name: Refuse an order whose parts the consumer could not see
 description: >-
   Validation policy — a composition with any constituent the requesting actor could not read is
   refused before it is ordered, and the refusal names the parts. Worked example (cexample content).
-version: 2.0.0
+version: 1.0.1
+unreleased: true
 status: {state: active}
 policy_type: validation
 policy_class: structural

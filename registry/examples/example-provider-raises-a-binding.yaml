@@ -1,4 +1,4 @@
-# A PROVIDER TAKES UP A NEWER CLASS VERSION BY RE-REGISTERING (VERSIONING.md, "Versions carry down the class tree").
+# A PROVIDER TAKES UP A NEWER CLASS VERSION BY RE-REGISTERING (VERSIONING.md, "Versions are assigned once, at the release cut").
 #
 # NetworkGateway 0.10.0 added `identity` and the `located_in` edge (register row 164). This provider had
 # not built support for them, so its registration 1.0.0 stayed bound to the earlier version:

@@ -41,6 +41,11 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
+    "unreleased": {
+      "type": "boolean",
+      "const": true,
+      "description": "Set on a document changed since the version it names was published (register row 205). The version stays the last published one, and the release cut assigns the next. A reader must not take this content as that version. The pin manifest holds no digest for it."
+    },
     "tenant_uuid": {
       "$ref": "common-elements.schema.json#/$defs/uuid_v4",
       "description": "Owning tenant (TEN-001; data-model-core §5 [D3]). A system-domain configuration is owned by the platform tenant."
@@ -76,7 +81,7 @@
       "pattern": "@([0-9]+\\.[0-9]+\\.[0-9]+|sha256:[0-9a-f]{64})$",
       "description": "The one policy these values are for, as a URF reference pinned to a version or a digest (identifier-scheme §9; POL-012). The pin is required: an unpinned reference would follow the policy to its next version (URF-014), and the logic an estate runs would change with no change to any record the estate owns. Moving to a new version of the policy is a new version of this record that moves the pin.",
       "examples": [
-        "cexample/policy/data-residency-gate@3.0.0",
+        "cexample/policy/data-residency-gate@0.1.0",
         "uuid/764f476d-8fe8-4bfd-9c7e-5b2431cc79e7@3.0.0"
       ]
     },
@@ -285,7 +290,7 @@
       "status": {
         "state": "active"
       },
-      "configures": "data-residency-gate@3.0.0",
+      "configures": "data-residency-gate@0.1.0",
       "parameters": {
         "classification_levels": [
           "eu_personal"

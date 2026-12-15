@@ -1,14 +1,16 @@
 # asserts: RHY-009
-# proves: a VM's address outputs are checked entry by entry (Machine.VM 2.9.0). The provider reported one MAC in upper case with colons and one as twelve bare hex digits; both are accepted as read. The same two addresses as natural keys are written once each, in canonical form (lowercase, with colons), so a second source that reads them in another spelling still matches this entity.
+# proves: a VM's address outputs are checked entry by entry (row 191). The provider reported one MAC in upper case with colons and one as twelve bare hex digits; both are accepted as read. The same two addresses as natural keys are written once each, in canonical form (lowercase, with colons), so a second source that reads them in another spelling still matches this entity.
 record_type: discovered_record
 state: Discovered
-record_uuid: 01a2f191-0000-7000-8000-000000000001
+record_uuid: 01a27705-443e-77ff-af7b-17364c2e7677
+supersedes:
+  - 01a2f191-0000-7000-8000-000000000001
 entity_uuid: 1fdd8d00-7f31-4c95-b6ba-90ce541b59d8
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: Machine.VM
-type_version: 2.9.0
-type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json
+type_version: 2.6.0
+type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json
 handle: lab/vm/app-02
 generation: 1
 origin: discovered_derived

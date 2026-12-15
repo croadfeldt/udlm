@@ -1,14 +1,15 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Volume/0.22.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Volume/0.19.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "aff9e319-cfb9-44da-8c35-fa47f3ea6270",
   "resource_type": "Volume",
-  "version": "0.22.0",
+  "version": "0.19.1",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {
     "display_name": "Storage Volume",
-    "description": "A consumable persistent volume: the block or file storage a workload attaches, as distinct from the StorageCluster that provisions it and the device that backs it. A Base by the Base test (CLS-002): Kubernetes PVC/CSI and SNIA Swordfish Volume abstract over every consumable volume, so an order for capacity with an access mode is fillable by any provisioner. The provisioner is the provider; a host-local ZFS dataset is a dialect Type beneath it (Volume.ZFS).",
+    "description": "A consumable persistent volume: the block or file storage a workload attaches, as distinct from the StorageCluster that provisions it and the device that backs it. A Base by the Base test (CLS-002): Kubernetes PVC/CSI and SNIA Swordfish Volume abstract over every consumable volume, so an order for capacity with an access mode is fillable by any provisioner. The provisioner is the provider; a host-local ZFS dataset is a dialect Type beneath it (Volume.ZFS). Deprecated edge forms: edge-types.yaml (row 205).",
     "maintainer": "udlm-registry",
     "origination_timestamp": "2026-07-07T14:35:00Z",
     "generated": true,
@@ -17,7 +18,7 @@
       "sources": [
         {
           "class": "Volume",
-          "version": "0.22.0",
+          "version": "0.19.1",
           "uuid": "aff9e319-cfb9-44da-8c35-fa47f3ea6270"
         }
       ]

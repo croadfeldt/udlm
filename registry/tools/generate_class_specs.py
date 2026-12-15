@@ -125,6 +125,9 @@ def compile_spec(cls, by_name):
         "uuid": cls["uuid"],
         "resource_type": cls["resource_type"],
         "version": cls["version"],
+        # Row 205: a served spec compiled from any unreleased class is itself unreleased. Its parent's change
+        # moves no number here; the cut decides whether this class bumps, by what the change does to it.
+        **({"unreleased": True} if any(c.get("unreleased") for c in chain(cls, by_name)) else {}),
         "family": cls["family"],
         "status": cls["status"],
         **({"deprecation": cls["deprecation"]} if cls.get("deprecation") else {}),   # REG-DP-004: the successor rides with the flat spec

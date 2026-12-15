@@ -211,7 +211,7 @@ def tree_rows():
             continue
         for doc in parse_documents(open(p, encoding="utf-8").read(), p):
             qh = qualified_handle(doc)
-            if qh:
+            if qh and not doc.get("unreleased"):     # row 205: an unreleased document has no published bytes
                 rows.append((qh[0], qh[1], digest(doc), rel, predecessor_digest(doc)))
     return rows
 
@@ -271,6 +271,28 @@ def load_manifest(text):
     return json.loads(text) if text else {}
 
 
+def unreleased_handles():
+    """The handles of every document the tree marks `unreleased: true` (row 205), and any handle renamed
+    into one (registry/renames.yaml). A branch carries no version numbers of its own, so the rows it once
+    wrote for these documents are dropped, and only the published rows stay. The append-only check lets
+    these rows go; every other row is still append-only."""
+    out, paths = set(), set()
+    for p in glob.glob(os.path.join(ROOT, "registry", "**", "*.yaml"), recursive=True) + \
+            glob.glob(os.path.join(ROOT, "registry", "**", "*.json"), recursive=True):
+        rel = os.path.relpath(p, ROOT)
+        if (os.sep + "generated" + os.sep) in (os.sep + rel + os.sep) or os.path.abspath(p) == MANIFEST:
+            continue
+        for doc in parse_documents(open(p, encoding="utf-8").read(), p):
+            qh = qualified_handle(doc) if doc.get("unreleased") else None
+            if qh:
+                out.add(qh[0])
+                paths.add(rel)
+    renames = os.path.join(ROOT, "registry", "renames.yaml")
+    moved = (yaml.safe_load(open(renames, encoding="utf-8")) or {}).get("renames") or {} \
+        if os.path.exists(renames) else {}
+    return out, {old for old, new in moved.items() if new in paths}     # keys old, values new
+
+
 def base_manifest():
     r = subprocess.run(["git", "-C", ROOT, "show", f"{BASE}:registry/pin-manifest.json"],
                        capture_output=True, text=True)
@@ -297,7 +319,10 @@ def main():
             fails.append("registry/pin-manifest.json is stale — regenerate "
                          "(python3 registry/tools/generate_pin_manifest.py)")
         base = base_manifest()
+        unreleased, renamed_from = unreleased_handles()
         for handle, entry in base.items():
+            if handle in unreleased or entry.get("path") in renamed_from:
+                continue                     # row 205: an unreleased document keeps only its published rows
             cur = on_disk.get(handle)
             if cur is None:
                 fails.append(f"{handle}: entire entry dropped from the manifest — rows are "
@@ -376,7 +401,7 @@ def self_test():
        not violations and rebuilt["type:Example.Thing"]["versions"]["1.0.0"] == "sha256:" + "0" * 64)
 
     # row 190's re-baseline: proven by reproducing the old digest from the new bytes, never asserted
-    old_doc = {"$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0", "uuid": "u", "version": "2.9.0"}
+    old_doc = {"$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0", "uuid": "u", "version": "2.6.0"}
     new_doc = dict(old_doc, **{"$id": old_doc["$id"] + ".json"})
     ok("row 190: the undone rewrite reproduces the old digest", predecessor_digest(new_doc) == digest(old_doc))
     ok("row 190: a document the rewrite did not touch has no predecessor", predecessor_digest(old_doc) is None)

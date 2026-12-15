@@ -8,10 +8,11 @@ conforms_to: udlm/1.0
 name: An order with parts the consumer could not see is refused for this tenant
 description: >-
   One deployment's values for the unreadable-constituent gate, applied at the tenant domain. An organization that permits blind consumption does not configure this policy, or configures its own. Worked example (cexample content).
-version: 1.0.0
+version: 0.1.0
+unreleased: true
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 status: {state: active}
-configures: unreadable-constituent-gate@2.0.0
+configures: unreadable-constituent-gate@1.0.1
 domain: tenant
 enforcement: hard
 lifecycle_scope:

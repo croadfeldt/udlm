@@ -14,7 +14,7 @@ record:
   version: 1.0.0
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   status: {state: active}
-  configures: skipped-layer-gate@1.0.0
+  configures: skipped-layer-gate@0.1.0
   domain: platform
   enforcement: hard
   lifecycle_scope:

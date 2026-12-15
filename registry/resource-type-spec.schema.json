@@ -42,6 +42,11 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "description": "ENTITY-axis version: this type's own Major.Minor.Revision (see registry/VERSIONING.md). Immutable once published; any change produces a new version."
     },
+    "unreleased": {
+      "type": "boolean",
+      "const": true,
+      "description": "Set on a class changed since the version it names was published (register row 205). The version stays the last published one, and the release cut assigns the next. A reader must not take this content as that version. The pin manifest holds no digest for it, and the site does not serve it. A served spec is also unreleased when any class it is compiled from is."
+    },
     "family": {
       "$ref": "common-elements.schema.json#/$defs/family",
       "description": "Entity-type family (docs/spec/foundations/entity-type-families.md) — a logical grouping for discovery, NOT a usage boundary. Resource = maintained states; Process = bounded executions; Knowledge = information; Access = identity."
@@ -270,7 +275,7 @@
           },
           "requirement": {
             "$ref": "common-elements.schema.json#/$defs/requirement",
-            "description": "What an instance edge of this relationship asks of its target. REQUIRED on a `depends_on` relationship and forbidden on any other edge type, whose requirement is fixed (`binds_to` and `contained_by` are `needs`; `references` has none). A record states its own value only to differ from this one (DEP-021)."
+            "description": "What an instance edge of this relationship asks of its target. On a `depends_on` relationship it is the canonical form to state it; left out, it means `needs` (row 205, as upstream released it). Forbidden on any other edge type, whose requirement is fixed (`binds_to` and `contained_by` are `needs`; `references` has none). A record states its own value only to differ from this one (DEP-021)."
           },
           "wait_budget": {
             "type": "string",
@@ -338,11 +343,6 @@
               },
               "required": [
                 "edge_type"
-              ]
-            },
-            "then": {
-              "required": [
-                "requirement"
               ]
             },
             "else": {

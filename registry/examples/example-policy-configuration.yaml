@@ -9,12 +9,13 @@ conforms_to: udlm/1.0
 name: EU data residency — eu_personal data stays in EU zones
 description: One deployment's values for the data residency gate. eu_personal data may only be
   realized in an EU sovereignty zone. Worked example (example.com content).
-version: 1.0.0
+version: 0.1.0
+unreleased: true
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 status: {state: active}
 # The one policy these values are for, pinned. A new version of the policy does not reach this
 # deployment until a new version of this record moves the pin (POL-012).
-configures: data-residency-gate@3.0.0
+configures: data-residency-gate@0.1.0
 parameters:
   classification_levels: [eu_personal]
   allowed_zones: [eu-west, eu-central, eu-north]

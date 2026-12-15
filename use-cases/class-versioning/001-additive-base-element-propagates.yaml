@@ -4,9 +4,9 @@ version: 1.1.0
 scenario:
   description: A registry maintainer adds an OPTIONAL element to a Base Class. Recompilation regenerates
     every downstream Type Class, Provider Class, and generated flat spec in the same change; each regenerated
-    artifact keeps its identity uuid, takes a compatible version bump under the publish law, and lands
-    a new digest row in the pin manifest (ADR-051); the deterministic gates (fuzz, compat, catalog, identity
-    integrity) re-prove every descendant automatically. Downstream organizations pinned to earlier versions
+    artifact keeps its identity uuid. The Base takes a minor at the release cut; an optional element does not
+    affect a descendant's compatibility, so no descendant bumps (register row 205). The deterministic gates
+    (fuzz, compat, catalog, identity integrity) re-prove every descendant automatically. Downstream organizations pinned to earlier versions
     are untouched until they re-pin — nothing propagates into an estate implicitly.
   actor:
     persona: platform-engineer
@@ -17,8 +17,8 @@ scenario:
     in one atomic registry change
   success_criteria:
   - The Base Class change and every regenerated descendant land in one atomic change set
-  - Every regenerated artifact keeps its identity uuid and carries a version bump the compat gate accepts
-    as sufficient, with its new (version, digest) row appended to the pin manifest
+  - Every regenerated artifact keeps its identity uuid; only the Base's version moves, and its new (version,
+    digest) row is appended to the pin manifest at the release cut
   - The change record lists the standing gate suite that re-proved every regenerated spec (no per-change test authoring appears anywhere in the change)
   - Every pin in the consumer manifests still resolves to its pre-change revision — the recorded (version,
     digest) rows are append-only, so no pinned consumer's resolved bytes change

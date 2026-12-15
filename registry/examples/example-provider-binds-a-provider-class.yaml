@@ -1,4 +1,4 @@
-# A PROVIDER THAT BINDS ITS OWN PROVIDER CLASS (VERSIONING.md, "Versions carry down the class tree").
+# A PROVIDER THAT BINDS ITS OWN PROVIDER CLASS (VERSIONING.md, "Versions are assigned once, at the release cut").
 #
 # This provider's offering carries data the Type does not, so it authors a Provider Class (CLS-005) and
 # binds that. The binding's version says it honours every element of the Provider Class at that version,

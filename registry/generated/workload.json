@@ -1,9 +1,10 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.14.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Workload/0.12.1.json",
   "conforms_to": "udlm/1.0",
   "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd",
   "resource_type": "Workload",
-  "version": "0.14.0",
+  "version": "0.12.1",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -17,7 +18,7 @@
       "sources": [
         {
           "class": "Workload",
-          "version": "0.14.0",
+          "version": "0.12.1",
           "uuid": "905fef1c-3384-4a49-9c44-71420d07eedd"
         }
       ]
@@ -204,7 +205,7 @@
       "name": "runs_on",
       "target": "KubernetesCluster",
       "cardinality": "0..1",
-      "description": "Runs on a cluster (its container constituents are scheduled there). The workload stops without its platform but can be placed again elsewhere, so it depends on the cluster and is not inside it (register row 195). TOSCA HostedOn."
+      "description": "Runs on a cluster (its container constituents are scheduled there). The workload stops without its platform but can be placed again elsewhere, so it depends on the cluster and is not inside it (register row 195). TOSCA HostedOn. A record's old `references` edge here is deprecated, still accepted and not walked (row 205)."
     },
     {
       "edge_type": "depends_on",
@@ -212,7 +213,7 @@
       "name": "runs_on",
       "target": "Machine.BareMetalHost",
       "cardinality": "0..1",
-      "description": "Or runs directly on a host (native systemd units / rootless containers)."
+      "description": "Or runs directly on a host (native systemd units / rootless containers). A record's old `references` edge here is deprecated, still accepted and not walked (row 205)."
     },
     {
       "edge_type": "depends_on",
@@ -220,7 +221,7 @@
       "name": "runs_on",
       "target": "Machine.VM",
       "cardinality": "0..1",
-      "description": "Or runs inside a VM."
+      "description": "Or runs inside a VM. A record's old `references` edge here is deprecated, still accepted and not walked (row 205)."
     },
     {
       "edge_type": "depends_on",
@@ -228,7 +229,7 @@
       "name": "uses_storage",
       "target": "Volume",
       "cardinality": "0..n",
-      "description": "Declared on the workload: a Volume it uses. `needs` for its data; a record whose workload can run without the volume (a backup target) says `uses` on its edge (DEP-021). The workload's own fields carry the mount detail. TOSCA DependsOn."
+      "description": "Declared on the workload: a Volume it uses. `needs` for its data; a record whose workload can run without the volume (a backup target) says `uses` on its edge (DEP-021). The workload's own fields carry the mount detail. TOSCA DependsOn. A record's old `references` edge here is deprecated, still accepted and not walked (row 205)."
     },
     {
       "edge_type": "depends_on",

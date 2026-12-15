@@ -14,7 +14,7 @@ record:
   description: Deliberately wrong (must-reject). Configures the residency gate with allowed_zone for allowed_zones.
   version: 1.0.0
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
-  configures: data-residency-gate@3.0.0
+  configures: data-residency-gate@0.1.0
   parameters:
     classification_levels: [eu_personal]
     allowed_zone: [eu-west]
