@@ -42,6 +42,11 @@
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
       "description": "ENTITY-axis version: this type's own Major.Minor.Revision (see registry/VERSIONING.md). Immutable once published; any change produces a new version."
     },
+    "unreleased": {
+      "type": "boolean",
+      "const": true,
+      "description": "Set on a class changed since the version it names was published (register row 205). The version stays the last published one, and the release cut assigns the next. A reader must not take this content as that version. The pin manifest holds no digest for it, and the site does not serve it. A served spec is also unreleased when any class it is compiled from is."
+    },
     "family": {
       "$ref": "common-elements.schema.json#/$defs/family",
       "description": "Entity-type family (docs/spec/foundations/entity-type-families.md) — a logical grouping for discovery, NOT a usage boundary. Resource = maintained states; Process = bounded executions; Knowledge = information; Access = identity."

@@ -117,7 +117,7 @@ consumer:
   description: One line on what you do with the model.
 consumes:                                    # XOR consumes_all_types: true
   - resource_type: Machine.VM
-    noted_version: 2.8.0                      # the registry version you last verified against
+    noted_version: 2.6.0                      # the registry version you last verified against
     noted_digest: sha256:<64 hex>             # optional — the exact bytes (see §3)
 schemas:                                      # optional — registry schema files you read
   - registry/resource-type-spec.schema.json
@@ -140,7 +140,7 @@ never changes, any content change bumps the `version`, and a published `(identit
 republished with different bytes (npm's rule). That is what makes `thing@version` mean something. The
 grammar is OCI/git — **tag for humans, digest for proof**:
 
-- `thing@version` (e.g. `type:Machine.VM@2.8.0`) — human-legible; resolves to a recorded
+- `thing@version` (e.g. `type:Machine.VM@2.6.0`) — human-legible; resolves to a recorded
   digest through [`registry/pin-manifest.json`](../../registry/pin-manifest.json), the generated referrer
   mapping every published `thing → version → sha256`.
 - `thing@sha256:<hex>` — the exact bytes, verified directly. Carry it as `noted_digest` on the entry

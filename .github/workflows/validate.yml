@@ -208,17 +208,14 @@ jobs:
       - run: python3 registry/tools/model_health.py --check
       - run: python3 tests/check_standards_registered.py
       - run: python3 -c "compile(open('registry/tools/compat-check.py').read(), 'compat-check.py', 'exec')"
-      # A class that moved carries every class beneath it along (ADR-045 Decision 1, row 171):
-      # each descendant advances by at least the level its ancestor did.
-      - run: python3 registry/tools/propagate_versions.py --self-test
-      - run: python3 registry/tools/propagate_versions.py --check origin/main
       # Real §9 gate: every changed served spec must declare a sufficient version bump
-      # vs origin/main (compat-check old-vs-new). New types are skipped.
+      # vs origin/main (compat-check old-vs-new). New types and unreleased specs (row 205) are skipped.
+      # Row 171's cascade (propagate_versions.py) and row 172's registration bumps (REG-018) no longer
+      # run: a branch carries no version numbers, and the release cut assigns them (row 205).
       - run: python3 tests/ci_compat_gate.py origin/main
-      # A provider registration that changes a class binding moves its own version (REG-018):
-      # a raise or an addition is a minor, a lowering or a removal is a major.
-      - run: python3 tests/check_registration_bumps.py --self-test
-      - run: python3 tests/check_registration_bumps.py origin/main
+      # Three old edge forms stay legal as deprecated aliases, each read as its new form (row 205).
+      - run: python3 registry/tools/edge_reading.py --self-test
+      - run: python3 tests/check_deprecated_edge_forms.py
       # REG-014 fails closed: a pin manifest that is missing, unreadable or lists no class refuses
       # every provider binding. Read as empty it would let any version through.
       - run: python3 tests/check_binding_manifest.py

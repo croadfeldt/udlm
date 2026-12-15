@@ -4,7 +4,7 @@
   "classes": [
     {
       "class": "DirectoryService",
-      "version": "0.9.0",
+      "version": "0.8.6",
       "instantiable": true,
       "path": "registry/classes/resource/identity/directory-service/_base.yaml",
       "types": []
@@ -21,7 +21,7 @@
     },
     {
       "class": "IdentityEscrow",
-      "version": "0.6.0",
+      "version": "0.5.2",
       "instantiable": true,
       "path": "registry/classes/access/identity/identity-escrow/_base.yaml",
       "types": []

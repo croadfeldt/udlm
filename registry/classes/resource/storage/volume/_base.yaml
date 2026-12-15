@@ -1,10 +1,11 @@
-$id: https://udlm.dev/registry/udlm/1.0/class/Volume/0.22.0.json
+$id: https://udlm.dev/registry/udlm/1.0/class/Volume/0.19.1.json
 conforms_to: udlm/1.0
 uuid: aff9e319-cfb9-44da-8c35-fa47f3ea6270
 record_type: class
 class: base
 resource_type: Volume
-version: 0.22.0
+version: 0.19.1
+unreleased: true
 family: Resource
 status: active
 filed_under:

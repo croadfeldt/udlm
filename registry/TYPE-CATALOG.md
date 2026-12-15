@@ -6,7 +6,7 @@
 
 ## AddressService
 
-### AddressService (0.9.0)
+### AddressService (0.8.3)
 
 **Purpose:** Represents a site's DHCP/DNS service as one operated capability the dependency graph can order around.
 
@@ -88,7 +88,7 @@ The always-on management controller inside a server that answers even when the h
 
 ## Bucket
 
-### Bucket (0.2.0)
+### Bucket (0.1.1)
 
 **Purpose:** Declares an object-storage bucket a workload reaches over an object protocol.
 
@@ -128,7 +128,7 @@ The object-storage counterpart of StorageClass: the driver that creates buckets 
 
 ## Capability
 
-### Capability (0.6.0)
+### Capability (0.5.2)
 
 **Purpose:** Names one discrete platform capability so architecture analysis can track, normalize, and gap-score it.
 
@@ -168,7 +168,7 @@ What a host interface's network configuration should be, in NMstate's own schema
 
 ## Container
 
-### Container (2.0.0)
+### Container (1.3.2)
 
 **Purpose:** Declares one container workload — image, resources, environment, mounts, ports — for a provider to run.
 
@@ -191,7 +191,7 @@ A single containerized workload: the `image` it runs, the `resources` it needs (
 
 ## CredentialRef
 
-### CredentialRef (0.10.0)
+### CredentialRef (0.9.0)
 
 **Purpose:** Points at a credential held by an issuing provider — which credential, held where, at what assurance — without the value ever entering the model.
 
@@ -213,7 +213,7 @@ A reference to a secret, never the secret. It names the kind of credential (the 
 
 ## DHCPScope
 
-### DHCPScope (0.11.0)
+### DHCPScope (0.10.2)
 
 **Purpose:** Declares a subnet's DHCP configuration — dynamic pools, options, lease time — as the neutral surface any DHCP provider serves.
 
@@ -275,7 +275,7 @@ The request for a database: engine (e.g. postgres), a version that may be concre
 
 ## DirectoryService
 
-### DirectoryService (0.9.0)
+### DirectoryService (0.8.6)
 
 **Purpose:** Models the directory server — LDAP and optionally Kerberos — that identities authenticate against and services bind to.
 
@@ -298,7 +298,7 @@ The identity directory as a running server: which `protocols` it serves — requ
 
 ## FileShare
 
-### FileShare (0.8.0)
+### FileShare (0.7.5)
 
 **Purpose:** Declares a file-sharing service and its exported shares — who may reach which path over which protocol.
 
@@ -321,7 +321,7 @@ A file server's sharing surface: the protocol (SMB today, extensible to NFS), th
 
 ## FirmwareRelease
 
-### FirmwareRelease (0.2.0)
+### FirmwareRelease (0.1.0)
 
 **Purpose:** Records a firmware release as a fact — the thing a device runs, and the subject its software bill of materials describes — so one advisory about a release reaches every device that runs it.
 
@@ -426,7 +426,7 @@ A tenant. A thing belongs to exactly one at a time, and that is a structural loc
 
 ## IPAddress
 
-### IPAddress (0.15.0)
+### IPAddress (0.14.2)
 
 **Purpose:** Makes a single IP address its own record — origin, interface binding, and allocation — so each address fact lives in exactly one place.
 
@@ -448,7 +448,7 @@ One IP address, bound to the interface it is configured on, with how it came to 
 
 ## IPAddressPool
 
-### IPAddressPool (0.11.0)
+### IPAddressPool (0.10.3)
 
 **Purpose:** Makes an allocatable IP range a first-class record so allocation ownership and exhaustion are visible facts.
 
@@ -490,7 +490,7 @@ Who can act. An identity has a `login`, where it is `authenticated_by`, an optio
 - CredentialRef — the credential that authenticates it.
 - DirectoryService — the directory that authenticates it.
 
-### Identity.Person (0.8.0)
+### Identity.Person (0.7.1)
 
 **Purpose:** Models a human account — the actor that gets authenticated, authorized, and audited.
 
@@ -510,7 +510,7 @@ One human's identity: its `login`, plus email, status, and how they authenticate
 - CredentialRef — the person's credentials, by reference.
 - DirectoryService — the external authenticator when federated.
 
-### Identity.ServiceAccount (0.8.0)
+### Identity.ServiceAccount (0.7.1)
 
 **Purpose:** Models a non-human account — automation, an agent, a provider integration — as an authenticated, auditable actor.
 
@@ -531,7 +531,7 @@ An account for something that is not a person: a pipeline, an agent, an integrat
 
 ## IdentityEscrow
 
-### IdentityEscrow (0.6.0)
+### IdentityEscrow (0.5.2)
 
 **Purpose:** Declares which identity state survives a host's re-realization — captured before the wipe, restored as part of converge — without the secret material ever entering the model.
 
@@ -575,7 +575,7 @@ A named set of person and service-account identities, keyed by its required `han
 
 ## Job
 
-### Job (2.0.0)
+### Job (1.2.12)
 
 **Purpose:** The source of truth for executions — start, stop, track, and inspect a run of anything as one governed object, with results readable and every transition sealed.
 
@@ -596,7 +596,7 @@ A Job is one run. Starting something means submitting intent for a Job bound to 
 
 ## KubernetesCluster
 
-### KubernetesCluster (3.0.0)
+### KubernetesCluster (2.0.9)
 
 **Purpose:** Declares a managed Kubernetes cluster — release and network ranges — as one provisionable intent; its node pools are KubernetesNodePool records contained by it.
 
@@ -749,7 +749,7 @@ The request for a log store: how many days to keep messages by default, rules th
 
 ## Machine
 
-### Machine (3.0.0)
+### Machine (2.9.0)
 
 **Purpose:** Declares an OS-bearing machine — an image booted onto cpu, memory, disk and network — without saying whether it is a VM, a bare-metal host or a logical partition.
 
@@ -772,7 +772,7 @@ The most portable way to ask for a machine: how big, what image, which disks, wh
 - CredentialRef — an SSH key a local account accepts (`authorized_keys`), when held by reference.
 - KubernetesNodePool — the node pool a worker machine joined (`node_pool`).
 
-### Machine.BareMetalHost (1.0.0)
+### Machine.BareMetalHost (0.19.0)
 
 **Purpose:** Models a physical machine as a managed asset — the box itself, whether or not anything is running on it yet.
 
@@ -795,7 +795,7 @@ One physical server: its identity (serial, model, asset tag), its aggregate capa
 - NetworkInterface, StorageDevice, GPU, BMC — the host's components, as contained records.
 - Machine.VM — the guests the host runs.
 
-### Machine.LPAR (1.0.0)
+### Machine.LPAR (0.3.0)
 
 **Purpose:** Declares a logical partition on a partitioned system as one provisionable Machine.
 
@@ -814,7 +814,7 @@ The request for a slice of a big partitioned server: how much processor capacity
 - Volume — the disks served through virtual I/O.
 - VirtualNetwork — the network a virtual adapter attaches to.
 
-### Machine.VM (5.0.0)
+### Machine.VM (2.6.0)
 
 **Purpose:** Declares a virtual machine — sizing, guest OS, storage requirements, network attachments, placement — as portable intent any virtualization provider can realize.
 
@@ -884,7 +884,7 @@ One network interface, of any kind: device_class says whether it is a physical N
 
 ## NetworkSwitch
 
-### NetworkSwitch (0.13.0)
+### NetworkSwitch (0.12.1)
 
 **Purpose:** Models a physical network switch as a managed asset — the fabric peer of a bare-metal host, with its ports as contained interface records.
 
@@ -907,7 +907,7 @@ One physical L2/L3 switch: chassis identity keyed by its LLDP chassis id (normal
 
 ## PowerFeed
 
-### PowerFeed (0.11.0)
+### PowerFeed (0.10.1)
 
 **Purpose:** Models a power source — utility circuit, UPS, PDU, generator — as the root that shutdown/startup ordering of everything drawing from it hangs on.
 
@@ -969,7 +969,7 @@ One processor as its own record: `cores` (required), `threads`, `architecture`, 
 
 ## SoftwareBillOfMaterials
 
-### SoftwareBillOfMaterials (0.4.0)
+### SoftwareBillOfMaterials (0.1.0)
 
 **Purpose:** Records one software bill of materials — which subject it describes, where the document is kept, and which packages it lists — so what a thing contains is a graph walk and the document stays where it is authoritative.
 
@@ -992,7 +992,7 @@ One bill of materials about one subject: a container image, a machine whose pack
 
 ## SoftwareImage
 
-### SoftwareImage (0.4.1)
+### SoftwareImage (0.4.0)
 
 **Purpose:** Records an OCI image as a digest-identified fact — the thing a container runs or a machine boots, and the subject its software bill of materials describes.
 
@@ -1013,7 +1013,7 @@ One image, identified by its content digest (one observed `tag` is recorded, sin
 
 ## SoftwarePackage
 
-### SoftwarePackage (0.6.0)
+### SoftwarePackage (0.5.0)
 
 **Purpose:** Records a software component as one shared fact per package URL, so every bill of materials that lists it points at the same record.
 
@@ -1056,7 +1056,7 @@ What a zone name actually means. `eu-west` is Germany and the Netherlands, under
 
 ## StorageClass
 
-### StorageClass (0.11.0)
+### StorageClass (0.10.4)
 
 **Purpose:** Names a storage provisioning policy — provisioner, reclaim, binding mode, capabilities — that volumes request storage by.
 
@@ -1078,7 +1078,7 @@ The Kubernetes StorageClass construct: a named policy — its `name` and `provis
 
 ## StorageCluster
 
-### StorageCluster (0.10.0)
+### StorageCluster (0.9.2)
 
 **Purpose:** Models a distributed storage system serving block, file, and/or object storage — the platform volumes are provisioned from.
 
@@ -1100,7 +1100,7 @@ A multi-node storage system — Ceph is the reference implementation, but the te
 
 ## StorageDevice
 
-### StorageDevice (0.8.5)
+### StorageDevice (0.8.4)
 
 **Purpose:** Inventories a disk/SSD/NVMe — physical drive or virtual disk — with the identity (WWN, serial, bay) that ties failures and replacements to one device.
 
@@ -1246,7 +1246,7 @@ One test, what it was about, and how it went: the subject it exercised, the kind
 - TestEvidence.VulnerabilityCheck — the Type for CVE checks.
 - VexStatement — cites evidence records.
 
-### TestEvidence.VulnerabilityCheck (0.3.0)
+### TestEvidence.VulnerabilityCheck (0.2.2)
 
 **Purpose:** Records one test that checks one known vulnerability in one package version, so a claim that a vulnerability is fixed or reachable can be traced to a test that ran.
 
@@ -1324,7 +1324,7 @@ The segment itself: its `encapsulation` — spelled `vlan` for an 802.1Q tag, `v
 
 ## VexStatement
 
-### VexStatement (0.2.0)
+### VexStatement (0.1.3)
 
 **Purpose:** Records one party's statement about one vulnerability in one package version, in its own words, so a policy can decide what it means.
 
@@ -1340,7 +1340,7 @@ One statement per (vulnerability, package version, party). It names the party an
 
 ## VirtualNetwork
 
-### VirtualNetwork (0.9.6)
+### VirtualNetwork (0.9.5)
 
 **Purpose:** Models the attachment point workloads plug into — the host- or cluster-scoped network a guest names when it says attach me here.
 
@@ -1363,7 +1363,7 @@ The network a VM's or pod's NIC attaches to: a libvirt network, a Kubernetes Net
 
 ## Volume
 
-### Volume (0.22.0)
+### Volume (0.19.1)
 
 **Purpose:** Declares a consumable persistent volume — the block or file storage a workload attaches — independent of what provisions it.
 
@@ -1387,7 +1387,7 @@ The unit of storage a workload asks for and attaches: requested `capacity`, how 
 - Volume — the volume it replicates (`replica_of`), or the replicas that follow it.
 - Database — databases whose data directory it backs.
 
-### Volume.ZFS (0.12.0)
+### Volume.ZFS (0.9.1)
 
 **Purpose:** Models a ZFS dataset or zvol carved from a host-local pool — the mounted filesystem or block device host workloads use.
 
@@ -1429,7 +1429,7 @@ A snapshot of one volume, taken at one moment. It names the volume it copies (`s
 
 ## Vulnerability
 
-### Vulnerability (0.4.0)
+### Vulnerability (0.3.3)
 
 **Purpose:** Records a known vulnerability — CVE, GHSA, or OSV advisory — once, as the shared fact every affected package points at.
 
@@ -1450,7 +1450,7 @@ One advisory, one record, keyed by its public id (e.g. a CVE id). It carries the
 
 ## WirelessAccessPoint
 
-### WirelessAccessPoint (0.2.0)
+### WirelessAccessPoint (0.1.0)
 
 **Purpose:** Models a physical wireless access point as a managed asset — the wireless edge of the fabric, with the switch it hangs off and the place it stands in.
 
@@ -1472,7 +1472,7 @@ One physical access point: chassis identity keyed by its chassis MAC, its manage
 
 ## Workload
 
-### Workload (0.14.0)
+### Workload (0.12.1)
 
 **Purpose:** Models a logical running service — one or more containers and/or systemd units acting as one thing — so application-level dependencies carry order.
 

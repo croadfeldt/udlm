@@ -40,7 +40,7 @@ constituents:
 
   - component_id: game_vm
     resource_type: Machine.VM
-    type_version: 2.8.0
+    type_version: 2.6.0
     provided_by: self
     failure_effect: required
     depends_on: [dmz_address]

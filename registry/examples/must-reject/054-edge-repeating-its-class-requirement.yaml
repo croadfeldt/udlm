@@ -9,16 +9,16 @@ must_reject:
 record:
   record_type: requested_record
   state: Requested
-  record_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
-  intent_ref: 01a271b0-9f1f-7461-a80b-a908b53af7c0
-  intent_ref_head: sha256:590f584c413e6366eb40e464d4aa65d4e25a28095591212297acc2bde46905b9
-  root_request_uuid: 01a271b0-9f3c-72df-bd3e-079cd529062f
+  record_uuid: 01a27705-442f-7550-a45e-d1a130593f86
+  intent_ref: 01a27705-4425-7299-9b45-dbca47406b87
+  intent_ref_head: sha256:29e80976a08343f1fc91faebf119c309ee59ec82bc90f488b5524aef2d1241b1
+  root_request_uuid: 01a27705-442f-7550-a45e-d1a130593f86
   entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
   conforms_to: udlm/1.0
   resource_type: Machine.VM
-  type_version: 4.0.0
-  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/4.0.0.json
+  type_version: 2.6.0
+  type_ref: https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json
   handle: lab/vm/app-01
   generation: 1
   origin: declared
@@ -172,4 +172,4 @@ record:
     granted: []
     stripped: []
   supersedes:
-  - 01a26686-8b91-7008-8008-000000000008
+  - 01a271b0-9f3c-72df-bd3e-079cd529062f

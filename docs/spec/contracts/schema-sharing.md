@@ -242,7 +242,7 @@ record schemas in `registry/*.schema.json` and the served resource-type specs
 in `registry/generated/`, each already carrying a canonical `$id` of the form
 `https://udlm.dev/registry/udlm/<MAJOR.MINOR>/<name>` (e.g.
 `https://udlm.dev/registry/udlm/1.0/policy.schema.json`, or
-`https://udlm.dev/registry/udlm/1.0/Machine.VM/2.9.0.json` for a served class spec). Every served
+`https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json` for a served class spec). Every served
 URL ends in its file extension, so a static host serves it as JSON (row 190). That `$id` **is** the
 canonical URL a bundle references; `validate_registry.py` enforces that a spec's
 `$id` spec-segment matches its `conforms_to`, so the core-schema URLs move with

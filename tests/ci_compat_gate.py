@@ -4,17 +4,20 @@
 For every served spec that differs from the base ref (default origin/main), run
 registry/tools/compat-check.py with old=base-version, new=working-version and fail if the
 declared `version` bump is under-declared (a breaking change shipped as MINOR/REVISION, etc.).
-New type files (absent on base) are skipped — there is no prior version to compare.
+New type files (absent on base) are skipped — there is no prior version to compare. So is a served
+spec marked `unreleased: true` (row 205): it keeps its last published version until the release
+cut, which assigns one bump from that version, so there is no declared bump to check here.
 
 The served specs are the compiled ones under registry/generated/. A served spec is what a consumer
 validates against, and it is where a change to an ancestor class lands, so checking it covers a
-class and every class beneath it in one pass (ADR-045 Decision 1, register row 171). The gate
+class and every class beneath it in one pass. The gate
 watched registry/resource-types/ until that directory retired; it then passed with nothing checked.
 
 Usage: tests/ci_compat_gate.py [base_ref]   (base_ref default: origin/main)
 Exit 0 = all changed specs declare a sufficient bump (or are new); 1 = at least one
 under-declared.
 """
+import json
 import os
 import subprocess
 import sys
@@ -108,6 +111,9 @@ def main() -> int:
             # The removal is a deliberate, reviewed change (e.g. retiring an anti-pattern type);
             # the gate checks bump sufficiency, not removal policy, so don't crash on it.
             print(f"ok   {rel}  — REMOVED type (retired; no new version to compat-check)")
+            continue
+        if json.load(open(os.path.join(ROOT, rel), encoding="utf-8")).get("unreleased"):
+            print(f"ok   {rel}  — UNRELEASED (row 205): the release cut assigns its version")
             continue
         if old_rel != rel:
             print(f"     {rel}  — renamed from {old_rel}; compat-checking across the rename")

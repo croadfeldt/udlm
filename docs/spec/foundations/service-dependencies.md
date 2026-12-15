@@ -211,6 +211,12 @@ stored twice (DRV-001). A record states its own where the class can't decide for
 can run without another workload it `requires`, a backup volume it only `uses`, or an edge to a
 target its class doesn't declare. Such an edge that states nothing reads as `needs`.
 
+**Deprecated forms (register row 205).** A record written before rows 194, 195 and 199 stays valid.
+`strength: hard` reads as `requirement: needs`, and `strength: soft` as `requirement: uses`; a record
+states one or the other, never both. A Machine.VM `depends_on` an IPAddress reads as `binds_to`. A
+Machine.VM `references` a VirtualNetwork stays a `references`, so no walk follows it. A writer uses
+the new forms. `registry/deprecated-edge-forms.yaml` lists the old ones.
+
 ### 4.2 What an operation does
 
 Each row applies to one edge. A dependent with several targets is judged on each edge, except where

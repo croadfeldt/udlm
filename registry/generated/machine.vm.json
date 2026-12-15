@@ -1,9 +1,10 @@
 {
-  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/5.0.0.json",
+  "$id": "https://udlm.dev/registry/udlm/1.0/Machine.VM/2.6.0.json",
   "conforms_to": "udlm/1.0",
   "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295",
   "resource_type": "Machine.VM",
-  "version": "5.0.0",
+  "version": "2.6.0",
+  "unreleased": true,
   "family": "Resource",
   "status": "active",
   "metadata": {
@@ -12,7 +13,7 @@
     "maintainer": "UDLM maintainers",
     "origination_timestamp": "2026-07-27T21:00:00Z",
     "title": "Machine.VM Type Class",
-    "description": "A virtual machine, one of the three forms of Machine (CLS-004, by form). Inherits sizing, storage requirements and guest OS from Machine and adds what only a VM has: guest firmware reference, network attachment intent, placement and a desired run state. The hypervisor is the provider, never the type; a Provider Class beneath this carries provider_specific data (CLS-005).",
+    "description": "A virtual machine, one of the three forms of Machine (CLS-004, by form). Inherits sizing, storage requirements and guest OS from Machine and adds what only a VM has: guest firmware reference, network attachment intent, placement and a desired run state. The hypervisor is the provider, never the type; a Provider Class beneath this carries provider_specific data (CLS-005). Deprecated edge forms it still accepts are noted on its relationships (register row 205).",
     "prompt_version": "class-p0-keystone-2026-07-27",
     "generated": true,
     "compilation_provenance": {
@@ -20,12 +21,12 @@
       "sources": [
         {
           "class": "Machine",
-          "version": "3.0.0",
+          "version": "2.9.0",
           "uuid": "4b772ff1-1cd0-4d48-99a9-4bb97067a3b9"
         },
         {
           "class": "Machine.VM",
-          "version": "5.0.0",
+          "version": "2.6.0",
           "uuid": "5ad96ff6-2582-4d82-8943-496c8dbe3295"
         }
       ]
@@ -639,7 +640,7 @@
       "target": "IPAddress",
       "target_field": "address",
       "cardinality": "0..n",
-      "description": "May take the address of zero or more pre-allocated IPAddress records. An edge that takes one named output is a binds_to (register row 194)."
+      "description": "May take the address of zero or more pre-allocated IPAddress records. An edge that takes one named output is a binds_to (register row 194). Deprecated but still accepted (row 205), a record's depends_on to an IPAddress, read as this binds_to."
     },
     {
       "edge_type": "references",
@@ -654,7 +655,7 @@
       "target": "VirtualNetwork",
       "name": "network_attachment",
       "cardinality": "0..n",
-      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref. A guest stops working without its network, so it depends on it (register row 195)."
+      "description": "Attaches to existing VirtualNetwork(s) — see spec.networks[].network_ref. A guest stops working without its network, so it depends on it (register row 195). Deprecated but still accepted (row 205), a record's references to a VirtualNetwork, kept as written and not walked, as before row 195."
     },
     {
       "edge_type": "depends_on",

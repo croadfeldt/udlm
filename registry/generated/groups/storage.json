@@ -4,7 +4,7 @@
   "classes": [
     {
       "class": "Bucket",
-      "version": "0.2.0",
+      "version": "0.1.1",
       "instantiable": true,
       "path": "registry/classes/resource/storage/bucket/_base.yaml",
       "types": []
@@ -18,28 +18,28 @@
     },
     {
       "class": "FileShare",
-      "version": "0.8.0",
+      "version": "0.7.5",
       "instantiable": true,
       "path": "registry/classes/resource/storage/file-share/_base.yaml",
       "types": []
     },
     {
       "class": "StorageClass",
-      "version": "0.11.0",
+      "version": "0.10.4",
       "instantiable": true,
       "path": "registry/classes/resource/storage/storage-class/_base.yaml",
       "types": []
     },
     {
       "class": "StorageCluster",
-      "version": "0.10.0",
+      "version": "0.9.2",
       "instantiable": true,
       "path": "registry/classes/resource/storage/storage-cluster/_base.yaml",
       "types": []
     },
     {
       "class": "StorageDevice",
-      "version": "0.8.5",
+      "version": "0.8.4",
       "instantiable": true,
       "path": "registry/classes/resource/hardware/storage-device/_base.yaml",
       "types": []
@@ -53,7 +53,7 @@
     },
     {
       "class": "Volume",
-      "version": "0.22.0",
+      "version": "0.19.1",
       "instantiable": true,
       "path": "registry/classes/resource/storage/volume/_base.yaml",
       "types": [

@@ -1,17 +1,17 @@
 record_type: intent_record
 state: Intent
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a2c3d4-1a00-7030-8030-000000000030
+record_uuid: 01a27705-4456-77bd-a1be-6f93fa495888
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.2.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
+type_version: 0.1.2
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.2.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
 supersedes:
-  - 01a1a8c2-7aa8-7027-8027-000000000027
+  - 01a2c3d4-1a00-7030-8030-000000000030
 origin: declared
 fields:
   test_id: python-jose::test_ghsa_cjwg_qfpm_7377_fix_pinning::5645aafeb0e8
@@ -51,12 +51,12 @@ provenance:
 record_type: requested_record
 state: Requested
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a2c3d4-1a05-7031-8031-000000000031
+record_uuid: 01a27705-4459-740a-b96f-a6cf73857664
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.2.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
+type_version: 0.1.2
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.2.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -113,20 +113,20 @@ dispatch:
     - validation.differential
   granted: []
   stripped: []
-intent_ref: 01a2c3d4-1a00-7030-8030-000000000030
+intent_ref: 01a27705-4456-77bd-a1be-6f93fa495888
 root_request_uuid: 01a1a8c2-7aad-7028-8028-000000000028
 supersedes:
-  - 01a1a8c2-7aad-7028-8028-000000000028
+  - 01a2c3d4-1a05-7031-8031-000000000031
 ---
 record_type: realized_record
 state: Realized
 entity_uuid: 5e8a3c1b-7d2f-4b6a-9e0c-3f4d5a6b7c8e
-record_uuid: 01a2c3d4-1a0a-7032-8032-000000000032
+record_uuid: 01a27705-445f-76de-a0ef-45a3cead0d88
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
 resource_type: TestEvidence.VulnerabilityCheck.AiTestHarness
-type_version: 0.2.0
-type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.2.0.json
+type_version: 0.1.2
+type_ref: https://udlm.dev/registry/udlm/1.0/class/TestEvidence.VulnerabilityCheck.AiTestHarness/0.1.2.json
 handle: cexample/knowledge/test-evidence/python-jose-cve-2024-33664-fix-pinning
 at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
@@ -158,7 +158,7 @@ fields:
     flake_runs: 2
     differential: changed
   scope: overlay
-requested_ref: 01a2c3d4-1a05-7031-8031-000000000031
+requested_ref: 01a27705-4459-740a-b96f-a6cf73857664
 provider: cexample/providers/ai-test-harness
 provenance:
   fields.scope:
@@ -200,8 +200,8 @@ outputs:
   bumps_survived: 0
   regressions_caught: 0
 supersedes:
-  - 01a26686-8b8d-7005-8005-000000000005
+  - 01a2c3d4-1a0a-7032-8032-000000000032
 integrity:
-  head: sha256:d7bd40b0a9cb694afe2a5d2562acd898a133e1dadc5675543a0855cd4ecf2391
-  previous: sha256:4f3334f597de0ef9ea8eb96bea39869bcaef81eb064684b09166bdf4d3553760
+  head: sha256:401825e7ae1e0a3e10b003d6e92a8b3b682749db15d4aac381cc1a0e8767dbc9
+  previous: sha256:d7bd40b0a9cb694afe2a5d2562acd898a133e1dadc5675543a0855cd4ecf2391
   algorithm: sha256_jcs

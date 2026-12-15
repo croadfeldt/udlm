@@ -417,6 +417,7 @@
               ],
               "properties": {
                 "requirement": false,
+                "strength": false,
                 "relation": false,
                 "bound_field": false,
                 "target_field": false
@@ -889,13 +890,19 @@
     },
     "dependencies": {
       "type": "array",
-      "description": "Resolved instance-level edges (the realized form of the type's relationships). A binding records the value pulled from the target's realized output — data movement, not transformation (T4). On a discovered record these are the edges a sweep observed (four-states.md §2.4, RHY-007): each names its target by `target_key`, the natural key the probe read, and carries none of the declared semantics (`strength`, `relation`, `bound_field`, `target_field`).",
+      "description": "Resolved instance-level edges (the realized form of the type's relationships). A binding records the value pulled from the target's realized output — data movement, not transformation (T4). On a discovered record these are the edges a sweep observed (four-states.md §2.4, RHY-007): each names its target by `target_key`, the natural key the probe read, and carries none of the declared semantics (`requirement`, `relation`, `bound_field`, `target_field`).",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "edge_type"
         ],
+        "not": {
+          "required": [
+            "requirement",
+            "strength"
+          ]
+        },
         "properties": {
           "edge_type": {
             "$ref": "common-elements.schema.json#/$defs/edge_type"
@@ -923,7 +930,16 @@
           },
           "requirement": {
             "$ref": "common-elements.schema.json#/$defs/requirement",
-            "description": "`depends_on` only. Absent: the class relationship's value, which is never repeated on the record (DRV-001). Stated only where this edge differs from it: a workload that can run without another workload it `requires`, a backup volume it only `uses`, or an edge the class doesn't declare. A record that repeats its class's value is refused (DEP-021). An edge the class doesn't declare and the record doesn't state reads as `needs`. `strength` is retired (register row 199)."
+            "description": "`depends_on` only. Absent: the class relationship's value, which is never repeated on the record (DRV-001). Stated only where this edge differs from it: a workload that can run without another workload it `requires`, a backup volume it only `uses`, or an edge the class doesn't declare. A record that repeats its class's value is refused (DEP-021). An edge the class doesn't declare and the record doesn't state reads as `needs`. `strength` is its deprecated alias (register rows 199, 205)."
+          },
+          "strength": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "soft"
+            ],
+            "deprecated": true,
+            "description": "DEPRECATED (register row 205): the form before row 199, still accepted so a record written then stays valid. `depends_on` only. Read as `requirement`: `hard` is `needs`, `soft` is `uses` (registry/deprecated-edge-forms.yaml). A record states one or the other, never both. Write `requirement`."
           },
           "relation": {
             "type": "string",
