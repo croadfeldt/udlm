@@ -12,6 +12,7 @@ at: '2026-12-11T12:00:00Z'
 time_source: example clock, NTP-synced
 supersedes:
   - 01a2c3d4-1a00-7030-8030-000000000030
+  - 01a1a8c2-7aa8-7027-8027-000000000027
 origin: declared
 fields:
   test_id: python-jose::test_ghsa_cjwg_qfpm_7377_fix_pinning::5645aafeb0e8
@@ -117,6 +118,7 @@ intent_ref: 01a27705-4456-77bd-a1be-6f93fa495888
 root_request_uuid: 01a1a8c2-7aad-7028-8028-000000000028
 supersedes:
   - 01a2c3d4-1a05-7031-8031-000000000031
+  - 01a1a8c2-7aad-7028-8028-000000000028
 ---
 record_type: realized_record
 state: Realized
@@ -201,7 +203,8 @@ outputs:
   regressions_caught: 0
 supersedes:
   - 01a2c3d4-1a0a-7032-8032-000000000032
+  - 01a1a8c2-7ab3-7029-8029-000000000029
 integrity:
-  head: sha256:401825e7ae1e0a3e10b003d6e92a8b3b682749db15d4aac381cc1a0e8767dbc9
+  head: sha256:aba481e9d64c8d7c26d64ff969abf4f25c2185367f56f48d22be2a5a086b9814
   previous: sha256:d7bd40b0a9cb694afe2a5d2562acd898a133e1dadc5675543a0855cd4ecf2391
   algorithm: sha256_jcs

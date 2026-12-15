@@ -9,7 +9,7 @@ record:
   state: Requested
   record_uuid: 01a2e7d0-0000-7000-8000-000000000025
   intent_ref: 01a27705-4425-7299-9b45-dbca47406b87
-  intent_ref_head: sha256:29e80976a08343f1fc91faebf119c309ee59ec82bc90f488b5524aef2d1241b1
+  intent_ref_head: sha256:884ff63f4f959e8585f4d9613e4a996e16f07fc03df1a0b0544eb4d5081adc1a
   root_request_uuid: 01a27705-442f-7550-a45e-d1a130593f86
   entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
   tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7

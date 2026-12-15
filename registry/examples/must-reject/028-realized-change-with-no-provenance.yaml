@@ -149,4 +149,4 @@ record:
       timestamp: '2026-09-03T14:03:40Z'
   supersedes:
   - 01a17249-ce50-7002-8002-00d15c000002
-  requested_ref_head: sha256:fe91f250dec9f359dfc00484fb352669aabc503f91bee01ab21e118aed6b560a
+  requested_ref_head: sha256:5da902f49e26bd859ae5bbdadaec9b5ba7fbdda21aca17ec3fed3dfcebaaf7de

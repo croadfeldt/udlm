@@ -6,7 +6,7 @@ record_type: requested_record
 state: Requested
 record_uuid: 01a27705-442f-7550-a45e-d1a130593f86
 intent_ref: 01a27705-4425-7299-9b45-dbca47406b87
-intent_ref_head: sha256:29e80976a08343f1fc91faebf119c309ee59ec82bc90f488b5524aef2d1241b1
+intent_ref_head: sha256:884ff63f4f959e8585f4d9613e4a996e16f07fc03df1a0b0544eb4d5081adc1a
 root_request_uuid: 01a27705-442f-7550-a45e-d1a130593f86
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
@@ -166,7 +166,8 @@ dispatch:
   stripped: []
 supersedes:
   - 01a271b0-9f3c-72df-bd3e-079cd529062f
+  - 01a1a8c2-7ad8-702e-802e-00000000002e
 integrity:
-  head: sha256:fe91f250dec9f359dfc00484fb352669aabc503f91bee01ab21e118aed6b560a
+  head: sha256:5da902f49e26bd859ae5bbdadaec9b5ba7fbdda21aca17ec3fed3dfcebaaf7de
   previous: sha256:61c0992f6643ef7ed2e462317938b2d02507a467f3cefa0e906450a23dc1dbef
   algorithm: sha256_jcs

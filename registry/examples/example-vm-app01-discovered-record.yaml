@@ -6,6 +6,7 @@ state: Discovered
 record_uuid: 01a27705-443c-70db-a5f9-ed1c79c27929
 supersedes:
   - 01a271b0-9f6f-7344-a444-209cdc9bb1a1
+  - 01a1a8c2-7abb-702b-802b-00000000002b
 entity_uuid: 2f7c9a41-8e3d-4b6a-9c15-7d2e4f8a1b03
 tenant_uuid: 75ccf4ff-3e8d-4963-bc51-459ae1014cb7
 conforms_to: udlm/1.0
