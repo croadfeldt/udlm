@@ -1158,8 +1158,8 @@
         "then": {
           "properties": {
             "value": {
-              "pattern": "^([0-9a-f]{2}:){5}[0-9a-f]{2}$",
-              "description": "A MAC natural key in canonical form, lowercase with colons (RHY-009): two spellings of one address must match."
+              "pattern": "^(([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}|([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}|[0-9A-Fa-f]{12})$",
+              "description": "A MAC natural key in any spelling: six pairs split by colons or hyphens, or twelve hex digits, any case. A reader compares it in canonical form, lowercase with colons, so two spellings of one address match (RHY-009, row 205; registry/tools/natural_key.py)."
             }
           }
         }

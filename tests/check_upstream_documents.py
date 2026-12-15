@@ -15,9 +15,9 @@ KNOWN entry that no longer matches anything.
 
 A schema stops at the first errors, and validate.py runs its semantic checks only on a document the
 schema passed. So a known break could hide a new one behind it. Where a known break is mechanical, the
-gate first rewrites upstream's class files and served specs to the fork's form (the `.json` suffix,
-`requirement: needs`, which is what a reader assumes) and counts what it rewrote. Then every other
-check runs at full depth. Records are not rewritten: that would break their integrity seals.
+gate first rewrites upstream's class files and served specs to the fork's form (the `.json` suffix) and
+counts what it rewrote. Then every other check runs at full depth. A class `depends_on` without
+`requirement` is not rewritten: it is legal (row 205). Records are not rewritten: that would break their integrity seals.
 
 Exit 0 = nothing new breaks.   check_upstream_documents.py [upstream-ref]
 """
@@ -43,8 +43,6 @@ UPSTREAM_URL = "https://github.com/dcm-project/udlm.git"
 KNOWN = [
     ("served URL without .json", "row 190: every served URL ends in .json; an upstream `$id` or `type_ref` has none",
      lambda line: re.search(r"(\$id|type_ref): 'https://udlm\.dev/[^']*[0-9]' does not match", line)),
-    ("depends_on relationship without requirement", "row 199: a class's depends_on states needs, wants or uses",
-     lambda line: re.search(r"relationships/\d+: 'requirement' is a required property", line)),
     ("policy holding its own values", "row 184 (#19): a policy holds logic; its values moved to a policy configuration",
      lambda line: line.startswith("examples example-policy") and "Additional properties are not allowed" in line),
 ]
@@ -69,21 +67,13 @@ SERVED = re.compile(r"(https://udlm\.dev/registry/udlm/[0-9]+\.[0-9]+/[A-Za-z./]
 
 
 def rewrite(reg):
-    """Rewrite upstream's class files and served specs to the fork's form for the two mechanical breaks.
+    """Rewrite upstream's class files and served specs to the fork's form for the mechanical break.
     Returns {known name: documents rewritten}."""
-    import json
-    n = {"served URL without .json": 0, "depends_on relationship without requirement": 0}
+    n = {"served URL without .json": 0}
     for path in list((reg / "classes").rglob("*.yaml")) + list((reg / "generated").glob("*.json")):
         text = path.read_text(encoding="utf-8")
         new = SERVED.sub(r"\1.json", text)
         n["served URL without .json"] += new != text
-        doc = json.loads(new) if path.suffix == ".json" else yaml.safe_load(new)
-        missing = [r for r in doc.get("relationships") or [] if r.get("edge_type") == "depends_on" and "requirement" not in r]
-        for r in missing:
-            r["requirement"] = "needs"
-        n["depends_on relationship without requirement"] += bool(missing)
-        if missing:
-            new = json.dumps(doc, indent=2) if path.suffix == ".json" else yaml.safe_dump(doc, sort_keys=False)
         if new != text:
             path.write_text(new, encoding="utf-8")
     return n

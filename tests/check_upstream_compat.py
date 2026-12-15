@@ -34,13 +34,16 @@ _spec = importlib.util.spec_from_file_location("compat", os.path.join(ROOT, "reg
 compat = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(compat)
 
-# Breaks waiting for Chris (row 205). (class, the reason) -> the change. The seven breaks this list held in round 2
-# of #73 are now deprecated fields and edge forms; each removal waits for the major bundle (croadfeldt/udlm#72).
-# The two below were found when this gate learned to read constraints. Relaxing them would retire must-reject
-# cases 051 and 052, which Chris merged, so they need his ruling, not an alias.
-AWAITING = {
-    ("Machine.VM", "outputs.ip_addresses gained 'items', which upstream's did not have"): "#767, row 191",
-    ("Machine.VM", "outputs.mac_addresses gained 'items', which upstream's did not have"): "#767, row 191",
+# Breaks waiting for Chris (row 205). (class, the reason) -> the change. Empty: every break the fork made is a
+# deprecated field or edge form, and each removal waits for the major bundle (croadfeldt/udlm#72).
+AWAITING = {}
+
+# Breaks Chris accepted for the next push upstream. (class, the reason) -> why it may ship as it is.
+ACCEPTED = {
+    ("Machine.VM", "outputs.ip_addresses gained 'items', which upstream's did not have"):
+        "requested by the upstream reviewer in dcm-project/udlm#767; rejects only non-address values (Chris, 2026-12-15)",
+    ("Machine.VM", "outputs.mac_addresses gained 'items', which upstream's did not have"):
+        "requested by the upstream reviewer in dcm-project/udlm#767; rejects only non-address values (Chris, 2026-12-15)",
 }
 
 
@@ -145,6 +148,9 @@ def judge(fork, upstream, forms):
         for reason in dict.fromkeys((reasons["major"] if level == "major" else []) + tightened(old, new)):
             if aliased(rt, reason, forms):
                 continue
+            if (rt, reason) in ACCEPTED:
+                found.add((rt, reason))
+                continue
             if (rt, reason) in AWAITING:
                 found.add((rt, reason))
                 continue
@@ -199,12 +205,15 @@ def main():
     forms = (yaml.safe_load(open(os.path.join(ROOT, "registry", "edge-types.yaml"), encoding="utf-8"))
              .get("deprecated_forms") or {}).get("edges") or []
     fails, found = judge(fork, upstream, forms)
-    fails += [f"stale AWAITING entry {rt}: {reason} — the break is gone; remove the entry"
-              for rt, reason in sorted(set(AWAITING) - found)]
+    fails += [f"stale entry {rt}: {reason} — the break is gone; remove the entry"
+              for rt, reason in sorted((set(AWAITING) | set(ACCEPTED)) - found)]
+    accepted = len(found & set(ACCEPTED))
     for f in fails:
         print("FAIL", f)
-    print(f"upstream-compat: {len(fork)} served spec(s) compared with {ref}; {len(found)} break(s) awaiting a "
-          f"ruling; {len(fails)} failure(s)")
+    for rt, reason in sorted(found & set(ACCEPTED)):
+        print(f"  accepted  {rt}: {reason} — {ACCEPTED[(rt, reason)]}")
+    print(f"upstream-compat: {len(fork)} served spec(s) compared with {ref}; {len(found) - accepted} break(s) awaiting "
+          f"a ruling; {accepted} accepted; {len(fails)} failure(s)")
     return 1 if fails else 0
 
 

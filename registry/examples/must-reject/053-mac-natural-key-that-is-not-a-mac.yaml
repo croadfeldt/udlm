@@ -2,9 +2,9 @@ must_reject:
   rule: RHY-009
   gate: schema
   expect_path: $.correlation_ids[0]
-  because: A MAC natural key written in upper case. Matching compares keys as strings, so a second source that reads
-    the same address in lower case would not merge with this entity, and one machine would become two. The VM's own
-    `mac_addresses` output may keep the upper case it read; the key may not.
+  because: A MAC natural key that is no MAC address. A key in any spelling of a MAC (colons, hyphens or twelve hex
+    digits, any case) is accepted and compared in canonical form (row 205). This one is a host name, so no reader can
+    put it in that form, and it would never match the machine's other keys.
 record:
   record_type: discovered_record
   state: Discovered
@@ -20,5 +20,5 @@ record:
   outputs: {}
   correlation_ids:
     - scheme: mac
-      value: 52:54:00:AB:12:37
+      value: app-02.lab.example
   __schema__: state-record.schema.json

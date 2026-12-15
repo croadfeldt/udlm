@@ -217,6 +217,8 @@ jobs:
       - run: python3 registry/tools/edge_reading.py --self-test
       - run: python3 tests/check_deprecated_edge_forms.py
       - run: python3 tests/check_deprecated_fields.py
+      # A MAC natural key is read in canonical form, whatever spelling it was written in (RHY-009, row 205).
+      - run: python3 registry/tools/natural_key.py --self-test
       # The minor lane (row 205): no served spec breaks the version upstream released unless the old form
       # stays accepted as a deprecated alias. Compares with dcm-project/udlm main, fetched when missing.
       - run: python3 tests/check_upstream_compat.py --self-test

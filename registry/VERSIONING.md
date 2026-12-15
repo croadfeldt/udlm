@@ -170,7 +170,7 @@ row 171 (a parent's bump forced the same level on every child).
   major. The removals wait for one major later (croadfeldt/udlm#72 lists them).
   `tests/check_upstream_compat.py` compares every served spec with upstream's, constraints and edge
   cardinality included, and refuses a break that nothing covers, except the few listed there as
-  awaiting a ruling. `tests/check_upstream_documents.py` validates upstream's own documents with the
+  awaiting a ruling or accepted by Chris for the push. `tests/check_upstream_documents.py` validates upstream's own documents with the
   branch's schemas and refuses a failure it does not list.
 - **The cut assigns one bump per class.** Each changed class takes one bump from its published
   version, sized by the entity-semver table above for everything that changed since then. A fork

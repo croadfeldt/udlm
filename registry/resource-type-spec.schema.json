@@ -275,7 +275,7 @@
           },
           "requirement": {
             "$ref": "common-elements.schema.json#/$defs/requirement",
-            "description": "What an instance edge of this relationship asks of its target. REQUIRED on a `depends_on` relationship and forbidden on any other edge type, whose requirement is fixed (`binds_to` and `contained_by` are `needs`; `references` has none). A record states its own value only to differ from this one (DEP-021)."
+            "description": "What an instance edge of this relationship asks of its target. On a `depends_on` relationship it is the canonical form to state it; left out, it means `needs` (row 205, as upstream released it). Forbidden on any other edge type, whose requirement is fixed (`binds_to` and `contained_by` are `needs`; `references` has none). A record states its own value only to differ from this one (DEP-021)."
           },
           "wait_budget": {
             "type": "string",
@@ -343,11 +343,6 @@
               },
               "required": [
                 "edge_type"
-              ]
-            },
-            "then": {
-              "required": [
-                "requirement"
               ]
             },
             "else": {
