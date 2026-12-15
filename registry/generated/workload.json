@@ -58,7 +58,8 @@
             },
             "container_ref": {
               "description": "Reference to Container — the container realizing this constituent. Common-elements Reference shape (handle string or {uuid, handle} object); resolvable and policy-walkable, never an opaque string.",
-              "$ref": "../common-elements.schema.json#/$defs/Reference"
+              "$ref": "../common-elements.schema.json#/$defs/Reference",
+              "target": "Container"
             },
             "host": {
               "type": "string",

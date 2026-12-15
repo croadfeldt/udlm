@@ -18,7 +18,8 @@ What it refuses:
   ambiguity     one class reaches one target class by two relationships of the same edge type. An
                 observed edge names no relation (RHY-007), so a consumer could not tell them apart
   field         a field path does not resolve on the class, a field_reference does not land on a
-                Reference, or a join does not compare two strings in every pair it names
+                Reference that declares a target and points it at a class the step walks from, or a
+                join does not compare two strings in every pair it names
   identifier    an identifier_join's criteria are not applicability criteria, or it compares a
                 basis the criteria do not offer, or an identifier field is not a string
   key scheme    target_key_scheme is not a correlation_ids scheme
@@ -282,6 +283,14 @@ def judge_field_reference(step, at, specs):
         fails.append(f"field: {at}: {step['field']} does not resolve on {holder}")
     elif not any(is_reference(alt) for node in nodes for alt in branches(node)):
         fails.append(f"field: {at}: {holder} {step['field']} is not a Reference, so it points at no record")
+    targets = sorted({alt["target"] for node in nodes for alt in branches(node)
+                      if isinstance(alt, dict) and isinstance(alt.get("target"), str)})
+    if nodes and not targets:
+        fails.append(f"field: {at}: {holder} {step['field']} declares no reference target, so the walk "
+                     f"cannot be proven against the class it points at")
+    elif targets and not any(overlap(t, step["from"]) for t in targets):
+        fails.append(f"field: {at}: {holder} {step['field']} points at "
+                     f"{', '.join(targets)!r}, not {step['from']!r}")
     for cls in step["to"]:
         if not covers(holder, cls):
             fails.append(f"field: {at} is read in reverse, so it reaches {holder!r}, not {cls!r}")
@@ -414,6 +423,14 @@ def self_test(registry, specs, schemes):
     def field_is_not_a_reference(reg, sp):
         step(reg, "workloads")["field"] = "fields.constituents[].host"
 
+    def reference_target_mismatch(reg, sp):
+        sp["Workload"]["spec"]["properties"]["constituents"]["items"]["properties"] \
+            ["container_ref"]["target"] = "Volume"
+
+    def reference_target_undeclared(reg, sp):
+        del sp["Workload"]["spec"]["properties"]["constituents"]["items"]["properties"] \
+            ["container_ref"]["target"]
+
     def unknown_key_scheme(reg, sp):
         step(reg, "packages")["target_key_scheme"] = "cve_number"
 
@@ -442,7 +459,8 @@ def self_test(registry, specs, schemes):
              join_pair_missing_on_one_class, join_pair_compared_twice, join_in_both_forms, join_on_one_pair,
              identifier_criteria_missing, identifier_criteria_not_criteria, identifier_field_missing,
              identifier_basis_not_offered,
-             reference_field_missing, field_is_not_a_reference, unknown_key_scheme, no_affected_step,
+             reference_field_missing, field_is_not_a_reference, reference_target_mismatch,
+             reference_target_undeclared, unknown_key_scheme, no_affected_step,
              no_member_step,
              service_not_from_affected, bad_shape, duplicate_step]
     bad = 0
